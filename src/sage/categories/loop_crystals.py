@@ -1,4 +1,3 @@
-# sage_setup: distribution = sagemath-categories
 # sage.doctest: needs sage.graphs sage.combinat
 r"""
 Loop Crystals
@@ -473,7 +472,7 @@ class KirillovReshetikhinCrystals(Category_singleton):
                     ell = phi[0]
             return bsharp
 
-        def is_perfect(self, ell=None):
+        def is_perfect(self, ell=None) -> bool:
             r"""
             Check if ``self`` is a perfect crystal of level ``ell``.
 
@@ -1011,8 +1010,7 @@ class KirillovReshetikhinCrystals(Category_singleton):
                             b = R(t)[1]
                         energy += b.energy_function()  # D contribution
                     return energy
-                else:
-                    raise ValueError("invalid algorithm")
+                raise ValueError("invalid algorithm")
 
             def affine_grading(self):
                 r"""

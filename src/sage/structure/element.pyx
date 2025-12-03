@@ -1,4 +1,3 @@
-# sage_setup: distribution = sagemath-objects
 # Compile this with -Os because it works around a bug with
 # GCC-4.7.3 + Cython 0.19 on Itanium, see Issue #14452. Moreover, it
 # actually results in faster code than -O3.
@@ -310,7 +309,7 @@ from sage.misc.lazy_format import LazyFormat
 from sage.arith.long cimport integer_check_long_py
 from sage.arith.power cimport generic_power as arith_generic_power
 from sage.arith.numerical_approx cimport digits_to_bits
-from sage.misc.decorators import sage_wraps
+from sage.misc.decorators import rename_keyword, sage_wraps
 from sage.misc.superseded import deprecation
 
 
@@ -625,7 +624,7 @@ cdef class Element(SageObject):
             D = self.__dict__
         except AttributeError:
             return res
-        for k, v in D.iteritems():
+        for k, v in D.items():
             try:
                 setattr(res, k, v)
             except AttributeError:
@@ -774,8 +773,7 @@ cdef class Element(SageObject):
         """
         if x is None:
             return self._parent
-        else:
-            return self._parent(x)
+        return self._parent(x)
 
     def subs(self, in_dict=None, **kwds):
         """
@@ -831,7 +829,7 @@ cdef class Element(SageObject):
 
     def substitute(self, *args, **kwds):
         """
-        This calls :meth:`self.subs`.
+        This calls :meth:`sage.structure.element.Element.subs`.
 
         EXAMPLES::
 
@@ -976,8 +974,7 @@ cdef class Element(SageObject):
             s = str(self)
         if self._is_atomic():
             return s
-        else:
-            return "\\left(%s\\right)" % s
+        return "\\left(%s\\right)" % s
 
     def _is_atomic(self):
         """
@@ -1158,13 +1155,6 @@ cdef class Element(SageObject):
         if op == Py_NE:
             return True
         return NotImplemented
-
-    cpdef int _cmp_(left, right) except -2:
-        """
-        This was the old comparison framework. Now deprecated. Do not use.
-        """
-        deprecation(30130, "please use _richcmp_ for comparison methods")
-        raise NotImplementedError("__cmp__ and _cmp_ are deprecated")
 
     ##################################################
     # Arithmetic using the coercion model
@@ -2165,7 +2155,7 @@ cdef class ElementWithCachedMethod(Element):
 
     NOTE:
 
-    The :class:`~sage.misc.cachefunc.cached_method` decorator provides
+    The :func:`sage.misc.cachefunc.cached_method` decorator provides
     a convenient way to automatically cache the result of a computation.
     Since :issue:`11115`, the cached method decorator applied to a
     method without optional arguments is faster than a hand-written cache
@@ -2463,8 +2453,8 @@ cdef class ModuleElementWithMutability(ModuleElement):
     """
     Generic element of a module with mutability.
     """
-
-    def __init__(self, parent, is_immutable=False):
+    @rename_keyword(deprecation=41756, is_immutable='immutable')
+    def __init__(self, parent, immutable=False):
         """
         EXAMPLES::
 
@@ -2473,7 +2463,7 @@ cdef class ModuleElementWithMutability(ModuleElement):
             <class 'sage.modules.free_module_element.FreeModuleElement'>
         """
         self._parent = parent
-        self._is_immutable = is_immutable
+        self._is_immutable = immutable
 
     def set_immutable(self):
         """
@@ -3215,7 +3205,7 @@ cdef class CommutativeRingElement(RingElement):
         return I.reduce(self)
 
 
-    ##############################################
+##############################################
 
 cdef class Expression(CommutativeRingElement):
 
@@ -4262,8 +4252,7 @@ cdef class FieldElement(CommutativeRingElement):
         """
         if self.is_zero() and other.is_zero():
             return self
-        else:
-            return self._parent(1)
+        return self._parent(1)
 
     def quo_rem(self, right):
         r"""
@@ -4579,7 +4568,6 @@ def coerce_binop(method):
         TypeError: algorithm 1 not supported
     """
     @sage_wraps(method)
-    @cython.binding(True)
     def new_method(self, other, *args, **kwargs):
         if have_same_parent(self, other):
             return method(self, other, *args, **kwargs)
@@ -4587,6 +4575,5 @@ def coerce_binop(method):
             a, b = coercion_model.canonical_coercion(self, other)
             if a is self:
                 return method(a, b, *args, **kwargs)
-            else:
-                return getattr(a, method.__name__)(b, *args, **kwargs)
+            return getattr(a, method.__name__)(b, *args, **kwargs)
     return new_method

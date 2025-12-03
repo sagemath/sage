@@ -1,4 +1,3 @@
-# sage.doctest: needs sage.combinat sage.graphs
 r"""
 Morphisms between toric lattices compatible with fans
 
@@ -176,7 +175,7 @@ class FanMorphism(FreeModuleMorphism):
         sage: fm = FanMorphism(phi, normal, face, subdivide=True)
         sage: fm.domain_fan() is normal
         False
-        sage: fm.domain_fan().ngenerating_cones()
+        sage: fm.domain_fan().n_generating_cones()
         6
 
     We had to subdivide two of the four cones of the normal fan, since
@@ -532,13 +531,13 @@ class FanMorphism(FreeModuleMorphism):
             ValueError: ray #1 is mapped into a 2-d cone!
         """
         Sigma = self.domain_fan()
-        ray_index_map = [-1] * Sigma.nrays()
+        ray_index_map = [-1] * Sigma.n_rays()
         for i, rho in enumerate(Sigma(1)):
             sigma_p = self.image_cone(rho)
-            if sigma_p.nrays() > 1:
+            if sigma_p.n_rays() > 1:
                 raise ValueError("ray #%d is mapped into a %d-d cone!" %
                                  (i, sigma_p.dim()))
-            elif sigma_p.nrays() == 1:
+            elif sigma_p.n_rays() == 1:
                 ray_index_map[i] = sigma_p.ambient_ray_indices()[0]
         return tuple(ray_index_map)
 
@@ -693,7 +692,7 @@ class FanMorphism(FreeModuleMorphism):
                     print("(%.3f ms)" % walltime(start))
                     print("Number of domain cones: %d.\n"
                           "Number of chambers: %d." %
-                          (domain_fan.ngenerating_cones(), len(chambers)))
+                          (domain_fan.n_generating_cones(), len(chambers)))
             # Subdivide domain_cone.
             if verbose:
                 start = walltime()
@@ -735,7 +734,7 @@ class FanMorphism(FreeModuleMorphism):
             new_cones.extend(parts)
             if verbose:
                 print("(%.3f ms)" % walltime(start))
-        if len(new_cones) > domain_fan.ngenerating_cones():
+        if len(new_cones) > domain_fan.n_generating_cones():
             # Construct a new fan keeping old rays in the same order
             new_rays = list(domain_fan.rays())
             for cone in new_cones:
@@ -1104,7 +1103,7 @@ class FanMorphism(FreeModuleMorphism):
         i = prod((Q/S).invariants())
         return i if i > 0 else Infinity
 
-    def is_birational(self):
+    def is_birational(self) -> bool:
         r"""
         Check if ``self`` is birational.
 
@@ -1129,7 +1128,7 @@ class FanMorphism(FreeModuleMorphism):
         return self.index() == 1
 
     @cached_method
-    def is_bundle(self):
+    def is_bundle(self) -> bool:
         r"""
         Check if ``self`` is a bundle.
 
@@ -1194,8 +1193,8 @@ class FanMorphism(FreeModuleMorphism):
         Sigma = self.domain_fan()
         Sigma_p = self.codomain_fan()
         Sigma_0 = self.kernel_fan()
-        if (Sigma.ngenerating_cones() !=
-            Sigma_0.ngenerating_cones() * Sigma_p.ngenerating_cones()):
+        if (Sigma.n_generating_cones() !=
+            Sigma_0.n_generating_cones() * Sigma_p.n_generating_cones()):
             return False    # Definitely no splitting.
         try:
             ray_index_map = self._ray_index_map()
@@ -1224,7 +1223,7 @@ class FanMorphism(FreeModuleMorphism):
         return True
 
     @cached_method
-    def is_fibration(self):
+    def is_fibration(self) -> bool:
         r"""
         Check if ``self`` is a fibration.
 
@@ -1310,7 +1309,7 @@ class FanMorphism(FreeModuleMorphism):
         return True
 
     @cached_method
-    def is_injective(self):
+    def is_injective(self) -> bool:
         r"""
         Check if ``self`` is injective.
 
@@ -1381,7 +1380,7 @@ class FanMorphism(FreeModuleMorphism):
                    for d in range(1, Sigma.dim() + 1) for sigma in Sigma(d))
 
     @cached_method
-    def is_surjective(self):
+    def is_surjective(self) -> bool:
         r"""
         Check if ``self`` is surjective.
 
@@ -1399,7 +1398,8 @@ class FanMorphism(FreeModuleMorphism):
         X_{\Sigma'}` is surjective.
 
         .. SEEALSO:: :meth:`is_bundle`, :meth:`is_fibration`,
-            :meth:`preimage_cones`, :meth:`is_complete`.
+            :meth:`preimage_cones`,
+            :meth:`~sage.geometry.fan.RationalPolyhedralFan.is_complete`.
 
         EXAMPLES:
 
@@ -1443,7 +1443,7 @@ class FanMorphism(FreeModuleMorphism):
         return True
 
     @cached_method
-    def is_dominant(self):
+    def is_dominant(self) -> bool:
         r"""
         Return whether the fan morphism is dominant.
 
@@ -1483,8 +1483,9 @@ class FanMorphism(FreeModuleMorphism):
 
         .. NOTE::
 
-            The lattice of the kernel fan is the :meth:`kernel` sublattice of
-            ``self``.
+            The lattice of the kernel fan is the
+            :meth:`~sage.modules.matrix_morphism.MatrixMorphism_abstract.kernel`
+            sublattice of ``self``.
 
         .. SEEALSO:: :meth:`preimage_fan`.
 
@@ -1560,7 +1561,7 @@ class FanMorphism(FreeModuleMorphism):
             CSGI = cone.star_generator_indices()
             RISGIS = self._RISGIS()
             domain_fan = self._domain_fan
-            possible_rays = frozenset(i for i in range(domain_fan.nrays())
+            possible_rays = frozenset(i for i in range(domain_fan.n_rays())
                                       if RISGIS[i].issuperset(CSGI))
             preimage_cones = []
             for dcones in domain_fan.cones():
@@ -1602,7 +1603,7 @@ class FanMorphism(FreeModuleMorphism):
             sage: fm.preimage_fan(Cone([(1,0)])).cones()
             ((0-d cone of Rational polyhedral fan in 2-d lattice N,),
              (1-d cone of Rational polyhedral fan in 2-d lattice N,))
-            sage: fm.preimage_fan(quadrant_cone).ngenerating_cones()
+            sage: fm.preimage_fan(quadrant_cone).n_generating_cones()
             2
             sage: len(fm.preimage_cones(quadrant_cone))
             3
@@ -1862,7 +1863,8 @@ class FanMorphism(FreeModuleMorphism):
 
         OUTPUT:
 
-        - :meth:`~RationalPolyhedralFan.star_generators` of ``domain_cone``
+        - :meth:`~sage.geometry.fan.Cone_of_fan.star_generators` of
+          ``domain_cone``
           viewed as a cone of :meth:`preimage_fan` of :meth:`image_cone` of
           ``domain_cone``.
 

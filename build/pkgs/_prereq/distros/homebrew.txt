@@ -9,3 +9,7 @@
 #
 pkgconf
 zlib
+boost
+autoconf
+automake
+libtool

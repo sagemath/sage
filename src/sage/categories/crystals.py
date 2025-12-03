@@ -1,11 +1,11 @@
-# sage_setup: distribution = sagemath-categories
 # sage.doctest: needs sage.graphs sage.combinat
 r"""
 Crystals
 
 TESTS:
 
-Catch warnings produced by :func:`check_tkz_graph`::
+Catch warnings produced by
+:func:`~sage.graphs.graph_latex.check_tkz_graph`::
 
     sage: from sage.graphs.graph_latex import check_tkz_graph
     sage: check_tkz_graph()  # random
@@ -103,6 +103,8 @@ class Crystals(Category_singleton):
         running ._test_new() . . . pass
         running ._test_not_implemented_methods() . . . pass
         running ._test_pickling() . . . pass
+        running ._test_random() . . . pass
+        running ._test_rank() . . . pass
         running ._test_some_elements() . . . pass
         running ._test_stembridge_local_axioms() . . . pass
     """
@@ -141,16 +143,14 @@ class Crystals(Category_singleton):
         import sage.categories.examples.crystals as examples
         if choice == "naive":
             return examples.NaiveCrystal(**kwds)
-        else:
-            from sage.rings.integer import Integer
-            if isinstance(choice, Integer):
-                return examples.HighestWeightCrystalOfTypeA(n=choice, **kwds)
-            else:
-                return examples.HighestWeightCrystalOfTypeA(**kwds)
+        from sage.rings.integer import Integer
+        if isinstance(choice, Integer):
+            return examples.HighestWeightCrystalOfTypeA(n=choice, **kwds)
+        return examples.HighestWeightCrystalOfTypeA(**kwds)
 
     class MorphismMethods:
         @cached_method
-        def is_isomorphism(self):
+        def is_isomorphism(self) -> bool:
             """
             Check if ``self`` is a crystal isomorphism.
 
@@ -169,14 +169,14 @@ class Crystals(Category_singleton):
 
             index_set = self._cartan_type.index_set()
             G = self.domain().digraph(index_set=index_set)
-            if self.codomain().cardinality() != G.num_verts():
+            if self.codomain().cardinality() != G.n_vertices():
                 return False
             H = self.codomain().digraph(index_set=index_set)
             return G.is_isomorphic(H, edge_labels=True)
 
         # TODO: This could be moved to sets
         @cached_method
-        def is_embedding(self):
+        def is_embedding(self) -> bool:
             """
             Check if ``self`` is an injective crystal morphism.
 
@@ -211,7 +211,7 @@ class Crystals(Category_singleton):
             return True
 
         @cached_method
-        def is_strict(self):
+        def is_strict(self) -> bool:
             """
             Check if ``self`` is a strict crystal morphism.
 
@@ -976,6 +976,21 @@ class Crystals(Category_singleton):
 
         latex = _latex_
 
+        def tikz(self, **kwds):
+            r"""
+            Return TikzPicture illustrating ``self``.
+
+            EXAMPLES::
+
+                sage: T = crystals.Tableaux(['A',2],shape=[1])
+                sage: t = T.tikz()
+                sage: _ = t.pdf(view=False)         # long time (1s), optional - latex dot2tex graphviz
+            """
+            from sage.misc.latex_standalone import TikzPicture
+            if 'standalone_config' not in kwds:
+                kwds['standalone_config'] = ["border=1pt"]
+            return TikzPicture(self._latex_(), **kwds)
+
         def metapost(self, filename, thicklines=False, labels=True, scaling_factor=1.0, tallness=1.0):
             r"""
             Export a file, suitable for MetaPost, to ``filename``.
@@ -1248,7 +1263,7 @@ class Crystals(Category_singleton):
         __add__ = direct_sum
 
         @abstract_method(optional=True)
-        def connected_components_generators(self):
+        def connected_components_generators(self) -> tuple:
             """
             Return a tuple of generators for each of the connected components
             of ``self``.
@@ -1299,7 +1314,7 @@ class Crystals(Category_singleton):
             """
             return len(self.connected_components_generators())
 
-        def is_connected(self):
+        def is_connected(self) -> bool:
             """
             Return ``True`` if ``self`` is a connected crystal.
 
@@ -1526,7 +1541,7 @@ class Crystals(Category_singleton):
                     b = b.e(i)
             return b
 
-        def is_highest_weight(self, index_set=None):
+        def is_highest_weight(self, index_set=None) -> bool:
             r"""
             Return ``True`` if ``self`` is a highest weight.
 
@@ -1548,9 +1563,10 @@ class Crystals(Category_singleton):
                 index_set = self.index_set()
             return all(self.e(i) is None for i in index_set)
 
-        def is_lowest_weight(self, index_set=None):
+        def is_lowest_weight(self, index_set=None) -> bool:
             r"""
             Return ``True`` if ``self`` is a lowest weight.
+
             Specifying the option ``index_set`` to be a subset `I` of the
             index set of the underlying crystal, finds all lowest
             weight vectors for arrows in `I`.
@@ -1796,7 +1812,7 @@ class Crystals(Category_singleton):
             .. SEEALSO::
 
                 - :class:`.tensor.TensorProductsCategory`
-                - :class:`~.covariant_functorial_construction.RegressiveCovariantFunctorialConstruction`.
+                - :class:`~.covariant_functorial_construction.RegressiveCovariantConstructionCategory`.
 
             EXAMPLES::
 
@@ -1858,7 +1874,7 @@ class CrystalMorphism(Morphism):
 
         index_set = cartan_type.index_set()
         if scaling_factors is None:
-            scaling_factors = {i: 1 for i in index_set}
+            scaling_factors = dict.fromkeys(index_set, 1)
         if virtualization is None:
             virtualization = {i: (i,) for i in index_set}
         elif not isinstance(virtualization, collections.abc.Mapping):
@@ -1921,7 +1937,7 @@ class CrystalMorphism(Morphism):
 
     # This is needed because is_injective is defined in a superclass, so
     #   we can't overwrite it with the category
-    def is_injective(self):
+    def is_injective(self) -> bool:
         """
         Return if ``self`` is an injective crystal morphism.
 
@@ -1938,7 +1954,7 @@ class CrystalMorphism(Morphism):
     #   we can't overwrite it with the category
     # TODO: This could be moved to sets
     @cached_method
-    def is_surjective(self):
+    def is_surjective(self) -> bool:
         """
         Check if ``self`` is a surjective crystal morphism.
 

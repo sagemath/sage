@@ -1,4 +1,3 @@
-# sage_setup: distribution = sagemath-categories
 r"""
 Super modules with basis
 """
@@ -48,7 +47,8 @@ class SuperModulesWithBasis(SuperModulesCategory):
             .. NOTE::
 
                 The default implementation assumes that the even/odd is
-                determined by the parity of :meth:`degree`.
+                determined by the parity of
+                :meth:`~sage.categories.filtered_modules_with_basis.FilteredModulesWithBasis.ElementMethods.degree`.
 
                 Overwrite this method if the even/odd behavior is desired
                 to be independent.
@@ -66,7 +66,7 @@ class SuperModulesWithBasis(SuperModulesCategory):
             return self.degree_on_basis(m) % 2
 
     class ElementMethods:
-        def is_super_homogeneous(self):
+        def is_super_homogeneous(self) -> bool:
             r"""
             Return whether this element is homogeneous, in the sense
             of a super module (i.e., is even or odd).
