@@ -2,19 +2,14 @@
 from random import Random
 from time import process_time as clock
 
-from sage.rings.polynomial.pbori.pbori import (
-    BooleanPolynomialVector,
-    BooleSet,
-    Polynomial,
-    add_up_polynomials,
-    interpolate,
-    interpolate_smallest_lex,
-)
-
 generator = Random()
 
 
 def add_up_poly_list(l, init):
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleanPolynomialVector,
+        add_up_polynomials
+    )
     v = BooleanPolynomialVector()
     for p in l:
         v.append(p)
@@ -22,6 +17,10 @@ def add_up_poly_list(l, init):
 
 
 def bench_interpolate(degree, nvariables, points):
+    from sage.rings.polynomial.pbori.pbori import (
+        Polynomial,
+        interpolate_smallest_lex
+    )
     c = points
     h = len(points) / 2
     terms = set(c.terms())
@@ -45,6 +44,11 @@ def bench_interpolate(degree, nvariables, points):
 
 
 def nf_lex_points(f, p):
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleSet,
+        Polynomial,
+        interpolate_smallest_lex
+    )
     f = Polynomial(f)
     p = BooleSet(p)
     z = f.zeros_in(p)
@@ -52,6 +56,12 @@ def nf_lex_points(f, p):
 
 
 def gen_random_o_z(points, points_p):
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleanPolynomialVector,
+        Polynomial,
+        add_up_polynomials,
+        interpolate_smallest_lex
+    )
     k = generator.randrange(len(points) + 1)
     ones = generator.sample(points, k)
     vec = BooleanPolynomialVector()
@@ -62,6 +72,7 @@ def gen_random_o_z(points, points_p):
 
 
 def variety_lex_leading_terms(points, variables):
+    from sage.rings.polynomial.pbori.pbori import BooleSet
     assert isinstance(points, BooleSet), "Points needs to be a BooleSet"
     ring = variables.ring()
     standards = BooleSet(ring.zero())

@@ -27,7 +27,7 @@ EXAMPLES::
     sage: # needs brial
     sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
     sage: from sage.rings.polynomial.pbori.pbori import VariableFactory
-    sage: from sage.rings.polynomial.pbori.frontend polybori_start
+    sage: from sage.rings.polynomial.pbori.frontend import polybori_start
     sage: x = VariableFactory(Ring(10000))
     sage: context = dict(globals())
     sage: polybori_start(context)
@@ -38,10 +38,6 @@ EXAMPLES::
     sage: r.variable(0)
     a
 """
-
-
-from sage.rings.polynomial.pbori.blocks import declare_ring as orig_declare_ring
-
 
 def block_scheme_names(blocks):
     r"""
@@ -58,6 +54,9 @@ ipbname = 'ipbori'
 
 
 def polybori_start(global_context):
+    from sage.rings.polynomial.pbori.blocks import (
+        declare_ring as orig_declare_ring
+    )
     def declare_ring(blocks, context=None):
         if context is None:
             context = global_context

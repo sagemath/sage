@@ -1,14 +1,5 @@
 from itertools import chain, islice
 
-from sage.rings.polynomial.pbori.pbori import (
-    Polynomial,
-    Variable,
-    VariableBlock,
-    VariableFactory,
-)
-from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
-
-
 class Block:
     r"""
     The block class represents a block of variables
@@ -35,6 +26,9 @@ class Block:
         return self.size
 
     def register(self, start, context):
+        from sage.rings.polynomial.pbori.pbori import (
+            VariableBlock,
+        )
         ring_context = context
         while isinstance(ring_context, PrefixedDictProxy):
             ring_context = ring_context.wrapped
@@ -121,6 +115,9 @@ class AdderBlock(AlternatingBlock):
         self.adder_bits = adder_bits
 
     def register(self, start, context):
+        from sage.rings.polynomial.pbori.pbori import (
+            Polynomial
+        )
         super().register(start, context)
         a = context[self.input1]
         b = context[self.input2]
@@ -195,6 +192,9 @@ class HigherOrderBlock:
         return len(self.names)
 
     def register(self, start, context):
+        from sage.rings.polynomial.pbori.pbori import (
+            Variable
+        )
         def var_func(*indices):
             return Variable(self.cart2index[indices] + start)
         var_func.__name__ = self.var_name
@@ -337,6 +337,9 @@ class MacroBlock:
 
 class IfThen:
     def __init__(self, ifpart, thenpart, supposed_to_be_valid=True):
+        from sage.rings.polynomial.pbori.pbori import (
+            Polynomial
+        )
         self.ifpart = [Polynomial(p) for p in ifpart]
         self.thenpart = [Polynomial(p) for p in thenpart]
         self.supposedToBeValid = supposed_to_be_valid
@@ -372,6 +375,9 @@ def declare_ring(blocks, context=None):
     the variable blocks x and y in the context dictionary ``globals()``,
     which consists of the global variables of the python module
     """
+    from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
+    from sage.rings.polynomial.pbori.pbori import VariableFactory
+
     def canonicalize(blocks):
         for elt in blocks:
             if isinstance(elt, str):
@@ -451,6 +457,9 @@ def main_test():
         x(90)
         x(0) x(1) x(2)
     """
+    from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
+    from sage.rings.polynomial.pbori.pbori import VariableFactory
+
     r = Ring(1000)
     dic = {"r": r}
     dic["internalVariable"] = VariableFactory(r)

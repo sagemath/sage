@@ -1,12 +1,9 @@
-from sage.rings.polynomial.pbori.pbori import (
-    BooleConstant,
-    Monomial,
-    Polynomial,
-    top_index,
-)
-
-
 def used_vars(l, bound=None):
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleConstant,
+        Monomial,
+        Polynomial
+    )
     if not l:
         return BooleConstant(1)
     m = Monomial(Polynomial(next(iter(l))).vars_as_monomial())
@@ -18,6 +15,12 @@ def used_vars(l, bound=None):
 
 
 def used_vars_set(l, bound=None):
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleConstant,
+        Monomial,
+        Polynomial,
+        top_index
+    )
     if not l:
         return BooleConstant(1)
     s = set()

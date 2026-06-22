@@ -3,14 +3,6 @@ from random import Random
 
 from sage.rings.polynomial.pbori.blocks import declare_ring
 from sage.rings.polynomial.pbori.ll import ll_encode
-from sage.rings.polynomial.pbori.pbori import (
-    Monomial,
-    Polynomial,
-    Variable,
-    ll_red_nf_redsb,
-    random_set,
-    set_random_seed,
-)
 
 
 def gen_random_poly(ring, l, deg, vars_set, seed=123):
@@ -28,6 +20,11 @@ def gen_random_poly(ring, l, deg, vars_set, seed=123):
         sage: gen_random_poly(r, 4, 10, vars)  # random
         x(0)*x(1)*x(2)*x(5)*x(8)*x(9) + x(0)*x(1)*x(4)*x(6) + x(0)*x(2)*x(3)*x(7)*x(9) + x(5)*x(8)
     """
+    from sage.rings.polynomial.pbori.pbori import (
+        Monomial,
+        Polynomial,
+        Variable
+    )
     myrange = vars_set
     r = Random(seed)
 
@@ -74,6 +71,13 @@ def sparse_random_system(ring, number_of_polynomials, variables_per_polynomial,
         sage: sorted(groebner_basis(s), reverse=True)
         [x(0), x(1) + 1, x(2), x(3) + 1, x(4) + 1, x(5), x(6), x(7) + 1, x(8) + 1, x(9) + 1]
     """
+    from sage.rings.polynomial.pbori.pbori import (
+        Monomial,
+        Polynomial,
+        ll_red_nf_redsb,
+        random_set,
+        set_random_seed
+    )
     if random_seed is not None:
         set_random_seed(random_seed)
     random_generator = Random(random_seed)

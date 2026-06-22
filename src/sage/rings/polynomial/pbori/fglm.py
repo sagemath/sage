@@ -1,14 +1,11 @@
-from sage.rings.polynomial.pbori.pbori import (
-    BooleanPolynomialVector,
-    BooleSet,
-    FGLMStrategy,
-    Polynomial
-)
-
 def _fglm(I, from_ring, to_ring):
     r"""
     Unchecked variant of fglm
     """
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleanPolynomialVector,
+        FGLMStrategy
+    )
     vec = BooleanPolynomialVector(I)
     return FGLMStrategy(from_ring, to_ring, vec).main()
 
@@ -60,6 +57,7 @@ def vars_real_divisors(monomial, monomial_set):
         sage: vars_real_divisors(x(1)*x(2)*x(3),b)
         {{x(1),x(2)}}
     """
+    from sage.rings.polynomial.pbori.pbori import BooleSet, Polynomial
     return BooleSet(Polynomial(monomial_set.divisors_of(monomial)).
                     graded_part(monomial.deg() - 1))
 

@@ -1,6 +1,3 @@
-from sage.rings.polynomial.pbori.pbori import Polynomial, ReductionStrategy
-
-
 def interred(l, completely=False):
     r"""
     Compute a new generating system (g1, ...,gn),
@@ -12,6 +9,7 @@ def interred(l, completely=False):
     If completely is set to ``True``, then also terms in the
     tail are not reducible by other polynomials.
     """
+    from sage.rings.polynomial.pbori.pbori import Polynomial, ReductionStrategy
     l = [Polynomial(p) for p in l if p != 0]
     if not l:
         return []

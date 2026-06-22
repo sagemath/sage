@@ -10,14 +10,6 @@ import os
 from zlib import compress, decompress
 
 from sage.rings.polynomial.pbori.gbcore import groebner_basis
-from sage.rings.polynomial.pbori.pbori import (
-    BooleSet,
-    CCuddNavigator,
-    Monomial,
-    Polynomial,
-    Variable,
-    if_then_else,
-)
 from sage.rings.polynomial.pbori.PyPolyBoRi import (
     Ring,
     WeakRingRef,
@@ -83,6 +75,8 @@ def to_fast_pickable(l) -> list:
     """
     if not l:
         return [[], []]
+
+    from sage.rings.polynomial.pbori.pbori import CCuddNavigator
 
     f = l[0]
     f = f.set()
@@ -155,6 +149,10 @@ def from_fast_pickable(l, r) -> list:
         sage: from_fast_pickable([[2, 0, 1, 4], [(0, 3, 0), (1, 1, 0), (3, 1, 0)]], r)
         [x(0)*x(1), 0, 1, x(3)]
     """
+    from sage.rings.polynomial.pbori.pbori import (
+        Polynomial,
+        if_then_else
+    )
     i2poly = {0: r.zero(), 1: r.one()}
     indices, terms = l
 
@@ -183,30 +181,16 @@ def _encode_polynomial(poly):
 def pickle_polynomial(self):
     return (_decode_polynomial, (_encode_polynomial(self), ))
 
-
-copyreg.pickle(Polynomial, pickle_polynomial)
-
-
 def pickle_bset(self):
     return (BooleSet, (Polynomial(self), ))
-
-
-copyreg.pickle(BooleSet, pickle_bset)
 
 
 def pickle_monom(self):
     return (Monomial, (list(self.variables()),))
 
 
-copyreg.pickle(Monomial, pickle_monom)
-
-
 def pickle_var(self):
     return (Variable, (self.index(), self.ring()))
-
-
-copyreg.pickle(Variable, pickle_var)
-
 
 def _decode_ring(code):
     identifier, data, varnames, blocks = code
@@ -267,9 +251,18 @@ def _encode_ring(ring):
 def pickle_ring(self):
     return (_decode_ring, (_encode_ring(self), ))
 
-
-copyreg.pickle(Ring, pickle_ring)
-
+def register_pickle_helpers():
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleSet,
+        Monomial,
+        Polynomial,
+        Variable
+    )
+    copyreg.pickle(BooleSet, pickle_bset)
+    copyreg.pickle(Monomial, pickle_monom)
+    copyreg.pickle(Polynomial, pickle_polynomial)
+    copyreg.pickle(Variable, pickle_var)
+    copyreg.pickle(Ring, pickle_ring)
 
 def groebner_basis_first_finished(I, *l):
     r"""
@@ -308,3 +301,8 @@ def groebner_basis_first_finished(I, *l):
     pool.terminate()
 
     return res
+
+from sage.features.brial import Brial
+if Brial().is_present():
+    # Otherwise, we can't import the types
+    register_pickle_helpers()
