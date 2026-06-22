@@ -4,6 +4,7 @@ from time import process_time as clock
 
 from sage.rings.polynomial.pbori.blocks import Block, declare_ring
 from sage.rings.polynomial.pbori.pbori import (
+    BooleanPolynomialVector,
     BooleSet,
     Monomial,
     Polynomial,
@@ -11,9 +12,6 @@ from sage.rings.polynomial.pbori.pbori import (
     add_up_polynomials,
     interpolate,
     interpolate_smallest_lex,
-)
-from sage.rings.polynomial.pbori.PyPolyBoRi import (
-    BooleanPolynomialVector,
 )
 from sage.rings.polynomial.pbori.randompoly import gen_random_poly
 
