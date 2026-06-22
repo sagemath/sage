@@ -1,4 +1,5 @@
 from sage.rings.polynomial.pbori.pbori import (
+    BooleanPolynomialVector,
     BooleSet,
     Monomial,
     Polynomial,
@@ -9,10 +10,7 @@ from sage.rings.polynomial.pbori.pbori import (
     substitute_variables,
     top_index,
 )
-from sage.rings.polynomial.pbori.PyPolyBoRi import (
-    BooleanPolynomialVector,
-    Ring,
-)
+from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
 from sage.rings.polynomial.pbori.rank import rank
 from sage.rings.polynomial.pbori.statistics import used_vars_set
 
