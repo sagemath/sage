@@ -1,10 +1,10 @@
 # distutils: extra_compile_args = -D_XPG6
 # flags chosen from libs/flint/fmpz_poly.pyx
 r"""
-FLINT nmod_mat class wrapper
+Dense matrices over `\Zmod{n}` for `n < 2^{64}` using FLINT
 
-This file implements matrices over `\ZZ/N\ZZ` for `N < 2^{64}` (or `N < 2^{32}` on 32-bit systems).
-It also adds some capabilities for composite `N` that are not present in FLINT.
+This file implements matrices over `\Zmod{n}` for `n < 2^{64}` (or `n < 2^{32}` on 32-bit systems).
+It also adds some capabilities for composite `n` that are not present in FLINT.
 
 AUTHORS:
 
@@ -27,6 +27,7 @@ AUTHORS:
 import sys
 
 from cpython.sequence cimport *
+from cysignals.memory cimport check_allocarray, sig_free
 from cysignals.signals cimport sig_on, sig_str, sig_off
 from libc.string cimport memcpy
 
@@ -47,6 +48,7 @@ from sage.rings.finite_rings.integer_mod cimport (
 from sage.rings.finite_rings.integer_mod_ring import Zmod
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.matrix.args cimport SparseEntry, MatrixArgs_init
+from sage.matrix.matrix0 cimport Matrix as Matrix0
 from sage.matrix.matrix_utils cimport check_matrix_multiplication_sizes
 
 from sage.libs.flint.nmod_mat cimport *
@@ -72,7 +74,7 @@ MAX_MODULUS = (sys.maxsize + 1) << 1
 
 cdef class Matrix_modn_dense_flint(Matrix_dense):
     r"""
-    Matrices modulo `N` for `N < 2^{63}`
+    Matrices modulo `n` for `n < 2^{64}` (or `n < 2^{32}` on 32-bit systems).
 
     EXAMPLES::
 
@@ -128,9 +130,9 @@ cdef class Matrix_modn_dense_flint(Matrix_dense):
             sage: A = matrix(Zmod(36), 3, 3, range(9))
             sage: del A
         """
-        sig_on()
+        # Destructors cannot propagate exceptions, so this must not be
+        # wrapped in sig_on()/sig_off().
         nmod_mat_clear(self._matrix)
-        sig_off()
 
     cdef void set_unsafe_int(self, Py_ssize_t i, Py_ssize_t j, int value) noexcept:
         nmod_mat_set_entry(self._matrix, i, j, value)
@@ -255,10 +257,50 @@ cdef class Matrix_modn_dense_flint(Matrix_dense):
         check_matrix_multiplication_sizes(left, _right)
         cdef Matrix_modn_dense_flint right = _right
         cdef Matrix_modn_dense_flint M = left._new(left._nrows, right._ncols)
-        sig_on()
-        nmod_mat_mul(M._matrix, left._matrix, right._matrix)
-        sig_off()
+        M._set_to_product(left, right)
         return M
+
+    cdef void _set_to_product(self, Matrix0 left, Matrix0 right) except *:
+        r"""
+        Set ``self`` to ``left * right`` using FLINT.
+
+        ``nmod_mat_mul`` takes the destination as its first argument and
+        chooses the multiplication algorithm itself, so the product is written
+        straight into the destination's FLINT storage.  This is the shared core
+        of :meth:`_matrix_times_matrix_` and of :meth:`set_to_product`.
+
+        INPUT:
+
+        - ``left`` -- a matrix of the same type and base ring as ``self``
+        - ``right`` -- a matrix of the same type and base ring as ``self``
+
+        OUTPUT: none; ``self`` is modified in place
+
+        EXAMPLES::
+
+            sage: A = matrix(Zmod(36), 2, 3, range(6))
+            sage: B = matrix(Zmod(36), 3, 2, range(6))
+            sage: C = matrix(Zmod(36), 2, 2, implementation='flint')
+            sage: C.set_to_product(A, B)
+            sage: C
+            [10 13]
+            [28  4]
+            sage: C == A * B
+            True
+
+        TESTS:
+
+        A zero inner dimension zeroes the destination::
+
+            sage: C.set_to_product(matrix(Zmod(36), 2, 0), matrix(Zmod(36), 0, 2))
+            sage: C.is_zero()
+            True
+        """
+        cdef Matrix_modn_dense_flint _left = <Matrix_modn_dense_flint>left
+        cdef Matrix_modn_dense_flint _right = <Matrix_modn_dense_flint>right
+        sig_on()
+        nmod_mat_mul(self._matrix, _left._matrix, _right._matrix)
+        sig_off()
 
     cpdef _lmul_(self, Element right):
         r"""
@@ -305,6 +347,49 @@ cdef class Matrix_modn_dense_flint(Matrix_dense):
         nmod_mat_set(M._matrix, self._matrix)
         sig_off()
         return M
+
+    def _lu_nonzero_compact(self):
+        r"""
+        Return a compact LU decomposition using FLINT.
+
+        TESTS::
+
+            sage: A = matrix(GF(7), [[0, 1, 2], [1, 2, 3], [1, 2, 3]],
+            ....:            implementation='flint')
+            sage: P, L, U = A.LU()
+            sage: A == P * L * U
+            True
+            sage: L.is_triangular('lower') and all(L[i, i] == 1 for i in range(3))
+            True
+            sage: U.is_triangular('upper')
+            True
+        """
+        if not self._parent._base.is_field():
+            return None
+
+        cdef Py_ssize_t i
+        cdef slong rank
+        cdef slong *P
+        cdef Matrix_modn_dense_flint M = self.__copy__()
+        cdef Py_ssize_t nrows = self._nrows
+        cdef Py_ssize_t ncols = self._ncols
+
+        if nrows == 0 or ncols == 0:
+            return tuple(range(nrows)), M
+
+        P = <slong *>check_allocarray(nrows, sizeof(slong))
+        try:
+            sig_on()
+            try:
+                rank = nmod_mat_lu(P, M._matrix, 0)
+            finally:
+                sig_off()
+            perm = tuple(P[i] for i in range(nrows))
+        finally:
+            sig_free(P)
+
+        self.cache('rank', Integer(rank))
+        return perm, M
 
     def __neg__(self):
         r"""
@@ -642,7 +727,7 @@ cdef class Matrix_modn_dense_flint(Matrix_dense):
                         minv = v
                         minu = u
             if i != -1:
-                # i is the first row below m with an entry in colunmn m-1 with minimal valuation
+                # i is the first row below m with an entry in column m-1 with minimal valuation
                 q = n_pow(p, e-minv)
                 if minv == 0:
                     preq = prepe
@@ -768,7 +853,7 @@ cdef class Matrix_modn_dense_flint(Matrix_dense):
             try:
                 nmod_mat_init(H, n, n, 1)
                 nmod_mat_init(c, n+1, n+1, N)
-                # Now we use N cummulatively as we work through the factorization
+                # Now we use N cumulatively as we work through the factorization
                 N = 1
                 for pz, ez in F:
                     pe = n_pow(pz, ez)
@@ -903,7 +988,7 @@ cdef class Matrix_modn_dense_flint(Matrix_dense):
             [9223372036854775800]
         """
         cdef Py_ssize_t i, j, m = self._nrows, n = self._ncols
-        cdef mp_limb_t x, preN, preshift, N = modulus
+        cdef mp_limb_t x, preN, preshift = 0, N = modulus
         preN = n_preinvert_limb(N)
         if not mul:
             preshift = n_preinvert_limb(shift)
@@ -1245,7 +1330,7 @@ cdef class Matrix_modn_dense_flint(Matrix_dense):
         Return the columns containing a leading 1 in the echelon form of this matrix.
 
         When the base ring is not a field, there may be other rows with leading entries
-        a zero divisor.  These columns are available using the :meth:`_pivots` method.
+        a zero divisor.  These columns are available using the ``_pivots()`` method.
 
         EXAMPLES::
 
@@ -1272,7 +1357,7 @@ cdef class Matrix_modn_dense_flint(Matrix_dense):
 
         - :meth:`pivots`
 
-        - :meth:`_pivots`
+        - ``_pivots()``
 
         EXAMPlES::
 

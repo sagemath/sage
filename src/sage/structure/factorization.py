@@ -141,18 +141,22 @@ Factorizations can involve fairly abstract mathematical objects::
     sage: x = ZZ['x'].0
     sage: K.<a> = NumberField(x^2 + 3); K
     Number Field in a with defining polynomial x^2 + 3
-    sage: f = K.factor(15); f
+    sage: f = K.factor(15); f  # random - depends on pari version
     (Fractional ideal (-a))^2 * (Fractional ideal (5))
     sage: f.universe()
     Monoid of ideals of Number Field in a with defining polynomial x^2 + 3
     sage: f.unit()
     Fractional ideal (1)
-    sage: g = K.factor(9); g
+    sage: g = K.factor(9); g  # random - depends on pari version
     (Fractional ideal (-a))^4
-    sage: f.lcm(g)
+    sage: f.lcm(g)  # random - depends on pari version
     (Fractional ideal (-a))^4 * (Fractional ideal (5))
-    sage: f.gcd(g)
+    sage: list(f.lcm(g)) == [(K.ideal(a), 4), (K.ideal(5), 1)]
+    True
+    sage: f.gcd(g)  # random - depends on pari version
     (Fractional ideal (-a))^2
+    sage: list(f.gcd(g)) == [(K.ideal(a), 2)]
+    True
     sage: f.is_integral()
     True
 
@@ -220,7 +224,7 @@ class Factorization(SageObject):
         ...
         TypeError: no conversion of this rational to integer
     """
-    def __init__(self, x, unit=None, cr=False, sort=True, simplify=True):
+    def __init__(self, x, unit=None, cr: bool=False, sort: bool=True, simplify: bool=True) -> None:
         """
         Create a :class:`Factorization` object.
 
@@ -344,7 +348,7 @@ class Factorization(SageObject):
         """
         return self.__x[i]
 
-    def __setitem__(self, i, v):
+    def __setitem__(self, i, v) -> None:
         """
         Set the `i`-th factor of ``self``.
 
@@ -363,7 +367,7 @@ class Factorization(SageObject):
         """
         raise TypeError("'Factorization' object does not support item assignment")
 
-    def __len__(self):
+    def __len__(self) -> int:
         """
         Return the number of prime factors of ``self``, not counting
         the unit part.
@@ -619,7 +623,7 @@ class Factorization(SageObject):
             # history -- we've always assumed factored things commute
             return True
 
-    def _set_cr(self, cr):
+    def _set_cr(self, cr) -> None:
         """
         Change whether or not the factorization is printed with
         carriage returns after each factor.
@@ -639,7 +643,7 @@ class Factorization(SageObject):
         """
         self.__cr = bool(cr)
 
-    def simplify(self):
+    def simplify(self) -> None:
         """
         Combine adjacent products as much as possible.
 
@@ -668,7 +672,7 @@ class Factorization(SageObject):
         if repeat:
             self.simplify()
 
-    def sort(self, key=None):
+    def sort(self, key=None) -> None:
         r"""
         Sort the factors in this factorization.
 
@@ -1431,7 +1435,7 @@ class Factorization(SageObject):
         from sage.misc.misc_c import prod
         return prod([p for p, _ in self.__x])
 
-    def is_complete_factorization(self):
+    def is_complete_factorization(self) -> bool:
         """
         Return whether this factorization is a complete rather than
         a partial factorization, i.e., whether all the bases

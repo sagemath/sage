@@ -1,5 +1,7 @@
 r"""
 Enumerated sets
+
+.. automethod:: sage.categories.enumerated_sets::EnumeratedSets.ParentMethods.__iter__
 """
 # ****************************************************************************
 #  Copyright (C) 2009 Florent Hivert <Florent.Hivert@univ-rouen.fr>
@@ -240,7 +242,7 @@ class EnumeratedSets(CategoryWithAxiom):
                 return self._iterator_from_list()
             raise NotImplementedError("iterator called but not implemented")
 
-        def is_empty(self):
+        def is_empty(self) -> bool:
             r"""
             Return whether this set is empty.
 

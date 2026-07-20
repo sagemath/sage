@@ -57,7 +57,6 @@ AUTHORS:
 # ****************************************************************************
 
 from sage.rings.integer_ring import ZZ
-from sage.categories.morphism import Morphism
 from sage.structure.unique_representation import CachedRepresentation
 from sage.schemes.generic.homset import SchemeHomset_generic
 from sage.schemes.elliptic_curves.ell_generic import EllipticCurve_generic
@@ -250,12 +249,13 @@ class EllipticCurveHomset(CachedRepresentation, SchemeHomset_generic):
             raise ValueError('domain and codomain must be equal')
         return self.domain().identity_morphism()
 
-    def is_commutative(self):
+    def is_commutative(self) -> bool:
         r"""
         Assuming this homset is an endomorphism ring, check whether
         it is a commutative ring.
 
-        ALGORITHM: :meth:`EllipticCurve_field.endomorphism_ring_is_commutative`
+        ALGORITHM:
+        :meth:`~sage.schemes.elliptic_curves.ell_field.EllipticCurve_field.endomorphism_ring_is_commutative`
 
         EXAMPLES::
 

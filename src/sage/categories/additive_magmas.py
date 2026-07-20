@@ -624,7 +624,7 @@ class AdditiveMagmas(Category_singleton):
                 of ``self``.
 
                 An inverse :class:`additive magma <AdditiveMagmas>` is
-                a :class:`unital additive magma <AdditiveMagmas.Unital>`
+                a :class:`unital additive magma <AdditiveMagmas.AdditiveUnital>`
                 such that every element admits both an additive
                 inverse on the left and on the right. Such an additive
                 magma is also called an *additive loop*.
@@ -715,7 +715,7 @@ class AdditiveMagmas(Category_singleton):
                 # TODO: add a test that actually exercise this default implementation
                 return self(0)
 
-            def is_empty(self):
+            def is_empty(self) -> bool:
                 r"""
                 Return whether this set is empty.
 
@@ -751,7 +751,7 @@ class AdditiveMagmas(Category_singleton):
             # TODO: merge with the implementation in Element which currently
             # overrides this one, and further requires self.parent()(0) to work.
             #
-            # def is_zero(self):
+            # def is_zero(self) -> bool:
             #     """
             #     Returns whether self is the zero of the magma
             #
@@ -986,8 +986,7 @@ class AdditiveMagmas(Category_singleton):
                     """
                     Return the zero of this additive magma, which index the
                     one of this algebra, as per
-                    :meth:`AlgebrasWithBasis.ParentMethods.one_basis()
-                    <sage.categories.algebras_with_basis.AlgebrasWithBasis.ParentMethods.one_basis>`.
+                    :meth:`~sage.categories.unital_algebras.UnitalAlgebras.WithBasis.ParentMethods.one_basis`.
 
                     EXAMPLES::
 

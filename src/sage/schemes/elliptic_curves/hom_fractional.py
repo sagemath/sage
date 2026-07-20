@@ -34,7 +34,7 @@ Division by an integer::
     sage: phi.degree()
     105
     sage: phi.to_isogeny_chain()
-    Composite morphism of degree 105 = 1*3*5*7:
+    Composite morphism of degree 105 = 1*3*5*7*1:
       From: Elliptic Curve defined by y^2 = x^3 + 418*x over Finite Field of size 419
       To:   Elliptic Curve defined by y^2 = x^3 + 418*x over Finite Field of size 419
 
@@ -339,7 +339,7 @@ class EllipticCurveHom_fractional(EllipticCurveHom):
             sage: endo.degree()
             105
             sage: endo.to_isogeny_chain()
-            Composite morphism of degree 105 = 1*3*5*7:
+            Composite morphism of degree 105 = 1*3*5*7*1:
               From: Elliptic Curve defined by y^2 = x^3 + x over Finite Field in z2 of size 419^2
               To:   Elliptic Curve defined by y^2 = x^3 + x over Finite Field in z2 of size 419^2
             sage: endo.to_isogeny_chain() == endo
@@ -505,7 +505,7 @@ class EllipticCurveHom_fractional(EllipticCurveHom):
         return self.to_isogeny_chain().kernel_polynomial()
 
     @cached_method
-    def dual(self):
+    def dual(self, algorithm=None):
         r"""
         Return the dual of this fractional isogeny.
 
@@ -516,7 +516,7 @@ class EllipticCurveHom_fractional(EllipticCurveHom):
             sage: ((phi + phi) / 2).dual() == phi.dual()
             True
         """
-        psi = EllipticCurveHom_fractional(self._phi.dual(), self._d)
+        psi = EllipticCurveHom_fractional(self._phi.dual(algorithm=algorithm), self._d)
         psi.dual.set_cache(self)
         return psi
 

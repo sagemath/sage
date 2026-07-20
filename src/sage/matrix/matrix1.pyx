@@ -85,11 +85,21 @@ cdef class Matrix(Matrix0):
             [3.0 1.0]
             sage: b = pari(a); b                                                        # needs sage.libs.pari
             [1.000000000..., 2.000000000...; 3.000000000..., 1.000000000...]
+
+        A PARI ``t_MAT`` is a vector of columns, so a matrix with no columns
+        has nowhere to record its number of rows.  The row count is therefore
+        lost for such a matrix, while the number of columns is preserved when
+        there are no rows::
+
+            sage: matrix(GF(5), 2, 0).__pari__()                                        # needs sage.libs.pari
+            [;]
+            sage: matrix(GF(5), 0, 3).__pari__()                                        # needs sage.libs.pari
+            matrix(0,3)
         """
         from sage.libs.pari import pari
         return pari.matrix(self._nrows, self._ncols, self._list())
 
-    def _gap_init_(self) -> str:
+    def _gap_init_(self):
         """
         Return a string defining a GAP representation of ``self``.
 
@@ -289,7 +299,7 @@ cdef class Matrix(Matrix0):
         """
         return '{' + ', '.join(v._mathematica_init_() for v in self.rows()) + '}'
 
-    def _magma_init_(self, magma) -> str:
+    def _magma_init_(self, magma):
         r"""
         Return a string that evaluates in the given Magma session to this
         matrix.
@@ -352,24 +362,23 @@ cdef class Matrix(Matrix0):
 
         One sparse matrix::
 
+            sage: # optional - magma
             sage: M = matrix(QQ,2,2,[4,6,55,0],sparse=True)
-            sage: T = magma(M); T    # optional - magma
+            sage: T = magma(M); T
             Sparse matrix with 2 rows and 2 columns over Rational Field
-            sage: T.Determinant()    # optional - magma
+            sage: T.Determinant()
             -330
         """
         if self.is_sparse():
             R = magma(self.base_ring())
-            s = "SparseMatrix({}, {}, {}, ["
-            s = s.format(R.name(), self.nrows(), self.ncols())
-            entries = ("<{}, {}, {}>".format(ij[0] + 1, ij[1] + 1,
-                                             mij._magma_init_(magma))
-                       for ij, mij in self.dict().items())
+            s = f"SparseMatrix({R.name()}, {self._nrows}, {self._ncols}, ["
+            entries = (f"<{i + 1}, {j + 1}, {mij._magma_init_(magma)}>"
+                       for (i, j), mij in self.dict().items())
             return s + ', '.join(entries) + "])"
-        else:
-            P = magma(self.parent())
-            v = [x._magma_init_(magma) for x in self.list()]
-            return '%s![%s]' % (P.name(), ','.join(v))
+
+        P = magma(self.parent())
+        v = (x._magma_init_(magma) for x in self.list())
+        return '%s![%s]' % (P.name(), ','.join(v))
 
     def _maple_init_(self):
         """
@@ -717,7 +726,7 @@ cdef class Matrix(Matrix0):
             'efdg'
 
         Alternatively, numpy automatically calls this function (via
-        the magic :meth:`__array__` method) to convert Sage matrices
+        the magic ``__array__`` method) to convert Sage matrices
         to numpy arrays::
 
             sage: # needs numpy
@@ -1144,8 +1153,7 @@ cdef class Matrix(Matrix0):
         self.cache('dense_columns', C)
         if copy:
             return list(C)
-        else:
-            return C
+        return C
 
     def dense_rows(self, copy=True):
         """
@@ -1200,8 +1208,7 @@ cdef class Matrix(Matrix0):
         self.cache('dense_rows', R)
         if copy:
             return list(R)
-        else:
-            return R
+        return R
 
     def sparse_columns(self, copy=True):
         r"""
@@ -1277,8 +1284,7 @@ cdef class Matrix(Matrix0):
         self.cache('sparse_columns', C)
         if copy:
             return list(C)
-        else:
-            return C
+        return C
 
     def sparse_rows(self, copy=True):
         r"""
@@ -1360,8 +1366,7 @@ cdef class Matrix(Matrix0):
         self.cache('sparse_rows', R)
         if copy:
             return list(R)
-        else:
-            return R
+        return R
 
     def column(self, Py_ssize_t i, from_list=False):
         """
@@ -1522,9 +1527,9 @@ cdef class Matrix(Matrix0):
             :meth:`~sage.matrix.matrix2.Matrix.subdivisions`
             and
             :meth:`~sage.matrix.matrix2.Matrix.subdivide`.
-            You might also find :func:`~sage.matrix.constructor.block_matrix`
+            You might also find :func:`~sage.matrix.special.block_matrix`
             or
-            :func:`~sage.matrix.constructor.block_diagonal_matrix`
+            :func:`~sage.matrix.special.block_diagonal_matrix`
             useful and simpler in some instances.
 
         EXAMPLES:
@@ -1836,8 +1841,8 @@ cdef class Matrix(Matrix0):
             need, you can manage subdivisions yourself with methods like
             :meth:`~sage.matrix.matrix2.Matrix.get_subdivisions` and
             :meth:`~sage.matrix.matrix2.Matrix.subdivide`.  You might
-            also find :func:`~sage.matrix.constructor.block_matrix` or
-            :func:`~sage.matrix.constructor.block_diagonal_matrix`
+            also find :func:`~sage.matrix.special.block_matrix` or
+            :func:`~sage.matrix.special.block_diagonal_matrix`
             useful and simpler in some instances.
 
         EXAMPLES:
@@ -1959,6 +1964,14 @@ cdef class Matrix(Matrix0):
             sage: F.parent()
             Full MatrixSpace of 1 by 4 dense matrices over Univariate Polynomial Ring in y over Integer Ring
 
+        Vector entries are coerced through the common base ring before
+        matching matrix implementations::
+
+            sage: A = matrix(QQ, 2, 2, [1, 2, 3, 4])
+            sage: A.augment(vector(ZZ, [5, 6]))
+            [1 2 5]
+            [3 4 6]
+
         AUTHORS:
 
         - Naqi Jaffery (2006-01-24): examples
@@ -1968,7 +1981,7 @@ cdef class Matrix(Matrix0):
 
         if not isinstance(right, sage.matrix.matrix1.Matrix):
             if hasattr(right, '_vector_'):
-                right = right.column(implementation=self.parent().Element)
+                right = right.column()
             else:
                 raise TypeError("a matrix must be augmented with another matrix, "
                                 "or a vector")
@@ -2563,7 +2576,7 @@ cdef class Matrix(Matrix0):
         .. NOTE::
 
             This method can be optimized by improving
-            :meth:`get_is_zero_unsafe` for derived matrix classes.
+            ``get_is_zero_unsafe`` for derived matrix classes.
         """
         if ring is None:
             from sage.rings.integer_ring import ZZ
