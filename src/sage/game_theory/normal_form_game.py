@@ -292,7 +292,7 @@ currently available:
   programming representation of the game. See
   :class:`~sage.numerical.mip.MixedIntegerLinearProgram` for more on MILP solvers in Sage.
   Whether the answer is exact is up to that backend: ``'PPL'`` and
-  ``'gambit'`` compute in rational arithmetic while ``'GLPK'`` and
+  ``'gambit'`` compute in rational arithmetic while ``'HiGHS'`` and
   ``'Coin'`` compute in floating point, so ``'PPL'`` is the one used when an
   exact answer is asked for without a backend being named.
 
@@ -2817,9 +2817,9 @@ class NormalFormGame(SageObject, MutableMapping):
           that class for the MILP solvers Sage offers.  It may also be
           ``'gambit'``, to use the LP solver included with the gambit library.
           ``'PPL'`` and ``'gambit'`` compute in exact arithmetic and the
-          others, ``'GLPK'`` and ``'Coin'`` among them, in floating point.
+          others, ``'HiGHS'`` and ``'Coin'`` among them, in floating point.
           ``None``, the default, means ``'PPL'`` when ``rational`` is ``True``
-          and the default Sage LP solver, normally GLPK, when it is ``False``.
+          and the default Sage LP solver, normally HiGHS, when it is ``False``.
 
         - ``rational`` -- boolean (default: ``True``); whether to answer with
           rational probabilities rather than floating point ones, which is done
@@ -2995,7 +2995,7 @@ class NormalFormGame(SageObject, MutableMapping):
             [[(1/2, 1/2), (1/2, 1/2)]]
             sage: A = matrix([[2, 1], [1, 3]])
             sage: cg = NormalFormGame([A])
-            sage: ne = cg.obtain_nash(algorithm='lp', solver='glpk', rational=False)
+            sage: ne = cg.obtain_nash(algorithm='lp', solver='HiGHS', rational=False)
             sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]
             [[[0.666667, 0.333333], [0.666667, 0.333333]]]
             sage: ne = cg.obtain_nash(algorithm='lp', solver='Coin', rational=False)  # optional - sage_numerical_backends_coin
@@ -3009,7 +3009,7 @@ class NormalFormGame(SageObject, MutableMapping):
             sage: A = matrix([[1, 2, 1], [1, 1, 2], [2, 1, 1]])
             sage: B = matrix([[2, 1, 2], [2, 2, 1], [1, 2, 2]])
             sage: cg = NormalFormGame([A, B])
-            sage: ne = cg.obtain_nash(algorithm='lp', solver='glpk', rational=False)
+            sage: ne = cg.obtain_nash(algorithm='lp', solver='HiGHS', rational=False)
             sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]
             [[[0.333333, 0.333333, 0.333333], [0.333333, 0.333333, 0.333333]]]
             sage: ne = cg.obtain_nash(algorithm='lp', solver='Coin', rational=False)  # optional - sage_numerical_backends_coin
@@ -3032,7 +3032,7 @@ class NormalFormGame(SageObject, MutableMapping):
         game generates a :exc:`ValueError`::
 
             sage: cg = NormalFormGame([A, A])
-            sage: cg.obtain_nash(algorithm='lp', solver='glpk', rational=False)
+            sage: cg.obtain_nash(algorithm='lp', solver='HiGHS', rational=False)
             Traceback (most recent call last):
             ...
             ValueError: the 'lp' algorithm only works for two-player constant-sum games, ...
@@ -3062,17 +3062,17 @@ class NormalFormGame(SageObject, MutableMapping):
             [[(0, 1), (0, 1)], [(0, 1), (1, 0)], [(1, 0), (0, 1)], [(1, 0), (1, 0)]]
             sage: gg.obtain_nash(algorithm='lrs')  # optional - lrs
             [[(0, 1), (0, 1)], [(0, 1), (1, 0)], [(1, 0), (0, 1)], [(1, 0), (1, 0)]]
-            sage: gg.obtain_nash(algorithm='lp', solver='glpk', rational=False)
-            [[(1.0, 0.0), (1.0, 0.0)]]
+            sage: gg.obtain_nash(algorithm='lp', solver='HiGHS', rational=False)
+            [[(0.0, 1.0), (0.0, 1.0)]]
             sage: gg.obtain_nash(algorithm='lcp')  # optional - pygambit
             [[(1, 0), (1, 0)]]
             sage: gg.obtain_nash(algorithm='enumeration', maximization=False)
             [[(0, 1), (0, 1)], [(0, 1), (1, 0)], [(1, 0), (0, 1)], [(1, 0), (1, 0)]]
             sage: gg.obtain_nash(algorithm='lrs', maximization=False)  # optional - lrs
             [[(0, 1), (0, 1)], [(0, 1), (1, 0)], [(1, 0), (0, 1)], [(1, 0), (1, 0)]]
-            sage: gg.obtain_nash(algorithm='lp', solver='glpk',
+            sage: gg.obtain_nash(algorithm='lp', solver='HiGHS',
             ....:                rational=False, maximization=False)
-            [[(1.0, 0.0), (1.0, 0.0)]]
+            [[(0.0, 1.0), (0.0, 1.0)]]
             sage: gg.obtain_nash(algorithm='lcp', maximization=False)  # optional - pygambit
             [[(1, 0), (1, 0)]]
 
@@ -3866,11 +3866,11 @@ class NormalFormGame(SageObject, MutableMapping):
 
           * for further possible values, see
             :class:`~sage.numerical.mip.MixedIntegerLinearProgram`; the rest
-            of them, ``'GLPK'`` and ``'Coin'`` among them, compute in floating
+            of them, ``'HiGHS'`` and ``'Coin'`` among them, compute in floating
             point
 
           * ``None`` (the default) -- ``'PPL'`` when ``rational`` is ``True``,
-            and the default Sage LP backend, normally GLPK, when it is
+            and the default Sage LP backend, normally HiGHS, when it is
             ``False``
 
         - ``maximization`` -- boolean (default: ``True``); whether the players
@@ -3918,10 +3918,10 @@ class NormalFormGame(SageObject, MutableMapping):
             sage: import warnings
             sage: with warnings.catch_warnings(record=True) as caught:
             ....:     warnings.simplefilter('always')
-            ....:     floats = g._solve_LP('glpk')
+            ....:     floats = g._solve_LP('HiGHS')
             ....:     rationals = g._solve_LP('PPL', rational=False)
             sage: print(caught[0].message)
-            the 'glpk' LP backend computes in floating point...
+            the 'HiGHS' LP backend computes in floating point...
             sage: print(caught[1].message)
             the 'PPL' LP backend always computes exactly...
             sage: rationals
@@ -3945,7 +3945,7 @@ class NormalFormGame(SageObject, MutableMapping):
             )
 
         if solver is None and rational:
-            # ``None`` is the default Sage backend, normally GLPK, which is not
+            # ``None`` is the default Sage backend, normally HiGHS, which is not
             # exact; an exact answer was asked for, so pick a backend that can
             # give one rather than quietly return floats.
             solver = _DEFAULT_EXACT_LP_SOLVER
