@@ -82,14 +82,20 @@ jobs:
           eval $(build/bin/sage-print-system-package-command $SYSTEM --yes --ignore-missing install $(build/bin/sage-get-system-packages $SYSTEM $(uv run --no-project build/bin/sage-package list :standard:)))
 
       - name: Build
+        shell: bash
         run: |
-          # Install build dependencies manually as workaround for https://github.com/astral-sh/uv/issues/1516
-          uv sync --frozen --inexact --no-install-project -v
-          uv sync --frozen --inexact --no-build-isolation -v
+          {
+            # Install build dependencies manually as workaround for https://github.com/astral-sh/uv/issues/1516
+            uv sync --frozen --inexact --no-install-project -v
+            # Checkout removes the build tree, but uv may retain a cached editable wheel.
+            # Rebuild Sage even when its version and package metadata are unchanged.
+            uv sync --frozen --inexact --no-build-isolation --reinstall-package sagemath -v
+          } 2>&1 | tee ci-build.log
 
       - name: Test
+        shell: bash
         run: |
-          uv run --frozen ./sage -t --all -p4 || true
+          uv run --frozen --no-sync ./sage -t --all -p4 2>&1 | tee ci-test.log
 
       - name: Clear container name
         id: clear-container-name
@@ -106,8 +112,10 @@ jobs:
         with:
           name: ${{ steps.clear-container-name.outputs.CONTAINER_NAME }}-log
           path: |
-            build/cp315/meson-logs/
-            build/cp315/meson-info/
+            ci-build.log
+            ci-test.log
+            build/*/meson-logs/
+            build/*/meson-info/
 
   macos:
     name: Build and Test (${{ matrix.runner }})
@@ -150,20 +158,26 @@ jobs:
           eval $(build/bin/sage-print-system-package-command homebrew --yes --ignore-missing install $(build/bin/sage-get-system-packages homebrew $(uv run --no-project build/bin/sage-package list :standard:)))
 
       - name: Build
+        shell: bash
         run: |
-          source ./.homebrew-build-env
-          uv venv --python 3.15 --allow-existing
-          # Build the locked PARI-compatible cypari2 source for this Python.
-          # Homebrew's cypari2 formula does not supply Python 3.15 bindings.
-          pari_prefix=$(brew --prefix dimpase/tap/pari)
-          # Install build dependencies manually as workaround for https://github.com/astral-sh/uv/issues/1516
-          uv sync --frozen --inexact --no-install-project --config-settings-package "cypari2:setup-args=-Dpari_prefix=$pari_prefix" -v
-          uv sync --frozen --inexact --no-build-isolation --config-settings-package "cypari2:setup-args=-Dpari_prefix=$pari_prefix" -v
+          {
+            source ./.homebrew-build-env
+            uv venv --python 3.15 --allow-existing
+            # Build the locked PARI-compatible cypari2 source for this Python.
+            # Homebrew's cypari2 formula does not supply Python 3.15 bindings.
+            pari_prefix=$(brew --prefix dimpase/tap/pari)
+            # Install build dependencies manually as workaround for https://github.com/astral-sh/uv/issues/1516
+            uv sync --frozen --inexact --no-install-project --config-settings-package "cypari2:setup-args=-Dpari_prefix=$pari_prefix" -v
+            # Checkout removes the build tree, but uv may retain a cached editable wheel.
+            # Rebuild Sage even when its version and package metadata are unchanged.
+            uv sync --frozen --inexact --no-build-isolation --reinstall-package sagemath --config-settings-package "cypari2:setup-args=-Dpari_prefix=$pari_prefix" -v
+          } 2>&1 | tee ci-build.log
 
       - name: Test
+        shell: bash
         run: |
           source ./.homebrew-build-env # Needed for runtime Cython and MeatAxe tables.
-          uv run --frozen --no-sync ./sage -t --all -p4 || true
+          uv run --frozen --no-sync ./sage -t --all -p4 2>&1 | tee ci-test.log
 
       - name: Upload log
         uses: actions/upload-artifact@v7
@@ -171,5 +185,7 @@ jobs:
         with:
           name: ${{ matrix.runner }}-log
           path: |
-            build/cp315/meson-logs/
-            build/cp315/meson-info/
+            ci-build.log
+            ci-test.log
+            build/*/meson-logs/
+            build/*/meson-info/
