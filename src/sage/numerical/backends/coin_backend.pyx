@@ -783,7 +783,7 @@ cdef class CoinBackend(GenericBackend):
         model = new CbcModel(si[0])
         del self.model
         self.model = model
-        
+
         #we immediately commit to the new model so that the user has access
         #to it even when something goes wrong.
 
@@ -1250,7 +1250,7 @@ cdef class CoinBackend(GenericBackend):
             coefficients, so for a <= constraint the logical will be at lower
             bound if the constraint is tight.
 
-            Behaviour is undefined unless ``solve`` or ``set_basis_status`` 
+            Behaviour is undefined unless ``solve`` or ``set_basis_status``
             has been called before.
 
 
@@ -1424,7 +1424,7 @@ cdef class CoinBackend(GenericBackend):
         model = new CbcModel(si[0])
         del self.model
         self.model = model
-        
+
         #we immediately commit to the new model so that the user has access
         #to it even when something goes wrong.
 
@@ -1433,7 +1433,7 @@ cdef class CoinBackend(GenericBackend):
         # multithreading
         # import multiprocessing
         # model.setNumberThreads(ncpus())
-        
+
         if n != self.model.solver().getNumCols() or m != self.model.solver().getNumRows():
             raise ValueError("Must provide the status of every column and row variables")
         c_cstat = <int *>check_malloc(n * sizeof(int))
@@ -1465,7 +1465,7 @@ cdef class CoinBackend(GenericBackend):
 
         .. NOTE::
 
-           Has no meaning unless ``solve`` or ``set_basis_status`` 
+           Has no meaning unless ``solve`` or ``set_basis_status``
            has been called before.
 
         EXAMPLES::
@@ -1505,7 +1505,7 @@ cdef class CoinBackend(GenericBackend):
         cdef int m = self.model.solver().getNumRows()
         if i < 0 or i >= m:
             raise ValueError("i = %s. The i-th row of the tableau doesn't exist" % i)
-        
+
         cdef double * c_slack = <double *>check_malloc(m * sizeof(double))
         cdef double * c_z = <double *>check_malloc(n * sizeof(double))
         cdef list slack
@@ -1530,7 +1530,7 @@ cdef class CoinBackend(GenericBackend):
     cpdef get_binva_col(self, int j):
         """
         Return the j-th column of the tableau.
-       
+
         EXAMPLES::
 
             sage: from sage.numerical.backends.coin_backend import CoinBackend
@@ -1567,7 +1567,7 @@ cdef class CoinBackend(GenericBackend):
         cdef int m = self.model.solver().getNumRows()
         if j < 0 or j >= n + m:
             # it seems that when n <= j < m+n,
-            # getBInvACol(j) is getBinvCol(j-n) 
+            # getBInvACol(j) is getBinvCol(j-n)
             raise ValueError("j = %s. The j-th column of the tableau doesn't exist" % j)
 
         cdef double * c_vec = <double *>check_malloc(m * sizeof(double))
@@ -1591,12 +1591,12 @@ cdef class CoinBackend(GenericBackend):
         r"""
         Returns indices of basic variables.
 
-        The order of indices match the order of elements in the vectors returned 
-        by get_binva_col() and the order of rows in get_binva_row(). 
+        The order of indices match the order of elements in the vectors returned
+        by get_binva_col() and the order of rows in get_binva_row().
 
         .. NOTE::
 
-            Has no meaning unless ``solve`` or ``set_basis_status`` 
+            Has no meaning unless ``solve`` or ``set_basis_status``
             has been called before.
 
         EXAMPLES::
@@ -1615,7 +1615,7 @@ cdef class CoinBackend(GenericBackend):
         """
         cdef int m = self.model.solver().getNumRows()
         cdef int * c_indices = <int *>check_malloc(m * sizeof(int))
-        cdef list indices 
+        cdef list indices
         self.model.solver().enableSimplexInterface(True)
         try:
             sig_on()            # To catch SIGABRT
@@ -1625,7 +1625,7 @@ cdef class CoinBackend(GenericBackend):
             raise MIPSolverException('CBC : Signal sent, getBasics() fails')
         else:
             indices = [c_indices[j] for j in range(m)]
-            return indices 
+            return indices
         finally:
             sig_free(c_indices)
 
@@ -1635,7 +1635,7 @@ cdef class CoinBackend(GenericBackend):
 
         .. NOTE::
 
-            Has no meaning unless ``solve`` or ``set_basis_status`` 
+            Has no meaning unless ``solve`` or ``set_basis_status``
             has been called before.
 
         EXAMPLES::
@@ -1672,7 +1672,7 @@ cdef class CoinBackend(GenericBackend):
 
         .. NOTE::
 
-            Has no meaning unless ``solve`` or ``set_basis_status`` 
+            Has no meaning unless ``solve`` or ``set_basis_status``
             has been called before.
 
         EXAMPLES::
