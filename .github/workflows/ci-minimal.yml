@@ -3,22 +3,10 @@ name: Build & Test with all meson features disabled
 # TODO:
 #
 #   * -Dbrial=disabled
-#   * -Declib=disabled
 #   * -Dauto_features=disabled (when all others are working)
 
 on:
-  push:
-    branches:
-      - master
-      - develop
-  pull_request:
-  workflow_dispatch:
-    # Allow to run manually
-
-concurrency:
-  # Cancel previous runs of this workflow for the same branch
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  workflow_call:
 
 permissions:
   contents: read
@@ -81,7 +69,7 @@ jobs:
           import sys
           from pathlib import Path
 
-          excluded = {"bliss", "libbraiding", "libhomfly", "rw", "sirocco"}
+          excluded = {"bliss", "eclib", "libbraiding", "libhomfly", "rw", "sirocco"}
           installed = {
               json.loads(path.read_text())["name"]
               for path in (Path(sys.prefix) / "conda-meta").glob("*.json")
@@ -102,7 +90,7 @@ jobs:
           # Let Meson discover the compiler through the ccache wrappers.
           export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
 
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- meson setup --buildtype=release --python.install-env=prefix --prefix="$GITHUB_WORKSPACE/.pixi/envs/$PIXI_ENVIRONMENT" --wrap-mode=nodownload -Dbuild-docs=false -Dbliss=disabled -Dcoxeter3=disabled -Dlibbraiding=disabled -Dlibhomfly=disabled -Dmcqd=disabled -Dmeataxe=disabled -Drankwidth=disabled -Dsirocco=disabled -Dtdlib=disabled ".pixi/envs/$PIXI_ENVIRONMENT/sage-build"
+          pixi run --locked -e "$PIXI_ENVIRONMENT" -- meson setup --buildtype=release --python.install-env=prefix --prefix="$GITHUB_WORKSPACE/.pixi/envs/$PIXI_ENVIRONMENT" --wrap-mode=nodownload -Dbuild-docs=false -Dbliss=disabled -Dcoxeter3=disabled -Declib=disabled -Dlibbraiding=disabled -Dlibhomfly=disabled -Dmcqd=disabled -Dmeataxe=disabled -Drankwidth=disabled -Dsirocco=disabled -Dtdlib=disabled ".pixi/envs/$PIXI_ENVIRONMENT/sage-build"
           pixi run --locked -e "$PIXI_ENVIRONMENT" -- meson install -C ".pixi/envs/$PIXI_ENVIRONMENT/sage-build"
 
       - name: Check that all modules can be imported

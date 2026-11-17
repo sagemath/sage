@@ -13,7 +13,7 @@ from environment_dependencies import PLATFORMS, PYTHONS, get_dependencies
 MARKER = "# BEGIN GENERATED DEPENDENCIES"
 # Minimal CI must exercise Sage with these libraries absent, as well as with
 # their Meson features disabled. Keep them in a feature omitted by that job.
-FULL_ONLY = frozenset({"bliss", "libbraiding", "libhomfly", "rw", "sirocco"})
+FULL_ONLY = frozenset({"bliss", "eclib", "libbraiding", "libhomfly", "rw", "sirocco"})
 
 
 def parse_requirement(requirement: str) -> tuple[str, dict[str, str]]:

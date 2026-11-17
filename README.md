@@ -55,6 +55,11 @@ From a Sage checkout, run `pixi install --locked`, `pixi run build`, and
 `pixi run sage`. See the [development walk-through](https://doc.sagemath.org/html/en/developer/walkthrough.html)
 for platform prerequisites, testing, and contributing changes.
 
+On Linux and macOS, Homebrew users can install `dimpase/tap/sagemath` to run
+Sage, or use `dimpase/tap/sagemath-deps` to build their own checkout. See
+[Installing Sage with Homebrew (including Linuxbrew)](src/doc/en/installation/homebrew.rst)
+for tap setup and commands.
+
 **This README contains self-contained instructions for building Sage from source.**
 This requires you to clone the git repository (as described in this README) or download the
 [sources](https://www.sagemath.org/download-source.html) in the form
