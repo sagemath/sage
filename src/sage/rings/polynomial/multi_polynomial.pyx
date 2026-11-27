@@ -187,6 +187,27 @@ cdef class MPolynomial(CommutativePolynomial):
         return self.subs(**d)
 
     def _polynomial_(self, R):
+        r"""
+        Convert ``self`` to an element of the univariate polynomial ring
+        ``R``.
+
+        If ``R``'s variable is one of my variables, ``self`` is viewed as a
+        univariate polynomial in it; otherwise a constant polynomial in
+        its own variables is converted via its constant coefficient, which
+        may still be interpretable in ``R``.
+
+        EXAMPLES::
+
+            sage: V.<c> = PolynomialRing(QQ)
+            sage: R.<c,d> = PolynomialRing(QQ)
+            sage: N.<a,b> = PolynomialRing(R)
+            sage: V(N(c))
+            c
+            sage: V(N(c*d))
+            Traceback (most recent call last):
+            ...
+            TypeError: d is not a constant polynomial
+        """
         var = R.variable_name()
         if var in self._parent.variable_names():
             return R(self.polynomial(self._parent(var)))
