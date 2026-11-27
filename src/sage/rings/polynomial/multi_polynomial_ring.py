@@ -438,6 +438,28 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
             sage: R = QQbar['s,t']                                                      # needs sage.rings.number_field
             sage: type(R({(1,2): 3}).coefficients()[0])
             <class 'sage.rings.qqbar.AlgebraicNumber'>
+
+        Subclasses may override the element class (:issue:`26741`)::
+
+            sage: from sage.rings.polynomial.multi_polynomial_ring import MPolynomialRing_polydict
+            sage: from sage.rings.polynomial.multi_polynomial_element import MPolynomial_polydict
+            sage: class MyElement(MPolynomial_polydict):
+            ....:     pass
+            sage: class MyRing(MPolynomialRing_polydict):
+            ....:     Element = MyElement
+            sage: S = MyRing(RR, 2, ('u','v'), 'degrevlex')
+            sage: type(S.gen(0))
+            <class '...MyElement'>
+            sage: type(S(1)) is type(S.gen(0)) is S.element_class
+            True
+
+        Check that :issue:`39126` is fixed::
+
+            sage: QQab.<a> = PolynomialRing(QQ, implementation='generic')
+            sage: R2 = PolynomialRing(QQab, ['b', 'c'], implementation='generic')
+            sage: R3.<a,c,b> = PolynomialRing(QQ, implementation='generic')
+            sage: R2.coerce_map_from(R3)(c)
+            c
         """
         from sage.rings.polynomial import polynomial_element
 

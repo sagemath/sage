@@ -658,7 +658,6 @@ cdef class MPolynomial(CommutativePolynomial):
                     v = v + mv * a
                 D[outer] = v
                 continue
-            v = base_ring.zero()
             for inner, a in terms.items():
                 mv = base_ring.one()
                 for i in range(len(my_vars)):
