@@ -3854,6 +3854,17 @@ cdef class Polynomial(CommutativePolynomial):
             sage: f = 7*x^5 + x^2 - 2*x - 3
             sage: f._mpoly_dict_recursive()
             {(0,): -3, (1,): -2, (2,): 1, (5,): 7}
+
+        The variable of ``self`` need not occur among the target
+        variables; it is then interpreted, by name, in the base ring
+        (see :issue:`23629`)::
+
+            sage: U.<u> = PolynomialRing(QQ)
+            sage: Src.<w> = PolynomialRing(U)
+            sage: Target = PolynomialRing(PolynomialRing(QQ, ['w', 'u', 'q']),
+            ....:                     ['x', 'y'])
+            sage: Target(u*w + w^2 + 1)
+            w^2 + w*u + 1
         """
         if not self:
             return {}
@@ -3861,14 +3872,42 @@ cdef class Polynomial(CommutativePolynomial):
         cdef ETuple const_ix
         cdef list mpolys
         cdef Py_ssize_t k
+        cdef dict D
 
         var = self._parent.variable_name()
         if variables is None:
             variables = self._parent.variable_names_recursive()
         if var not in variables:
-            x = base_ring(self) if base_ring else self
+            # self does not involve any of the target variables; it is
+            # interpreted, by name, in base_ring, while the names in
+            # variables remain available for the coefficients
             const_ix = ETuple((0,)*len(variables))
-            return { const_ix: x }
+            if base_ring is None:
+                return {const_ix: self}
+            if self.is_constant():
+                return {const_ix: base_ring(self.constant_coefficient())}
+            try:
+                gens = base_ring.gens_dict_recursive()
+                if var not in gens:
+                    raise ValueError
+                gen = gens[var]
+            except (AttributeError, TypeError, ValueError):
+                raise TypeError("cannot interpret the variable %r in %s"
+                                % (var, base_ring))
+            D = {}
+            for k, a in enumerate(self):
+                if not a:
+                    continue
+                m = gen**k
+                if hasattr(a, '_mpoly_dict_recursive'):
+                    mpoly = a._mpoly_dict_recursive(variables, base_ring)
+                    for key, b in mpoly.items():
+                        D[key] = D[key] + m*b if key in D else m*b
+                else:
+                    b = base_ring(a)
+                    D[const_ix] = (D[const_ix] + m*b
+                                   if const_ix in D else m*b)
+            return D
 
         cdef tuple prev_variables = variables[:variables.index(var)]
         const_ix = ETuple((0,)*len(prev_variables))
@@ -3887,7 +3926,7 @@ cdef class Polynomial(CommutativePolynomial):
             else:
                 mpolys = [{const_ix: a} if a else {} for a in self]
 
-        cdef dict D = {}
+        D = {}
         cdef tuple leftovers = (0,) * (len(variables) - len(prev_variables) - 1)
         for k in range(len(mpolys)):
             for i, a in mpolys[k].items():
