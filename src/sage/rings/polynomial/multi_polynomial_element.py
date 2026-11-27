@@ -452,7 +452,7 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
             sage: x._new_constant_poly(R.base_ring()(2),R)
             2
         """
-        return MPolynomial_polydict(P, {P._zero_tuple: x})
+        return P.element_class(P, {P._zero_tuple: x})
 
     def _repr_(self):
         """
@@ -857,7 +857,7 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
         ring = self.parent()
         one = ring.base_ring().one()
         for exp in self._exponents:
-            yield (elt[exp], MPolynomial_polydict(ring, polydict.PolyDict({exp: one}, check=False)))
+            yield (elt[exp], ring.element_class(ring, polydict.PolyDict({exp: one}, check=False)))
 
     def __getitem__(self, x):
         """
@@ -1487,7 +1487,7 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
         """
         ring = self.parent()
         one = ring.base_ring().one()
-        return [MPolynomial_polydict(ring, polydict.PolyDict({m: one}, check=False))
+        return [ring.element_class(ring, polydict.PolyDict({m: one}, check=False))
                 for m in self._exponents]
 
     def constant_coefficient(self):
@@ -1734,7 +1734,7 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
             R = self.parent()
             f = self._MPolynomial_element__element.lcmt(R.term_order().greater_tuple)
             one = R.base_ring().one()
-            self.__lm = MPolynomial_polydict(R, polydict.PolyDict({f: one}, check=False))
+            self.__lm = R.element_class(R, polydict.PolyDict({f: one}, check=False))
             return self.__lm
 
     def lc(self):
@@ -1793,7 +1793,7 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
             R = self.parent()
             f = self._MPolynomial_element__element.dict()
             res = self._MPolynomial_element__element.lcmt(R.term_order().greater_tuple)
-            self.__lt = MPolynomial_polydict(R, polydict.PolyDict({res: f[res]}, check=False))
+            self.__lt = R.element_class(R, polydict.PolyDict({res: f[res]}, check=False))
             return self.__lt
 
     def __eq__(self, right):
@@ -1911,12 +1911,12 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
                  for e, x in self.monomial_coefficients().items()}
             d = polydict.PolyDict(d, check=False)
             d.remove_zeros()
-            return MPolynomial_polydict(P, d)
+            return P.element_class(P, d)
 
         # differentiate w.r.t. indicated variable
         elt = self.element().derivative_i(index)
         elt.remove_zeros()
-        return MPolynomial_polydict(P, elt)
+        return P.element_class(P, elt)
 
     def integral(self, var=None):
         r"""
@@ -2010,7 +2010,7 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
         else:
             # integrate w.r.t. indicated variable
             d = self.element().integral_i(index)
-        return MPolynomial_polydict(P, d)
+        return P.element_class(P, d)
 
     def factor(self, proof=None):
         r"""
