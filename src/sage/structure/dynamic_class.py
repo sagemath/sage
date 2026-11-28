@@ -378,7 +378,7 @@ def dynamic_class_internal(name, bases, cls=None, reduction=None, doccls=None, p
         sage: sage_getsourcelines(Foo3())
         (['class TestClass:...'], ...)
         sage: sage_getsourcelines(Foo3().bla)
-        (['    def bla():...'], ...)
+        (['    def bla() -> None:...'], ...)
 
     We check that :issue:`21895` has been resolved::
 
