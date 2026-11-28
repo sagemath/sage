@@ -3865,12 +3865,21 @@ cdef class Polynomial(CommutativePolynomial):
             ....:                     ['x', 'y'])
             sage: Target(u*w + w^2 + 1)
             w^2 + w*u + 1
+
+        The coefficients may involve further target variable names even
+        when the variable of ``self`` is one of the target variables::
+
+            sage: B.<u> = PolynomialRing(QQ, implementation='generic')
+            sage: Src.<w> = PolynomialRing(B)
+            sage: f = u*w + w^2 + 1
+            sage: Flat = PolynomialRing(QQ, ['w', 'u', 'q'])
+            sage: Flat(f)
+            w^2 + w*u + 1
         """
         if not self:
             return {}
 
         cdef ETuple const_ix
-        cdef list mpolys
         cdef Py_ssize_t k
         cdef dict D
 
@@ -3898,41 +3907,43 @@ cdef class Polynomial(CommutativePolynomial):
             for k, a in enumerate(self):
                 if not a:
                     continue
+
                 m = gen**k
-                if hasattr(a, '_mpoly_dict_recursive'):
-                    mpoly = a._mpoly_dict_recursive(variables, base_ring)
-                    for key, b in mpoly.items():
-                        D[key] = D[key] + m*b if key in D else m*b
+                if isinstance(a, (Polynomial, MPolynomial)):
+                    terms = a._mpoly_dict_recursive(variables, base_ring).items()
                 else:
-                    b = base_ring(a)
-                    D[const_ix] = (D[const_ix] + m*b
-                                   if const_ix in D else m*b)
+                    terms = ((const_ix, base_ring(a)),)
+
+                for key, b in terms:
+                    prev = D.get(key)
+                    D[key] = m * b if prev is None else prev + m * b
             return D
 
-        cdef tuple prev_variables = variables[:variables.index(var)]
-        const_ix = ETuple((0,)*len(prev_variables))
-        mpolys = None
-
-        if prev_variables:
-            try:
-                mpolys = [a._mpoly_dict_recursive(prev_variables, base_ring)
-                          for a in self]
-            except AttributeError:
-                pass
-
-        if mpolys is None:
-            if base_ring is not None and base_ring is not self.base_ring():
-                mpolys = [{const_ix: base_ring(a)} if a else {} for a in self]
-            else:
-                mpolys = [{const_ix: a} if a else {} for a in self]
-
+        # The variable of self occurs among the target variables, say at
+        # position pos.  The coefficients are converted with the full
+        # context (variables, base_ring), so that they may also involve
+        # other target variable names.
+        cdef Py_ssize_t pos = variables.index(var)
+        cdef Py_ssize_t tail = len(variables) - pos - 1
+        cdef ETuple var_key
         D = {}
-        cdef tuple leftovers = (0,) * (len(variables) - len(prev_variables) - 1)
-        for k in range(len(mpolys)):
-            for i, a in mpolys[k].items():
-                j = ETuple((k,) + leftovers)
-                D[i + j] = a
-
+        for k, a in enumerate(self):
+            if not a:
+                continue
+            var_key = ETuple((0,)*pos + (k,) + (0,)*tail)
+            if isinstance(a, (Polynomial, MPolynomial)):
+                if base_ring is not None and a.parent() is base_ring:
+                    terms = ((var_key, a),)
+                else:
+                    mpoly = a._mpoly_dict_recursive(variables, base_ring)
+                    terms = [(i.eadd(var_key), b) for i, b in mpoly.items()]
+            elif base_ring is None or a.parent() is base_ring:
+                terms = ((var_key, a),)
+            else:
+                terms = ((var_key, base_ring(a)),)
+            for key, b in terms:
+                prev = D.get(key)
+                D[key] = b if prev is None else prev + b
         return D
 
     def __copy__(self):
