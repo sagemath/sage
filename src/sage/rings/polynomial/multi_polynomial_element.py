@@ -77,6 +77,7 @@ from sage.structure.element import (
     parent,
 )
 from sage.structure.factorization import Factorization
+from sage.structure.richcmp import op_EQ, op_NE
 from sage.structure.sequence import Sequence
 
 
@@ -216,6 +217,10 @@ class MPolynomial_element(MPolynomial):
             sage: x^4*y^7*z^1 < x^4*y^2*z^3                                             # needs sage.rings.number_field
             False
         """
+        if op == op_EQ or op == op_NE:
+            # (in)equality does not depend on the term order; skip the
+            # sortkey, whose lookup is comparatively expensive
+            return self.__element.rich_compare(other.__element, op)
         return self.__element.rich_compare(other.__element, op,
                                            self.parent().term_order().sortkey)
 
