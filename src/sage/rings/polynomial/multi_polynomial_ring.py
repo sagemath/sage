@@ -84,6 +84,25 @@ except ImportError:
 from sage.structure.element import Element
 
 
+def unpickle_MPolynomialRing_polydict(base_ring, n, names, order):
+    """
+    Auxiliary function to unpickle multivariate polynomial rings with the
+    generic ``polydict`` implementation.
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.multi_polynomial_ring import unpickle_MPolynomialRing_polydict
+        sage: R = unpickle_MPolynomialRing_polydict(QQ, 2, ['x', 'y'], 'degrevlex')
+        sage: R
+        Multivariate Polynomial Ring in x, y over Rational Field
+        sage: type(R).__name__
+        'MPolynomialRing_polydict_domain_with_category'
+    """
+    from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
+    return PolynomialRing(base_ring, n, names=names, order=order,
+                          implementation='generic')
+
+
 class MPolynomialRing_macaulay2_repr:
     """
     A mixin class for polynomial rings that support conversion to Macaulay2.
@@ -115,6 +134,20 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
     """
 
     Element = MPolynomial_polydict
+
+    def __reduce__(self):
+        """
+        EXAMPLES::
+
+            sage: R = PolynomialRing(QQ, ['x', 'y'], implementation='generic')
+            sage: loads(dumps(R)) is R
+            True
+        """
+        base_ring = self.base_ring()
+        n = self.ngens()
+        names = self.variable_names()
+        order = self.term_order()
+        return unpickle_MPolynomialRing_polydict, (base_ring, n, names, order)
 
     def __make_element_class__(self, cls, name=None, module=None, inherit=None):
         r"""
