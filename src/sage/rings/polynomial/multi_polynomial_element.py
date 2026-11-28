@@ -64,6 +64,7 @@ from sage.misc.misc_c import prod
 from sage.misc.superseded import deprecated_function_alias
 from sage.rings.fraction_field import FractionField
 from sage.rings.integer import Integer
+from numbers import Number
 from sage.rings.polynomial import polydict
 from sage.rings.polynomial.multi_polynomial import MPolynomial
 from sage.rings.polynomial.polynomial_singular_interface import Polynomial_singular_repr
@@ -1797,22 +1798,37 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
             return self.__lt
 
     def __eq__(self, right):
+        r"""
+        EXAMPLES::
+
+            sage: R = PolynomialRing(ZZ, 'x,y', implementation='generic')
+            sage: R.zero() == 0
+            True
+            sage: R.zero() == 0.0
+            True
+            sage: R.zero() == None
+            False
+            sage: R.zero() == []
+            False
+        """
         if not isinstance(right, MPolynomial_polydict):
-            # we want comparison with zero to be fast
-            if not right:
+            # we want comparison with zero to be fast; only numbers can be
+            # zero, and everything else is left to the coercion model
+            if isinstance(right, Number) and not right:
                 return not self._MPolynomial_element__element.dict()
             return CommutativeRingElement.__eq__(self, right)
         return self._MPolynomial_element__element == right._MPolynomial_element__element
 
     def __ne__(self, right):
         if not isinstance(right, MPolynomial_polydict):
-            # we want comparison with zero to be fast
-            if not right:
+            # we want comparison with zero to be fast; only numbers can be
+            # zero, and everything else is left to the coercion model
+            if isinstance(right, Number) and not right:
                 return not not self._MPolynomial_element__element.dict()
             return CommutativeRingElement.__ne__(self, right)
         return self._MPolynomial_element__element != right._MPolynomial_element__element
 
-    # required by Python 3
+# required by Python 3
     __hash__ = MPolynomial_element.__hash__
 
     def __bool__(self):
