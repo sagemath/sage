@@ -50,6 +50,10 @@ EXAMPLES::
      ('PRIME', Graph on 5 vertices),
      ('PRIME', Graph on 5 vertices),
      ('STAR', Graph on 4 vertices)]
+
+.. SEEALSO::
+
+    - :wikipedia:`Split_(graph_theory)`
 """
 # ******************************************************************************
 #       Copyright (C) 2026 David Coudert <david.coudert@inria.fr>
@@ -636,9 +640,8 @@ def split_tree(G, check=True, lbfs_order=None, initial_vertex=None):
 
     - ``G`` -- a connected graph without loops
 
-    - ``check`` -- boolean (default: ``True``); whether to run internal tests
-      and procedures for checking the consistency of the internal data
-      structures and the the validity of the construction during its execution.
+    - ``check`` -- boolean (default: ``True``); whether to check validity of
+      the construction and of internal data structures during execution
 
     - ``lbfs_order`` -- list of vertices of ``G`` (default: ``None``); if
       provided, it is used as the LexBFS order for the incremental construction
@@ -647,8 +650,8 @@ def split_tree(G, check=True, lbfs_order=None, initial_vertex=None):
       LexBFS order.
 
     - ``initial_vertex`` -- a vertex of ``G`` (default: ``None``); if
-      provided, it is used as the initial vertex for the incremental construction
-      of the split-tree. Otherwise, an initial vertex is chosen.
+      provided, it is used as the initial vertex of the LexBFS order.
+      This parameter is ignored when ``lbfs_order`` is provided.
 
     EXAMPLES::
 
@@ -758,8 +761,7 @@ def split_tree(G, check=True, lbfs_order=None, initial_vertex=None):
     adjacency.resize(n)
     for i, u in enumerate(labels):
         for w in G.neighbor_iterator(u):
-            if w != u:
-                adjacency[i].push_back(<int> index[w])    
+            adjacency[i].push_back(<int> index[w])
 
     cdef int start = 0 if initial_vertex is None else <int> index[initial_vertex]
     cdef vector[int] given
