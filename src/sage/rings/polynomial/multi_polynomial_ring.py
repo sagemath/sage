@@ -82,6 +82,7 @@ except ImportError:
     pari_gen = ()
 
 from sage.structure.element import Element
+from numbers import Number
 
 
 def unpickle_MPolynomialRing_polydict(base_ring, n, names, order):
@@ -493,10 +494,40 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
             sage: R3.<a,c,b> = PolynomialRing(QQ, implementation='generic')
             sage: R2.coerce_map_from(R3)(c)
             c
+
+        Comparisons follow the coercion model; in particular,
+        polynomials in other variables are never equal, and equal
+        polynomials over coercible base rings are::
+
+            sage: R = PolynomialRing(ZZ, 'x,y', implementation='generic')
+            sage: S = PolynomialRing(ZZ, 'a,b', implementation='generic')
+            sage: R.gen(0) == S.gen(0)
+            False
+            sage: T = PolynomialRing(QQ, 'x,y', implementation='generic')
+            sage: T.gen(0) == R.gen(0)
+            True
+            sage: R.zero() == 0
+            True
+            sage: R.zero() == 0.0
+            True
+            sage: R.zero() == None
+            False
+            sage: R.zero() == []
+            False
+            sage: S = PolynomialRing(ZZ, 'x,y', implementation='generic')
+            sage: S(QQ(0)) is S(QQ(0))
+            True
         """
         from sage.rings.polynomial import polynomial_element
 
         # handle constants that coerce into self.base_ring() first, if possible
+        if isinstance(x, Number) and not x:
+            # we cannot call self.zero() here: computing it would call
+            # this constructor again while its cache is still cold
+            z = self._zero_element
+            if z is None:
+                z = self._zero_element = self.element_class(self, {})
+            return z
         if isinstance(x, Element) and x.parent() is self.base_ring():
             # A Constant multi-polynomial
             return self({self._zero_tuple: x})

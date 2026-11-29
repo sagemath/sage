@@ -457,8 +457,20 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
             sage: R.<x,y> = QQ['t'][]
             sage: x._new_constant_poly(R.base_ring()(2),R)
             2
+
+        The zero is cached on the ring, so that, in particular,
+        comparing with zero does not construct a new element every
+        time::
+
+            sage: R.zero() is R.gen(0)._new_constant_poly(R.base_ring()(0), R)
+            True
         """
-        return P.element_class(P, {P._zero_tuple: x})
+        if x:
+            return P.element_class(P, {P._zero_tuple: x})
+        z = P._zero_element
+        if z is None:
+            z = P._zero_element = P.element_class(P, {})
+        return z
 
     def _repr_(self):
         """
@@ -1801,40 +1813,6 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
             res = self._MPolynomial_element__element.lcmt(R.term_order().greater_tuple)
             self.__lt = R.element_class(R, polydict.PolyDict({res: f[res]}, check=False))
             return self.__lt
-
-    def __eq__(self, right):
-        r"""
-        EXAMPLES::
-
-            sage: R = PolynomialRing(ZZ, 'x,y', implementation='generic')
-            sage: R.zero() == 0
-            True
-            sage: R.zero() == 0.0
-            True
-            sage: R.zero() == None
-            False
-            sage: R.zero() == []
-            False
-        """
-        if not isinstance(right, MPolynomial_polydict):
-            # we want comparison with zero to be fast; only numbers can be
-            # zero, and everything else is left to the coercion model
-            if isinstance(right, Number) and not right:
-                return not self._MPolynomial_element__element.dict()
-            return CommutativeRingElement.__eq__(self, right)
-        return self._MPolynomial_element__element == right._MPolynomial_element__element
-
-    def __ne__(self, right):
-        if not isinstance(right, MPolynomial_polydict):
-            # we want comparison with zero to be fast; only numbers can be
-            # zero, and everything else is left to the coercion model
-            if isinstance(right, Number) and not right:
-                return not not self._MPolynomial_element__element.dict()
-            return CommutativeRingElement.__ne__(self, right)
-        return self._MPolynomial_element__element != right._MPolynomial_element__element
-
-# required by Python 3
-    __hash__ = MPolynomial_element.__hash__
 
     def __bool__(self):
         """
