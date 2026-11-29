@@ -93,7 +93,9 @@ from sage.data_structures.stream import (
     Stream_iterator,
     Stream_exact,
     Stream_uninitialized,
-    Stream_taylor
+    Stream_taylor,
+    _merge_implicit_systems,
+    _mutually_dependent_systems
 )
 
 from types import GeneratorType
@@ -1797,6 +1799,53 @@ class LazySeriesRing(UniqueRepresentation, Parent):
             ...
             ValueError: the equation ... is not an element of Lazy completion of Symmetric Functions over Rational Field in the monomial basis: the equations must be lazy series of this ring, built from the undefined series
 
+        Mutually dependent systems defined in separate calls, possibly
+        over different rings, are solved together::
+
+            sage: Lx.<x> = LazyPowerSeriesRing(QQ)
+            sage: Ly.<y> = LazyPowerSeriesRing(QQ)
+            sage: A = Lx.undefined(); B = Ly.undefined()
+            sage: Lx.define_implicitly([A], [A - 1, B(x) - 2])
+            sage: Ly.define_implicitly([B], [B - 1 - A(y)])
+            sage: A[:4], B[:4]
+            ([1, 0, 0, 0], [2, 0, 0, 0])
+
+        A failed attempt to read a coefficient before the other
+        system is defined does not prevent the joint solution::
+
+            sage: A = Lx.undefined(); B = Ly.undefined()
+            sage: Lx.define_implicitly([A], [A - 1 - x*B(x)])
+            sage: A[0]
+            1
+            sage: A[1]
+            Traceback (most recent call last):
+            ...
+            ValueError: stream is not yet defined
+            sage: Ly.define_implicitly([B], [B - 1 - A(y)])
+            sage: A[:5], B[:5]
+            ([1, 2, 2, 2, 2], [2, 2, 2, 2, 2])
+
+        A system which is only referenced, without referencing back,
+        is solved by its own equations::
+
+            sage: L.<z> = LazyPowerSeriesRing(QQ)
+            sage: C = L.undefined(); D = L.undefined()
+            sage: L.define_implicitly([C], [C - 1 - z*C^2])
+            sage: L.define_implicitly([D], [D - C - z*D])
+            sage: D[:5]
+            [1, 2, 4, 9, 23]
+
+        A merged system is solved with the largest of the lookaheads
+        of its parts; the system of ``A`` below is underdetermined at
+        ``max_lookahead=1``::
+
+            sage: A = L.undefined(); B = L.undefined()
+            sage: L.define_implicitly([A], [A - B], max_lookahead=1)
+            sage: L.define_implicitly([B], [z*(A - B), z*(A - B) + z^2*(A - 1)],
+            ....:                  max_lookahead=2)
+            sage: A[:4]
+            [1, 0, 0, 0]
+
         An example we cannot solve because we only look at the next
         non-vanishing equations::
 
@@ -1876,6 +1925,15 @@ class LazySeriesRing(UniqueRepresentation, Parent):
                                 max_lookahead=max_lookahead,
                                 equation_factories=factories,
                                 weight_variables=self._weight_variables())
+
+        # systems whose equations are mutually dependent with the
+        # equations of the new system, possibly through further
+        # systems, are solved together with it: merge them into a
+        # single system
+        if s:
+            merged = _mutually_dependent_systems(s, eqs)
+            if merged:
+                _merge_implicit_systems(s[0], merged)
 
     class options(GlobalOptions):
         r"""

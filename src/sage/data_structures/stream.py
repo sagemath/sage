@@ -3137,6 +3137,259 @@ class Stream_uninitialized(Stream):
         return result
 
 
+def _uninitialized_references(equations):
+    r"""
+    Return the uninitialized streams which the given equation streams
+    reference.
+
+    The defining equations of an implicitly defined stream are not
+    followed: they belong to another system.  In contrast, a stream
+    defined by :meth:`Stream_uninitialized.define` is followed, since
+    the inputs of its target are references of ``equations`` as well.
+
+    EXAMPLES::
+
+        sage: from sage.data_structures.stream import (Stream_uninitialized,
+        ....:     Stream_exact, Stream_sub, Stream_cauchy_compose, _uninitialized_references)
+        sage: x = Stream_exact([1], order=1)
+        sage: A = Stream_uninitialized(0)
+        sage: B = Stream_uninitialized(0)
+        sage: eq = Stream_sub(A, Stream_cauchy_compose(B, x, True), True)
+        sage: len(_uninitialized_references([eq]))
+        2
+
+    An implicitly defined stream is a reference, but its defining
+    equations are not followed::
+
+        sage: terms_of_degree = lambda n, R: [R.one()]
+        sage: C = Stream_uninitialized(0)
+        sage: eqC = Stream_sub(C, x, True)
+        sage: C.define_implicitly([C], [], [eqC], QQ, QQ, terms_of_degree)
+        sage: eqA = Stream_sub(A, C, True)
+        sage: _uninitialized_references([eqA])
+        [<sage.data_structures.stream.Stream_uninitialized object at ...>,
+         <sage.data_structures.stream.Stream_uninitialized object at ...>]
+    """
+    visited = []
+    result = []
+    todo = list(equations)
+    while todo:
+        x = todo.pop()
+        for y in x.input_streams():
+            if any(y is z for z in visited):
+                continue
+            visited.append(y)
+            if isinstance(y, Stream_uninitialized) and y._target is None:
+                # the defining equations of an implicitly defined
+                # stream belong to another system
+                result.append(y)
+            else:
+                todo.append(y)
+    return result
+
+
+def _mutually_dependent_systems(series, equations):
+    r"""
+    Return the series lists of the implicitly defined systems that
+    are mutually dependent with the system given by ``series`` and
+    ``equations``, all of whose streams must have been defined
+    implicitly already.
+
+    A system is mutually dependent with the given one if the
+    equations of each reference an undefined series of the other,
+    possibly through the equations of further systems.
+
+    EXAMPLES::
+
+        sage: from sage.data_structures.stream import (Stream_uninitialized,
+        ....:     Stream_exact, Stream_sub, _mutually_dependent_systems)
+        sage: terms_of_degree = lambda n, R: [R.one()]
+        sage: x = Stream_exact([1], order=1)
+        sage: A = Stream_uninitialized(0); B = Stream_uninitialized(0)
+        sage: eqA = Stream_sub(A, x, True)
+        sage: A.define_implicitly([A], [], [eqA], QQ, QQ, terms_of_degree)
+        sage: eqB = Stream_sub(B, A, True)
+        sage: B.define_implicitly([B], [], [eqB], QQ, QQ, terms_of_degree)
+
+        The system of ``B`` references ``A``, but the system of
+        ``A`` does not reference ``B``::
+
+        sage: _mutually_dependent_systems(B._series, B._eqs)
+        []
+
+        Once the system of ``A`` references ``B``, the systems are
+        mutually dependent::
+
+        sage: eqA2 = Stream_sub(A, B, True)
+        sage: A.define_implicitly([A], [], [eqA2], QQ, QQ, terms_of_degree)
+        sage: _mutually_dependent_systems(B._series, B._eqs)
+        [[<sage.data_structures.stream.Stream_uninitialized object at ...>]]
+
+        A system which is only referenced, without referencing back,
+        is not mutually dependent::
+
+        sage: C = Stream_uninitialized(0)
+        sage: eqC = Stream_sub(C, B, True)
+        sage: C.define_implicitly([C], [], [eqC], QQ, QQ, terms_of_degree)
+        sage: _mutually_dependent_systems(C._series, C._eqs)
+        []
+    """
+    # the systems which the equations of the new system reference,
+    # directly or through the equations of further systems
+    reachable = []
+    todo = [equations]
+    visited = []
+    while todo:
+        eqs = todo.pop()
+        if any(eqs is e for e in visited):
+            continue
+        visited.append(eqs)
+        for u in _uninitialized_references(eqs):
+            if u._eqs is None or u._series is series:
+                # an undefined stream, or a series of the new system
+                continue
+            if not any(u._series is sysl for sysl in reachable):
+                reachable.append(u._series)
+                todo.append(u._eqs)
+
+    # a referenced system is mutually dependent with the new one if
+    # its equations reference a series of the new one, possibly
+    # through the equations of further systems
+    def references_series(eqs):
+        todo = [eqs]
+        visited = []
+        while todo:
+            eqs0 = todo.pop()
+            if any(eqs0 is e for e in visited):
+                continue
+            visited.append(eqs0)
+            for u in _uninitialized_references(eqs0):
+                if any(u is t for t in series):
+                    return True
+                if u._eqs is not None:
+                    todo.append(u._eqs)
+        return False
+
+    return [sysl for sysl in reachable
+            if references_series(sysl[0]._eqs)]
+
+
+def _merge_implicit_systems(first, systems):
+    r"""
+    Merge the implicitly defined ``systems``, given by their series
+    lists, into the implicit system of the stream ``first``.
+
+    The equations of each of the systems reference undefined series of
+    the others; they are therefore solved as a single system.  All
+    streams of the merged system share the equations, the list of
+    their series and the largest of their lookaheads.  The failure and
+    the verification state of the merged systems is discarded, since
+    it was computed without the equations of the others.
+
+    EXAMPLES::
+
+        sage: from sage.data_structures.stream import (Stream_uninitialized,
+        ....:     Stream_exact, Stream_sub, Stream_add, Stream_cauchy_mul,
+        ....:     _merge_implicit_systems)
+        sage: terms_of_degree = lambda n, R: [R.one()]
+        sage: x = Stream_exact([1], order=1)
+        sage: one = Stream_exact([1], order=0)
+        sage: A = Stream_uninitialized(0); B = Stream_uninitialized(0)
+        sage: eqA = Stream_sub(A, Stream_add(one,
+        ....:     Stream_cauchy_mul(x, B, True), True), True)
+        sage: eqB = Stream_sub(B, A, True)
+        sage: A.define_implicitly([A], [], [eqA], QQ, QQ, terms_of_degree)
+        sage: B.define_implicitly([B], [], [eqB], QQ, QQ, terms_of_degree)
+        sage: _merge_implicit_systems(B, [[A]])
+        sage: A._series is B._series and B._eqs[0] is eqB and B._eqs[1] is eqA
+        True
+        sage: B[0], A[0]
+        (1, 1)
+
+    TESTS:
+
+    Mutually dependent systems defined over incompatible rings are
+    rejected::
+
+        sage: C = Stream_uninitialized(0)
+        sage: eqC = Stream_sub(C, x, True)
+        sage: C.define_implicitly([C], [], [eqC], QQ, QQ, terms_of_degree)
+        sage: D = Stream_uninitialized(0)
+        sage: eqD = Stream_sub(D, C, True)
+        sage: D.define_implicitly([D], [], [eqD], RR, RR, terms_of_degree)
+        sage: _merge_implicit_systems(D, [[C]])
+        Traceback (most recent call last):
+        ...
+        ValueError: cannot solve the mutually dependent systems together: they are defined over incompatible rings (Real Field with 53 bits of precision and Rational Field)
+    """
+    series = list(first._series)
+    equations = list(first._eqs)
+    if first._eq_factories is None:
+        # the merged system can only be rebuilt from factories if each
+        # of its parts can
+        factories = None
+    else:
+        factories = list(first._eq_factories)
+    max_lookahead = first._max_lookahead
+    weight_bound = first._weight_bound
+
+    for sysl in systems:
+        t0 = sysl[0]
+        for t in sysl:
+            if (t._PF is not first._PF
+                    or t._base_ring != first._base_ring
+                    or t._coefficient_ring != first._coefficient_ring
+                    or t._weight_variables != first._weight_variables):
+                raise ValueError(
+                    "cannot solve the mutually dependent systems"
+                    " together: they are defined over incompatible rings"
+                    " (%s and %s)" % (first._base_ring, t._base_ring))
+            if not any(t is s for s in series):
+                series.append(t)
+        for eq in t0._eqs:
+            if not any(eq is e for e in equations):
+                equations.append(eq)
+        if t0._eq_factories is not None and factories is not None:
+            for factory in t0._eq_factories:
+                if not any(factory is f for f in factories):
+                    factories.append(factory)
+        else:
+            factories = None
+        if t0._max_lookahead > max_lookahead:
+            max_lookahead = t0._max_lookahead
+        if t0._weight_bound > weight_bound:
+            weight_bound = t0._weight_bound
+
+    for i, t in enumerate(series):
+        t._series = series
+        t._eqs = equations
+        t._eq_factories = factories
+        t._max_lookahead = max_lookahead
+        # the failure and the verification state of the merged systems
+        # was computed without the equations of the others
+        t._failure = None
+        t._verified = -1
+        t._pending = set()
+        t._residual_eqs = None
+        t._kernel_info = None
+        # name automatically named series by their position in the
+        # merged system, so that their variables are unambiguous
+        if t._name.startswith("series"):
+            t._name = "series" + (str(i) if len(series) > 1 else "")
+
+    if any(t._weight_bound != weight_bound for t in series):
+        # The systems were solved with different weight-degree
+        # refinements; restart the merged system with the largest of
+        # them, so that all of its series are refined uniformly.
+        if factories is None:
+            raise ValueError(
+                "cannot solve the mutually dependent systems together:"
+                " they were solved with different weight-degree"
+                " refinements and cannot be rebuilt")
+        for t in series:
+            t._restart(weight_bound)
+
+
 class Stream_unary(Stream_inexact):
     r"""
     Base class for unary operators on coefficient streams.
