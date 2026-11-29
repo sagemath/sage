@@ -171,7 +171,7 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
 
         The following genus-2 curve is supersingular. The roots of Frobenius
         over `\mathbb{F}_5` are given by `\pm \sqrt{5}`, whereas over
-        `\FF_{5^2}` Frobenius acts as multiplication by `-5`::
+        `\mathbb{F}_{5^2}` Frobenius acts as multiplication by `-5`::
 
             sage: R.<x> = GF(5)[]
             sage: H = HyperellipticCurve(x^6-1)

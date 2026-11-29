@@ -569,7 +569,7 @@ class MumfordDivisorClassField(AdditiveGroupElement, SchemeMorphism):
             sage: PR[0].degree() == R[0].degree() == 2
             True
 
-        Over `\FF_2`, the Jacobian below has no element with Mumford
+        Over `\mathbb F_2`, the Jacobian below has no element with Mumford
         coordinate `u` of degree `2`, so there is no suitable auxiliary
         divisor::
 
@@ -814,8 +814,8 @@ class MumfordDivisorClassField(AdditiveGroupElement, SchemeMorphism):
 
         EXAMPLES:
 
-        The Jacobian of `y^2 = x^5 + x` over `\FF_7` is supersingular;
-        over `\FF_{7^2}` the Frobenius acts as `-7`, so the full
+        The Jacobian of `y^2 = x^5 + x` over `\mathbb F_7` is supersingular;
+        over `\mathbb F_{7^2}` the Frobenius acts as `-7`, so the full
         `8`-torsion is rational there::
 
             sage: R.<x> = GF(7)[]
@@ -863,7 +863,7 @@ class MumfordDivisorClassField(AdditiveGroupElement, SchemeMorphism):
             19*z2 + 15
 
         A larger example: the genus-3 curve `y^2 = x^7 + x` is superspecial
-        modulo `p`, and the `(p+1)`-torsion is rational over `\FF_{p^2}`.
+        modulo `p`, and the `(p+1)`-torsion is rational over `\mathbb F_{p^2}`.
         We pair elements of large prime order `\ell` dividing `p+1`, as well
         as elements of order `p+1`::
 
@@ -914,7 +914,7 @@ class MumfordDivisorClassField(AdditiveGroupElement, SchemeMorphism):
 
         Pairings can also be computed over very small fields, where the
         computation may be carried out over an extension field. On the
-        curve `y^2 = x^5 - x` over `\FF_5`, the `2`-torsion is
+        curve `y^2 = x^5 - x` over `\mathbb F_5`, the `2`-torsion is
         rational and the classes `T_a = (a, 0) - \infty` satisfy
         `e_2(T_a, T_b) = -1` for `a \neq b`::
 
@@ -982,7 +982,7 @@ class MumfordDivisorClassField(AdditiveGroupElement, SchemeMorphism):
         Return the (reduced) Tate pairing of `P` = ``self`` and ``Q``.
 
         Let `P` be an `n`-torsion element of the Jacobian over
-        `K = \FF_{q^k}`, where `n` divides `q^k-1`, and let `Q` be any
+        `K = \mathbb F_{q^k}`, where `n` divides `q^k-1`, and let `Q` be any
         element of the Jacobian over `K`. Choose a function `f_P` with
         divisor `n D_P`, and a divisor `D_Q` with support disjoint
         from `D_P`. The reduced Tate pairing then equals
@@ -1004,7 +1004,7 @@ class MumfordDivisorClassField(AdditiveGroupElement, SchemeMorphism):
         - ``k`` -- (optional) positive integer; the embedding degree
 
         - ``q`` -- (optional) positive integer; size of the base field
-          (the "big" field is `\FF_{q^k}`). By default, `q^k` is the
+          (the "big" field is `\mathbb F_{q^k}`). By default, `q^k` is the
           size of the field of definition of the elements.
 
         OUTPUT: an `n`-th root of unity in the base field
