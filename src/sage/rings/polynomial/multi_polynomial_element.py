@@ -64,7 +64,6 @@ from sage.misc.misc_c import prod
 from sage.misc.superseded import deprecated_function_alias
 from sage.rings.fraction_field import FractionField
 from sage.rings.integer import Integer
-from numbers import Number
 from sage.rings.polynomial import polydict
 from sage.rings.polynomial.multi_polynomial import MPolynomial
 from sage.rings.polynomial.polynomial_singular_interface import Polynomial_singular_repr

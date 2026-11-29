@@ -60,6 +60,8 @@ TESTS::
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+from numbers import Number
+
 import sage.interfaces.abc
 from sage.rings import fraction_field_element
 from sage.rings.polynomial.multi_polynomial_ring_base import MPolynomialRing_base
@@ -82,7 +84,6 @@ except ImportError:
     pari_gen = ()
 
 from sage.structure.element import Element
-from numbers import Number
 
 
 def unpickle_MPolynomialRing_polydict(base_ring, n, names, order):
