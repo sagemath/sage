@@ -69,7 +69,6 @@ for installation instructions.
 
 
 def quoted_latex(x: object) -> str:
-
     r"""
     Strips the latex representation of ``x`` to make it suitable for a
     ``dot2tex`` string.
