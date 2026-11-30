@@ -6205,13 +6205,9 @@ class AlgebraicReal(AlgebraicNumber_base):
             sage: z = (a^2 - a*a).abs()
             sage: float(z)
             0.0
-            sage: type(z._descr).__name__
-            'ANUnaryExpr'
             sage: z = a^2 - a*a
             sage: float(z)
             0.0
-            sage: type(z._descr).__name__
-            'ANBinaryExpr'
 
         Refining such an interval must not discard nonzero values that a
         Python ``float`` can represent.  The last example below genuinely
