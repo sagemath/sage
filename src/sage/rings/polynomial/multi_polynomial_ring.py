@@ -430,6 +430,14 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
             sage: T.coerce(x + 2*y) == x + 2*y                                         # needs sage.rings.number_field
             True
 
+        The exponent of each term of a dict must have the right length,
+        as in ``MPolynomialRing_libsingular``::
+
+            sage: R({(1, 0, 0): 1})                                                    # needs sage.rings.number_field
+            Traceback (most recent call last):
+            ...
+            TypeError: tuple key must have same length as ngens
+
         TESTS:
 
         Check if we still allow nonsense (see :issue:`7951`)::
@@ -632,6 +640,10 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
 
         if isinstance(x, dict):
             K = self.base_ring()
+            n = self.ngens()
+            for i in x:
+                if len(i) != n:
+                    raise TypeError("tuple key must have same length as ngens")
             return self.element_class(self, {i: K(a) for i, a in x.items()})
 
         if (isinstance(x, fraction_field_element.FractionFieldElement)
