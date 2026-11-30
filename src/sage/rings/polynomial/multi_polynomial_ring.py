@@ -582,7 +582,7 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                 K = self.base_ring()
                 D = x.element().dict()
                 for i, a in D.items():
-                    D[i] = K(a)
+                    D[i] = a if a.parent() is K else K(a)
                 return self.element_class(self, D)
 
             return self.element_class(self,
@@ -615,7 +615,7 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                 K = self.base_ring()
                 D = x.monomial_coefficients()
                 for i, a in D.items():
-                    D[i] = K(a)
+                    D[i] = a if a.parent() is K else K(a)
                 return self.element_class(self, D)
 
             return self.element_class(self,

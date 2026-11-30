@@ -647,10 +647,17 @@ cdef class MPolynomialRing_base(Ring):
         K = self.base_ring()
         D = {}
         var_range = range(len(self.variable_names()))
-        for ix, a in x.monomial_coefficients().items():
+        mc = x.monomial_coefficients()
+        if name_mapping == list(var_range):
+            # the variable names of x and of self agree, in order: only
+            # the coefficients have to be converted
+            for ix, a in mc.items():
+                D[ix] = a if a.parent() is K else K(a)
+            return D
+        for ix, a in mc.items():
             ix = ETuple([0 if name_mapping[t] == -1 else ix[name_mapping[t]]
                          for t in var_range])
-            D[ix] = K(a)
+            D[ix] = a if a.parent() is K else K(a)
         return D
 
     def __richcmp__(left, right, int op):
