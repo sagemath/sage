@@ -166,8 +166,8 @@ def _assert_hadamard_by_hamming(H):
     n = H.nrows()
     assert n > 0 and H.ncols() == n
     packed = []
-    for row in H:
-        entries = row.list()
+    for i in range(n):
+        entries = H.row(i).list()
         assert set(entries) <= {-1, 1}
         packed.append(int(''.join('1' if c == 1 else '0' for c in entries), 2))
     # For sign rows, the inner product is n minus twice the Hamming distance.
@@ -256,20 +256,49 @@ def test_hadamard_eklo_seeds(n, digest):
     )
 
 
+def _check_precomputed_hadamard(n, build, load):
+    """Compare both public constructors with one independent construction."""
+    from sage.combinat.matrices.hadamard_matrix import normalise_hadamard
+    from sage.matrix.constructor import matrix
+    from sage.rings.integer_ring import ZZ
+
+    H = build(n, check=False)
+    stored = load(n)
+    assert stored.dimensions() == (n, n)
+    assert stored.base_ring() is ZZ
+    assert stored == H
+    assert stored.get_subdivisions() == H.get_subdivisions()
+    _assert_hadamard_by_hamming(H)
+    normalized = matrix.hadamard(n)
+    assert normalized == normalise_hadamard(H)
+    assert normalized.get_subdivisions() == H.get_subdivisions()
+    assert set(normalized.row(0)) == set(normalized.column(0)) == {1}
+    return stored
+
+
+def test_precomputed_hadamard_is_mutable():
+    """Each constructor call returns an independent matrix."""
+    from sage.combinat.matrices.hadamard_matrix import (
+        hadamard_matrix_cooper_wallis_smallcases,
+    )
+    from sage.matrix.constructor import matrix
+
+    H = matrix.hadamard(2076)
+    H[0, 0] = 0
+    assert hadamard_matrix_cooper_wallis_smallcases(2076, check=False)[0, 0] == 1
+    assert matrix.hadamard(2076)[0, 0] == 1
+
+
 @pytest.mark.longlong
 @pytest.mark.parametrize("n", [3732, 4492, 5020, 5932])
 def test_hadamard_eklo_matrices(n):
-    """Verify full matrices and exercise the general dispatcher."""
+    """Verify each stored SDS array against the multiplier-orbit construction."""
     from sage.combinat.matrices.hadamard_matrix import (
-        hadamard_matrix,
+        _construct_hadamard_from_sds,
         hadamard_matrix_from_sds,
-        normalise_hadamard,
     )
 
-    # The default check=True verifies the core identity and full Gram matrix.
-    H = hadamard_matrix_from_sds(n)
-    assert H.dimensions() == (n, n)
-    assert hadamard_matrix(n, check=False) == normalise_hadamard(H)
+    _check_precomputed_hadamard(n, _construct_hadamard_from_sds, hadamard_matrix_from_sds)
 
 
 def test_hadamard_bordered_5788_data():
@@ -353,16 +382,16 @@ def test_hadamard_bordered_5788_matrix():
     from hashlib import sha256
 
     from sage.combinat.matrices.hadamard_matrix import (
-        hadamard_matrix,
+        _construct_bordered_goethals_seidel,
         hadamard_matrix_bordered_goethals_seidel,
-        normalise_hadamard,
     )
 
-    # The default check=True computes the full exact product H H^T.
-    H = hadamard_matrix_bordered_goethals_seidel(5788)
-    assert H.dimensions() == (5788, 5788)
+    H = _check_precomputed_hadamard(
+        5788, _construct_bordered_goethals_seidel, hadamard_matrix_bordered_goethals_seidel
+    )
     fingerprint = sha256()
-    for row in H.rows():
+    for i in range(H.nrows()):
+        row = H.row(i)
         fingerprint.update(
             (''.join('+' if c == 1 else '-' for c in row) + '\n').encode(
                 'ascii'
@@ -371,9 +400,6 @@ def test_hadamard_bordered_5788_matrix():
     assert fingerprint.hexdigest() == (
         'dd5893a18e4fe0f8ab3a36df163e0e5643a64deb017726300f37ce4f9761b06d'
     )
-    normalise_hadamard(H)
-    assert set(H.row(0)) == set(H.column(0)) == {1}
-    assert hadamard_matrix(5788, check=False) == H
 
 
 def test_hadamard_bh86_seed_and_conversion():
@@ -463,21 +489,16 @@ def test_hadamard_bh86_small_prime_power():
 @pytest.mark.longlong
 @pytest.mark.parametrize('n', [2076, 3460, 4844, 6228, 7612, 8996])
 def test_hadamard_bh86_full_matrices(n):
-    """Verify all six full matrices by exact row-pair Hamming distances."""
+    """Verify each stored matrix against the construction from the Butson matrix."""
     from sage.combinat.matrices.hadamard_matrix import (
-        hadamard_matrix,
+        _construct_cooper_wallis_smallcase,
         hadamard_matrix_cooper_wallis_smallcases,
     )
 
-    # Exercise default check=True (integer Gram product) at the first order.
-    H = (
-        hadamard_matrix_cooper_wallis_smallcases(n)
-        if n == 2076
-        else hadamard_matrix(n, check=False)
+    H = _check_precomputed_hadamard(
+        n, _construct_cooper_wallis_smallcase, hadamard_matrix_cooper_wallis_smallcases
     )
-    assert H.dimensions() == (n, n)
     assert set(H.row(0)) == set(H.column(0)) == {1}
-    _assert_hadamard_by_hamming(H)
 
 
 @pytest.mark.parametrize(
@@ -576,12 +597,13 @@ def test_tmatrix_order_availability(n):
 @pytest.mark.longlong
 @pytest.mark.parametrize('n', [5436, 6644, 7172, 7852, 8476])
 def test_tmatrix_full_matrices(n):
-    """Check every row pair in each of the five new full matrices."""
-    from sage.combinat.matrices.hadamard_matrix import hadamard_matrix
-    from sage.rings.integer_ring import ZZ
+    """Verify each stored matrix against the construction from T-matrices."""
+    from sage.combinat.matrices.hadamard_matrix import (
+        _construct_cooper_wallis_smallcase,
+        hadamard_matrix_cooper_wallis_smallcases,
+    )
 
-    H = hadamard_matrix(n, check=False)
-    assert H.dimensions() == (n, n)
-    assert H.base_ring() is ZZ
+    H = _check_precomputed_hadamard(
+        n, _construct_cooper_wallis_smallcase, hadamard_matrix_cooper_wallis_smallcases
+    )
     assert set(H.row(0)) == set(H.column(0)) == {1}
-    _assert_hadamard_by_hamming(H)
