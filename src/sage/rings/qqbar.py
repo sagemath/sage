@@ -6261,11 +6261,11 @@ class AlgebraicReal(AlgebraicNumber_base):
 
             sage: q = QQ(2)^(-1077)
             sage: x = (AA(2).sqrt()^2 - 2) / 2^1012 + q
-            sage: x == q
-            True
             sage: float(x).hex()
             '0x0.0p+0'
             sage: float(q).hex() == float(x).hex()
+            True
+            sage: x == q
             True
 
         """
