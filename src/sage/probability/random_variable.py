@@ -197,11 +197,34 @@ class DiscreteRandomVariable(RandomVariable_generic):
 
         Let `S` be the probability space of `X` = self,
         with probability function `p`, and `E(X)` be the
-        expectation of `X`. Then the variance of `X` is:
+        expectation of `X`. Then the covariance of `X` and `Y` is:
 
         .. MATH::
 
-                     \text{cov}(X,Y) = E((X-E(X)\cdot (Y-E(Y)) = \sum_{x \in S} p(x) (X(x) - E(X))(Y(x) - E(Y))
+           \text{cov}(X,Y) = E((X-E(X))(Y-E(Y))) = \sum_{x \in S} p(x) (X(x) - E(X))(Y(x) - E(Y))
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1,2,3,4,5,6],
+            ....:     {i: 1/6 for i in [1..6]}, codomain=QQ)
+            sage: F = DiscreteRandomVariable(X, {i: i for i in [1..6]}, codomain=QQ)
+            sage: F.covariance(F)
+            35/12
+
+        A constant random variable has zero covariance with anything::
+
+            sage: C = DiscreteRandomVariable(X, {i: 7 for i in [1..6]}, codomain=QQ)
+            sage: F.covariance(C)
+            0
+
+        The two random variables must share a probability space::
+
+            sage: Y = DiscreteProbabilitySpace([1, 2], {1: 1/2, 2: 1/2}, codomain=QQ)
+            sage: H = DiscreteRandomVariable(Y, {1: 1, 2: 2}, codomain=QQ)
+            sage: F.covariance(H)
+            Traceback (most recent call last):
+            ...
+            ValueError: Argument other (= Discrete random variable defined by {1: 1, 2: 2}) must be defined on the same probability space.
         """
         Omega = self.probability_space()
         if Omega != other.probability_space():
@@ -269,8 +292,25 @@ class DiscreteRandomVariable(RandomVariable_generic):
         return sqrt(self.translation_variance(map))
 
     def correlation(self, other):
-        """
-        The correlation of the probability space X = ``self`` with Y = ``other``.
+        r"""
+        The correlation of the discrete random variable X = ``self`` with Y = ``other``.
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1,2,3,4,5,6],
+            ....:     {i: 1/6 for i in [1..6]}, codomain=QQ)
+            sage: F = DiscreteRandomVariable(X, {i: i for i in [1..6]}, codomain=QQ)
+            sage: F.correlation(F)
+            1
+
+        A constant random variable has zero standard deviation, so the
+        correlation is undefined::
+
+            sage: C = DiscreteRandomVariable(X, {i: 7 for i in [1..6]}, codomain=QQ)
+            sage: F.correlation(C)
+            Traceback (most recent call last):
+            ...
+            ValueError: Correlation not defined if standard deviations are not both nonzero.
         """
         cov = self.covariance(other)
         sigX = self.standard_deviation()
