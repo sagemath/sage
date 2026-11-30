@@ -176,6 +176,12 @@ def sphinx_plot(graphics, **kwds):
             plt.tight_layout(pad=0)
 
 from sage.all_cmdline import *
+# Matplotlib runs this preamble for a fresh plot namespace, including a
+# :context: reset.  Symbolic assumptions live outside that namespace: for
+# example, a manifold plot can leave real-coordinate assumptions that change
+# a later, unrelated plot.  Reset them with the namespace; an explicitly
+# shared :context: skips the preamble and retains its assumptions.
+forget()
 """
 
 plot_html_show_formats = False
