@@ -113,6 +113,15 @@ def set_intersphinx_mappings(app, config):
     """
     app.config.intersphinx_mapping = {}
 
+    if config.sage_docbuild_unified:
+        # All Sage documents share one environment.  Only external projects
+        # need inventories; never consult stale inventories from a split build.
+        app.config.intersphinx_mapping = {
+            key: _intersphinx_mapping(key) for key in _intersphinx_targets
+        }
+        intersphinx.validate_intersphinx_mapping(app, config)
+        return
+
     refpath = os.path.join(SAGE_DOC, "html", "en", "reference")
     invpath = os.path.join(SAGE_DOC, "inventory", "en", "reference")
     if app.config.multidoc_first_pass == 1 or not os.path.exists(invpath):
@@ -724,6 +733,7 @@ def setup(app):
     """
     Register this extension with Sphinx.
     """
+    app.add_config_value('sage_docbuild_unified', False, 'env', types={bool})
     app.connect('doctree-read', render_type_parameters)
     # When building the standard docs, app.srcdir is set to SAGE_DOC_SRC +
     # 'LANGUAGE/DOCNAME'.
