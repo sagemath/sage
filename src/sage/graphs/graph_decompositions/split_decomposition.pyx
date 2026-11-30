@@ -710,6 +710,30 @@ def split_tree(G, check=True, lbfs_order=None, initial_vertex=None):
         N2  STAR  (parent N1)
             markers: N1 b* d
 
+    Example from the :wikipedia:`Split_(graph_theory)`::
+
+        sage: G = Graph([(0, 3), (0, 8), (1, 3), (1, 8), (2, 3), (2, 8),
+        ....:            (3, 4), (4, 5), (4, 6), (4, 7), (5, 6), (5, 7),
+        ....:            (5, 8), (6, 7), (6, 8), (7, 8)])
+        sage: ST = G.split_tree()
+        sage: sorted(ST.kind(u) for u in ST.nodes())
+        ['CLIQUE', 'PRIME', 'STAR']
+        sage: d = {ST.kind(u): ST.label_graph(u) for u in ST.nodes()}
+        sage: d['PRIME']
+        Graph on 5 vertices
+        sage: d['PRIME'].is_cycle()
+        True
+        sage: d['CLIQUE']
+        Graph on 4 vertices
+        sage: d['CLIQUE'].is_clique()
+        True
+        sage: d['STAR']
+        Graph on 4 vertices
+        sage: d['STAR'].is_tree()
+        True
+        sage: sorted(d['STAR'].degree())
+        [1, 1, 1, 3]
+
     TESTS::
 
         sage: split_tree(Graph()).tree()
