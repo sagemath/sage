@@ -108,6 +108,44 @@ from sage.modules.free_module_element import vector
 from sage.rings.integer_ring import ZZ
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
+# Orders with a precomputed copy of the corresponding construction.
+_STORED_SDS = (3732, 4492, 5020, 5932)
+_STORED_BORDERED = (5788,)
+_STORED_COOPER_WALLIS = (2076, 3460, 4844, 5436, 6228, 6644, 7172, 7612,
+                         7852, 8476, 8996)
+
+
+def _load_hadamard_matrix(n):
+    """
+    Load a fresh integer matrix of order ``n`` from the packaged sign rows.
+
+    Bit ``j`` of each row is set precisely when entry ``j`` is negative.
+    The pickle stores the XOR of each row with its predecessor (initially
+    zero) and the original block subdivisions.
+    See ``hadamard_matrices/generate.py`` for the inverse operation.
+
+    EXAMPLES::
+
+        sage: from sage.combinat.matrices.hadamard_matrix import _load_hadamard_matrix
+        sage: _load_hadamard_matrix(2076).dimensions()
+        (2076, 2076)
+    """
+    import lzma
+    import pickle
+    from importlib.resources import files
+    from itertools import accumulate
+    from operator import xor
+
+    n = int(n)
+    resource = files(__package__).joinpath('hadamard_matrices', f'{n}.pickle.xz')
+    with resource.open('rb') as stream, lzma.open(stream) as data:
+        subdivisions, differences = pickle.load(data)
+    rows = accumulate(differences, xor)
+    signs = [ZZ.one(), -ZZ.one()]
+    H = matrix(ZZ, n, n, [ZZ(row).digits(2, digits=signs, padto=n) for row in rows])
+    H.subdivide(*subdivisions)
+    return H
+
 
 def normalise_hadamard(H, skew=False):
     r"""
@@ -1048,13 +1086,14 @@ def hadamard_matrix_from_sds(n, existence=False, check=True):
     For orders 892, 1132, 1244, 1948 and 1964, the four circulant seeds
     are those analysed in [EKLO2026]_, Section 3, Table 1.
     For orders 3732, 4492, 5020 and 5932, they are developed from the
-    multiplier orbits of the seeds in [EKLO2026]_, Section 4.
+    multiplier orbits of the seeds in [EKLO2026]_, Section 4. For these four
+    orders a precomputed, verified copy of the array is returned.
 
     INPUT:
 
     - ``n`` -- integer; the order of the matrix to be constructed
-    - ``check`` -- boolean (default: ``True``); if ``True``, check that the matrix
-      is a Hadamard before returning
+    - ``check`` -- boolean (default: ``True``); if ``True``, verify a newly constructed
+      matrix before returning it
     - ``existence`` -- boolean (default: ``False``); if ``True``, only check if the
       matrix exists
 
@@ -1100,6 +1139,15 @@ def hadamard_matrix_from_sds(n, existence=False, check=True):
         ...
         ValueError: n must be a positive multiple of four
     """
+    if n in _STORED_SDS:
+        if existence:
+            return True
+        return _load_hadamard_matrix(n)
+    return _construct_hadamard_from_sds(n, existence=existence, check=check)
+
+
+def _construct_hadamard_from_sds(n, existence=False, check=True):
+    """Build the Goethals-Seidel array from its supplementary difference sets."""
     from sage.combinat.designs.difference_family import (
         supplementary_difference_set_hadamard,
     )
@@ -1518,11 +1566,14 @@ def hadamard_matrix_cooper_wallis_smallcases(n, check=True, existence=False):
     work; see https://github.com/schneiderlo/hadamard-2060. The quadruple
     is already provided by :func:`williamson_type_quadruples_smallcases`.
 
+    The eleven large orders from [EKLO2026]_ have precomputed, verified
+    copies of the normalized Cooper-Wallis matrices.
+
     INPUT:
 
     - ``n`` -- integer; the order of the matrix to be constructed
-    - ``check`` -- boolean (default: ``True``); if ``True``, check that the matrix
-      is a Hadamard matrix before returning
+    - ``check`` -- boolean (default: ``True``); if ``True``, verify a newly constructed
+      matrix before returning it
     - ``existence`` -- boolean (default: ``False``); if ``True``, only check if
       the matrix exists
 
@@ -1578,6 +1629,15 @@ def hadamard_matrix_cooper_wallis_smallcases(n, check=True, existence=False):
         ...
         AssertionError
     """
+    if n in _STORED_COOPER_WALLIS:
+        if existence:
+            return True
+        return _load_hadamard_matrix(n)
+    return _construct_cooper_wallis_smallcase(n, existence=existence, check=check)
+
+
+def _construct_cooper_wallis_smallcase(n, check=True, existence=False):
+    """Build a Cooper-Wallis matrix from the T-matrices and Williamson blocks."""
     assert n % 4 == 0 and n > 0
 
     db = {
@@ -1984,7 +2044,8 @@ def hadamard_matrix_bordered_goethals_seidel(n, existence=False, check=True):
     Order 5788 uses the generalized bordered array of [EKLO2026]_,
     Theorem 7, over `C_2^2 \times C_{19}^2`, the additive group of
     `C_2^2 \times \mathbb{F}_{19^2}`. Its border has size 12 and is
-    constant on the 361-element cosets of `C_{19}^2`.
+    constant on the 361-element cosets of `C_{19}^2`. The matrix of this
+    order is returned from a precomputed, verified copy.
 
     For a sequence `a` indexed by the development group, set
     `A_{x,y}=a_{y-x}`, and let `R` act by inversion in that group. The core is
@@ -2006,7 +2067,7 @@ def hadamard_matrix_bordered_goethals_seidel(n, existence=False, check=True):
 
     - ``n`` -- integer; order of the desired matrix
     - ``existence`` -- boolean (default: ``False``); only query availability
-    - ``check`` -- boolean (default: ``True``); check the resulting matrix
+    - ``check`` -- boolean (default: ``True``); verify a newly constructed matrix
 
     OUTPUT:
 
@@ -2040,6 +2101,15 @@ def hadamard_matrix_bordered_goethals_seidel(n, existence=False, check=True):
         ...
         ValueError: No larger-border Goethals-Seidel data for order 668
     """
+    if n in _STORED_BORDERED:
+        if existence:
+            return True
+        return _load_hadamard_matrix(n)
+    return _construct_bordered_goethals_seidel(n, existence=existence, check=check)
+
+
+def _construct_bordered_goethals_seidel(n, existence=False, check=True):
+    """Develop the bordered Goethals-Seidel array from the published seeds."""
     from itertools import product
 
     from sage.combinat.matrices.hadamard_matrix_data import (
@@ -2273,9 +2343,9 @@ def hadamard_matrix(n, existence=False, check=True, construction_name=False):
           matrix, although the matrix may exist (see :mod:`sage.misc.unknown`).
         - ``False`` -- meaning that the matrix does not exist
 
-    - ``check`` -- boolean (default: ``True``); whether to check that output is
-      correct before returning it. As this is expected to be useless, you may
-      want to disable it whenever you want speed.
+    - ``check`` -- boolean (default: ``True``); whether to verify a newly constructed
+      matrix before returning it. Precomputed matrices are verified against
+      their constructions in the test suite.
     - ``construction_name`` -- boolean (default: ``False``); if it is ``True``,
       ``existence`` is ``True``, and a matrix exists, output the construction name.
       It has no effect if ``existence`` is set to ``False``.
@@ -2356,6 +2426,7 @@ def hadamard_matrix(n, existence=False, check=True, construction_name=False):
         'cooper-wallis small cases: 2060'
     """
     name = str(n)
+    precomputed = False
     if construction_name:
         def report_name(nam):
             return nam
@@ -2410,6 +2481,7 @@ def hadamard_matrix(n, existence=False, check=True, construction_name=False):
         if existence:
             return report_name(name)
         M = hadamard_matrix_cooper_wallis_smallcases(n, check=False)
+        precomputed = n in _STORED_COOPER_WALLIS
     elif turyn_type_hadamard_matrix_smallcases(n, existence=True):
         name = "turyn type small cases: " + name
         if existence:
@@ -2425,6 +2497,7 @@ def hadamard_matrix(n, existence=False, check=True, construction_name=False):
         if existence:
             return report_name(name)
         M = hadamard_matrix_from_sds(n, check=False)
+        precomputed = n in _STORED_SDS
     elif hadamard_matrix_spence_construction(n, existence=True):
         name = "spence " + name
         if existence:
@@ -2435,6 +2508,7 @@ def hadamard_matrix(n, existence=False, check=True, construction_name=False):
         if existence:
             return report_name(name)
         M = hadamard_matrix_bordered_goethals_seidel(n, check=False)
+        precomputed = n in _STORED_BORDERED
     elif skew_hadamard_matrix(n, existence=True) is True:
         name = "skew " + name
         if existence:
@@ -2457,7 +2531,7 @@ def hadamard_matrix(n, existence=False, check=True, construction_name=False):
 
     # Normalize every construction, including those enabled by new T-sequences.
     M = normalise_hadamard(M)
-    if check:
+    if check and not precomputed:
         assert is_hadamard_matrix(M, normalized=True)
 
     return M

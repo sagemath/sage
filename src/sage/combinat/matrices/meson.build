@@ -10,6 +10,13 @@ py.install_sources(
   subdir: 'sage/combinat/matrices',
 )
 
+install_subdir(
+  'hadamard_matrices',
+  install_dir: sage_install_dir / 'combinat/matrices',
+  install_tag: 'python-runtime',
+  exclude_directories: ['__pycache__'],
+)
+
 extension_data_cpp = {'dancing_links': files('dancing_links.pyx')}
 
 foreach name, pyx : extension_data_cpp
