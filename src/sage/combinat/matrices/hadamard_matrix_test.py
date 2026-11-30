@@ -276,6 +276,27 @@ def _check_precomputed_hadamard(n, build, load):
     return stored
 
 
+@pytest.mark.longlong
+def test_hadamard_bordered_4792_matrix():
+    """Check the stored matrix against the construction and published fingerprint."""
+    from hashlib import sha256
+
+    from sage.combinat.matrices.hadamard_matrix import (
+        _construct_bordered_goethals_seidel,
+        hadamard_matrix_bordered_goethals_seidel,
+    )
+
+    H = _check_precomputed_hadamard(
+        4792, _construct_bordered_goethals_seidel, hadamard_matrix_bordered_goethals_seidel
+    )
+    digest = sha256()
+    for i in range(H.nrows()):
+        digest.update((','.join(map(str, H.row(i))) + '\n').encode('ascii'))
+    assert digest.hexdigest() == (
+        '5953fc1f8ad4cfcd38c782b9e7be909af4b0d7dc5bd94073a98dc4765e57eab6'
+    )
+
+
 def test_precomputed_hadamard_is_mutable():
     """Each constructor call returns an independent matrix."""
     from sage.combinat.matrices.hadamard_matrix import (
