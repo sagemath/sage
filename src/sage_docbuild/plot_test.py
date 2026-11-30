@@ -28,7 +28,8 @@ def sphinx(source, output, jobs=2, builder='html', returncode=0):
 
 
 @pytest.mark.parametrize('jobs', [1, 2])
-def test_plot_assumptions_follow_the_plot_context(tmp_path, monkeypatch, jobs):
+@pytest.mark.parametrize('independent_failure', [False, True], ids=['success', 'failure'])
+def test_plot_assumptions_follow_the_plot_context(tmp_path, monkeypatch, jobs, independent_failure):
     pytest.importorskip('matplotlib.sphinxext.plot_directive')
     source = tmp_path / 'source'
     output = tmp_path / 'html'
@@ -38,7 +39,7 @@ import sys
 sys.path.append({str(root)!r})
 import sage.all
 from sage_docbuild.conf import plot_pre_code
-extensions = ['matplotlib.sphinxext.plot_directive']
+extensions = ['sage_docbuild.ext.plot']
 project = 'Independent Sage plots'
 html_theme = 'basic'
 plot_formats = ['png']
@@ -75,10 +76,19 @@ Explicitly shared contexts retain their assumptions.
    assume(c > 0)
    sphinx_plot(plot(lambda t: t*t, (0, 1)))
 
+An independent plot must neither inherit nor overwrite the shared assumptions.
+
+.. plot::
+
+   assert not assumptions()
+   independent = var('independent_variable')
+   assume(independent < 0)
+   sphinx_plot(plot(lambda t: 2*t, (0, 1)))
+
 .. plot::
    :context:
 
-   assert assumptions() and bool(c > 0)
+   assert len(assumptions()) == 1 and bool(c > 0)
    plt.close('all')
    sphinx_plot(plot(lambda t: t*t*t, (0, 1)))
 
@@ -90,6 +100,15 @@ Resetting the context resets assumptions too.
    assert not assumptions()
    sphinx_plot(plot(lambda t: 1-t, (0, 1)))
 ''')
+    if independent_failure:
+        page = source / 'index.rst'
+        write(page, page.read_text().replace(
+            '   sphinx_plot(plot(lambda t: 2*t, (0, 1)))',
+            "   raise RuntimeError('deliberate independent plot failure')"))
     monkeypatch.chdir(source)
-    sphinx(source, output, jobs=jobs)
-    assert len(list((output / '_images').glob('*.png'))) == 5
+    log = sphinx(source, output, jobs=jobs, returncode=1 if independent_failure else 0)
+    if independent_failure:
+        assert log.count('WARNING:') == 1
+        assert 'RuntimeError: deliberate independent plot failure' in log
+        assert 'AssertionError' not in log
+    assert len(list((output / '_images').glob('*.png'))) == (5 if independent_failure else 6)

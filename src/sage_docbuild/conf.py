@@ -57,7 +57,7 @@ extensions = [
     'sphinx_copybutton',
     'sphinx_inline_tabs',
     'IPython.sphinxext.ipython_directive',
-    'matplotlib.sphinxext.plot_directive',
+    'sage_docbuild.ext.plot',
 ]
 
 if JupyterSphinx().is_present():
@@ -176,11 +176,8 @@ def sphinx_plot(graphics, **kwds):
             plt.tight_layout(pad=0)
 
 from sage.all_cmdline import *
-# Matplotlib runs this preamble for a fresh plot namespace, including a
-# :context: reset.  Symbolic assumptions live outside that namespace: for
-# example, a manifold plot can leave real-coordinate assumptions that change
-# a later, unrelated plot.  Reset them with the namespace; an explicitly
-# shared :context: skips the preamble and retains its assumptions.
+# A fresh shared context (including :context: reset) starts without assumptions.
+# For independent plots, sage_docbuild.ext.plot also restores the previous state.
 forget()
 """
 
