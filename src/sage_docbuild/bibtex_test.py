@@ -11,7 +11,7 @@ import pytest
 pytest.importorskip('sphinxcontrib.bibtex')
 
 
-def build(source, output, builder='html', fresh=False, doctrees=None):
+def build(source, output, builder='html', fresh=False, doctrees=None, returncode=0):
     command = [sys.executable, '-m', 'sphinx', '-b', builder, '-W', '--keep-going',
                '-j', '2', str(source), str(output)]
     if fresh:
@@ -19,7 +19,8 @@ def build(source, output, builder='html', fresh=False, doctrees=None):
     if doctrees is not None:
         command[3:3] = ['-d', str(doctrees)]
     result = subprocess.run(command, capture_output=True, text=True, check=False)
-    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.returncode == returncode, result.stdout + result.stderr
+    return result.stdout + result.stderr
 
 
 @pytest.fixture(params=[False, True], ids=['one-bibfile', 'two-bibfiles'])
@@ -106,6 +107,51 @@ def test_html_citations_and_incremental_build(manual, tmp_path):
         file.write('\nAn edit, still citing [OtherKey]_.\n')
     build(manual, output)
     assert 'href="index.html#otherkey"' in (output / 'chapter.html').read_text()
+
+
+@pytest.fixture
+def manual_with_uncited_page(manual):
+    with (manual / 'index.rst').open('a') as file:
+        file.write('\n   uncited\n')
+    (manual / 'uncited.rst').write_text(
+        'Unrelated page\n==============\n\nNo citations here.\n')
+    return manual
+
+
+def test_bibliography_dependency_preserves_uncited_pages(manual_with_uncited_page, tmp_path):
+    source = manual_with_uncited_page
+    output = tmp_path / 'html'
+    build(source, output)
+    unrelated = output / 'uncited.html'
+    before = unrelated.stat().st_mtime_ns
+    citing = [output / 'index.html', output / 'chapter.html']
+    mtimes = {path: path.stat().st_mtime_ns for path in citing}
+    bibliography = source / 'refs.bib'
+    bibliography.write_text(bibliography.read_text().replace(
+        'A title with preserved capitals', 'A corrected title'))
+    build(source, output)
+    assert 'A corrected title' in (output / 'index.html').read_text()
+    assert all(path.stat().st_mtime_ns != mtime for path, mtime in mtimes.items())
+    assert unrelated.stat().st_mtime_ns == before
+
+
+@pytest.mark.parametrize('citation', ['[NewEntry]_', ':cite:p:`NewEntry`'])
+def test_missing_citation_recovers_from_bibliography_edit(manual_with_uncited_page, tmp_path, citation):
+    source = manual_with_uncited_page
+    (source / 'chapter.rst').write_text(
+        f'A missing reference\n===================\n\nSee {citation}.\n')
+    output = tmp_path / 'html'
+    assert 'NewEntry' in build(source, output, returncode=1)
+    unrelated = output / 'uncited.html'
+    before = unrelated.stat().st_mtime_ns
+    with (source / 'refs.bib').open('a') as file:
+        file.write('''
+@misc{NewEntry, author = {Example, Alice}, title = {The missing reference}, year = {2026}}
+''')
+    build(source, output)
+    assert 'index.html#newentry' in (output / 'chapter.html').read_text()
+    assert 'The missing reference' in (output / 'index.html').read_text()
+    assert unrelated.stat().st_mtime_ns == before
 
 
 def test_separate_manuals_and_latex(manual, tmp_path):
