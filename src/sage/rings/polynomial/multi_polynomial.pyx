@@ -595,8 +595,8 @@ cdef class MPolynomial(CommutativePolynomial):
         if vars is None:
             vars = self._parent.variable_names_recursive()
         cdef tuple my_vars = self._parent.variable_names()
-        if (vars == my_vars
-                and (base_ring is None or base_ring is self._parent.base_ring())):
+        if ((base_ring is None or base_ring is self._parent.base_ring())
+                and vars == my_vars):
             return <dict> self.monomial_coefficients()
 
         cdef Py_ssize_t i, k
