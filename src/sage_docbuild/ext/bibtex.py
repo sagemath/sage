@@ -221,7 +221,6 @@ def outdated_bibliography_documents(app, env, added, changed, removed):
     domain = env.get_domain('cite')
     documents = {key.docname for key in domain.bibliographies}
     documents.update(reference.docname for reference in domain.citation_refs)
-    # The legacy-reference cache also contains empty lists for uncited pages.
     # Use Sphinx's citation dependencies, which include unresolved citations
     # that a new bibliography entry can repair without touching their source.
     documents.update(docname
