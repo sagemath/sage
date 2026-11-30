@@ -6156,11 +6156,12 @@ def differences(lis, n=1) -> list:
 
     - Timothy Clemans (2008-03-09)
     """
+    from itertools import pairwise
     n = ZZ(n)
     if n < 1:
         raise ValueError('n must be greater than 0')
-    for k in range(n):
-        lis = [lis[i + 1] - num for i, num in enumerate(lis[:-1])]
+    for _ in range(n):
+        lis = [b - a for a, b in pairwise(lis)]
     return lis
 
 
