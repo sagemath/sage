@@ -419,6 +419,17 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
             sage: S(a + b)
             u + v
 
+        Rings whose variable names agree as a set, but in a different
+        order, map the variables by name, in conversion and coercion alike;
+        this matches the conversion in `MPolynomialRing_libsingular`::
+
+            sage: R.<x,y> = QQbar[]                                                   # needs sage.rings.number_field
+            sage: T = QQbar['y','x']                                                   # needs sage.rings.number_field
+            sage: T(x + 2*y)                                                           # needs sage.rings.number_field
+            2*y + x
+            sage: T.coerce(x + 2*y) == x + 2*y                                         # needs sage.rings.number_field
+            True
+
         TESTS:
 
         Check if we still allow nonsense (see :issue:`7951`)::
@@ -555,21 +566,24 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                 c = self.base_ring()(x)
                 return self.element_class(self, {self._zero_tuple: c})
 
-            if len(P.variable_names()) == len(self.variable_names()):
-                # Map the variables in some crazy way (but in order,
-                # of course).  This is here since R(blah) is supposed
-                # to be "make an element of R if at all possible with
-                # no guarantees that this is mathematically solid."
+            if (set(P.variable_names()).issubset(set(self.variable_names()))
+                and self.base_ring().has_coerce_map_from(P.base_ring())):
+                # If the named variables are a superset of the input, map
+                # the variables by name
+                return self.element_class(self, self._extract_polydict(x))
+
+            if (len(P.variable_names()) == len(self.variable_names())
+                    and not set(P.variable_names()).issubset(set(self.variable_names()))):
+                # The numbers of variables agree, but the variable names
+                # are not a subset: map the variables positionally, in
+                # order.  This is here since R(blah) is supposed to be
+                # "make an element of R if at all possible with no
+                # guarantees that this is mathematically solid."
                 K = self.base_ring()
                 D = x.element().dict()
                 for i, a in D.items():
                     D[i] = K(a)
                 return self.element_class(self, D)
-
-            if (set(P.variable_names()).issubset(set(self.variable_names()))
-                and self.base_ring().has_coerce_map_from(P.base_ring())):
-                # If the named variables are a superset of the input, map the variables by name
-                return self.element_class(self, self._extract_polydict(x))
 
             return self.element_class(self,
                                         x._mpoly_dict_recursive(self.variable_names(),
@@ -585,21 +599,24 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                 c = self.base_ring()(x)
                 return self.element_class(self, {self._zero_tuple: c})
 
-            if len(P.variable_names()) == len(self.variable_names()):
-                # Map the variables in some crazy way (but in order,
-                # of course).  This is here since R(blah) is supposed
-                # to be "make an element of R if at all possible with
-                # no guarantees that this is mathematically solid."
+            if (set(P.variable_names()).issubset(set(self.variable_names()))
+                and self.base_ring().has_coerce_map_from(P.base_ring())):
+                # If the named variables are a superset of the input, map
+                # the variables by name
+                return self.element_class(self, self._extract_polydict(x))
+
+            if (len(P.variable_names()) == len(self.variable_names())
+                    and not set(P.variable_names()).issubset(set(self.variable_names()))):
+                # The numbers of variables agree, but the variable names
+                # are not a subset: map the variables positionally, in
+                # order.  This is here since R(blah) is supposed to be
+                # "make an element of R if at all possible with no
+                # guarantees that this is mathematically solid."
                 K = self.base_ring()
                 D = x.monomial_coefficients()
                 for i, a in D.items():
                     D[i] = K(a)
                 return self.element_class(self, D)
-
-            if (set(P.variable_names()).issubset(set(self.variable_names()))
-                and self.base_ring().has_coerce_map_from(P.base_ring())):
-                # If the named variables are a superset of the input, map the variables by name
-                return self.element_class(self, self._extract_polydict(x))
 
             return self.element_class(self,
                                         x._mpoly_dict_recursive(self.variable_names(),
