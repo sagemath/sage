@@ -581,12 +581,13 @@ class ShephardToddFamilyGroup(UniqueRepresentation, Parent):
             sage: SignedPermutations(1)([-1]).reduced_word()
             [1]
         """
-        n = self._n
-        if self._m != 1 and (self._n > 1 or self._p == 1):
-            n += 1
-        if self._p != 1 and self._p != self._m:
-            n += 1
-        return tuple(range(1, n))
+        if self._n == 1:
+            return (1,) if self._p != self._m else ()
+        if self._m == 1:
+            return tuple(range(1, self._n))
+        if self._p == 1 or self._p == self._m:
+            return tuple(range(1, self._n + 1))
+        return tuple(range(1, self._n + 2))
 
     def coxeter_matrix(self):
         r"""
