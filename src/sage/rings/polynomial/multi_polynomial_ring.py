@@ -430,6 +430,14 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
             sage: T.coerce(x + 2*y) == x + 2*y                                         # needs sage.rings.number_field
             True
 
+        When the target has at least as many variables as the source and
+        the variable names are disjoint, the variables are mapped
+        positionally, as in ``MPolynomialRing_libsingular``::
+
+            sage: S.<a,b,c> = QQbar[]                                                  # needs sage.rings.number_field
+            sage: S(x + 2*y)                                                           # needs sage.rings.number_field
+            a + 2*b
+
         The exponent of each term of a dict must have the right length,
         as in ``MPolynomialRing_libsingular``::
 
@@ -593,6 +601,24 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                     D[i] = a if a.parent() is K else K(a)
                 return self.element_class(self, D)
 
+            if (len(P.variable_names()) < len(self.variable_names())
+                    and set(P.variable_names()).isdisjoint(set(self.variable_names()))
+                    and set(P.variable_names_recursive()).isdisjoint(set(self.variable_names()))):
+                # The target has more variables than the source, the
+                # variable names are disjoint, and no variable name of the
+                # target occurs among the variables of the coefficients:
+                # map the variables positionally, in order, filling the
+                # remaining exponents with zero, as in
+                # MPolynomialRing_libsingular.  This is here since R(blah)
+                # is supposed to be "make an element of R if at all possible
+                # with no guarantees that this is mathematically solid."
+                K = self.base_ring()
+                zeros = ETuple([0] * (self.ngens() - P.ngens()))
+                D = {e + zeros: a for e, a in x.element().dict().items()}
+                for i, a in D.items():
+                    D[i] = a if a.parent() is K else K(a)
+                return self.element_class(self, D)
+
             return self.element_class(self,
                                         x._mpoly_dict_recursive(self.variable_names(),
                                                                 self.base_ring()))
@@ -622,6 +648,24 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                 # guarantees that this is mathematically solid."
                 K = self.base_ring()
                 D = x.monomial_coefficients()
+                for i, a in D.items():
+                    D[i] = a if a.parent() is K else K(a)
+                return self.element_class(self, D)
+
+            if (len(P.variable_names()) < len(self.variable_names())
+                    and set(P.variable_names()).isdisjoint(set(self.variable_names()))
+                    and set(P.variable_names_recursive()).isdisjoint(set(self.variable_names()))):
+                # The target has more variables than the source, the
+                # variable names are disjoint, and no variable name of the
+                # target occurs among the variables of the coefficients:
+                # map the variables positionally, in order, filling the
+                # remaining exponents with zero, as in
+                # MPolynomialRing_libsingular.  This is here since R(blah)
+                # is supposed to be "make an element of R if at all possible
+                # with no guarantees that this is mathematically solid."
+                K = self.base_ring()
+                zeros = ETuple([0] * (self.ngens() - P.ngens()))
+                D = {e + zeros: a for e, a in x.monomial_coefficients().items()}
                 for i, a in D.items():
                     D[i] = a if a.parent() is K else K(a)
                 return self.element_class(self, D)
