@@ -294,9 +294,9 @@ At build time :envvar:`CFLAGS <installation:CFLAGS>`,
 :envvar:`FCFLAGS <installation:FCFLAGS>`, and
 :envvar:`F77FLAGS <installation:F77FLAGS>` are usually set to
 ``-g -O2 -march=native``
-(according to `debugging options <../installation/source.html#sage-debug>`_
+(according to :envvar:`debugging options <SAGE_DEBUG>`
 and whether building
-`fat binaries <../installation/source.html#sage-fat-binary>`_).
+:envvar:`fat binaries <SAGE_FAT_BINARY>`).
 
 Slightly modified versions are available:
 

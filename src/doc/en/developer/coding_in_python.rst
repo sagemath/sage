@@ -31,7 +31,7 @@ using one of two mechanisms:
   of annotations).  All Sage library code that uses type annotations
   should include this ``__future__`` import and follow PEP 563.
 
-- The `typing_extensions <../reference/spkg/typing_extensions>`_ package
+- The :ref:`typing_extensions <spkg_typing_extensions>` package
   is used to backport features from newer versions of the ``typing`` module.
   The Sage library declares this package as a dependency.
 

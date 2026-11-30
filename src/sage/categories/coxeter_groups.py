@@ -363,7 +363,7 @@ class CoxeterGroups(Category_singleton):
 
             .. SEEALSO::
 
-                :meth:`.reduced_words`
+                :meth:`~CoxeterGroups.ElementMethods.reduced_words`
             """
             return list(self.braid_orbit_iter(word))
 
@@ -1737,7 +1737,7 @@ class CoxeterGroups(Category_singleton):
 
             .. SEEALSO::
 
-                - :meth:`.reduced_words`, :meth:`.reduced_word_reverse_iterator`,
+                - :meth:`~CoxeterGroups.ElementMethods.reduced_words`, :meth:`.reduced_word_reverse_iterator`,
                 - :meth:`length`, :meth:`reduced_word_graph`
             """
             result = list(self.reduced_word_reverse_iterator())
@@ -1913,7 +1913,7 @@ class CoxeterGroups(Category_singleton):
 
             .. SEEALSO::
 
-                :meth:`.reduced_words`, :meth:`.reduced_word_reverse_iterator`,
+                :meth:`~CoxeterGroups.ElementMethods.reduced_words`, :meth:`.reduced_word_reverse_iterator`,
                 :meth:`length`, :meth:`reduced_word`
             """
             R = self.reduced_words()
