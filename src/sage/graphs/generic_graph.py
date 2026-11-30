@@ -7433,7 +7433,9 @@ class GenericGraph(GenericGraph_pyx):
 
           * ``'Roskind-Tarjan'`` -- use the algorithm proposed by Roskind and
             Tarjan [RT1985]_ for finding edge-disjoint spanning-trees in
-            undirected simple graphs in time `O(m\log{m} + k^2n^2)`.
+            undirected graphs in time `O(m\log{m} + k^2n^2)`. Graphs with loops
+            and multiple edges are supported: loops are ignored and each
+            parallel copy counts as a distinct edge.
 
           * ``'MILP'`` -- use a mixed integer linear programming
             formulation. Graphs with loops and multiple edges are supported:
@@ -7471,8 +7473,8 @@ class GenericGraph(GenericGraph_pyx):
         - ``labels`` -- boolean (default: ``False``); whether the edges of the
           returned trees carry the labels of the corresponding input edges, so
           that parallel edges of a graph with multiple edges remain
-          distinguishable in the output. Only supported by the ``'Gabow'`` and
-          ``'MILP'`` algorithms.
+          distinguishable in the output. The trees returned by
+          ``'Roskind-Tarjan'`` always carry these labels.
 
         ALGORITHM:
 
@@ -7667,9 +7669,9 @@ class GenericGraph(GenericGraph_pyx):
             sage: DiGraph().edge_disjoint_spanning_trees(algorithm='Gabow')
             []
 
-        The ``'Gabow'`` and ``'MILP'`` algorithms support multiple edges, each
-        parallel copy counting as a distinct edge. With ``labels=True``, both
-        keep the copies distinguishable in the output::
+        All three algorithms support multiple edges, each parallel copy
+        counting as a distinct edge. With ``labels=True``, they keep the copies
+        distinguishable in the output::
 
             sage: D = DiGraph([(0, 1, 'a'), (0, 1, 'b'), (1, 0, 'c'), (1, 0, 'd')],
             ....:             multiedges=True)
@@ -7685,26 +7687,17 @@ class GenericGraph(GenericGraph_pyx):
             sage: trees = G.edge_disjoint_spanning_trees(2, algorithm='MILP', labels=True)
             sage: len(set(e[2] for T in trees for e in T.edge_iterator()))
             4
-            sage: graphs.CompleteGraph(4).edge_disjoint_spanning_trees(labels=True)
-            Traceback (most recent call last):
-            ...
-            ValueError: labels is only supported with the "Gabow" and "MILP" algorithms
+            sage: trees = G.edge_disjoint_spanning_trees(labels=True)
+            sage: sorted(e[2] for T in trees for e in T.edge_iterator())
+            ['a', 'b', 'c', 'd', 'e', 'f']
         """
         if self.is_directed() and algorithm is None:
             algorithm = "Gabow"
 
-        if algorithm == "Roskind-Tarjan" or algorithm is None:
-            # the Roskind-Tarjan implementation requires a simple graph, while
-            # the Gabow and MILP backends support loops and multiple edges
-            self._scream_if_not_simple()
         from sage.categories.sets_cat import EmptySetError
         from sage.graphs.digraph import DiGraph
         from sage.graphs.graph import Graph
         from sage.numerical.mip import MIPSolverException, MixedIntegerLinearProgram
-
-        if labels and algorithm not in ("Gabow", "MILP"):
-            raise ValueError('labels is only supported with the "Gabow" and '
-                             '"MILP" algorithms')
 
         if self.is_directed():
             if algorithm is not None and algorithm not in ("MILP", "Gabow"):
