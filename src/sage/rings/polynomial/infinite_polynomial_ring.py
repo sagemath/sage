@@ -1083,6 +1083,14 @@ class InfinitePolynomialRing_sparse(Ring):
             sage: A(C.gen(0)^2 + C.gen(1))
             x_5^2 + x_3
 
+        The same holds for the sparse implementation::
+
+            sage: S = InfinitePolynomialRing(QQbar, 'x', implementation='sparse')
+            sage: q = S(QQbar(2).sqrt()*B.gen(0) + B.gen(1)); q
+            x_1 + 1.414213562373095?*x_0
+            sage: q.parent() is S
+            True
+
         Polynomials whose variable names are known neither to ``self``
         nor to its base ring are rejected instead of being silently
         renamed (:issue:`40540`)::
@@ -1215,7 +1223,6 @@ class InfinitePolynomialRing_sparse(Ring):
             except (TypeError, ValueError, SyntaxError, NameError):
                 raise ValueError(f"cannot convert {x} into an element of {self}")
 
-        from sage.rings.polynomial.multi_polynomial import MPolynomial_libsingular
         # try interpretation in self._P, if we have a dense implementation
         if hasattr(self, '_P'):
             if x.parent() is self._P:
@@ -1250,51 +1257,28 @@ class InfinitePolynomialRing_sparse(Ring):
         # By now, we are in the sparse case.
         try:
             VarList = [repr(v) for v in x.variables()]
-            # since interpretation in base ring
-            # was impossible, it *must* have
-            # variables
             # This tests admissibility on the fly:
             VarList.sort(key=self.varname_key, reverse=True)
         except ValueError:
             raise ValueError("cannot convert {} into an element of {} - variables are not admissible".format(x, self))
 
-        if len(VarList) == 1:
-            # univariate polynomial rings are crab. So, make up another variable.
-            if VarList[0] == self._names[0] + '_0':
-                VarList.append(self._names[0] + '_1')
-            else:
-                VarList.append(self._names[0] + '_0')
-        # We ensure that polynomial conversion is done by names;
-        # the problem is that it is done by names if the number of variables coincides.
-        if len(VarList) == x.parent().ngens():
-            BigList = x.parent().variable_names()
-            ind = 2
-            while self._names[0] + '_' + str(ind) in BigList:
-                ind += 1
-            VarList.append(self._names[0] + '_' + str(ind))
-        try:
-            VarList.sort(key=self.varname_key, reverse=True)
-        except ValueError:
-            raise ValueError("cannot convert {} into an element of {}; the variables are not admissible".format(x, self))
-
-        from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
-        R = PolynomialRing(self._base, VarList, order=self._order)
-        if isinstance(x, MPolynomial_libsingular):  # everything else is so buggy that it's even not worth to try.
-            from sage.rings.polynomial.multi_polynomial_libsingular import MPolynomialRing_libsingular
-            if isinstance(R, MPolynomialRing_libsingular):
-                try:
-                    # Problem: If there is only a partial overlap in the variables
-                    # of x.parent() and R, then R(x) raises an error (which, I think,
-                    # is a bug, since we talk here about conversion, not coercion).
-                    # Hence, for being on the safe side, we coerce into a pushout ring:
-                    x = R(1) * x
-                    return InfinitePolynomial(self, x)
-                except (TypeError, ValueError):
-                    # OK, last resort, to be on the safe side
-                    try:
-                        return interpret_string(repr(x))
-                    except (ValueError, TypeError, NameError):
-                        raise ValueError("cannot convert {} into an element of {}; conversion of the underlying polynomial failed".format(x, self))
+        if isinstance(x, (Polynomial, MPolynomial)):
+            # Convert x into a polynomial ring over the base whose
+            # variables are the variables of x, matching them by name.
+            # The ring gets an additional admissible variable name if
+            # only one variable occurs, so that it is multivariate: the
+            # underlying polynomial of an element must be multivariate.
+            if len(VarList) == 1:
+                if VarList[0] == self._names[0] + '_0':
+                    VarList.append(self._names[0] + '_1')
+                else:
+                    VarList.append(self._names[0] + '_0')
+            from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
+            R = PolynomialRing(self._base, VarList, order=self._order)
+            try:
+                return InfinitePolynomial(self, R(x))
+            except (TypeError, ValueError, KeyError):
+                raise ValueError("cannot convert {} into an element of {}; conversion of the underlying polynomial failed".format(x, self))
         try:
             return interpret_string(repr(x))
         except (ValueError, TypeError, NameError):
