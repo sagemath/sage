@@ -423,25 +423,25 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
         order, map the variables by name, in conversion and coercion alike;
         this matches the conversion in `MPolynomialRing_libsingular`::
 
-            sage: R.<x,y> = QQbar[]                                                   # needs sage.rings.number_field
-            sage: T = QQbar['y','x']                                                   # needs sage.rings.number_field
-            sage: T(x + 2*y)                                                           # needs sage.rings.number_field
+            sage: R.<x,y> = QQbar[]
+            sage: T = QQbar['y','x']
+            sage: T(x + 2*y)
             2*y + x
-            sage: T.coerce(x + 2*y) == x + 2*y                                         # needs sage.rings.number_field
+            sage: T.coerce(x + 2*y) == x + 2*y
             True
 
         When the target has at least as many variables as the source and
         the variable names are disjoint, the variables are mapped
         positionally, as in ``MPolynomialRing_libsingular``::
 
-            sage: S.<a,b,c> = QQbar[]                                                  # needs sage.rings.number_field
-            sage: S(x + 2*y)                                                           # needs sage.rings.number_field
+            sage: S.<a,b,c> = QQbar[]
+            sage: S(x + 2*y)
             a + 2*b
 
         The exponent of each term of a dict must have the right length,
         as in ``MPolynomialRing_libsingular``::
 
-            sage: R({(1, 0, 0): 1})                                                    # needs sage.rings.number_field
+            sage: R({(1, 0, 0): 1})
             Traceback (most recent call last):
             ...
             TypeError: tuple key must have same length as ngens
@@ -497,7 +497,7 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
 
         Check that :issue:`21999` is fixed::
 
-            sage: R = QQbar['s,t']                                                      # needs sage.rings.number_field
+            sage: R = QQbar['s,t']
             sage: type(R({(1,2): 3}).coefficients()[0])
             <class 'sage.rings.qqbar.AlgebraicNumber'>
 
