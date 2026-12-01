@@ -4160,15 +4160,15 @@ def poincare_form(M, transformation=False):
 
     def reduce_row_pairs(row_idx, start_pair):
         nonlocal M_curr, T
-        
+
         # Zero right-block entries in pairs start_pair to g-1
         for c in range(start_pair, g):
             a = ZZ(M_curr[row_idx, c])
             b = ZZ(M_curr[row_idx, g + c])
-            
+
             if b == 0:
                 continue
-            
+
             if a == 0:
                 K = Matrix.identity(ZZ, 2 * g)
                 K[c, c] = 0
@@ -4178,7 +4178,7 @@ def poincare_form(M, transformation=False):
                 M_curr *= K
                 T *= K
                 continue
-            
+
             d, u, v = a.xgcd(b)
             K = Matrix.identity(ZZ, 2 * g)
             K[c, c] = u
@@ -4193,9 +4193,9 @@ def poincare_form(M, transformation=False):
             b = ZZ(M_curr[row_idx, c])
             if b == 0:
                 continue
-            
+
             a = ZZ(M_curr[row_idx, start_pair])
-            
+
             if a == 0:
                 P = Matrix.identity(ZZ, g)
                 P.swap_columns(start_pair, c)
@@ -4203,7 +4203,7 @@ def poincare_form(M, transformation=False):
                 M_curr *= K
                 T *= K
                 continue
-            
+
             d, u, v = a.xgcd(b)
             A = Matrix.identity(ZZ, g)
             A[start_pair, start_pair] = u
@@ -4245,7 +4245,7 @@ def poincare_form(M, transformation=False):
             for i in range(j, m):
                 for tau in range(m + j, g):
                     val = ZZ(M_curr[m + i, g + tau])
-                    
+
                     if val == 0:
                         continue
 
@@ -4284,7 +4284,7 @@ def poincare_form(M, transformation=False):
         # Clear column g+m+j in rows m+j+1 to2m-1
         for s in range(m + j + 1, 2 * m):
             val = ZZ(M_curr[s, g + m + j])
-            
+
             if val == 0:
                 continue
 
@@ -4314,10 +4314,10 @@ def poincare_form(M, transformation=False):
     for i in range(r_rank, m):
         for c in range(m, g):
             val = ZZ(M_curr[m + i, c])
-            
+
             if val == 0:
                 continue
-            
+
             Sg = Matrix.zero(ZZ, g, g)
             Sg[i, c] = -val
             Sg[c, i] = -val
