@@ -112,10 +112,9 @@ The initial version of this code was developed alongside [BSZ2019]_.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
-from itertools import combinations
 from scipy.spatial import Voronoi
 from sage.arith.functions import lcm
-from sage.arith.misc import GCD, algebraic_dependency, xgcd
+from sage.arith.misc import GCD, algebraic_dependency
 from sage.ext.fast_callable import fast_callable
 from sage.graphs.graph import Graph
 from sage.groups.matrix_gps.finitely_generated import MatrixGroup
@@ -407,6 +406,7 @@ def find_closest_element(item, lst):
     """
     dists = [(item - l).abs() for l in lst]
     return dists.index(min(dists))
+
 
 def reparameterize_differential_minpoly(minpoly, z0):
     r"""
@@ -4014,32 +4014,36 @@ def integer_matrix_relations(M1, M2, b=None, r=None):
 
 def poincare_form(M, transformation=False):
     r"""
-    Compute the Poincare normal form of a matrix.
+    Compute the Poincaré normal form of an integral matrix.
 
-    We follow the method described by Martens in [Mar1992]_. Given a matrix ``M``,
-    we first check the GCD of the subdeterminants of ``M``. If it is 1, we can use the
-    we proceed otherwise we factor out a matrix on the left to make the GCD 1.
-    We then proceed with the reduction algorithm.
+    We follow the method described by Martens in [Mar1992]_. Given a `2m \times 2g`
+    integral matrix `M` (`1 \le m < g`) of maximal rank such that `M J M^T` is
+    non-singular, we first factor out a lower-triangular integer matrix on the
+    left if necessary so that the greatest common divisor of the `2m \times 2m`
+    subdeterminants of `M` is `1`. We then compute a non-singular integer
+    matrix `S`, a symplectic unimodular matrix `T`, and the Poincaré normal
+    form `N` such that `S N T = M`.
 
-    If ``transformation`` is ``True``, we also return the transformation matrices
-    ``S`` and ``T`` such that ``S * N * T`` is equal to ``M``.
+    If ``transformation`` is ``True``, we also return the transformation
+    matrices ``S`` and ``T`` such that ``S * N * T == M``.
 
     INPUT:
 
-    - ``M`` -- matrix with integer entries of size ``2m * 2g`` (``m < g``)
+    - ``M`` -- matrix with integer entries of size `2m \times 2g`
+      (`1 \le m < g`) with `M J M^T` non-singular
 
     - ``transformation`` -- boolean (default: ``False``); if ``True``,
-      return transformation matrices ``S`` and ``T``
+      also return the transformation matrices ``S`` and ``T``
 
     OUTPUT:
 
-    - ``N`` -- the Poincare normal form of ``M``
+    - ``N`` -- the Poincaré normal form of ``M``
 
-    - ``S`` -- the transformation matrix such that ``S * N * T == M``
-      (if ``transformation`` is ``True``)
+    - ``S`` -- integer `2m \times 2m` non-singular transformation matrix such
+      that ``S * N * T == M`` (if ``transformation`` is ``True``)
 
-    - ``T`` -- the transformation matrix such that ``S * N * T == M``
-      (if ``transformation`` is ``True``)
+    - ``T`` -- integer `2g \times 2g` symplectic transformation matrix such
+      that ``S * N * T == M`` (if ``transformation`` is ``True``)
 
     EXAMPLES::
 
@@ -4057,18 +4061,43 @@ def poincare_form(M, transformation=False):
         [0 0 0 1 0 2 0 0]
         sage: bool(S * N * T == M)
         True
-    """
 
+    Matrices whose maximal subdeterminants have greatest common divisor
+    greater than `1` are handled by factoring out a lower-triangular integer
+    matrix on the left::
+
+        sage: M2 = Matrix(ZZ, [[-3, 3, 0, -1], [-3, 3, 3, -3]])
+        sage: N2, S2, T2 = poincare_form(M2, transformation=True)
+        sage: N2
+        [1 0 0 0]
+        [0 1 5 0]
+        sage: bool(S2 * N2 * T2 == M2)
+        True
+
+    Matrices with invariant factors equal to `1` are also supported::
+
+        sage: M3 = Matrix(ZZ, [[1, 0, 0, 0], [0, 3, 1, 4]])
+        sage: N3, S3, T3 = poincare_form(M3, transformation=True)
+        sage: N3
+        [1 0 0 0]
+        [0 1 1 0]
+        sage: bool(S3 * N3 * T3 == M3)
+        True
+    """
     M = M.change_ring(ZZ)
     n_r, n_c = M.nrows(), M.ncols()
-    m = n_r // 2
-    g = n_c // 2
 
-    if M.nrows() % 2 != 0 or M.ncols() % 2 != 0:
+    if n_r % 2 != 0 or n_c % 2 != 0:
         raise ValueError("Matrix dimensions must be even")
 
-    if M.rank() != M.nrows():
+    if n_r == 0 or n_r >= n_c:
+        raise ValueError("Matrix must satisfy 0 < nrows < ncols")
+
+    if M.rank() != n_r:
         raise ValueError("Matrix is not full rank")
+
+    m = n_r // 2
+    g = n_c // 2
 
     I_g = Matrix.identity(ZZ, g)
     zero_g = Matrix.zero(ZZ, g, g)
@@ -4077,500 +4106,238 @@ def poincare_form(M, transformation=False):
     if (M * J * M.transpose()).det() == 0:
         raise ValueError("MJM^T is singular")
 
-    def symplectic_matrix(type, A, g):
-        I = Matrix.identity(ZZ, g)
-        Z = Matrix.zero(ZZ, g, g)
+    def symplectic_matrix(type, A, size):
+        I_s = Matrix.identity(ZZ, size)
+        Z_s = Matrix.zero(ZZ, size, size)
         if type == "1":
-            return block_matrix([[I, A], [Z, I]])
-        elif type == "2":
-            return block_matrix([[I, Z], [A, I]])
-        elif type == "3":
-            return block_matrix([[A, Z], [Z, A.transpose().inverse()]])
-        else:
-            raise ValueError(f"Invalid symplectic type: {type}")
-
-    def partner(col):
-        return col + g if col < g else col - g
+            return block_matrix([[I_s, A], [Z_s, I_s]])
+        if type == "2":
+            return block_matrix([[I_s, Z_s], [A, I_s]])
+        if type == "3":
+            return block_matrix([[A, Z_s], [Z_s, A.transpose().inverse().change_ring(ZZ)]])
+        raise ValueError(f"Invalid symplectic type: {type}")
 
     S = Matrix.identity(ZZ, n_r)
     T = Matrix.identity(ZZ, n_c)
 
     # Step 1: Fix/check subdeterminants
-    gcd_subdets = GCD([M[:, com].det() for com in combinations(range(n_c), n_r)])
-
-    if gcd_subdets > 1:
-        D, U, V = M.smith_form()
-        D_sq = D[:n_r, :n_r]
-        L_full = U.inverse() * D_sq * U
-        H, Q = (L_full.transpose()).hermite_form(transformation=True)
-        L_triag = H.transpose()
-        M_curr = L_triag.inverse() * M
-        S = L_triag * S
+    D_snf, U_snf, _ = M.smith_form()
+    D_sq = D_snf[:n_r, :n_r]
+    if D_sq != Matrix.identity(ZZ, n_r):
+        L_full = U_snf.inverse().change_ring(ZZ) * D_sq
+        H, _ = L_full.transpose().hermite_form(transformation=True)
+        S_step1 = H.transpose()
+        M_curr = (S_step1.inverse() * M).change_ring(ZZ)
     else:
+        S_step1 = Matrix.identity(ZZ, n_r)
         M_curr = M
 
     # Step 2: Frobenius alternating form
     MJMT = (M_curr * J * M_curr.transpose()).change_ring(ZZ)
-
     _, S_trans = MJMT.skew_form(transformation=True)
 
-    # permute to (0 D; -D 0)
+    # Permute 2x2 blocks to [[0, D], [-D, 0]]
     idx = [2 * i for i in range(m)] + [2 * i + 1 for i in range(m)]
     P_group = Matrix.identity(ZZ, 2 * m)[:, idx]
     S_trans = S_trans * P_group
     MJMT = S_trans.transpose() * MJMT * S_trans
 
-    # read the diagonal of D
+    # Reorder diagonal of D in descending divisibility chain
     d_block = MJMT[:m, m : 2 * m]
     d_values = [abs(int(d_block[i, i])) for i in range(m)]
-
-    # order for descending divisibility chain (larger first)
     order = sorted(range(m), key=lambda i: d_values[i], reverse=True)
     P_sigma = Matrix.identity(ZZ, m)[:, order]
     Q = Matrix.block(
         [[P_sigma, Matrix.zero(ZZ, m, m)], [Matrix.zero(ZZ, m, m), P_sigma]]
     )
 
-    # apply Q by congruence and accumulate it
     MJMT = Q.transpose() * MJMT * Q
     S_trans = S_trans * Q
-
     d_block = MJMT[:m, m : 2 * m]
-    d_values = [abs(int(d_block[i, i])) for i in range(m)]
 
-    # update M_curr
     M_curr = S_trans.transpose() * M_curr
     S = S_trans.transpose() * S
 
-    # Step 3: Normalize first m column-pairs to top-left block [I_m | 0]
+    def reduce_row_pairs(row_idx, start_pair):
+        nonlocal M_curr, T
+        
+        # Zero right-block entries in pairs start_pair to g-1
+        for c in range(start_pair, g):
+            a = ZZ(M_curr[row_idx, c])
+            b = ZZ(M_curr[row_idx, g + c])
+            
+            if b == 0:
+                continue
+            
+            if a == 0:
+                K = Matrix.identity(ZZ, 2 * g)
+                K[c, c] = 0
+                K[g + c, c] = 1
+                K[c, g + c] = -1
+                K[g + c, g + c] = 0
+                M_curr *= K
+                T *= K
+                continue
+            
+            d, u, v = a.xgcd(b)
+            K = Matrix.identity(ZZ, 2 * g)
+            K[c, c] = u
+            K[g + c, c] = v
+            K[c, g + c] = -b // d
+            K[g + c, g + c] = a // d
+            M_curr *= K
+            T *= K
+
+        # Euclidean reduction in left block start_pair to g-1
+        for c in range(start_pair + 1, g):
+            b = ZZ(M_curr[row_idx, c])
+            if b == 0:
+                continue
+            
+            a = ZZ(M_curr[row_idx, start_pair])
+            
+            if a == 0:
+                P = Matrix.identity(ZZ, g)
+                P.swap_columns(start_pair, c)
+                K = symplectic_matrix("3", P, g)
+                M_curr *= K
+                T *= K
+                continue
+            
+            d, u, v = a.xgcd(b)
+            A = Matrix.identity(ZZ, g)
+            A[start_pair, start_pair] = u
+            A[c, start_pair] = v
+            A[start_pair, c] = -b // d
+            A[c, c] = a // d
+            K = symplectic_matrix("3", A, g)
+            M_curr *= K
+            T *= K
+
+        if M_curr[row_idx, start_pair] < 0:
+            A = Matrix.identity(ZZ, g)
+            A[start_pair, start_pair] = -1
+            K = symplectic_matrix("3", A, g)
+            M_curr *= K
+            T *= K
+
+    # Step 3: Normalize first m rows to [I_m 0]
     for j in range(m):
-        # Step 3a: Insert +/-1 at (j,j)
-        pivot_col = None
-        for c in range(j, 2 * g):
-            if abs(M_curr[j, c]) == 1:
-                pivot_col = c
-                break
+        reduce_row_pairs(j, j)
 
-        # Swap column‑pairs if unit is not already in column j
-        if pivot_col is not None and pivot_col != j:
-
-            P = Matrix.identity(ZZ, 2 * g)
-            P.swap_columns(j, pivot_col)
-            P.swap_columns(partner(j), partner(pivot_col))
-
-            M_curr *= P
-            T *= P
-
-        # Make sure (j,j) is non-zero
-        if M_curr[j, j] == 0:
-            c_nz = next((c for c in range(j, 2 * g) if M_curr[j, c] != 0), None)
-            if c_nz is None:
-                raise ValueError(
-                    f"Row {j} is zero from column {j} onward; cannot pivot."
-                )
-            P = Matrix.identity(ZZ, 2 * g)
-            P.swap_columns(j, c_nz)
-            P.swap_columns(partner(j), partner(c_nz))  # keep it symplectic
-            M_curr *= P
-            T *= P
-
-        # Euclidean algorithm if no unit now present
-        if abs(int(M_curr[j, j])) != 1:
-            # Stage 1: Look for unit and move to (j, j)
-            left_unit_idx = None
-            for c in range(j, g):
-                if abs(int(M_curr[j, c])) == 1:
-                    left_unit_idx = c
-                    break
-
-            if left_unit_idx is not None and left_unit_idx != j:
-                # swap pair indices (j) and (left_unit_idx)
-                P = Matrix.identity(ZZ, 2 * g)
-                P.swap_columns(j, left_unit_idx)
-                P.swap_columns(partner(j), partner(left_unit_idx))
-                M_curr *= P
-                T *= P
-
-            if abs(int(M_curr[j, j])) != 1:
-                # Look for unit in the right half among pairs with index >= j
-                right_unit_idx = None
-                for t in range(g + j, 2 * g):
-                    if abs(int(M_curr[j, t])) == 1:
-                        right_unit_idx = t
-                        break
-
-                if right_unit_idx is not None:
-                    tau = partner(right_unit_idx)
-                    if tau != j:
-                        # swap pair indices (j) and (right_unit_idx)
-                        P = Matrix.identity(ZZ, 2 * g)
-                        P.swap_columns(j, tau)
-                        P.swap_columns(partner(j), partner(tau))
-                        M_curr *= P
-                        T *= P
-
-                    # symplectic swap (cool trick)
-                    Sg = Matrix.zero(ZZ, g, g)
-                    Sg[j, j] = 1
-                    K = symplectic_matrix("1", Sg, g)
-                    M_curr *= K
-                    T *= K
-
-                    Ag = Matrix.zero(ZZ, g, g)
-                    Ag[j, j] = -1
-                    K = symplectic_matrix("2", Ag, g)
-                    M_curr *= K
-                    T *= K
-
-                    Sg = Matrix.zero(ZZ, g, g)
-                    Sg[j, j] = 1
-                    K = symplectic_matrix("1", Sg, g)
-                    M_curr *= K
-                    T *= K
-
-            # Stage 2: if still no unit, use extended Euclid
-            if abs(int(M_curr[j, j])) != 1:
-                for k in range(j + 1, g):
-                    b = int(M_curr[j, k])
-                    if b == 0:
-                        continue
-                    a = int(M_curr[j, j])
-                    g_ab, u, v = ZZ(a).xgcd(ZZ(b))
-                    alpha = a // g_ab
-                    beta = b // g_ab
-                    A = Matrix.identity(ZZ, g)
-                    A[j, j] = int(u)
-                    A[j, k] = int(v)
-                    A[k, j] = -int(beta)
-                    A[k, k] = int(alpha)
-                    K = symplectic_matrix("3", A, g)
-                    M_curr *= K
-                    T *= K
-
-            # Stage 3: if necessary, bring right entries via symplectic swap
-            if abs(int(M_curr[j, j])) != 1:
-                for tau in range(j, g):
-                    r = int(M_curr[j, g + tau])
-                    if r == 0:
-                        continue
-
-                    # symplectic swap
-                    Sg = Matrix.zero(ZZ, g, g)
-                    Sg[tau, tau] = 1
-                    K = symplectic_matrix("1", Sg, g)
-                    M_curr *= K
-                    T *= K
-
-                    Ag = Matrix.zero(ZZ, g, g)
-                    Ag[tau, tau] = -1
-                    K = symplectic_matrix("2", Ag, g)
-                    M_curr *= K
-                    T *= K
-
-                    Sg = Matrix.zero(ZZ, g, g)
-                    Sg[tau, tau] = 1
-                    K = symplectic_matrix("1", Sg, g)
-                    M_curr *= K
-                    T *= K
-
-                    # Extended Euclid on columns (j, tau) in the left half
-                    a = int(M_curr[j, j])
-                    b = int(M_curr[j, tau])
-                    if b == 0:
-                        continue
-                    g_ab, u, v = ZZ(a).xgcd(ZZ(b))
-                    alpha = a // g_ab
-                    beta = b // g_ab
-                    A = Matrix.identity(ZZ, g)
-                    A[j, j] = int(u)
-                    A[j, tau] = int(v)
-                    A[tau, j] = -int(beta)
-                    A[tau, tau] = int(alpha)
-                    K = symplectic_matrix("3", A, g)
-                    M_curr *= K
-                    T *= K
-
-                    if abs(int(M_curr[j, j])) == 1:
-                        break
-
-        # make the pivot +1
-        if M_curr[j, j] == -1:
-            A = Matrix.identity(ZZ, g)
-            A[j, j] = -1
-            K = symplectic_matrix("3", A, g)
-            M_curr *= K
-            T *= K
-
-        # Step 3b: Clear row j right of pivot
-        s_left = int(M_curr[j, j])
-
-        # Clear left-half entries to the right of the pivot (k = j+1..g-1)
-        for k in range(j + 1, g):
-            val = int(M_curr[j, k])
-            if val == 0:
-                continue
-            A = Matrix.identity(ZZ, g)
-            A[j, k] -= val
-            K = symplectic_matrix("3", A, g)
-            M_curr *= K
-            T *= K
-
-        # Clear entire right half (t = g..2g-1)
-        for t in range(g, 2 * g):
-            val = int(M_curr[j, t])
-            if val == 0:
-                continue
-            tau = t - g
-            Sg = Matrix.zero(ZZ, g, g)
-            sign = 1 if s_left == 1 else -1
-            Sg[j, tau] = -val * sign
-            Sg[tau, j] = -val * sign
-            K = symplectic_matrix("1", Sg, g)
-            M_curr *= K
-            T *= K
-
-    # Step 3c: Clear left-of-pivot entries in the left half using a single type-3 op
     m_block = M_curr[:m, :m]
     A = Matrix.identity(ZZ, g)
-    A[:m, :m] = Matrix(ZZ, m_block.inverse())
+    A[:m, :m] = m_block.inverse().change_ring(ZZ)
     K = symplectic_matrix("3", A, g)
     M_curr *= K
     T *= K
 
-    # Step 4: Operations on last g-m blocks of each row
-    n_tail = g - m
-    for j in range(m):
+    # Step 4: Operations on last g-m columns of each block
+    r_rank = 0
+    for j in range(min(m, g - m)):
         r = m + j
-        if int(d_block[j, j]) == 1:
-            # clear entire right tail
-            for tau in range(m, g):
-                if tau == j:
-                    continue
-                val = int(M_curr[r, g + tau])
-                if val == 0:
-                    continue
-                A = Matrix.zero(ZZ, g, g)
-                A[j, tau] = -val
-                A[tau, j] = -val
-                K = symplectic_matrix("1", A, g)
-                M_curr *= K
-                T *= K
+        reduce_row_pairs(r, m + j)
+        k = ZZ(M_curr[r, m + j])
 
-            # clear entire left tail
-            for k in range(m, g):
-                val = int(M_curr[r, k])
-                if val == 0:
-                    continue
-                A = Matrix.zero(ZZ, g, g)
-                A[j, k] = -val
-                A[k, j] = -val
-                K = symplectic_matrix("2", A, g)
-                M_curr *= K
-                T *= K
-
-        if j >= n_tail:
-            continue
-
-        # Look for a unit in left half
-        pivot_col = None
-        for c in range(m + j, g):
-            if abs(M_curr[r, c]) == 1:
-                pivot_col = c
-                break
-
-        # If found, move it to column m + j via pair-swap within the tail block
-        if pivot_col is not None and pivot_col != m + j:
-            P = Matrix.identity(ZZ, 2 * g)
-            P.swap_columns(m + j, pivot_col)
-            P.swap_columns(partner(m + j), partner(pivot_col))
-            M_curr *= P
-            T *= P
-
-        # Look for a unit in the right tail and bring it over
-        if pivot_col is None:
-            pivot_col_rt = None
-            for c in range(g + m + j, 2 * g):
-                if abs(int(M_curr[r, c])) == 1:
-                    pivot_col_rt = c
-                    break
-
-            if pivot_col_rt is not None:
-                tau = pivot_col_rt - g  # pair index in [m + j .. g-1]
-                if tau != m + j:
-                    # pair-swap strictly inside the tail
-                    P = Matrix.identity(ZZ, 2 * g)
-                    P.swap_columns(m + j, tau)
-                    P.swap_columns(partner(m + j), partner(tau))
-                    M_curr *= P
-                    T *= P
-
-                # Flip pair (m + j) so the unit moves from right to left
-                Sg = Matrix.zero(ZZ, g, g)
-                Sg[m + j, m + j] = 1
-                K = symplectic_matrix("1", Sg, g)
-                M_curr *= K
-                T *= K
-                Ag = Matrix.zero(ZZ, g, g)
-                Ag[m + j, m + j] = -1
-                K = symplectic_matrix("2", Ag, g)
-                M_curr *= K
-                T *= K
-                Sg = Matrix.zero(ZZ, g, g)
-                Sg[m + j, m + j] = 1
-                K = symplectic_matrix("1", Sg, g)
-                M_curr *= K
-                T *= K
-
-        # Ensure (r, m + j) is nonzero if any nonzero exists in the tail
-        if M_curr[r, m + j] == 0:
-            c_nz = next((c for c in range(m + j, g) if M_curr[r, c] != 0), None)
-            if c_nz is not None and c_nz != m + j:
-                P = Matrix.identity(ZZ, 2 * g)
-                P.swap_columns(m + j, c_nz)
-                P.swap_columns(partner(m + j), partner(c_nz))
-                M_curr *= P
-                T *= P
-
-            elif c_nz is None:
-                # If no unit, select unit from right, coprime to delta[j,j] and move to m+j
-                d_jj = int(d_block[j, j])
-                pivot_col = None
-                for c in range(g + m, 2 * g):
-                    val = int(M_curr[r, c])
-                    # look for an entry coprime to delta[j,j]
-                    if val != 0 and GCD(val, d_jj) == 1:
-                        pivot_col = c
-                        break
-
-                if pivot_col is not None:
-                    idx = pivot_col - g
-                    A = Matrix.zero(ZZ, g, g)
-                    if idx == m + j:
-                        # partner case: write the diagonal once
-                        A[idx, idx] += 1
-                    else:
-                        # normal case: make S symmetric
-                        A[idx, m + j] += 1
-                        A[m + j, idx] += 1
-                    K = symplectic_matrix("2", A, g)
-                    M_curr *= K
-                    T *= K
-
-                else:
-                    raise ArithmeticError(
-                        f"No unit in row {r} coprime to delta[{j},{j}] = {d_jj}"
-                    )
-
-        # If no unit yet, perform a Euclidean reduction confined to the tail block using type-3 ops
-        if abs(M_curr[r, m + j]) != 1:
-            for c in range(m + j + 1, g):
-                while M_curr[r, c] != 0:
-                    if abs(M_curr[r, c]) < abs(M_curr[r, m + j]):
-                        P = Matrix.identity(ZZ, 2 * g)
-                        P.swap_columns(m + j, c)
-                        P.swap_columns(partner(m + j), partner(c))
-                        M_curr *= P
-                        T *= P
+        if k == 0:
+            # By Steps 1 and 2, d_i = 1 for all i >= j; clear remaining
+            # starred entries in M_4 using columns g+j to g+m-1.
+            for i in range(j, m):
+                for tau in range(m + j, g):
+                    val = ZZ(M_curr[m + i, g + tau])
+                    
+                    if val == 0:
                         continue
 
-                    num = ZZ(M_curr[r, c])
-                    den = ZZ(M_curr[r, m + j])
-                    q = int(num // den)
-                    if q == 0:
-                        q = 1 if num > 0 else -1
-
-                    A = Matrix.identity(ZZ, g)
-                    A[m + j, c] -= q
-                    K = symplectic_matrix("3", A, g)
+                    U = Matrix.identity(ZZ, g)
+                    U[tau, i] = val
+                    K = symplectic_matrix("3", U, g)
                     M_curr *= K
                     T *= K
+            break
 
-        # Make the pivot positive
-        if M_curr[r, m + j] == -1:
-            A = Matrix.identity(ZZ, g)
-            A[m + j, m + j] = -1
-            K = symplectic_matrix("3", A, g)
+        # Apply Picard's trick if k != 1
+        d_j = ZZ(d_block[j, j])
+        if k != 1:
+            c_gcd, alpha_p, beta = k.xgcd(d_j)
+            alpha = alpha_p - 1
+            Sg = Matrix.zero(ZZ, g, g)
+            Sg[m + j, m + j] = 1
+            K = symplectic_matrix("1", Sg, g)
             M_curr *= K
             T *= K
 
-        # Now we have pivot, we clear
-        p_left = m + j
-        s_left = int(M_curr[r, p_left])
+            Sg = Matrix.zero(ZZ, g, g)
+            Sg[j, m + j] = beta
+            Sg[m + j, j] = beta
+            Sg[m + j, m + j] = alpha
+            K = symplectic_matrix("2", Sg, g)
+            M_curr *= K
+            T *= K
 
-        # pivot in left tail
-        if abs(s_left) == 1:
-            # (i) clear entries to the right inside the left tail
-            for k in range(m + j + 1, g):
-                val = int(M_curr[r, k])
-                if val == 0:
-                    continue
-                A = Matrix.identity(ZZ, g)
-                A[p_left, k] -= val
-                K = symplectic_matrix("3", A, g)
-                M_curr *= K
-                T *= K
+            Sg = Matrix.zero(ZZ, g, g)
+            Sg[m + j, m + j] = -(k // c_gcd)
+            K = symplectic_matrix("1", Sg, g)
+            M_curr *= K
+            T *= K
 
-            # clear entire right tail
-            for t in range(g + m, 2 * g):
-                val = int(M_curr[r, t])
-                if val == 0:
-                    continue
-                tau = t - g
-                Sg = Matrix.zero(ZZ, g, g)
-                sign = 1 if s_left == 1 else -1
-                Sg[p_left, tau] = -val * sign
-                Sg[tau, p_left] = -val * sign
-                K = symplectic_matrix("1", Sg, g)
-                M_curr *= K
-                T *= K
+        # Clear column g+m+j in rows m+j+1 to2m-1
+        for s in range(m + j + 1, 2 * m):
+            val = ZZ(M_curr[s, g + m + j])
+            
+            if val == 0:
+                continue
 
-            # clear g+m+j
-            for s in range(m, 2 * m):
-                val = int(M_curr[s, g + m + j])
-                if val == 0:
-                    continue
+            d_s = ZZ(d_block[s - m, s - m])
+            q = val // d_s
+            U = Matrix.identity(ZZ, g)
+            U[m + j, s - m] = q
+            K = symplectic_matrix("3", U, g)
+            M_curr *= K
+            T *= K
 
-                d_s = int(d_block[s - m, s - m])
-                if val % d_s != 0:
-                    raise ArithmeticError(
-                        f"Divisibility failed at row {s}: {val} not divisible by {d_s} (delta entry {s-m})."
-                    )
+        # Clear entries to the left of (r, m+j) in columns m to m+j-1
+        for c in range(m, m + j):
+            val = ZZ(M_curr[r, c])
+            if val == 0:
+                continue
+            U = Matrix.identity(ZZ, g)
+            U[m + j, c] = -val
+            K = symplectic_matrix("3", U, g)
+            M_curr *= K
+            T *= K
 
-                q = val // d_s
-                U = Matrix.identity(ZZ, g)
-                U[m + j, s - m] += q
-                K = symplectic_matrix("3", U, g)
-                M_curr *= K
-                T *= K
+        r_rank += 1
 
-            # clear left half of tail inside the left tail
-            for k in range(m, m + j):
-                val = int(M_curr[r, k])
-                if val == 0:
-                    continue
-                if k == p_left:
-                    continue
-                A = Matrix.identity(ZZ, g)
-                A[p_left, k] -= val
-                K = symplectic_matrix("3", A, g)
-                M_curr *= K
-                T *= K
+    # Step 5: Clear remaining starred entries in M_3,
+    # then clear the lower-left m x m block Y
+    for i in range(r_rank, m):
+        for c in range(m, g):
+            val = ZZ(M_curr[m + i, c])
+            
+            if val == 0:
+                continue
+            
+            Sg = Matrix.zero(ZZ, g, g)
+            Sg[i, c] = -val
+            Sg[c, i] = -val
+            K = symplectic_matrix("2", Sg, g)
+            M_curr *= K
+            T *= K
 
-    # Step 5: Clear the lower left m * m block Y
-
-    # Y is unimodular?
     Y = M_curr[m : 2 * m, 0:m]
     if not Y.is_zero():
-        # Create the clearing matrix as a block matrix
         clear_matrix = symplectic_matrix("2", -Y, m)
-
-        # Apply
         M_curr = clear_matrix * M_curr
         S = clear_matrix * S
 
-    # M_curr is now in Poincaré normal form (it's N)
+    # M_curr is now in Poincaré normal form
     if transformation:
-        return M_curr, S.inverse(), T.inverse()
+        return (
+            M_curr,
+            (S_step1 * S.inverse()).change_ring(ZZ),
+            T.inverse().change_ring(ZZ),
+        )
 
     return M_curr
 
@@ -4588,7 +4355,7 @@ def reduce_riemann_matrix(M, Z):
     The resulting matrix `Z'` is the Riemann matrix of a factor in the
     isogeny decomposition of the Jacobian associated with `Z`. More precisely,
     `Z'` represents the effect of a symplectic change of homology basis, often
-    defined by a matrix `T` (e.g., from `poincare_form(M)`) which transforms
+    defined by a matrix `T` (e.g., from ``poincare_form(M)``) which transforms
     the homology basis such that the reduction encoded by `M` corresponds to
     a projection onto the first `2m` basis elements of the new lattice, where
     `2m` is the dimension of the reduced Jacobian factor.
@@ -4603,6 +4370,7 @@ def reduce_riemann_matrix(M, Z):
     - ``Z'`` -- the reduced Riemann matrix
 
     EXAMPLES::
+
         sage: from sage.schemes.riemann_surfaces.riemann_surface import reduce_riemann_matrix
         sage: CC = ComplexField(53)
         sage: Z = Matrix(CC, [[1 + I, 1/2], [1/2, 1 + I]])
