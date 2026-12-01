@@ -334,6 +334,39 @@ cdef object si2sa_GFq_generic(number *n, ring *_ring, object base):
         z = <poly*>pNext(<poly*>z)
     return ret
 
+cdef object si2sa_transext_poly(poly *p, ring *cfRing, object R, bint prime_field):
+    """
+    Convert the singular polynomial ``p`` over the coefficient ring
+    ``cfRing`` into an element of the sage polynomial ring ``R``.
+
+    If ``prime_field`` is true, the coefficients are elements of a
+    prime field, and rational numbers otherwise.
+    """
+    cdef number *c
+    if isinstance(R, PolynomialRing_field):
+        # univariate polynomial ring
+        d = {}
+        while p:
+            c = p_GetCoeff(p, cfRing)
+            if prime_field:
+                d[p_GetExp(p, 1, cfRing)] = cfRing.cf.cfInt(c, cfRing.cf)
+            else:
+                d[p_GetExp(p, 1, cfRing)] = si2sa_QQ(c, &c, cfRing)
+            p = <poly*>pNext(<poly*>p)
+    else:
+        # multivariate polynomial ring
+        ngens = R.ngens()
+        d = {}
+        while p:
+            c = p_GetCoeff(p, cfRing)
+            if prime_field:
+                coeff = cfRing.cf.cfInt(c, cfRing.cf)
+            else:
+                coeff = si2sa_QQ(c, &c, cfRing)
+            d[ETuple([p_GetExp(p, i+1, cfRing) for i in range(ngens)])] = coeff
+            p = <poly*>pNext(<poly*>p)
+    return R(d)
+
 cdef object si2sa_transext_QQ(number *n, ring *_ring, object base):
     """
     Create a sage element of a transcendental extension of ``QQ`` from a
@@ -369,16 +402,18 @@ cdef object si2sa_transext_QQ(number *n, ring *_ring, object base):
         [x^3 + (3*a - 3*b)/(a + b)*x*y, y^2 + a/b*x]
         sage: R.term_order()
         Degree reverse lexicographic term order
+
+    Check that large coefficients are converted correctly, without the
+    quadratic cost of converting them term by term::
+
+        sage: F = PolynomialRing(QQ, 'a,b').fraction_field()
+        sage: a, b = F.gens()
+        sage: R.<x,y> = F[]
+        sage: c = (a + b)**10 + 3/(a - b)
+        sage: p = x + y*c + c**2
+        sage: p.constant_coefficient() == c**2
+        True
     """
-
-    cdef poly *numer
-    cdef poly *denom
-    cdef number *c
-    cdef int e
-    cdef fraction *frac
-    cdef object snumer
-    cdef object sdenom
-
     cdef ring *cfRing = _ring.cf.extRing
 
     if _ring.cf.cfIsZero(n,_ring.cf):
@@ -386,40 +421,15 @@ cdef object si2sa_transext_QQ(number *n, ring *_ring, object base):
     elif _ring.cf.cfIsOne(n,_ring.cf):
         return base._one_element
 
-    snumer = base(0)
-    sdenom = base(0)
-
     frac = <fraction*>n
 
-    numer = frac.numerator
-    denom = frac.denominator
+    R = base.ring()
 
-    while numer:
-        c = p_GetCoeff(numer, cfRing)
-        coeff = si2sa_QQ(c, &c, cfRing)
-        numer.coef = c
-        for i in range(base.ngens()):
-            e = p_GetExp(numer, i+1, cfRing)
-            if e!= 0:
-                coeff *= base.gen(i)**e
-        snumer += coeff
-        numer = <poly*>pNext(<poly*>numer)
-
-    if not denom:
-        sdenom = base(1)
-    else:
-        while denom:
-            c = p_GetCoeff(denom, cfRing)
-            coeff = si2sa_QQ(c, &c, cfRing)
-            denom.coef = c
-            for i in range(base.ngens()):
-                e = p_GetExp(denom, i+1, cfRing)
-                if e!= 0:
-                    coeff *= base.gen(i)**e
-            sdenom += coeff
-            denom = <poly*>pNext(<poly*>denom)
-
-    return snumer/sdenom
+    snumer = si2sa_transext_poly(frac.numerator, cfRing, R, False)
+    if frac.denominator == NULL:
+        return base(snumer)
+    sdenom = si2sa_transext_poly(frac.denominator, cfRing, R, False)
+    return snumer / sdenom
 
 cdef object si2sa_transext_FF(number *n, ring *_ring, object base):
     """
@@ -448,15 +458,6 @@ cdef object si2sa_transext_FF(number *n, ring *_ring, object base):
         sage: type(n)
         <class 'sage.rings.polynomial.multi_polynomial_libsingular.MPolynomial_libsingular'>
     """
-
-    cdef poly *numer
-    cdef poly *denom
-    cdef number *c
-    cdef int e
-    cdef fraction *frac
-    cdef object snumer
-    cdef object sdenom
-
     cdef ring *cfRing = _ring.cf.extRing
 
     if _ring.cf.cfIsZero(n,_ring.cf):
@@ -464,41 +465,15 @@ cdef object si2sa_transext_FF(number *n, ring *_ring, object base):
     elif _ring.cf.cfIsOne(n,_ring.cf):
         return base._one_element
 
-    snumer = base(0)
-    sdenom = base(0)
-
     frac = <fraction*>n
 
-    numer = frac.numerator
-    denom = frac.denominator
+    R = base.ring()
 
-    while numer:
-
-        c = p_GetCoeff(numer, cfRing)
-        coeff = base(cfRing.cf.cfInt(c, cfRing.cf))
-        numer.coef = c
-        for i in range(base.ngens()):
-            e = p_GetExp(numer, i+1, cfRing)
-            if e!= 0:
-                coeff *= base.gen(i)**e
-        snumer += coeff
-        numer = <poly*>pNext(<poly*>numer)
-
-    if not denom:
-        sdenom = base(1)
-    else:
-        while denom:
-            c = p_GetCoeff(denom, cfRing)
-            coeff = base(cfRing.cf.cfInt(c, cfRing.cf))
-            denom.coef = c
-            for i in range(base.ngens()):
-                e = p_GetExp(denom, i+1, cfRing)
-                if e!= 0:
-                    coeff *= base.gen(i)**e
-            sdenom += coeff
-            denom = <poly*>pNext(<poly*>denom)
-
-    return snumer/sdenom
+    snumer = si2sa_transext_poly(frac.numerator, cfRing, R, True)
+    if frac.denominator == NULL:
+        return base(snumer)
+    sdenom = si2sa_transext_poly(frac.denominator, cfRing, R, True)
+    return snumer / sdenom
 
 cdef object si2sa_NF(number *n, ring *_ring, object base):
     """
