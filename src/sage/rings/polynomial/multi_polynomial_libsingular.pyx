@@ -1495,7 +1495,7 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
             return op == Py_NE
 
         def cmp_key(x):
-            return (x.base_ring(), [str(v) for v in x.gens()], x.term_order())
+            return (x.base_ring(), x.variable_names(), x.term_order())
         return richcmp(cmp_key(left), cmp_key(right), op)
 
     def __reduce__(self):
