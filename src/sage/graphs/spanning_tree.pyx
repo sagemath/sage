@@ -1405,7 +1405,7 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
     edges = [e for e in G.edges(sort=by_weight, key=weight_function) if e[0] != e[1]]
 
     # Mapping from edge to forests:
-    # - edge_index[e] == i if edge e is in Fi, and 0 if not in any Fi
+    # - edge_index[e_idx] == i if edges[e_idx] is in Fi, and 0 if not in any Fi
     # This mapping is sufficient to extract the spanning trees.
     edge_index = [0] * len(edges)
 
@@ -1451,9 +1451,9 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
         # and we search for an augmenting sequence
         augmenting_sequence_found = False
         while queue_begin < queue_end:
-            e, v, w = queue[queue_begin]
+            e_idx, v, w = queue[queue_begin]
             queue_begin += 1
-            i = (edge_index[e] % k) + 1
+            i = (edge_index[e_idx] % k) + 1
             if partition[i].find(v) != partition[i].find(w):
                 # v and w are in different subtrees of Fi. We have detected an
                 # augmenting sequence since we can join the two subtrees.
@@ -1480,7 +1480,7 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
                 # We now label edges
                 while edges_to_label:
                     ep = edges_to_label.pop()
-                    edge_label[ep[0]] = e
+                    edge_label[ep[0]] = e_idx
                     queue.append(ep)
                     queue_end += 1
 
@@ -1488,20 +1488,20 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
             # We perform the corresponding augmentation
             partition[i].union(v, w)
 
-            while e in edge_label:
-                j = edge_index[e]
-                a, b, _ = edges[e]
+            while e_idx in edge_label:
+                j = edge_index[e_idx]
+                a, b, _ = edges[e_idx]
                 F[j].delete_edge(a, b)
                 del forest_edge[j][frozenset((a, b))]
                 F[i].add_edge(a, b)
-                forest_edge[i][frozenset((a, b))] = e
-                edge_index[e] = i
-                e, i = edge_label[e], j
+                forest_edge[i][frozenset((a, b))] = e_idx
+                edge_index[e_idx] = i
+                e_idx, i = edge_label[e_idx], j
 
-            # Finally, add edge e = e0 = (x, y) to Fi
+            # Finally, add edge e_idx = e0 = (x, y) to Fi
             F[i].add_edge(x, y)
-            forest_edge[i][frozenset((x, y))] = e
-            edge_index[e] = i
+            forest_edge[i][frozenset((x, y))] = e_idx
+            edge_index[e_idx] = i
 
         else:
             # x and y are in a same tree in every Fi, so in a same clump
@@ -1513,7 +1513,7 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
 
     # The edges of the trees get the labels of the corresponding edges of G
     for i in res:
-        for e in forest_edge[i].values():
-            u, v, label = edges[e]
+        for e_idx in forest_edge[i].values():
+            u, v, label = edges[e_idx]
             F[i].set_edge_label(u, v, label)
     return [F[i] for i in res]
