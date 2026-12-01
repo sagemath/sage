@@ -352,6 +352,8 @@ cdef object si2sa_transext_poly(poly *p, ring *cfRing, object R, bint prime_fiel
                 d[p_GetExp(p, 1, cfRing)] = cfRing.cf.cfInt(c, cfRing.cf)
             else:
                 d[p_GetExp(p, 1, cfRing)] = si2sa_QQ(c, &c, cfRing)
+                # si2sa_QQ might have replaced c with a normalized copy
+                p.coef = c
             p = <poly*>pNext(<poly*>p)
     else:
         # multivariate polynomial ring
@@ -363,6 +365,8 @@ cdef object si2sa_transext_poly(poly *p, ring *cfRing, object R, bint prime_fiel
                 coeff = cfRing.cf.cfInt(c, cfRing.cf)
             else:
                 coeff = si2sa_QQ(c, &c, cfRing)
+                # si2sa_QQ might have replaced c with a normalized copy
+                p.coef = c
             d[ETuple([p_GetExp(p, i+1, cfRing) for i in range(ngens)])] = coeff
             p = <poly*>pNext(<poly*>p)
     return R(d)
