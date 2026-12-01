@@ -4008,7 +4008,7 @@ class DynamicalSystem_projective(SchemeMorphism_polynomial_projective_space,
             sage: f.is_postcritically_finite()
             False
         """
-        #iteration of subschemes not yet implemented
+        # iteration of subschemes not yet implemented
         if self.domain().dimension_relative() > 1:
             raise NotImplementedError("only implemented in dimension 1")
 
@@ -4027,14 +4027,7 @@ class DynamicalSystem_projective(SchemeMorphism_polynomial_projective_space,
             embedding = self.field_of_definition_critical(return_embedding=True)[1]
             F = self.change_ring(embedding)
 
-        crit_points = F.critical_points()
-        pcf = True
-        i = 0
-        while pcf and i < len(crit_points):
-            if not crit_points[i].is_preperiodic(F, err):
-                pcf = False
-            i += 1
-        return pcf
+        return all(p.is_preperiodic(F, err) for p in F.critical_points())
 
     def is_dynamical_belyi_map(self) -> bool:
         r"""
@@ -4044,8 +4037,6 @@ class DynamicalSystem_projective(SchemeMorphism_polynomial_projective_space,
         dynamical system `f: \mathbb{P}^1  \to \mathbb{P}^1`
         where the branch points are contained in `\{0, 1, \infty \}`
         and the postcritical set is contained in `\{0, 1, \infty \}`.
-
-        OUTPUT: Boolean
 
         EXAMPLES::
 
