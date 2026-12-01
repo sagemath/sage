@@ -1096,6 +1096,35 @@ cdef number *sa2si_GFq_generic(object elem, ring *_ring) noexcept:
 
     return n1
 
+cdef poly *_sa2si_transext_poly(object p, ring *cfRing, bint prime_field) noexcept:
+    """
+    Convert the sage polynomial ``p`` over QQ or a prime field into a
+    singular polynomial of the ring ``cfRing``.
+    """
+    cdef poly *mon
+    cdef poly *res
+    cdef number *ncoeff
+    cdef int l
+    bucket = sBucketCreate(cfRing)
+    for (exponents, coef) in p.monomial_coefficients().items():
+        mon = p_Init(cfRing)
+        if prime_field:
+            ncoeff = cfRing.cf.cfInit(<int>coef, cfRing.cf)
+        else:
+            ncoeff = nlInit2gmp(mpq_numref((<Rational>coef).value),
+                                 mpq_denref((<Rational>coef).value), cfRing.cf)
+        p_SetCoeff(mon, ncoeff, cfRing)
+        if isinstance(exponents, (int, Integer)):
+            p_SetExp(mon, 1, <int>exponents, cfRing)
+        else:
+            for pos in exponents.nonzero_positions():
+                p_SetExp(mon, pos + 1, exponents[pos], cfRing)
+        p_Setm(mon, cfRing)
+        sBucket_Merge_m(bucket, mon)
+    sBucketClearMerge(bucket, &res, &l)
+    sBucketDestroy(&bucket)
+    return res
+
 cdef number *sa2si_transext_QQ(object elem, ring *_ring) noexcept:
     """
     Create a singular number from a sage element of a transcendental extension
@@ -1152,99 +1181,57 @@ cdef number *sa2si_transext_QQ(object elem, ring *_ring) noexcept:
         sage: f = x + y + 1
         sage: R(f)
         x + y + 1
+    
+    Check that large coefficients are converted correctly, without the
+    quadratic cost of converting them term by term::
+
+        sage: F = PolynomialRing(QQ, 'a,b').fraction_field()
+        sage: a, b = F.gens()
+        sage: R.<x,y> = F[]
+        sage: c = (a + b)**30 + 3/(a - b)
+        sage: (c*x + y).lc() == c
+        True
+        sage: F1 = PolynomialRing(QQ, 'a').fraction_field()
+        sage: a1 = F1.gen()
+        sage: R1.<x,y> = F1[]
+        sage: (a1/(a1+1)*x + y).lc() == a1/(a1+1)
+        True
     """
-    cdef int j
-    cdef number *n1
-    cdef number *a
-    cdef number *naCoeff
-    cdef number *numerator
-    cdef number *denominator
-    cdef number *cfnum
-    cdef number *cfden
-    cdef number *aux1
-    cdef number *aux2
-    cdef number *power
-    cdef int ngens
-    cdef int ex
-    cdef nMapFunc nMapFuncPtr = NULL
+    cdef ring *cfRing = _ring.cf.extRing
+    cdef fraction *frac
+    cdef poly *numer
+    cdef Integer L
 
-    if _ring != currRing:
-        rChangeCurrRing(_ring)
+    num = elem.numerator()
+    den = elem.denominator()
+    # Sage normalizes the elements of a fraction field so that the
+    # denominator is monic.  Numerator and denominator may therefore
+    # have rational coefficients, whereas singular represents the same
+    # fraction canonically with integer coefficients, the rational
+    # content moved into the denominator, as its own arithmetic produces
+    # it.  Clear the content to restore this form.
+    L = Integer(1)
+    for c in num.coefficients():
+        d = c.denominator()
+        if d != 1:
+            L = L.lcm(d)
+    for c in den.coefficients():
+        d = c.denominator()
+        if d != 1:
+            L = L.lcm(d)
+    if not L.is_one():
+        num = num * L
+        den = den * L
 
-    ngens = elem.parent().ngens()
-
-    nMapFuncPtr = naSetMap(_ring.cf, currRing.cf) # choose correct mapping function
-
-    if nMapFuncPtr is NULL:
-        raise RuntimeError("Failed to determine nMapFuncPtr")
-
-    numerdic = elem.numerator().monomial_coefficients()
-    denomdic = elem.denominator().monomial_coefficients()
-
-    if numerdic and not isinstance(list(numerdic)[0], (tuple, ETuple)):
-        numerdic = {(k,):b for k,b in numerdic.items()}
-
-    if denomdic and not isinstance(list(denomdic)[0], (tuple, ETuple)):
-        denomdic = {(k,):b for k,b in denomdic.items()}
-
-    if _ring != currRing:
-        rChangeCurrRing(_ring)
-    n1 = _ring.cf.cfInit(0, _ring.cf)
-    numerator = _ring.cf.cfInit(0, _ring.cf)
-    for (exponents, coef) in numerdic.items():
-        numer = coef.numerator()
-        cfnum = _ring.cf.cfInitMPZ((<Integer>numer).value, _ring.cf)
-        denom = coef.denominator()
-        cfden = _ring.cf.cfInitMPZ((<Integer>denom).value, _ring.cf)
-        naCoeff = _ring.cf.cfDiv(cfnum, cfden, _ring.cf)
-        _ring.cf.cfDelete(&cfnum, _ring.cf)
-        _ring.cf.cfDelete(&cfden, _ring.cf)
-        for (j, ex) in enumerate(exponents):
-            a = _ring.cf.cfParameter(j+1, _ring.cf)
-            _ring.cf.cfPower(a, ex, &power, _ring.cf)
-            aux1 = naCoeff
-            naCoeff = _ring.cf.cfMult(aux1, power, _ring.cf)
-            _ring.cf.cfDelete(&aux1, _ring.cf)
-            _ring.cf.cfDelete(&a, _ring.cf)
-            _ring.cf.cfDelete(&power, _ring.cf)
-        aux2 = numerator
-        numerator = _ring.cf.cfAdd(aux2, naCoeff,_ring.cf)
-        _ring.cf.cfDelete(&aux2, _ring.cf)
-
-    if elem.denominator() != 1:
-        denominator = _ring.cf.cfInit(0, _ring.cf)
-
-        for (exponents, coef) in denomdic.items():
-            numer = coef.numerator()
-            cfnum = _ring.cf.cfInitMPZ((<Integer>numer).value, _ring.cf)
-            denom = coef.denominator()
-            cfden = _ring.cf.cfInitMPZ((<Integer>denom).value, _ring.cf)
-            naCoeff = _ring.cf.cfDiv(cfnum, cfden, _ring.cf)
-            _ring.cf.cfDelete(&cfnum, _ring.cf)
-            _ring.cf.cfDelete(&cfden, _ring.cf)
-            for (j, ex) in enumerate(exponents):
-                a = _ring.cf.cfParameter(j+1, _ring.cf)
-                _ring.cf.cfPower(a, ex, &power, _ring.cf)
-                aux1 = naCoeff
-                naCoeff = _ring.cf.cfMult(aux1, power, _ring.cf)
-                _ring.cf.cfDelete(&aux1, _ring.cf)
-                _ring.cf.cfDelete(&a, _ring.cf)
-                _ring.cf.cfDelete(&power, _ring.cf)
-            aux2 = denominator
-            denominator = _ring.cf.cfAdd(aux2, naCoeff,_ring.cf)
-            _ring.cf.cfDelete(&aux2, _ring.cf)
-
-    else:
-        denominator = _ring.cf.cfInit(1, _ring.cf)
-
-    n1 = _ring.cf.cfDiv(numerator, denominator, _ring.cf)
-
-    _ring.cf.cfDelete(&numerator, _ring.cf)
-    _ring.cf.cfDelete(&denominator, _ring.cf)
-    _ring.cf.cfDelete(&naCoeff, _ring.cf)
-    _ring.cf.cfDelete(&a, _ring.cf)
-
-    return n1
+    numer = _sa2si_transext_poly(num, cfRing, False)
+    if numer == NULL:
+        # elem is zero
+        return NULL
+    frac = <fraction*>omAlloc0(sizeof(fraction))
+    frac.numerator = numer
+    if den != 1:
+        frac.denominator = _sa2si_transext_poly(den, cfRing, False)
+    return <number*>frac
 
 cdef number *sa2si_transext_FF(object elem, ring *_ring) noexcept:
     """
@@ -1271,81 +1258,20 @@ cdef number *sa2si_transext_FF(object elem, ring *_ring) noexcept:
         sage: Integer(n)
         5
     """
-    cdef int j
-    cdef number *n1
-    cdef number *a
-    cdef number *naCoeff
-    cdef number *numerator
-    cdef number *denominator
-    cdef number *aux1
-    cdef number *aux2
-    cdef int ngens
-    cdef int ex
-    cdef nMapFunc nMapFuncPtr = NULL
+    cdef ring *cfRing = _ring.cf.extRing
+    cdef fraction *frac
+    cdef poly *numer
 
-    if _ring != currRing:
-        rChangeCurrRing(_ring)
-
-    ngens = elem.parent().ngens()
-
-    nMapFuncPtr = naSetMap(_ring.cf, currRing.cf) # choose correct mapping function
-
-    if nMapFuncPtr is NULL:
-        raise RuntimeError("Failed to determine nMapFuncPtr")
-
-    numerdic = elem.numerator().monomial_coefficients()
-    denomdic = elem.denominator().monomial_coefficients()
-
-    if numerdic and not isinstance(list(numerdic)[0], (tuple, ETuple)):
-        numerdic = {(k,):b for k,b in numerdic.items()}
-
-    if denomdic and not isinstance(list(denomdic)[0], (tuple, ETuple)):
-        denomdic = {(k,):b for k,b in denomdic.items()}
-
-    if _ring != currRing:
-        rChangeCurrRing(_ring)
-    numerator = _ring.cf.cfInit(0, _ring.cf)
-    for (exponents, coef) in numerdic.items():
-        naCoeff = _ring.cf.cfInit(<int>coef, _ring.cf)
-        for (j, ex) in enumerate(exponents):
-            a = _ring.cf.cfParameter(j+1, _ring.cf)
-            for k in range(ex):
-                aux1 = naCoeff
-                naCoeff = _ring.cf.cfMult(aux1, a, _ring.cf)
-                _ring.cf.cfDelete(&aux1, _ring.cf)
-            _ring.cf.cfDelete(&a, _ring.cf)
-        aux2 = numerator
-        numerator = _ring.cf.cfAdd(aux2, naCoeff, _ring.cf)
-        _ring.cf.cfDelete(&naCoeff, _ring.cf)
-        _ring.cf.cfDelete(&aux2, _ring.cf)
-
+    numer = _sa2si_transext_poly(elem.numerator(), cfRing, True)
+    if numer == NULL:
+        # elem is zero
+        return NULL
+    frac = <fraction*>omAlloc0(sizeof(fraction))
+    frac.numerator = numer
     if elem.denominator() != 1:
-        denominator = _ring.cf.cfInit(0, _ring.cf)
+        frac.denominator = _sa2si_transext_poly(elem.denominator(), cfRing, True)
+    return <number*>frac
 
-        for (exponents, coef) in denomdic.items():
-            naCoeff = _ring.cf.cfInit(<int>coef, _ring.cf)
-            for (j, ex) in enumerate(exponents):
-                a = _ring.cf.cfParameter(j+1, _ring.cf)
-                for k in range(ex):
-                    aux1 = naCoeff
-                    naCoeff = _ring.cf.cfMult(aux1, a, _ring.cf)
-                    _ring.cf.cfDelete(&aux1, _ring.cf)
-                _ring.cf.cfDelete(&a, _ring.cf)
-            aux2 = denominator
-            denominator = _ring.cf.cfAdd(aux2, naCoeff,_ring.cf)
-            _ring.cf.cfDelete(&naCoeff, _ring.cf)
-            _ring.cf.cfDelete(&aux2, _ring.cf)
-
-    else:
-        denominator = _ring.cf.cfInit(1, _ring.cf)
-
-    n1 = _ring.cf.cfDiv(numerator, denominator, _ring.cf)
-
-    _ring.cf.cfDelete(&numerator, _ring.cf)
-    _ring.cf.cfDelete(&denominator, _ring.cf)
-    _ring.cf.cfDelete(&a, _ring.cf)
-
-    return n1
 
 cdef number *sa2si_NF(object elem, ring *_ring) noexcept:
     """
