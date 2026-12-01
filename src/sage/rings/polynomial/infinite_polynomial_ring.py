@@ -1348,8 +1348,15 @@ class InfinitePolynomialRing_sparse(Ring):
                     VarList.append(self._names[0] + '_1')
                 else:
                     VarList.append(self._names[0] + '_0')
-            from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
-            R = PolynomialRing(self._base, VarList, order=self._order)
+            cache = self.__dict__.get('_poly_ring_cache')
+            if cache is None:
+                cache = self._poly_ring_cache = {}
+            key = tuple(VarList)
+            R = cache.get(key)
+            if R is None:
+                from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
+                R = PolynomialRing(self._base, list(key), order=self._order)
+                cache[key] = R
             try:
                 return InfinitePolynomial(self, R(x))
             except (TypeError, ValueError, KeyError):
