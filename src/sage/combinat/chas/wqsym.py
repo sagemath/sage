@@ -2036,7 +2036,7 @@ class WQSymBases(Category_realization_of_parent):
             except TypeError:
                 raise ValueError("cannot convert %s into an element of %s" % (p, self._indices))
 
-        def is_field(self, proof=True):
+        def is_field(self, proof=True) -> bool:
             """
             Return whether ``self`` is a field.
 
