@@ -51,9 +51,6 @@ jobs:
           # Reset the branch to develop
           git fetch origin develop
           git reset --soft origin/develop
-          # Exclude the package that is not installed in this Pixi test job.
-          # Keep src/sage_setup changes because Meson uses them at build time.
-          git restore --source=origin/develop --staged --worktree -- src/sage_docbuild
           # Show uncommitted changes
           git status
 
@@ -144,6 +141,11 @@ jobs:
             pixi run --locked -e "$PIXI_ENVIRONMENT" -- python -m pytest -n 4 --doctest-ignore-import-errors --doctest -rfEs -s src || true
           else
             pixi run --locked -e "$PIXI_ENVIRONMENT" -- python -m pytest -n 4 -rfEs -s src
+            if [[ "${{ matrix.tests }}" == "new" ]]; then
+              # Keep the PR's docbuild sources for pytest above. Only exclude
+              # this uninstalled package when selecting changed-file doctests.
+              git restore --source=origin/develop --staged --worktree -- src/sage_docbuild
+            fi
             pixi run --locked -e "$PIXI_ENVIRONMENT" -- ./sage -t ${{
               matrix.tests == 'all' &&
               '--all-except="$SEPARATELY_TESTED_FLAKY_FILES"' ||
