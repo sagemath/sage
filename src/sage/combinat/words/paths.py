@@ -1452,7 +1452,7 @@ class FiniteWordPath_all(SageObject):
         projected_parent = WordPaths(A, nvvectors)
         return projected_parent(self)
 
-    def is_tangent(self):
+    def is_tangent(self) -> bool:
         r"""
         The is_tangent() method, which is implemented for words, has
         an extended meaning for word paths, which is not implemented yet.

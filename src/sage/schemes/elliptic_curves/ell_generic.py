@@ -660,7 +660,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
         d = lcm(x.denominator(), y.denominator())
         return R.curve().change_ring(GF(p))([x*d, y*d, d])
 
-    def is_x_coord(self, x):
+    def is_x_coord(self, x) -> bool:
         r"""
         Return ``True`` if ``x`` is the `x`-coordinate of a point on this curve.
 
@@ -1067,7 +1067,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
         a = self.ainvs()
         return y**2 + a[0]*x*y + a[2]*y == x**3 + a[1]*x**2 + a[3]*x + a[4]
 
-    def is_exact(self):
+    def is_exact(self) -> bool:
         """
         Test whether elements of this elliptic curve are represented exactly.
 
@@ -1502,7 +1502,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
             ...
             NotImplementedError: not implemented.
             sage: E = EllipticCurve(QQ, [1,1])
-            sage: E.gens()
+            sage: E.gens()  # needs eclib
             [(0 : 1 : 1)]
         """
         raise NotImplementedError("not implemented.")
@@ -2179,12 +2179,14 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         ::
 
+            sage: # needs eclib
             sage: E = EllipticCurve("37a")
             sage: P = E.gens()[0]
             sage: x = P[0]
 
         ::
 
+            sage: # needs eclib
             sage: (35*P)[0]
             -804287518035141565236193151/1063198259901027900600665796
             sage: E._multiple_x_numerator(35, x)
@@ -2194,6 +2196,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         ::
 
+            sage: # needs eclib
             sage: (36*P)[0]
             54202648602164057575419038802/15402543997324146892198790401
             sage: E._multiple_x_numerator(36, x)
@@ -2301,6 +2304,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         ::
 
+            sage: # needs eclib
             sage: E = EllipticCurve("43a")
             sage: P = E.gens()[0]
             sage: x = P[0]
@@ -2869,7 +2873,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
         return sorted(wm.WeierstrassIsomorphism(self, urst, other)
                       for urst in wm._isomorphisms(self, other))
 
-    def is_isomorphic(self, other, field=None):
+    def is_isomorphic(self, other, field=None) -> bool:
         """
         Return whether or not ``self`` is isomorphic to ``other``.
 
