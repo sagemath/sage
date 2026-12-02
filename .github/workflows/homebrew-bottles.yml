@@ -20,6 +20,7 @@ permissions:
 concurrency:
   group: homebrew-bottles-darwin-27
   cancel-in-progress: false
+  queue: max
 
 jobs:
   sagelib:
