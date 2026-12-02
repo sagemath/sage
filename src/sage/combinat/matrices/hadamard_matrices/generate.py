@@ -7,7 +7,7 @@ From a Sage source checkout, run::
 
 Pass one or more orders as arguments to regenerate just those files.
 """
-
+#nodoctest
 import lzma
 import pickle
 import sys
