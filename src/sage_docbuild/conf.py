@@ -57,7 +57,7 @@ extensions = [
     'sphinx_copybutton',
     'sphinx_inline_tabs',
     'IPython.sphinxext.ipython_directive',
-    'sage_docbuild.ext.plot',
+    'matplotlib.sphinxext.plot_directive',
 ]
 
 if JupyterSphinx().is_present():
@@ -176,9 +176,6 @@ def sphinx_plot(graphics, **kwds):
             plt.tight_layout(pad=0)
 
 from sage.all_cmdline import *
-# A fresh shared context (including :context: reset) starts without assumptions.
-# For independent plots, sage_docbuild.ext.plot also restores the previous state.
-forget()
 """
 
 plot_html_show_formats = False
