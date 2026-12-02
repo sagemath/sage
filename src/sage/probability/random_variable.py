@@ -38,15 +38,55 @@ class RandomVariable_generic(Parent):
         self._codomain = RR
 
     def probability_space(self):
+        r"""
+        Return the probability space on which this random variable is defined.
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2], {1: 1/2, 2: 1/2})
+            sage: F = DiscreteRandomVariable(X, {1: 10, 2: 20})
+            sage: F.probability_space() is X
+            True
+        """
         return self.base()
 
     def domain(self):
+        r"""
+        Return the domain of this random variable.
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2], {1: 1/2, 2: 1/2})
+            sage: F = DiscreteRandomVariable(X, {1: 10, 2: 20})
+            sage: F.domain() is X
+            True
+        """
         return self.base()
 
     def codomain(self):
+        r"""
+        Return the codomain of this random variable.
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2], {1: 1/2, 2: 1/2})
+            sage: F = DiscreteRandomVariable(X, {1: 10, 2: 20}, codomain=QQ)
+            sage: F.codomain()
+            Rational Field
+        """
         return self._codomain
 
     def field(self):
+        r"""
+        Return the field of this random variable.
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2], {1: 1/2, 2: 1/2})
+            sage: F = DiscreteRandomVariable(X, {1: 10, 2: 20}, codomain=QQ)
+            sage: F.field()
+            Rational Field
+        """
         return self._codomain
 
 
@@ -105,8 +145,23 @@ class DiscreteRandomVariable(RandomVariable_generic):
         self._function = f
 
     def __call__(self, x):
-        """
-        Return the value of the random variable at x.
+        r"""
+        Return the value of the random variable at ``x``.
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2, 3], {1: 1/3, 2: 1/3, 3: 1/3},
+            ....:                              codomain=QQ)
+            sage: F = DiscreteRandomVariable(X, {1: 10, 2: 20}, codomain=QQ)
+            sage: F(1)
+            10
+            sage: F(2)
+            20
+
+        For an element not in the function's dictionary, the value is zero::
+
+            sage: F(3)
+            0
         """
         RR = self.field()
         try:
@@ -117,6 +172,16 @@ class DiscreteRandomVariable(RandomVariable_generic):
             return RR(0)
 
     def __repr__(self):
+        r"""
+        Return a string representation of this discrete random variable.
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2], {1: 1/2, 2: 1/2})
+            sage: F = DiscreteRandomVariable(X, {1: 5, 2: 7})
+            sage: F
+            Discrete random variable defined by {1: 5, 2: 7}
+        """
         F = pformat(self._function)
         return "Discrete random variable defined by %s" % F
 
@@ -131,6 +196,20 @@ class DiscreteRandomVariable(RandomVariable_generic):
         The expectation of the discrete random variable, namely
         `\sum_{x \in S} p(x) X[x]`, where `X` = ``self`` and
         `S` is the probability space of `X`.
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1,2,3,4,5,6],
+            ....:     {i: 1/6 for i in [1..6]}, codomain=QQ)
+            sage: F = DiscreteRandomVariable(X, {i: i for i in [1..6]}, codomain=QQ)
+            sage: F.expectation()
+            7/2
+
+        An empty function has zero expectation::
+
+            sage: H = DiscreteRandomVariable(X, {}, codomain=QQ)
+            sage: H.expectation()
+            0
         """
         E = 0
         Omega = self.probability_space()
@@ -161,7 +240,21 @@ class DiscreteRandomVariable(RandomVariable_generic):
 
         .. MATH::
 
-           \mathrm{var}(X) = E((X-E(x))^2) = \sum_{x \in S} p(x) (X(x) - E(x))^2
+           \mathrm{var}(X) = E((X-E(X))^2) = \sum_{x \in S} p(x) (X(x) - E(X))^2
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1,2,3,4,5,6],
+            ....:     {i: 1/6 for i in [1..6]}, codomain=QQ)
+            sage: F = DiscreteRandomVariable(X, {i: i for i in [1..6]}, codomain=QQ)
+            sage: F.variance()
+            35/12
+
+        A constant random variable has zero variance::
+
+            sage: G = DiscreteRandomVariable(X, {i: 7 for i in [1..6]}, codomain=QQ)
+            sage: G.variance()
+            0
         """
         Omega = self.probability_space()
         mu = self.expectation()
@@ -197,11 +290,34 @@ class DiscreteRandomVariable(RandomVariable_generic):
 
         Let `S` be the probability space of `X` = self,
         with probability function `p`, and `E(X)` be the
-        expectation of `X`. Then the variance of `X` is:
+        expectation of `X`. Then the covariance of `X` and `Y` is:
 
         .. MATH::
 
-                     \text{cov}(X,Y) = E((X-E(X)\cdot (Y-E(Y)) = \sum_{x \in S} p(x) (X(x) - E(X))(Y(x) - E(Y))
+           \text{cov}(X,Y) = E((X-E(X))(Y-E(Y))) = \sum_{x \in S} p(x) (X(x) - E(X))(Y(x) - E(Y))
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1,2,3,4,5,6],
+            ....:     {i: 1/6 for i in [1..6]}, codomain=QQ)
+            sage: F = DiscreteRandomVariable(X, {i: i for i in [1..6]}, codomain=QQ)
+            sage: F.covariance(F)
+            35/12
+
+        A constant random variable has zero covariance with anything::
+
+            sage: C = DiscreteRandomVariable(X, {i: 7 for i in [1..6]}, codomain=QQ)
+            sage: F.covariance(C)
+            0
+
+        The two random variables must share a probability space::
+
+            sage: Y = DiscreteProbabilitySpace([1, 2], {1: 1/2, 2: 1/2}, codomain=QQ)
+            sage: H = DiscreteRandomVariable(Y, {1: 1, 2: 2}, codomain=QQ)
+            sage: F.covariance(H)
+            Traceback (most recent call last):
+            ...
+            ValueError: Argument other (= Discrete random variable defined by {1: 1, 2: 2}) must be defined on the same probability space.
         """
         Omega = self.probability_space()
         if Omega != other.probability_space():
@@ -247,7 +363,21 @@ class DiscreteRandomVariable(RandomVariable_generic):
 
         .. MATH::
 
-                     \sigma(X) = \sqrt{ \sum_{x \in S} p(x) (X(x) - E(x))^2}
+           \sigma(X) = \sqrt{ \sum_{x \in S} p(x) (X(x) - E(X))^2}
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1,2,3,4,5,6],
+            ....:     {i: 1/6 for i in [1..6]}, codomain=QQ)
+            sage: F = DiscreteRandomVariable(X, {i: i for i in [1..6]}, codomain=QQ)
+            sage: F.standard_deviation()
+            1/2*sqrt(35/3)
+
+        A constant random variable has zero standard deviation::
+
+            sage: G = DiscreteRandomVariable(X, {i: 7 for i in [1..6]}, codomain=QQ)
+            sage: G.standard_deviation()
+            0
         """
         return sqrt(self.variance())
 
@@ -269,8 +399,25 @@ class DiscreteRandomVariable(RandomVariable_generic):
         return sqrt(self.translation_variance(map))
 
     def correlation(self, other):
-        """
-        The correlation of the probability space X = ``self`` with Y = ``other``.
+        r"""
+        The correlation of the discrete random variable X = ``self`` with Y = ``other``.
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1,2,3,4,5,6],
+            ....:     {i: 1/6 for i in [1..6]}, codomain=QQ)
+            sage: F = DiscreteRandomVariable(X, {i: i for i in [1..6]}, codomain=QQ)
+            sage: F.correlation(F)
+            1
+
+        A constant random variable has zero standard deviation, so the
+        correlation is undefined::
+
+            sage: C = DiscreteRandomVariable(X, {i: 7 for i in [1..6]}, codomain=QQ)
+            sage: F.correlation(C)
+            Traceback (most recent call last):
+            ...
+            ValueError: Correlation not defined if standard deviations are not both nonzero.
         """
         cov = self.covariance(other)
         sigX = self.standard_deviation()
