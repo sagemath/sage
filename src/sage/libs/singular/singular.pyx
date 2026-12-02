@@ -1106,9 +1106,9 @@ cdef poly *_sa2si_transext_poly(object p, ring *cfRing, bint prime_field) noexce
     singular polynomial of the ring ``cfRing``.
     """
     cdef poly *mon
-    cdef poly *res
+    cdef poly *res = NULL
     cdef number *ncoeff
-    cdef int l
+    cdef int l = 0
     bucket = sBucketCreate(cfRing)
     for (exponents, coef) in p.monomial_coefficients().items():
         mon = p_Init(cfRing)
