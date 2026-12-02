@@ -1185,7 +1185,7 @@ cdef number *sa2si_transext_QQ(object elem, ring *_ring) noexcept:
         sage: f = x + y + 1
         sage: R(f)
         x + y + 1
-    
+
     Check that large coefficients are converted correctly, without the
     quadratic cost of converting them term by term::
 
