@@ -1582,7 +1582,7 @@ class Partition(CombinatorialElement):
             return True
         return self[0] <= k
 
-    def is_k_reducible(self, k):
+    def is_k_reducible(self, k) -> bool:
         r"""
         Return ``True`` if the partition ``self`` is ``k``-reducible.
 
@@ -1613,7 +1613,7 @@ class Partition(CombinatorialElement):
             raise ValueError('we only talk about k-reducible / k-irreducible for k-bounded partitions')
         return self.has_k_rectangle(k)
 
-    def is_k_irreducible(self, k):
+    def is_k_irreducible(self, k) -> bool:
         r"""
         Return ``True`` if the partition ``self`` is ``k``-irreducible.
 
@@ -1643,7 +1643,7 @@ class Partition(CombinatorialElement):
         """
         return not self.is_k_reducible(k)
 
-    def is_symmetric(self):
+    def is_symmetric(self) -> bool:
         r"""
         Return ``True`` if the partition ``self`` equals its own transpose.
 
@@ -3744,7 +3744,7 @@ class Partition(CombinatorialElement):
         p = self
         return sum([i*p[i] for i in range(len(p))])
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         """
         Return ``True`` if ``self`` is the empty partition.
 
@@ -3755,7 +3755,7 @@ class Partition(CombinatorialElement):
             sage: Partition([2,1,1]).is_empty()
             False
         """
-        return len(self) == 0
+        return not len(self)
 
     def length(self):
         """
@@ -4079,7 +4079,7 @@ class Partition(CombinatorialElement):
         return tableau.Tableau([[multicharge[0]-r+c for c in range(self[r])]
                                 for r in range(len(self))])
 
-    def is_restricted(self, e, multicharge=(0,)):
+    def is_restricted(self, e, multicharge=(0,)) -> bool:
         """
         Return ``True`` is this is an ``e``-restricted partition.
 
@@ -4524,7 +4524,7 @@ class Partition(CombinatorialElement):
         from .partition_tuple import PartitionTuple
         return PartitionTuple(result)  # tuple(map(Partition, result))
 
-    def is_core(self, k):
+    def is_core(self, k) -> bool:
         r"""
         Return ``True`` if the Partition ``self`` is a ``k``-core.
 

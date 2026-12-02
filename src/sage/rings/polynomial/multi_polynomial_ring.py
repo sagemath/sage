@@ -60,6 +60,8 @@ TESTS::
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+from numbers import Number
+
 import sage.interfaces.abc
 from sage.rings import fraction_field_element
 from sage.rings.polynomial.multi_polynomial_ring_base import MPolynomialRing_base
@@ -68,6 +70,13 @@ from sage.rings.polynomial.polynomial_singular_interface import (
     PolynomialRing_singular_repr,
 )
 from sage.rings.polynomial.term_order import TermOrder
+from sage.misc.lazy_import import lazy_import
+
+# Lazy import to break the circular dependency
+# multi_polynomial_ring -> multi_polynomial_element -> multi_polynomial
+# -> polynomial_element -> multi_polynomial_ring
+lazy_import('sage.rings.polynomial.multi_polynomial_element',
+           'MPolynomial_polydict')
 
 try:
     from cypari2.gen import Gen as pari_gen
@@ -75,6 +84,25 @@ except ImportError:
     pari_gen = ()
 
 from sage.structure.element import Element
+
+
+def unpickle_MPolynomialRing_polydict(base_ring, n, names, order):
+    """
+    Auxiliary function to unpickle multivariate polynomial rings with the
+    generic ``polydict`` implementation.
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.multi_polynomial_ring import unpickle_MPolynomialRing_polydict
+        sage: R = unpickle_MPolynomialRing_polydict(QQ, 2, ['x', 'y'], 'degrevlex')
+        sage: R
+        Multivariate Polynomial Ring in x, y over Rational Field
+        sage: type(R).__name__
+        'MPolynomialRing_polydict_domain_with_category'
+    """
+    from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
+    return PolynomialRing(base_ring, n, names=names, order=order,
+                          implementation='generic')
 
 
 class MPolynomialRing_macaulay2_repr:
@@ -106,27 +134,64 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
         sage: loads(R.dumps()) == R
         True
     """
+
+    Element = MPolynomial_polydict
+
+    def __reduce__(self):
+        """
+        EXAMPLES::
+
+            sage: R = PolynomialRing(QQ, ['x', 'y'], implementation='generic')
+            sage: loads(dumps(R)) is R
+            True
+        """
+        base_ring = self.base_ring()
+        n = self.ngens()
+        names = self.variable_names()
+        order = self.term_order()
+        return unpickle_MPolynomialRing_polydict, (base_ring, n, names, order)
+
+    def __make_element_class__(self, cls, name=None, module=None, inherit=None):
+        r"""
+        Return the element class of this ring.
+
+        The generators of this ring must be constructed before
+        ``MPolynomialRing_base.__init__`` sets up its category, since the
+        :class:`PolynomialBaseringInjection` created during category
+        initialisation needs them.  Hence the element class must not depend
+        on the category, and we return the class ``cls`` itself.
+
+        Category methods of elements are still available through the
+        ``__getattr__`` mechanism of :class:`Element`.
+
+        EXAMPLES::
+
+            sage: R = PolynomialRing(RR, 'x,y')
+            sage: R.element_class
+            <class 'sage.rings.polynomial.multi_polynomial_element.MPolynomial_polydict'>
+            sage: type(R.gen(0)) is R.element_class
+            True
+        """
+        return cls
+
     def __init__(self, base_ring, n, names, order):
-        from sage.rings.polynomial.multi_polynomial_element import MPolynomial_polydict
         from sage.rings.polynomial.polynomial_singular_interface import (
             can_convert_to_singular,
         )
 
         order = TermOrder(order, n)
-        # MPolynomialRing_base.__init__() normally initialises the base ring,
-        # but it also needs the generators to construct a coercion map from the
-        # base ring, and the base ring must be set to initialise the generators.
+        # MPolynomialRing_base.__init__() initialises the base ring, but the
+        # generators must be constructed before: the category initialisation
+        # constructs a coercion map from the base ring, which needs them.
         # We set the base ring manually to break this circular dependency.
         self._base = base_ring
-        # Should be just Element, once polynomial use new coercion framework
-        self.Element_hidden = MPolynomial_polydict
         # Construct the generators
         v = [0] * n
         one = base_ring.one()
         self._gens = []
         for i in range(n):
             v[i] = 1  # int's!
-            self._gens.append(self.Element_hidden(self, {tuple(v): one}))
+            self._gens.append(self.element_class(self, {tuple(v): one}))
             v[i] = 0
         self._gens = tuple(self._gens)
         self._zero_tuple = tuple(v)
@@ -408,18 +473,69 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
             sage: R = QQbar['s,t']                                                      # needs sage.rings.number_field
             sage: type(R({(1,2): 3}).coefficients()[0])
             <class 'sage.rings.qqbar.AlgebraicNumber'>
+
+        Subclasses may override the element class (:issue:`26741`)::
+
+            sage: from sage.rings.polynomial.multi_polynomial_ring import MPolynomialRing_polydict
+            sage: from sage.rings.polynomial.multi_polynomial_element import MPolynomial_polydict
+            sage: class MyElement(MPolynomial_polydict):
+            ....:     pass
+            sage: class MyRing(MPolynomialRing_polydict):
+            ....:     Element = MyElement
+            sage: S = MyRing(RR, 2, ('u','v'), 'degrevlex')
+            sage: type(S.gen(0))
+            <class '...MyElement'>
+            sage: type(S(1)) is type(S.gen(0)) is S.element_class
+            True
+
+        Check that :issue:`39126` is fixed::
+
+            sage: QQab.<a> = PolynomialRing(QQ, implementation='generic')
+            sage: R2 = PolynomialRing(QQab, ['b', 'c'], implementation='generic')
+            sage: R3.<a,c,b> = PolynomialRing(QQ, implementation='generic')
+            sage: R2.coerce_map_from(R3)(c)
+            c
+
+        Comparisons follow the coercion model; in particular,
+        polynomials in other variables are never equal, and equal
+        polynomials over coercible base rings are::
+
+            sage: R = PolynomialRing(ZZ, 'x,y', implementation='generic')
+            sage: S = PolynomialRing(ZZ, 'a,b', implementation='generic')
+            sage: R.gen(0) == S.gen(0)
+            False
+            sage: T = PolynomialRing(QQ, 'x,y', implementation='generic')
+            sage: T.gen(0) == R.gen(0)
+            True
+            sage: R.zero() == 0
+            True
+            sage: R.zero() == 0.0
+            True
+            sage: R.zero() == None
+            False
+            sage: R.zero() == []
+            False
+            sage: S = PolynomialRing(ZZ, 'x,y', implementation='generic')
+            sage: S(QQ(0)) is S(QQ(0))
+            True
         """
         from sage.rings.polynomial import polynomial_element
-        from sage.rings.polynomial.multi_polynomial_element import MPolynomial_polydict
 
         # handle constants that coerce into self.base_ring() first, if possible
+        if isinstance(x, Number) and not x:
+            # we cannot call self.zero() here: computing it would call
+            # this constructor again while its cache is still cold
+            z = self._zero_element
+            if z is None:
+                z = self._zero_element = self.element_class(self, {})
+            return z
         if isinstance(x, Element) and x.parent() is self.base_ring():
             # A Constant multi-polynomial
             return self({self._zero_tuple: x})
 
         try:
             y = self.base_ring().coerce(x)
-            return MPolynomial_polydict(self, {self._zero_tuple: y})
+            return self.element_class(self, {self._zero_tuple: y})
         except TypeError:
             pass
 
@@ -432,12 +548,12 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                 return x
 
             if P == self:
-                return MPolynomial_polydict(self, x.element().dict())
+                return self.element_class(self, x.element().dict())
 
             if self.base_ring().has_coerce_map_from(P):
                 # it might be in the base ring (i.e. a poly ring over a poly ring)
                 c = self.base_ring()(x)
-                return MPolynomial_polydict(self, {self._zero_tuple: c})
+                return self.element_class(self, {self._zero_tuple: c})
 
             if len(P.variable_names()) == len(self.variable_names()):
                 # Map the variables in some crazy way (but in order,
@@ -448,26 +564,26 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                 D = x.element().dict()
                 for i, a in D.items():
                     D[i] = K(a)
-                return MPolynomial_polydict(self, D)
+                return self.element_class(self, D)
 
             if (set(P.variable_names()).issubset(set(self.variable_names()))
                 and self.base_ring().has_coerce_map_from(P.base_ring())):
                 # If the named variables are a superset of the input, map the variables by name
-                return MPolynomial_polydict(self, self._extract_polydict(x))
+                return self.element_class(self, self._extract_polydict(x))
 
-            return MPolynomial_polydict(self,
+            return self.element_class(self,
                                         x._mpoly_dict_recursive(self.variable_names(),
                                                                 self.base_ring()))
 
         if isinstance(x, MPolynomial_libsingular):
             P = x.parent()
             if P == self:
-                return MPolynomial_polydict(self, x.monomial_coefficients())
+                return self.element_class(self, x.monomial_coefficients())
 
             if self.base_ring().has_coerce_map_from(P):
                 # it might be in the base ring (i.e. a poly ring over a poly ring)
                 c = self.base_ring()(x)
-                return MPolynomial_polydict(self, {self._zero_tuple: c})
+                return self.element_class(self, {self._zero_tuple: c})
 
             if len(P.variable_names()) == len(self.variable_names()):
                 # Map the variables in some crazy way (but in order,
@@ -478,28 +594,28 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                 D = x.monomial_coefficients()
                 for i, a in D.items():
                     D[i] = K(a)
-                return MPolynomial_polydict(self, D)
+                return self.element_class(self, D)
 
             if (set(P.variable_names()).issubset(set(self.variable_names()))
                 and self.base_ring().has_coerce_map_from(P.base_ring())):
                 # If the named variables are a superset of the input, map the variables by name
-                return MPolynomial_polydict(self, self._extract_polydict(x))
+                return self.element_class(self, self._extract_polydict(x))
 
-            return MPolynomial_polydict(self,
+            return self.element_class(self,
                                         x._mpoly_dict_recursive(self.variable_names(),
                                                                 self.base_ring()))
 
         if isinstance(x, polynomial_element.Polynomial):
-            return MPolynomial_polydict(self,
+            return self.element_class(self,
                                         x._mpoly_dict_recursive(self.variable_names(),
                                                                 self.base_ring()))
 
         if isinstance(x, PolyDict):
-            return MPolynomial_polydict(self, x)
+            return self.element_class(self, x)
 
         if isinstance(x, dict):
             K = self.base_ring()
-            return MPolynomial_polydict(self, {i: K(a) for i, a in x.items()})
+            return self.element_class(self, {i: K(a) for i, a in x.items()})
 
         if (isinstance(x, fraction_field_element.FractionFieldElement)
             and x.parent().ring() == self):
@@ -538,7 +654,7 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                 return self(eval(s, {}, self.gens_dict()))
             except (AttributeError, TypeError, NameError, SyntaxError):
                 raise TypeError("Unable to coerce macaulay2 object")
-            return MPolynomial_polydict(self, x)
+            return self.element_class(self, x)
 
         if isinstance(x, pari_gen) and x.type() == 't_POL':
             # This recursive approach is needed because PARI
@@ -553,10 +669,10 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
             return sum(self(x[i]) * v ** i for i in range(d + 1))
 
         if isinstance(x, dict):
-            return MPolynomial_polydict(self, x)
+            return self.element_class(self, x)
 
         c = self.base_ring()(x)
-        return MPolynomial_polydict(self, {self._zero_tuple: c})
+        return self.element_class(self, {self._zero_tuple: c})
 
     # The following methods are handy for implementing Groebner
     # basis algorithms. They do only superficial type/sanity checks
@@ -636,8 +752,6 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
             term of g and return the multiplicant m. If this rule is
             violated, funny things may happen.
         """
-        from sage.rings.polynomial.multi_polynomial_element import MPolynomial_polydict
-
         if not f:
             return f
         if not g:
@@ -657,7 +771,7 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
 
         res = f.esub(g)
 
-        return MPolynomial_polydict(self, PolyDict({res: coeff}))
+        return self.element_class(self, PolyDict({res: coeff}))
 
     def monomial_lcm(self, f, g):
         """
@@ -930,10 +1044,7 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
         elt = PolyDict({}, check=False)
         for t in terms:
             elt += self(t).element()
-        # NOTE: here we should be using self.element_class but
-        # polynomial rings are not yet compliant with categories...
-        from sage.rings.polynomial.multi_polynomial_element import MPolynomial_polydict
-        return MPolynomial_polydict(self, elt)
+        return self.element_class(self, elt)
 
 
 class MPolynomialRing_polydict_domain(MPolynomialRing_polydict):
