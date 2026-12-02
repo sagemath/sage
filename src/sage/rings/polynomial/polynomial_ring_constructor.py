@@ -442,7 +442,7 @@ def PolynomialRing(base_ring, *args, **kwds):
         sage: S = PolynomialRing(GF(2), 'j'); TestSuite(S).run(); type(S)
         <class 'sage.rings.polynomial.polynomial_ring.PolynomialRing_dense_mod_p_with_category'>
 
-        sage: R = PolynomialRing(ZZ, 'x,y', implementation='generic'); TestSuite(R).run(skip=['_test_elements', '_test_elements_eq_transitive']); type(R)
+        sage: R = PolynomialRing(ZZ, 'x,y', implementation='generic'); TestSuite(R).run(skip='_test_elements'); type(R)
         <class 'sage.rings.polynomial.multi_polynomial_ring.MPolynomialRing_polydict_domain_with_category'>
         sage: S = PolynomialRing(ZZ, 'x,y'); TestSuite(S).run(skip='_test_elements'); type(S)       # needs sage.libs.singular
         <class 'sage.rings.polynomial.multi_polynomial_libsingular.MPolynomialRing_libsingular'>
@@ -549,7 +549,7 @@ def PolynomialRing(base_ring, *args, **kwds):
     :issue:`7712` and :issue:`13760` are fixed::
 
         sage: P.<y,z> = PolynomialRing(RealIntervalField(2))
-        sage: TestSuite(P).run(skip=['_test_elements', '_test_elements_eq_transitive'])
+        sage: TestSuite(P).run(skip='_test_elements')
         sage: Q.<x> = PolynomialRing(P)
         sage: TestSuite(Q).run(skip=['_test_additive_associativity', '_test_associativity',
         ....:                        '_test_distributivity', '_test_prod'])
@@ -557,7 +557,7 @@ def PolynomialRing(base_ring, *args, **kwds):
         sage: C(y/2)
         1.?*y^3
         sage: R.<x,y> = PolynomialRing(RIF,2)
-        sage: TestSuite(R).run(skip=['_test_elements', '_test_elements_eq_transitive'])
+        sage: TestSuite(R).run(skip='_test_elements')
         sage: RIF(-2,1)*x
         0.?e1*x
 
@@ -632,20 +632,20 @@ def PolynomialRing(base_ring, *args, **kwds):
         Multivariate Polynomial Ring in x, y, z over Rational Field
         sage: S = PolynomialRing(QQ, 'x,y,z', order='invlex'); TestSuite(S).run(skip=['_test_construction', '_test_elements']); S
         Multivariate Polynomial Ring in x, y, z over Rational Field
-        sage: Q0 = PolynomialRing(QQ,[]); TestSuite(Q0).run(skip=['_test_elements', '_test_elements_eq_transitive', '_test_gcd_vs_xgcd', '_test_quo_rem']); Q0
+        sage: Q0 = PolynomialRing(QQ,[]); TestSuite(Q0).run(skip=['_test_elements', '_test_gcd_vs_xgcd', '_test_quo_rem']); Q0
         Multivariate Polynomial Ring in no variables over Rational Field
         sage: P.<x> = PolynomialRing(QQ, implementation='singular'); TestSuite(P).run(skip=['_test_construction', '_test_elements',                             # needs sage.libs.singular
         ....:                                                                               '_test_euclidean_degree', '_test_quo_rem']); P
         Multivariate Polynomial Ring in x over Rational Field
         sage: Q1 = PolynomialRing(QQ,"x",1); TestSuite(Q1).run(skip=['_test_construction', '_test_elements', '_test_euclidean_degree', '_test_quo_rem']); Q1
         Multivariate Polynomial Ring in x over Rational Field
-        sage: Q0 = PolynomialRing(QQ,"x",0); TestSuite(Q0).run(skip=['_test_elements', '_test_elements_eq_transitive', '_test_gcd_vs_xgcd', '_test_quo_rem']); Q0
+        sage: Q0 = PolynomialRing(QQ,"x",0); TestSuite(Q0).run(skip=['_test_elements', '_test_gcd_vs_xgcd', '_test_quo_rem']); Q0
         Multivariate Polynomial Ring in no variables over Rational Field
         sage: R = PolynomialRing(GF(2), 'j', implementation='generic'); TestSuite(R).run(skip=['_test_construction', '_test_pickling']); type(R)
         <class 'sage.rings.polynomial.polynomial_ring.PolynomialRing_field_with_category'>
         sage: S = PolynomialRing(GF(2), 'j'); TestSuite(S).run(); type(S)
         <class 'sage.rings.polynomial.polynomial_ring.PolynomialRing_dense_mod_p_with_category'>
-        sage: R = PolynomialRing(ZZ, 'x,y', implementation='generic'); TestSuite(R).run(skip=['_test_elements', '_test_elements_eq_transitive']); type(R)
+        sage: R = PolynomialRing(ZZ, 'x,y', implementation='generic'); TestSuite(R).run(skip='_test_elements'); type(R)
         <class 'sage.rings.polynomial.multi_polynomial_ring.MPolynomialRing_polydict_domain_with_category'>
         sage: S = PolynomialRing(ZZ, 'x,y'); TestSuite(S).run(skip='_test_elements'); type(S)       # needs sage.libs.singular
         <class 'sage.rings.polynomial.multi_polynomial_libsingular.MPolynomialRing_libsingular'>
@@ -655,12 +655,12 @@ def PolynomialRing(base_ring, *args, **kwds):
         <class 'sage.rings.polynomial.polynomial_ring.PolynomialRing_field_with_category'>
 
         sage: P.<y,z> = PolynomialRing(RealIntervalField(2))
-        sage: TestSuite(P).run(skip=['_test_elements', '_test_elements_eq_transitive'])
+        sage: TestSuite(P).run(skip='_test_elements')
         sage: Q.<x> = PolynomialRing(P)
         sage: TestSuite(Q).run(skip=['_test_additive_associativity', '_test_associativity',
         ....:                        '_test_distributivity', '_test_prod'])
         sage: R.<x,y> = PolynomialRing(RIF,2)
-        sage: TestSuite(R).run(skip=['_test_elements', '_test_elements_eq_transitive'])
+        sage: TestSuite(R).run(skip='_test_elements')
 
     We verify that multivariate polynomial rings over ``InfinityRing`` from
     :issue:`34675` are fixed::
