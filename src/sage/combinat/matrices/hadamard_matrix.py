@@ -2250,8 +2250,8 @@ def _construct_bordered_goethals_seidel(n, existence=False, check=True):
         assert is_hadamard_matrix(H)
     return H
 
-
-def is_hadamard_matrix(M, normalized=False, skew=False, verbose=False):
+def is_hadamard_matrix(M, normalized=False,
+                       skew=False, verbose=False) -> bool:
     r"""
     Test if ``M`` is a Hadamard matrix.
 
@@ -2362,7 +2362,7 @@ def is_hadamard_matrix(M, normalized=False, skew=False, verbose=False):
     return True
 
 
-def is_skew_hadamard_matrix(M, normalized=False, verbose=False):
+def is_skew_hadamard_matrix(M, normalized=False, verbose=False) -> bool:
     r"""
     Test if ``M`` is a skew Hadamard matrix.
 
