@@ -241,7 +241,9 @@ def outdated_bibliography_documents(app, env, added, changed, removed):
     domain = env.get_domain('cite')
     documents = {key.docname for key in domain.bibliographies}
     documents.update(reference.docname for reference in domain.citation_refs)
-    documents.update(domain.data.get('sage_legacy_refs', {}))
+    documents.update(docname
+                     for references in env.get_domain('citation').citation_refs.values()
+                     for docname in references)
     return sorted(documents)
 
 
