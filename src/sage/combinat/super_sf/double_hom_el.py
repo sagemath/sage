@@ -1,6 +1,6 @@
 from . import super_sfa
 class double_SupersymFunctionAlgebra_hom_el(super_sfa.SuperSymAlgebra_generic):
-    def __init__(self, Supersym, basis_name="double homogeneous")
+    def __init__(self, Supersym, basis_name="double homogeneous"):
         prefix = ''
         if basis_name == 'homogeneous':
             prefix = 'h'
