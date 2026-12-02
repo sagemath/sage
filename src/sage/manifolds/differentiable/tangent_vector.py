@@ -267,12 +267,13 @@ class TangentVector(FiniteRankFreeModuleElement):
 
         .. PLOT::
 
-            M = Manifold(2, 'M')
-            X = M.chart('x y'); x, y = X[:]
-            p = M((2,2), name='p'); Tp = M.tangent_space(p)
-            v = Tp((2, 1), name='v')
-            g = X.plot() + v.plot()
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M')
+                X = M.chart('x y'); x, y = X[:]
+                p = M((2,2), name='p'); Tp = M.tangent_space(p)
+                v = Tp((2, 1), name='v')
+                g = X.plot() + v.plot()
+                sphinx_plot(g)
 
         Plots with various options::
 
@@ -281,12 +282,13 @@ class TangentVector(FiniteRankFreeModuleElement):
 
         .. PLOT::
 
-            M = Manifold(2, 'M')
-            X = M.chart('x y'); x, y = X[:]
-            p = M((2,2), name='p'); Tp = M.tangent_space(p)
-            v = Tp((2, 1), name='v')
-            g = X.plot() + v.plot(color='green', scale=2, label='V')
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M')
+                X = M.chart('x y'); x, y = X[:]
+                p = M((2,2), name='p'); Tp = M.tangent_space(p)
+                v = Tp((2, 1), name='v')
+                g = X.plot() + v.plot(color='green', scale=2, label='V')
+                sphinx_plot(g)
 
         ::
 
@@ -295,12 +297,13 @@ class TangentVector(FiniteRankFreeModuleElement):
 
         .. PLOT::
 
-            M = Manifold(2, 'M')
-            X = M.chart('x y'); x, y = X[:]
-            p = M((2,2), name='p'); Tp = M.tangent_space(p)
-            v = Tp((2, 1), name='v')
-            g = X.plot() + v.plot(print_label=False)
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M')
+                X = M.chart('x y'); x, y = X[:]
+                p = M((2,2), name='p'); Tp = M.tangent_space(p)
+                v = Tp((2, 1), name='v')
+                g = X.plot() + v.plot(print_label=False)
+                sphinx_plot(g)
 
         ::
 
@@ -310,12 +313,13 @@ class TangentVector(FiniteRankFreeModuleElement):
 
         .. PLOT::
 
-            M = Manifold(2, 'M')
-            X = M.chart('x y'); x, y = X[:]
-            p = M((2,2), name='p'); Tp = M.tangent_space(p)
-            v = Tp((2, 1), name='v')
-            g = X.plot() + v.plot(color='green', label_color='black', fontsize=20, label_offset=0.2)
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M')
+                X = M.chart('x y'); x, y = X[:]
+                p = M((2,2), name='p'); Tp = M.tangent_space(p)
+                v = Tp((2, 1), name='v')
+                g = X.plot() + v.plot(color='green', label_color='black', fontsize=20, label_offset=0.2)
+                sphinx_plot(g)
 
         ::
 
@@ -325,12 +329,13 @@ class TangentVector(FiniteRankFreeModuleElement):
 
         .. PLOT::
 
-            M = Manifold(2, 'M')
-            X = M.chart('x y'); x, y = X[:]
-            p = M((2,2), name='p'); Tp = M.tangent_space(p)
-            v = Tp((2, 1), name='v')
-            g = X.plot() + v.plot(linestyle=':', width=4, arrowsize=8, fontsize=20)
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M')
+                X = M.chart('x y'); x, y = X[:]
+                p = M((2,2), name='p'); Tp = M.tangent_space(p)
+                v = Tp((2, 1), name='v')
+                g = X.plot() + v.plot(linestyle=':', width=4, arrowsize=8, fontsize=20)
+                sphinx_plot(g)
 
         Plot with specific values of some free parameters::
 
@@ -376,12 +381,13 @@ class TangentVector(FiniteRankFreeModuleElement):
 
         .. PLOT::
 
-            M = Manifold(4, 'M')
-            X = M.chart('t x y z'); t,x,y,z = X[:]
-            p = M((0,1,2,3), name='p'); Tp = M.tangent_space(p)
-            v = Tp((5,4,3,2), name='v')
-            g = X.plot(ambient_coords=(x,y)) + v.plot(ambient_coords=(x,y))
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(4, 'M')
+                X = M.chart('t x y z'); t,x,y,z = X[:]
+                p = M((0,1,2,3), name='p'); Tp = M.tangent_space(p)
+                v = Tp((5,4,3,2), name='v')
+                g = X.plot(ambient_coords=(x,y)) + v.plot(ambient_coords=(x,y))
+                sphinx_plot(g)
 
         This plot involves only the components `v^x` and `v^y` of `v`.
         Similarly, for a 3-dimensional plot in terms of the coordinates
@@ -401,13 +407,14 @@ class TangentVector(FiniteRankFreeModuleElement):
 
         .. PLOT::
 
-            M = Manifold(4, 'M')
-            X = M.chart('t x y z'); t,x,y,z = X[:]
-            p = M((0,1,2,3), name='p'); Tp = M.tangent_space(p)
-            v = Tp((5,4,3,2), name='v')
-            g = X.plot(ambient_coords=(t,x,z)) + v.plot(ambient_coords=(t,x,z),
-                       label_offset=0.5, width=6)
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(4, 'M')
+                X = M.chart('t x y z'); t,x,y,z = X[:]
+                p = M((0,1,2,3), name='p'); Tp = M.tangent_space(p)
+                v = Tp((5,4,3,2), name='v')
+                g = X.plot(ambient_coords=(t,x,z)) + v.plot(ambient_coords=(t,x,z),
+                           label_offset=0.5, width=6)
+                sphinx_plot(g)
 
         An example of plot via a differential mapping: plot of a vector tangent
         to a 2-sphere viewed in `\RR^3`::
@@ -434,19 +441,20 @@ class TangentVector(FiniteRankFreeModuleElement):
 
         .. PLOT::
 
-            S2 = Manifold(2, 'S^2')
-            U = S2.open_subset('U')
-            XS = U.chart(r'th:(0,pi):\theta ph:(0,2*pi):\phi')
-            th, ph = XS[:]
-            R3 = Manifold(3, 'R^3')
-            X3 = R3.chart('x y z')
-            F = S2.diff_map(R3, {(XS, X3): [sin(th)*cos(ph), sin(th)*sin(ph),
-                                            cos(th)]}, name='F')
-            p = U.point((pi/4, 7*pi/4), name='p')
-            v = XS.frame()[1].at(p)
-            graph_v = v.plot(mapping=F)
-            graph_S2 = XS.plot(chart=X3, mapping=F, number_values=9)
-            sphinx_plot(graph_v + graph_S2)
+            with assuming(*assumptions(), replace=True):
+                S2 = Manifold(2, 'S^2')
+                U = S2.open_subset('U')
+                XS = U.chart(r'th:(0,pi):\theta ph:(0,2*pi):\phi')
+                th, ph = XS[:]
+                R3 = Manifold(3, 'R^3')
+                X3 = R3.chart('x y z')
+                F = S2.diff_map(R3, {(XS, X3): [sin(th)*cos(ph), sin(th)*sin(ph),
+                                                cos(th)]}, name='F')
+                p = U.point((pi/4, 7*pi/4), name='p')
+                v = XS.frame()[1].at(p)
+                graph_v = v.plot(mapping=F)
+                graph_S2 = XS.plot(chart=X3, mapping=F, number_values=9)
+                sphinx_plot(graph_v + graph_S2)
         """
         from sage.manifolds.differentiable.chart import DiffChart
         from sage.misc.functional import numerical_approx

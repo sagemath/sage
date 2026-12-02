@@ -1433,6 +1433,21 @@ def _solve_expression(f, x, explicit_solutions, multiplicities,
         sage: sol[0].get(x) + sol[0].get(y)
         0
 
+    A solution in several variables must be checked against each assumption
+    with all its assignments substituted together (:issue:`43256`)::
+
+        sage: x, y, z = var('x y z')
+        sage: with assuming(z > 0):
+        ....:     [s] = solve(x + y == 1, [x, y], solution_dict=True)
+        ....:     s[x] + s[y]
+        1
+        sage: with assuming(x + y > 1):
+        ....:     solve(x + y == 1, [x, y])
+        []
+        sage: with assuming(x, 'real'):
+        ....:     [s[x] for s in solve((x - 2)*(x^2 + 1) == 0, [x, y], solution_dict=True)]
+        [2]
+
     :issue:`16651` fixed::
 
         sage: (x^7-x-1).solve(x, to_poly_solve=True)     # abs tol 1e-6
@@ -1591,13 +1606,14 @@ def _solve_expression(f, x, explicit_solutions, multiplicities,
     from sage.symbolic.assumptions import assumptions
     to_check = assumptions()
     if to_check:
-        for ix, soln in reversed(list(enumerate(X))):
-            if soln.lhs().is_symbol():
-                if any(a.contradicts(soln) for a in to_check):
-                    del X[ix]
-                    if multiplicities:
-                        del ret_multiplicities[ix]
-                    continue
+        for ix in reversed(range(len(X))):
+            soln = X[ix]
+            equations = soln if isinstance(soln, (list, tuple)) else [soln]
+            assignments = {eq.lhs(): eq.rhs() for eq in equations if eq.lhs().is_symbol()}
+            if assignments and any(a.contradicts(assignments) for a in to_check):
+                del X[ix]
+                if multiplicities:
+                    del ret_multiplicities[ix]
 
     if solution_dict:
         if isinstance(x, (list, tuple)) and len(x) > 1:
