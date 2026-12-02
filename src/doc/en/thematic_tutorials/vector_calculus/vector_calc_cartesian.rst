@@ -91,10 +91,11 @@ Vector fields can be plotted::
 
 .. PLOT::
 
-    E = EuclideanSpace(3)
-    x, y, z = E.default_chart()[:]
-    v = E.vector_field(-y, x, sin(x*y*z), name='v')
-    sphinx_plot(v.plot(max_range=1.5, scale=0.5))
+    with assuming(*assumptions(), replace=True):
+        E = EuclideanSpace(3)
+        x, y, z = E.default_chart()[:]
+        v = E.vector_field(-y, x, sin(x*y*z), name='v')
+        sphinx_plot(v.plot(max_range=1.5, scale=0.5))
 
 For customizing the plot, see the list of options in the documentation of
 :meth:`~sage.manifolds.differentiable.vectorfield.VectorField.plot`.
@@ -107,12 +108,13 @@ For instance, to get a view of the orthogonal projection of `v` in the plane
 
 .. PLOT::
 
-    E = EuclideanSpace(3)
-    x, y, z = E.default_chart()[:]
-    v = E.vector_field(-y, x, sin(x*y*z), name='v')
-    g = v.plot(fixed_coords={y: 1}, ambient_coords=(x,z), max_range=1.5,
-               scale=0.25)
-    sphinx_plot(g)
+    with assuming(*assumptions(), replace=True):
+        E = EuclideanSpace(3)
+        x, y, z = E.default_chart()[:]
+        v = E.vector_field(-y, x, sin(x*y*z), name='v')
+        g = v.plot(fixed_coords={y: 1}, ambient_coords=(x,z), max_range=1.5,
+                   scale=0.25)
+        sphinx_plot(g)
 
 We may define a vector field `u` with generic components `(u_x, u_y, y_z)`::
 

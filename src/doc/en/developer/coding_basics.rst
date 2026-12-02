@@ -498,6 +498,20 @@ information. You can use the existing functions of Sage as templates.
           g = graphs.PetersenGraph()
           sphinx_plot(g)
 
+  Sage's symbolic assumptions are shared by plots executed in the same
+  process. If a plot only needs a real chart while it is being drawn,
+  give the chart's coordinate declarations and bounds a local scope.
+  Earlier assumptions are available inside the block and restored on exit.
+  Place an explicit ``assume(...)`` outside the block if it should persist.
+
+  .. CODE-BLOCK:: rest
+
+      .. PLOT::
+
+          with assuming(*assumptions(), replace=True):
+              plane = EuclideanSpace(2)
+              sphinx_plot(plane.default_chart().plot())
+
 - A **REFERENCES** block to list related books or papers (optional).
 
   Almost all bibliographic information should be put in the shared bibliography
