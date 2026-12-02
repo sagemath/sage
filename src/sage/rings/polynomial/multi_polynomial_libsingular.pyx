@@ -746,6 +746,21 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
             sage: S(5*x*y + x + 17*y)
             xx + 2*yy
 
+        An exponent that does not fit the target ring raises
+        :exc:`OverflowError`, also when the source is a generic
+        (polydict) polynomial ring or a dictionary::
+
+            sage: T = PolynomialRing(QQ, ['x','y','z','t'], implementation='generic')
+            sage: S = PolynomialRing(QQ, ['x','y','z','t'])
+            sage: S(T.gen(0)^(2^20))
+            Traceback (most recent call last):
+            ...
+            OverflowError: exponent overflow (1048576)
+            sage: S({(2^20, 0, 0, 0): 1})
+            Traceback (most recent call last):
+            ...
+            OverflowError: exponent overflow (1048576)
+
         See :issue:`5292`::
 
             sage: R.<x> = QQ[]; S.<q,t> = QQ[]; F = FractionField(S)
@@ -878,6 +893,7 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
         elif isinstance(element, MPolynomial_polydict):
             if element.parent() == self:
                 bucket = sBucketCreate(_ring)
+                mon = NULL
                 try:
                     for m, c in element.element().dict().items():
                         mon = p_Init(_ring)
@@ -889,11 +905,14 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
                         #we can use "_m" because we're merging a monomial and
                         #"Merge" because this monomial is different from the rest
                         sBucket_Merge_m(bucket, mon)
+                        mon = NULL
                     e=0
                     #we can use "Merge" because the monomials are distinct
                     sBucketClearMerge(bucket, &_p, &e)
                     sBucketDestroy(&bucket)
                 except Exception:
+                    if mon != NULL:
+                        p_Delete(&mon, _ring)
                     sBucketDeleteAndDestroy(&bucket)
                     raise
                 return new_MP(self, _p)
@@ -925,6 +944,7 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
 
                 if element.parent().ngens() <= self.ngens():
                     bucket = sBucketCreate(_ring)
+                    mon = NULL
                     try:
                         for m, c in element.element().dict().items():
                             if check:
@@ -938,10 +958,13 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
                                 p_SetExp(mon, ind_map[pos], m[pos], _ring)
                             p_Setm(mon, _ring)
                             sBucket_Merge_m(bucket, mon)
+                            mon = NULL
                         e=0
                         sBucketClearMerge(bucket, &_p, &e)
                         sBucketDestroy(&bucket)
-                    except TypeError:
+                    except Exception:
+                        if mon != NULL:
+                            p_Delete(&mon, _ring)
                         sBucketDeleteAndDestroy(&bucket)
                         raise
                     return new_MP(self, _p)
@@ -964,6 +987,7 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
                 _p = p_ISet(0, _ring)
             else:
                 bucket = sBucketCreate(_ring)
+                mon = NULL
                 try:
                     for m, c in element.items():
                         if check:
@@ -980,10 +1004,13 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
                                 p_SetExp(mon, pos+1, m[pos], _ring)
                         p_Setm(mon, _ring)
                         sBucket_Merge_m(bucket, mon)
+                        mon = NULL
                     e=0
                     sBucketClearMerge(bucket, &_p, &e)
                     sBucketDestroy(&bucket)
-                except TypeError:
+                except Exception:
+                    if mon != NULL:
+                        p_Delete(&mon, _ring)
                     sBucketDeleteAndDestroy(&bucket)
                     raise
             return new_MP(self, _p)
