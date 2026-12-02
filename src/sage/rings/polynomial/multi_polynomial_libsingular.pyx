@@ -905,20 +905,19 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
             elif base_ring.has_coerce_map_from(element.parent()._mpoly_base_ring(self.variable_names())):
                 return self(element._mpoly_dict_recursive(self.variable_names(), base_ring))
             else:
-                if set(element.parent().variable_names()).issubset(set(self.variable_names())):
-                    # conversion by name: the coefficients may involve further
-                    # target variable names, which _mpoly_dict_recursive
-                    # resolves recursively (issue 23629, converse direction)
-                    try:
-                        return self(element._mpoly_dict_recursive(self.variable_names(), base_ring))
-                    except (TypeError, ValueError, ArithmeticError):
-                        # e.g. coefficients that do not fit the target
-                        # context; fall through to the conversion below
-                        pass
                 variable_names_s = element.parent().variable_names()
                 variable_names_t = self.variable_names()
 
                 if set(variable_names_s).issubset(variable_names_t):
+                    # conversion by name: the coefficients may involve further
+                    # target variable names, which _mpoly_dict_recursive
+                    # resolves recursively (issue 23629, converse direction)
+                    try:
+                        return self(element._mpoly_dict_recursive(variable_names_t, base_ring))
+                    except (TypeError, ValueError, ArithmeticError):
+                        # e.g. coefficients that do not fit the target
+                        # context; fall through to the conversion below
+                        pass
                     for v in variable_names_s:
                         ind_map.append(variable_names_t.index(v)+1)
                 else:

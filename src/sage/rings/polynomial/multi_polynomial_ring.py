@@ -568,63 +568,12 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
 
         from .multi_polynomial import MPolynomial_libsingular
 
-        if isinstance(x, MPolynomial_polydict):
+        if isinstance(x, (MPolynomial_polydict, MPolynomial_libsingular)):
             P = x.parent()
 
             if P is self:
                 return x
 
-            if P == self:
-                return self.element_class(self, x.element().dict())
-
-            if self.base_ring().has_coerce_map_from(P):
-                # it might be in the base ring (i.e. a poly ring over a poly ring)
-                c = self.base_ring()(x)
-                return self.element_class(self, {self._zero_tuple: c})
-
-            if (set(P.variable_names()).issubset(set(self.variable_names()))
-                and self.base_ring().has_coerce_map_from(P.base_ring())):
-                # If the named variables are a superset of the input, map
-                # the variables by name
-                return self.element_class(self, self._extract_polydict(x))
-
-            if (len(P.variable_names()) == len(self.variable_names())
-                    and not set(P.variable_names()).issubset(set(self.variable_names()))):
-                # The numbers of variables agree, but the variable names
-                # are not a subset: map the variables positionally, in
-                # order.  This is here since R(blah) is supposed to be
-                # "make an element of R if at all possible with no
-                # guarantees that this is mathematically solid."
-                K = self.base_ring()
-                D = x.element().dict()
-                for i, a in D.items():
-                    D[i] = a if a.parent() is K else K(a)
-                return self.element_class(self, D)
-
-            if (len(P.variable_names()) < len(self.variable_names())
-                    and set(P.variable_names()).isdisjoint(set(self.variable_names()))
-                    and set(P.variable_names_recursive()).isdisjoint(set(self.variable_names()))):
-                # The target has more variables than the source, the
-                # variable names are disjoint, and no variable name of the
-                # target occurs among the variables of the coefficients:
-                # map the variables positionally, in order, filling the
-                # remaining exponents with zero, as in
-                # MPolynomialRing_libsingular.  This is here since R(blah)
-                # is supposed to be "make an element of R if at all possible
-                # with no guarantees that this is mathematically solid."
-                K = self.base_ring()
-                zeros = ETuple([0] * (self.ngens() - P.ngens()))
-                D = {e + zeros: a for e, a in x.element().dict().items()}
-                for i, a in D.items():
-                    D[i] = a if a.parent() is K else K(a)
-                return self.element_class(self, D)
-
-            return self.element_class(self,
-                                        x._mpoly_dict_recursive(self.variable_names(),
-                                                                self.base_ring()))
-
-        if isinstance(x, MPolynomial_libsingular):
-            P = x.parent()
             if P == self:
                 return self.element_class(self, x.monomial_coefficients())
 
@@ -633,14 +582,17 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                 c = self.base_ring()(x)
                 return self.element_class(self, {self._zero_tuple: c})
 
-            if (set(P.variable_names()).issubset(set(self.variable_names()))
-                and self.base_ring().has_coerce_map_from(P.base_ring())):
+            variable_names_s = set(P.variable_names())
+            variable_names_t = set(self.variable_names())
+
+            if (variable_names_s.issubset(variable_names_t)
+                    and self.base_ring().has_coerce_map_from(P.base_ring())):
                 # If the named variables are a superset of the input, map
                 # the variables by name
                 return self.element_class(self, self._extract_polydict(x))
 
-            if (len(P.variable_names()) == len(self.variable_names())
-                    and not set(P.variable_names()).issubset(set(self.variable_names()))):
+            if (len(variable_names_s) == len(variable_names_t)
+                    and not variable_names_s.issubset(variable_names_t)):
                 # The numbers of variables agree, but the variable names
                 # are not a subset: map the variables positionally, in
                 # order.  This is here since R(blah) is supposed to be
@@ -652,9 +604,9 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                     D[i] = a if a.parent() is K else K(a)
                 return self.element_class(self, D)
 
-            if (len(P.variable_names()) < len(self.variable_names())
-                    and set(P.variable_names()).isdisjoint(set(self.variable_names()))
-                    and set(P.variable_names_recursive()).isdisjoint(set(self.variable_names()))):
+            if (len(variable_names_s) < len(variable_names_t)
+                    and variable_names_s.isdisjoint(variable_names_t)
+                    and set(P.variable_names_recursive()).isdisjoint(variable_names_t)):
                 # The target has more variables than the source, the
                 # variable names are disjoint, and no variable name of the
                 # target occurs among the variables of the coefficients:
@@ -671,8 +623,8 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                 return self.element_class(self, D)
 
             return self.element_class(self,
-                                        x._mpoly_dict_recursive(self.variable_names(),
-                                                                self.base_ring()))
+                                      x._mpoly_dict_recursive(self.variable_names(),
+                                                              self.base_ring()))
 
         if isinstance(x, polynomial_element.Polynomial):
             return self.element_class(self,
