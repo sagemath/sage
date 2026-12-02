@@ -13,3 +13,4 @@ boost
 autoconf
 automake
 libtool
+gcc
