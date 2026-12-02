@@ -3573,7 +3573,6 @@ class Stream_plethysm(Stream_binary):
 
     EXAMPLES::
 
-
         sage: from sage.data_structures.stream import Stream_function, Stream_plethysm
         sage: s = SymmetricFunctions(QQ).s()
         sage: p = SymmetricFunctions(QQ).p()
@@ -3597,7 +3596,6 @@ class Stream_plethysm(Stream_binary):
     This class also handles the plethysm of an exact stream with a
     stream of order `0`::
 
-
         sage: from sage.data_structures.stream import Stream_exact
         sage: f = Stream_exact([s[1]], order=1)
         sage: g = Stream_function(lambda n: s[n], True, 0)
@@ -3608,7 +3606,6 @@ class Stream_plethysm(Stream_binary):
     TESTS:
 
     Check corner cases::
-
 
         sage: f0 = Stream_exact([p([])])
         sage: f1 = Stream_exact([p[1]], order=1)
@@ -3622,7 +3619,6 @@ class Stream_plethysm(Stream_binary):
         [p[], 0, 0]
 
     Check that degree one elements are treated in the correct way::
-
 
         sage: R.<a1,a2,a11,b1,b21,b111> = QQ[]; p = SymmetricFunctions(R).p()
         sage: f_s = a1*p[1] + a2*p[2] + a11*p[1,1]
@@ -3648,7 +3644,6 @@ class Stream_plethysm(Stream_binary):
         Initialize ``self``.
 
         TESTS::
-
 
             sage: from sage.data_structures.stream import Stream_function, Stream_plethysm
             sage: s = SymmetricFunctions(QQ).s()
@@ -3691,7 +3686,6 @@ class Stream_plethysm(Stream_binary):
 
         EXAMPLES::
 
-
             sage: from sage.data_structures.stream import Stream_function, Stream_plethysm
             sage: p = SymmetricFunctions(QQ).p()
             sage: f = Stream_function(lambda n: p[n], True, 1)
@@ -3717,7 +3711,6 @@ class Stream_plethysm(Stream_binary):
         - ``n`` -- integer; the degree for the coefficient
 
         EXAMPLES::
-
 
             sage: from sage.data_structures.stream import Stream_function, Stream_plethysm
             sage: s = SymmetricFunctions(QQ).s()
@@ -3756,7 +3749,6 @@ class Stream_plethysm(Stream_binary):
 
         EXAMPLES::
 
-
             sage: from sage.data_structures.stream import Stream_plethysm, Stream_exact, Stream_function, Stream_zero
             sage: s = SymmetricFunctions(QQ).s()
             sage: p = SymmetricFunctions(QQ).p()
@@ -3769,7 +3761,6 @@ class Stream_plethysm(Stream_binary):
             sage: A == p[2, 1](s[2] + s[3]).homogeneous_component(7)
             True
 
-
             sage: p2 = tensor([p, p])
             sage: f = Stream_exact([1]) # irrelevant for this test
             sage: g = Stream_function(lambda n: sum(tensor([p[k], p[n-k]])
@@ -3781,7 +3772,6 @@ class Stream_plethysm(Stream_binary):
             ....:                           if sum(mu.size() for mu in m) == 7})
             sage: A == B
             True
-
 
             sage: f = Stream_exact([1]) # irrelevant for this test
             sage: g = Stream_function(lambda n: s[n], True, 0)
@@ -3834,7 +3824,6 @@ class Stream_plethysm(Stream_binary):
 
         EXAMPLES::
 
-
             sage: from sage.data_structures.stream import Stream_plethysm, Stream_exact, Stream_function, Stream_zero
             sage: s = SymmetricFunctions(QQ).s()
             sage: p = SymmetricFunctions(QQ).p()
@@ -3844,7 +3833,6 @@ class Stream_plethysm(Stream_binary):
             sage: A = h.stretched_power_restrict_degree(2, 3, 6)
             sage: A == p[2,2,2](s[2] + s[3]).homogeneous_component(12)
             True
-
 
             sage: p2 = tensor([p, p])
             sage: f = Stream_exact([1]) # irrelevant for this test
@@ -4032,7 +4020,6 @@ class Stream_rmul(Stream_scalar):
 
     EXAMPLES::
 
-
         sage: from sage.data_structures.stream import (Stream_rmul, Stream_function)
         sage: W = algebras.DifferentialWeyl(QQ, names=('x',))
         sage: x, dx = W.gens()
@@ -4073,7 +4060,6 @@ class Stream_lmul(Stream_scalar):
     - ``scalar`` -- a nonzero, non-one scalar
 
     EXAMPLES::
-
 
         sage: from sage.data_structures.stream import (Stream_lmul, Stream_function)
         sage: W = algebras.DifferentialWeyl(QQ, names=('x',))
