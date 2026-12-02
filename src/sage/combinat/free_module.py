@@ -895,7 +895,7 @@ class CombinatorialFreeModule(UniqueRepresentation, Module, IndexedGenerators):
 
     rank = dimension
 
-    def is_exact(self):
+    def is_exact(self) -> bool:
         r"""
         Return ``True`` if elements of ``self`` have exact representations,
         which is true of ``self`` if and only if it is true of

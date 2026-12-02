@@ -134,7 +134,7 @@ class FullyCommutativeElement(NormalizedClonableList):
         self._set_list(out_word)
 
     # Full commutativity test
-    def is_fully_commutative(self):
+    def is_fully_commutative(self) -> bool:
         r"""
         Check if ``self`` is the reduced word of an FC element.
 
