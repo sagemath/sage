@@ -239,8 +239,8 @@ class AffineGroupElement(MultiplicativeGroupElement):
 
     def apply_map(self, phi, R=None, sparse=None):
         r"""
-        Apply the given map phi (an arbitrary Python function or callable
-        object) to this affine group element. If R is not given, automatically
+        Apply the given map ``phi`` (an arbitrary Python function or callable
+        object) to this affine group element. If ``R`` is not given, automatically
         determine the base ring of the resulting affine group element.
 
         INPUT:
@@ -252,7 +252,7 @@ class AffineGroupElement(MultiplicativeGroupElement):
 
         - ``R`` -- (optional) ring
 
-        OUTPUT: a matrix over R
+        OUTPUT: an affine group element over ``R``
 
         EXAMPLES::
 
