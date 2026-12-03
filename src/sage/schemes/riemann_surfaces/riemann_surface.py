@@ -1045,7 +1045,7 @@ class RiemannSurface:
         - ``t`` is the parameter value (from 0 to 1) along the path from
           ``z_start`` to ``z_end``.
         - ``w_at_t`` is a list of complex numbers, representing the
-          `w`-values on the surface above `z(t) = z_start*(1-t) + z_end*t`.
+          `w`-values on the surface above `z(t) = z_{\text{start}}(1 - t) + z_{\text{end}} t`.
           The order of these `w`-values reflects the permutation
           induced by following the paths from their initial positions
           above ``z_start``.
@@ -3944,7 +3944,7 @@ def integer_matrix_relations(M1, M2, b=None, r=None):
 
     Given two square matrices with complex entries of size `g`, `h` respectively,
     numerically determine an (approximate) `\ZZ`-basis for the `2g \times 2h` matrices
-    with integer entries of the shape `(D, B; C, A)` such that `B+M_1*A=(D+M_1*C)*M2`.
+    with integer entries of the shape `(D, B; C, A)` such that `B+M_1*A=(D+M_1*C)*M_2`.
     By considering real and imaginary parts separately we obtain `2gh` equations
     with real coefficients in `4gh` variables. We scale the coefficients by a
     constant `2^b` and round them to integers, in order to obtain an integer
