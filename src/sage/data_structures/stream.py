@@ -3899,7 +3899,8 @@ class Stream_compose_multi(Stream_inexact):
     - ``f`` -- a :class:`Stream` whose coefficients are homogeneous
       polynomials
 
-    - ``g`` -- a tuple of :class:`LazyModuleElement`, the inner series
+    - ``g`` -- a tuple of :class:`~sage.rings.lazy_series.LazyModuleElement`,
+      the inner series
 
     - ``is_sparse`` -- boolean
 
