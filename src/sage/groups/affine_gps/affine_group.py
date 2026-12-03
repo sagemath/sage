@@ -385,8 +385,8 @@ class AffineGroup(UniqueRepresentation, Group):
 
     def change_ring(self, R):
         """
-        Return the affine group over R with otherwise same parameters as
-        ``self``.
+        Return the affine group over ``R`` with otherwise same parameters
+        as ``self``.
 
         INPUT:
 
