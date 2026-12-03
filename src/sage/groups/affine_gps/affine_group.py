@@ -383,6 +383,25 @@ class AffineGroup(UniqueRepresentation, Group):
         dp = self.degree() + 1
         return MatrixSpace(self.base_ring(), dp, dp)
 
+    def change_ring(self, R):
+        """
+        Return the affine group over R with otherwise same parameters as
+        ``self``.
+
+        INPUT:
+
+        - ``R`` -- ring
+
+        OUTPUT: an affine group
+
+        EXAMPLES::
+
+            sage: G = AffineGroup(3, ZZ)
+            sage: G.change_ring(GF(7))
+            Affine Group of degree 3 over Finite Field of size 7
+        """
+        return AffineGroup(self.degree(), R)
+
     def linear(self, A):
         r"""
         Construct the general linear transformation by ``A``.
