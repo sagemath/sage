@@ -1412,6 +1412,10 @@ class InfinitePolynomial_sparse(InfinitePolynomial):
             Infinite polynomial ring in x over Rational Field
             sage: a(x_1=x[100])
             x_100 + x_0
+            sage: a(x_0=1, x_1=1)
+            2
+            sage: _.parent()
+            Infinite polynomial ring in x over Rational Field
 
             sage: M = matrix([[1,1], [2,0]])                                            # needs sage.modules
             sage: a(x_1=M)                                                              # needs sage.modules
@@ -1498,9 +1502,8 @@ class InfinitePolynomial_sparse(InfinitePolynomial):
         R = PolynomialRing(self._p.base_ring(), var_names, order=P._order)
         res = R(self._p).subs(**kwargs)
         try:
-            from sage.misc.sage_eval import sage_eval
-            return sage_eval(repr(res), P.gens_dict())
-        except Exception:
+            return P(res)
+        except ValueError:
             return res
 
     def _common_polynomial_ring(self, x):
