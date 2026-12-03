@@ -495,8 +495,10 @@ class LazySeriesRing(UniqueRepresentation, Parent):
         ``valuation``; the module function ``_unpack_degree_constant``
         unpacks the tuple forms of ``degree`` and ``constant`` as
         declared by the flags ``_unpacks_constant_tuple`` and
-        ``_unpacks_degree_tuple``, and ``_convert_constant`` converts
-        ``constant`` into the coefficient ring.  The list cases of
+        ``_unpacks_degree_tuple``, and ``constant`` is converted into
+        the coefficient ring (a nonzero ``constant`` is rejected for
+        the rings with structured coefficients, which have no constant
+        tail).  The list cases of
         ``_series_from_coefficient_function`` share the
         ``_series_from_coefficient_list`` tail, which validates each
         coefficient with ``_check_coefficient``; the power series and
@@ -552,12 +554,18 @@ class LazySeriesRing(UniqueRepresentation, Parent):
 
         # Normalize the (transitional) tuple forms of ``constant`` and
         # ``degree`` (syntactic work) and convert ``constant`` into the
-        # coefficient ring (ring-specific work).
+        # coefficient ring.  A series with structured coefficients has
+        # no constant tail: the tail would have to be a single element
+        # homogeneous of every degree, so a nonzero ``constant`` is
+        # rejected.
         if degree is not None or constant is not None:
             degree, constant = _unpack_degree_constant(degree, constant,
                                                        self._unpacks_constant_tuple,
                                                        self._unpacks_degree_tuple)
-            constant = self._convert_constant(constant)
+            if constant is not None:
+                if self._structured_coefficients and constant:
+                    raise ValueError("constant must be homogeneous of every degree and therefore zero")
+                constant = self._stream_coefficient_ring(constant)
 
         if coefficients is not None:
             if not _is_coefficient_data(coefficients):
@@ -736,20 +744,6 @@ class LazySeriesRing(UniqueRepresentation, Parent):
     # Multivariate power series set this attribute per instance
     # (``self._arity != 1``).
     _structured_coefficients = False
-
-    def _convert_constant(self, constant):
-        r"""
-        Convert ``constant`` into the coefficient ring.
-
-        EXAMPLES::
-
-            sage: L = LazyLaurentSeriesRing(QQ, 'z')
-            sage: L._convert_constant(2)
-            2
-        """
-        if constant is not None:
-            constant = self._stream_coefficient_ring(constant)
-        return constant
 
     def _undefined(self, valuation):
         r"""
@@ -3726,7 +3720,7 @@ class LazyPowerSeriesRing(LazySeriesRing):
             sage: L(constant=1)
             Traceback (most recent call last):
             ...
-            ValueError: constant must be zero for multivariate Taylor series
+            ValueError: constant must be homogeneous of every degree and therefore zero
 
             sage: L(lambda n: 0)
             O(x,y)^7
@@ -3765,23 +3759,6 @@ class LazyPowerSeriesRing(LazySeriesRing):
     # Taylor series do not support the (transitional) tuple form of
     # ``degree``.
     _unpacks_degree_tuple = False
-
-    def _convert_constant(self, constant):
-        r"""
-        Convert ``constant`` into the coefficient ring, checking the
-        arity of the ring.
-
-        EXAMPLES::
-
-            sage: L = LazyPowerSeriesRing(QQ, 'z')
-            sage: L(lambda i: i, valuation=3, constant=(-1, 5))
-            3*z^3 + 4*z^4 - z^5 - z^6 - z^7 + O(z^8)
-        """
-        if constant is not None:
-            if self._arity > 1 and constant:
-                raise ValueError("constant must be zero for multivariate Taylor series")
-            constant = self._stream_coefficient_ring(constant)
-        return constant
 
     def _undefined(self, valuation):
         r"""
@@ -3929,8 +3906,9 @@ class LazyPowerSeriesRing(LazySeriesRing):
         greater than one): coefficients are converted into the base ring
         otherwise, and there is nothing to check.
 
-        ``constant`` is silently ignored when ``degree`` is not given
-        (the Laurent series rings instead raise an error in that case).
+        ``constant`` must be zero for multivariate rings, which have
+        no constant tail; for univariate rings it is the eventual
+        constant of the series (honoured when ``degree`` is given).
 
         When ``degree`` is given, the coefficients form the finite
         initial segment of an exact stream; its representation requires
@@ -4526,26 +4504,6 @@ class LazyCompletionGradedAlgebra(LazySeriesRing):
     _unpacks_constant_tuple = False
     _unpacks_degree_tuple = False
 
-    def _convert_constant(self, constant):
-        r"""
-        Return ``constant`` unchanged.
-
-        Nothing to do for completions: the (transitional) tuple forms of
-        ``constant`` are not supported and ``constant`` is not converted
-        into the basis.  Note that ``constant`` is accepted and silently
-        ignored in all forms (scalar and tuple): a graded completion has
-        no constant tail (the tail would have to be a single basis
-        element homogeneous of every degree).
-
-        EXAMPLES::
-
-            sage: m = SymmetricFunctions(ZZ).m()
-            sage: L = LazySymmetricFunctions(m)
-            sage: L(lambda i: m[i], valuation=1, constant=2)
-            m[1] + m[2] + m[3] + m[4] + m[5] + m[6] + m[7] + O^8
-        """
-        return constant
-
     def _undefined(self, valuation):
         r"""
         Return an uninitialized series (``x is None`` input).
@@ -4749,8 +4707,8 @@ class LazyCompletionGradedAlgebra(LazySeriesRing):
         is used directly and its values are converted into the basis on
         access.
 
-        ``constant`` is silently ignored in all forms (scalar and tuple):
-        a graded completion has no constant tail.
+        ``constant`` must be zero: a graded completion has no
+        constant tail.
 
         When ``degree`` is given, the coefficients form the finite
         initial segment of an exact stream; its representation requires
@@ -4762,11 +4720,11 @@ class LazyCompletionGradedAlgebra(LazySeriesRing):
         CR = self._stream_coefficient_ring
 
         if isinstance(f, (tuple, list)):
-            # ``constant`` is silently ignored (no constant tail)
+            # a graded completion has no constant tail
             return self._series_from_coefficient_list(f, valuation, degree,
                                                       None)
         if degree is not None:
-            # ``constant`` is silently ignored (no constant tail)
+            # a graded completion has no constant tail
             if callable(f):
                 p = [f(i) for i in range(valuation, degree)]
             else:
