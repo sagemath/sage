@@ -4074,7 +4074,11 @@ def poincare_form(M, transformation=False):
     left if necessary so that the greatest common divisor of the `2m \times 2m`
     subdeterminants of `M` is `1`. We then compute a non-singular integer
     matrix `S`, a symplectic unimodular matrix `T`, and the Poincaré normal
-    form `N` such that `S N T = M`.
+    form `N = \begin{pmatrix} I_m & 0 & 0 & 0 \\ 0 & X & \Delta & 0 \end{pmatrix}`
+    such that `S N T = M`, where `\Delta = \operatorname{diag}(d_1, \dots, d_m)`
+    has positive integer diagonal entries with `d_{i+1} \mid d_i` and `X` is an
+    `m \times (g - m)` matrix with an initial string of `1`s along its main
+    diagonal and `0` elsewhere.
 
     If ``transformation`` is ``True``, we also return the transformation
     matrices ``S`` and ``T`` such that ``S * N * T == M``.
@@ -4116,7 +4120,7 @@ def poincare_form(M, transformation=False):
 
     Matrices whose maximal subdeterminants have greatest common divisor
     greater than `1` are handled by factoring out a lower-triangular integer
-    matrix on the left::
+    matrix on the left, and the returned ``T`` is symplectic::
 
         sage: M2 = Matrix(ZZ, [[-3, 3, 0, -1], [-3, 3, 3, -3]])
         sage: N2, S2, T2 = poincare_form(M2, transformation=True)
@@ -4124,6 +4128,10 @@ def poincare_form(M, transformation=False):
         [1 0 0 0]
         [0 1 5 0]
         sage: bool(S2 * N2 * T2 == M2)
+        True
+        sage: J2 = block_matrix([[Matrix.zero(ZZ, 2, 2), Matrix.identity(ZZ, 2)],
+        ....:                    [-Matrix.identity(ZZ, 2), Matrix.zero(ZZ, 2, 2)]])
+        sage: bool(T2 * J2 * T2.transpose() == J2)
         True
 
     Matrices with invariant factors equal to `1` are also supported::
@@ -4134,6 +4142,27 @@ def poincare_form(M, transformation=False):
         [1 0 0 0]
         [0 1 1 0]
         sage: bool(S3 * N3 * T3 == M3)
+        True
+
+    When `\Delta` is not a multiple of the identity, its diagonal entries are
+    ordered in a descending divisibility chain `d_{i+1} \mid d_i`::
+
+        sage: M4 = Matrix(ZZ, [
+        ....:     [1, 0, 0, 0, 0, 0, 0, 0],
+        ....:     [0, 1, 0, 0, 0, 0, 0, 0],
+        ....:     [0, 0, 1, 0, 2, 0, 0, 0],
+        ....:     [0, 0, 0, 1, 0, 6, 0, 0]])
+        sage: N4, S4, T4 = poincare_form(M4, transformation=True)
+        sage: N4
+        [1 0 0 0 0 0 0 0]
+        [0 1 0 0 0 0 0 0]
+        [0 0 1 0 6 0 0 0]
+        [0 0 0 1 0 2 0 0]
+        sage: bool(S4 * N4 * T4 == M4)
+        True
+        sage: J4 = block_matrix([[Matrix.zero(ZZ, 4, 4), Matrix.identity(ZZ, 4)],
+        ....:                    [-Matrix.identity(ZZ, 4), Matrix.zero(ZZ, 4, 4)]])
+        sage: bool(T4 * J4 * T4.transpose() == J4)
         True
     """
     M = M.change_ring(ZZ)
@@ -4404,13 +4433,15 @@ def reduce_riemann_matrix(M, Z):
     row space of `e` defines `M`, which in turn encodes a specific reduction
     of the Riemann surface.
 
-    The resulting matrix `Z'` is the Riemann matrix of a factor in the
-    isogeny decomposition of the Jacobian associated with `Z`. More precisely,
-    `Z'` represents the effect of a symplectic change of homology basis, often
-    defined by a matrix `T` (e.g., from ``poincare_form(M)``) which transforms
-    the homology basis such that the reduction encoded by `M` corresponds to
-    a projection onto the first `2m` basis elements of the new lattice, where
-    `2m` is the dimension of the reduced Jacobian factor.
+    The resulting matrix `Z'` is a Riemann matrix symplectically equivalent to
+    `Z` such that its top-left `m \times m` block is isogenous to the Riemann
+    matrix of the reduced factor of the Jacobian associated with `Z` (with a
+    rational off-diagonal `m \times (g - m)` block). More precisely, `Z'` is
+    obtained from `Z` by a symplectic change of homology basis defined by a
+    matrix `T` (from ``poincare_form(M)``) which transforms the homology basis
+    such that the reduction encoded by `M` corresponds to a projection onto the
+    first `2m` basis elements of the new lattice, where `m` is the complex
+    dimension (and `2m` the real dimension) of the reduced Jacobian factor.
 
     INPUT:
 
