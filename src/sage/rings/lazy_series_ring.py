@@ -3902,8 +3902,8 @@ class LazyPowerSeriesRing(LazySeriesRing):
             sage: L(lambda i: i^2, valuation=2)
             4*z^2 + 9*z^3 + 16*z^4 + 25*z^5 + 36*z^6 + 49*z^7 + 64*z^8 + O(z^9)
 
-        ``check`` is only effective for multivariate rings (arity
-        greater than one): coefficients are converted into the base ring
+        ``check`` is only effective for rings with structured
+        coefficients: coefficients are converted into the base ring
         otherwise, and there is nothing to check.
 
         ``constant`` must be zero for multivariate rings, which have
@@ -3932,7 +3932,7 @@ class LazyPowerSeriesRing(LazySeriesRing):
                 p = [c for c, _ in zip(_skip_leading_zeros(f), range(valuation, degree))]
             return self._series_from_coefficient_list(p, valuation, degree,
                                                       constant)
-        if check and self._arity > 1:
+        if check and self._structured_coefficients:
             if callable(f):
                 def y(n):
                     e = CR(f(n))
@@ -3956,9 +3956,9 @@ class LazyPowerSeriesRing(LazySeriesRing):
         r"""
         Check the stream coefficient ``e`` of degree ``i``.
 
-        For multivariate rings (arity greater than one), ``e`` must be
-        a homogeneous polynomial of degree ``i``; for univariate rings
-        the coefficients are scalars and there is nothing to check.
+        For rings with structured coefficients, ``e`` must be
+        a homogeneous polynomial of degree ``i``; otherwise the
+        coefficients are scalars and there is nothing to check.
 
         EXAMPLES::
 
@@ -3972,7 +3972,7 @@ class LazyPowerSeriesRing(LazySeriesRing):
             ...
             ValueError: coefficient x at degree 2 is not a homogeneous polynomial
         """
-        if self._arity > 1 and e and not (e.is_homogeneous() and e.degree() == i):
+        if self._structured_coefficients and e and not (e.is_homogeneous() and e.degree() == i):
             raise ValueError("coefficient %s at degree %s is not a homogeneous polynomial" % (e, i))
 
     _conversion_error_target = "a lazy Taylor series"
