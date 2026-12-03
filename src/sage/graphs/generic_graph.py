@@ -15119,10 +15119,39 @@ class GenericGraph(GenericGraph_pyx):
             [3, 4, 5]
             sage: h.get_vertices()
             {3: 'v3', 4: 'v4', 5: 'v5'}
+
+        Check that subclasses overriding ``__init__`` work with
+        :meth:`subgraph` and :meth:`plot` (:issue:`34913`)::
+
+            sage: class GraphSubclass(Graph):
+            ....:     def __init__(self, a_param):
+            ....:         super().__init__()
+            ....:         self.a_param = a_param
+            sage: g = GraphSubclass(1)
+            sage: g.add_edge(0, 1)
+            sage: g.subgraph([0])
+            Subgraph of (): Graph on 1 vertex
+            sage: _ = g.plot()  # optional - sage.plot
+            
         """
-        G = self.__class__(weighted=self._weighted, loops=self.allows_loops(),
-                           multiedges=self.allows_multiple_edges())
+        
+        try:
+            G = self.__class__(weighted=self._weighted,
+                               loops=self.allows_loops(),
+                               multiedges=self.allows_multiple_edges())
+        except TypeError:
+            if self.is_directed():
+                from sage.graphs.digraph import DiGraph
+                G = DiGraph(weighted=self._weighted,
+                            loops=self.allows_loops(),
+                            multiedges=self.allows_multiple_edges())
+            else:
+                from sage.graphs.graph import Graph
+                G = Graph(weighted=self._weighted,
+                          loops=self.allows_loops(),
+                          multiedges=self.allows_multiple_edges())
         G.name("Subgraph of (%s)" % self.name())
+
         if edges is None and edge_property is None:
             self._backend.subgraph_given_vertices(G._backend, vertices)
         else:
