@@ -149,7 +149,7 @@ jobs:
     uses: ./.github/workflows/doc-build.yml
 
   doc_pdf:
-    needs: [lint, select]
+    needs: [select, doc_html]
     if: needs.select.outputs.doc_pdf == 'true'
     uses: ./.github/workflows/doc-build-pdf.yml
 

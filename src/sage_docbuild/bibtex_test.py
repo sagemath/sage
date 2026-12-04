@@ -143,12 +143,19 @@ def test_missing_citation_is_an_error(manual, tmp_path):
 def test_case_collision_is_an_error(manual, tmp_path):
     with (manual / 'refs.bib').open('a') as file:
         file.write('\n@misc{otherkey, note={A different entry}}\n')
+        file.write('@misc{existingkey, note={Another collision}}\n')
     result = subprocess.run(
         [sys.executable, '-m', 'sphinx', '-b', 'html', str(manual), str(tmp_path / 'html')],
         capture_output=True, text=True, check=False,
     )
     assert result.returncode != 0
     assert 'case-insensitive duplicate keys' in result.stderr
+    first = manual / ('extra.bib' if (manual / 'extra.bib').exists() else 'refs.bib')
+    assert f"'OtherKey' in {str(first)!r}, 'otherkey' in {str(manual / 'refs.bib')!r}" in result.stderr
+    assert (
+        f"'ExistingKey' in {str(manual / 'refs.bib')!r}, "
+        f"'existingkey' in {str(manual / 'refs.bib')!r}"
+    ) in result.stderr
 
 
 def test_local_definition_and_its_removal(manual, tmp_path):
