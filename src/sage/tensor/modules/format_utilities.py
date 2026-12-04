@@ -139,7 +139,7 @@ def is_atomic_wedge_txt(expression) -> bool:
     return is_atomic(expression, sep=['∧'])
 
 
-def is_atomic_wedge_latex(expression):
+def is_atomic_wedge_latex(expression) -> bool:
     r"""
     Helper function to check whether LaTeX-formatted expression is atomic in
     terms of wedge products.
