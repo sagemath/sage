@@ -608,8 +608,6 @@ example, suppose we have a Python script called
 .. code-block:: console
 
     $ cat my_python_script.py
-    from sage.all_cmdline import *   # import sage library
-
     def square(n):
         """
         Return the square of n.
