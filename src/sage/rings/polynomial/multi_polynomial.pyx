@@ -187,9 +187,34 @@ cdef class MPolynomial(CommutativePolynomial):
         return self.subs(**d)
 
     def _polynomial_(self, R):
+        r"""
+        Convert ``self`` to an element of the univariate polynomial ring
+        ``R``.
+
+        If ``R``'s variable is one of my variables, ``self`` is viewed as a
+        univariate polynomial in it; otherwise a constant polynomial in
+        its own variables is converted via its constant coefficient, which
+        may still be interpretable in ``R``.
+
+        EXAMPLES::
+
+            sage: V.<c> = PolynomialRing(QQ)
+            sage: R.<c,d> = PolynomialRing(QQ)
+            sage: N.<a,b> = PolynomialRing(R)
+            sage: V(N(c))
+            c
+            sage: V(N(c*d))
+            Traceback (most recent call last):
+            ...
+            TypeError: d is not a constant polynomial
+        """
         var = R.variable_name()
         if var in self._parent.variable_names():
             return R(self.polynomial(self._parent(var)))
+        if self.is_constant():
+            # self does not involve its own variables; its constant
+            # coefficient may still be interpretable in R (see :issue:`21857`)
+            return R(self.constant_coefficient())
         return R([self])
 
     def leading_support(self, *args, **kwds):
@@ -476,6 +501,12 @@ cdef class MPolynomial(CommutativePolynomial):
         Return a ``dict`` of coefficient entries suitable for construction
         of a ``MPolynomial_polydict`` with the given variables.
 
+        The variables of ``self`` that occur in ``vars`` are mapped to
+        their exponent positions; the remaining variables, and the
+        variables of the coefficients, are interpreted by name in
+        ``base_ring`` (recursively, with the names in ``vars`` still
+        available).
+
         EXAMPLES::
 
             sage: R = Integers(10)['x,y,z']['t,s']
@@ -483,6 +514,28 @@ cdef class MPolynomial(CommutativePolynomial):
             sage: x,y,z = R.base_ring().gens()
             sage: (x+y+2*z*s+3*t)._mpoly_dict_recursive(('z','t','s'))
             {(0, 0, 0): x + y, (0, 1, 0): 3, (1, 0, 1): 2}
+
+        Conversions between polynomial rings stacked in different ways
+        (:issue:`23629`, :issue:`27255`, :issue:`36201`)::
+
+            sage: QQabc.<a,b,c> = PolynomialRing(QQ)
+            sage: QQxy.<x,y> = PolynomialRing(QQ)
+            sage: Pxy.<x,y> = PolynomialRing(QQabc)
+            sage: Pabc = PolynomialRing(QQxy, ['a', 'b', 'c'])
+            sage: Pabc(a * y)
+            y*a
+
+            sage: P.<a,b,n> = PolynomialRing(QQ)
+            sage: N.<n> = PolynomialRing(QQ)
+            sage: AB = PolynomialRing(N, ['a', 'b'])
+            sage: AB(a*n + a*n^2)
+            (n^2 + n)*a
+
+            sage: R.<x,y,z> = QQ[]
+            sage: p = (x^2 - y^2)*(x + y + z)
+            sage: S = QQ['z']['x,y']
+            sage: S(p)
+            x^3 + x^2*y - x*y^2 - y^3 + z*x^2 + (-z)*y^2
 
         TESTS::
 
@@ -501,7 +554,18 @@ cdef class MPolynomial(CommutativePolynomial):
             sage: R(S.0)
             p
 
-        See :issue:`2601`::
+        Converting a stacked ring into a flat one, where a coefficient
+        of the source involves a target variable name (:issue:`23629`,
+        converse direction)::
+
+            sage: Sb.<b> = PolynomialRing(QQ, implementation='generic')
+            sage: Stk.<a,c> = PolynomialRing(Sb, ['a', 'c'])
+            sage: p = a^2 + b*a + (b + 1)*c
+            sage: R.<a,b,c> = PolynomialRing(QQ, ['a', 'b', 'c'])
+            sage: R(p)
+            a^2 + a*b + b*c + c
+
+        Check that :issue:`2601` is fixed::
 
             sage: R.<a,b,c> = PolynomialRing(QQ, 3)
             sage: a._mpoly_dict_recursive(('c', 'b', 'a'))
@@ -518,55 +582,112 @@ cdef class MPolynomial(CommutativePolynomial):
         cdef tuple my_vars = self._parent.variable_names()
         if vars == my_vars:
             return <dict> self.monomial_coefficients()
-        elif my_vars[-1] not in vars:
-            x = base_ring(self) if base_ring is not None else self
-            const_ix = ETuple((0,)*len(vars))
-            return {const_ix: x}
-        elif not set(my_vars).issubset(set(vars)):
-            # we need to split it up
-            p = self.polynomial(self._parent.gen(len(my_vars)-1))
-            if not isinstance(p, MPolynomial):
-                # Not a multivariate polynomial, so it must be a univariate
-                return (<Polynomial> p)._mpoly_dict_recursive(vars, base_ring)
-            return (<MPolynomial> p)._mpoly_dict_recursive(vars, base_ring)
 
+        cdef Py_ssize_t i, k
         cdef dict D = {}
-        cdef list mapping = [vars.index(z) for z in my_vars]
+        cdef dict mpoly
         cdef list new_map
-        cdef Py_ssize_t m = min(mapping)
-        cdef tuple prev_vars = vars[:m]
+        cdef Py_ssize_t m
+        cdef tuple prev_vars
         cdef list tmp
         cdef ETuple postfix
-        cdef Py_ssize_t k
-        cdef dict mpoly
-        if prev_vars:
-            new_map = list(mapping)
-            for k in range(len(mapping)):
-                new_map[k] -= m
-            tmp = [0] * (len(vars) - m)
-            try:
-                for ix, a in self.monomial_coefficients().items():
-                    for k in range(len(my_vars)):
-                        tmp[new_map[k]] = ix[k]
-                    postfix = ETuple(tmp)
-                    mpoly = <dict> a._mpoly_dict_recursive(prev_vars, base_ring)
-                    for prefix, b in mpoly.items():
-                        D[prefix + postfix] = b
-                return D
+        cdef dict groups = {}
+        cdef list outer_exp, inner_exp
+        cdef dict terms
+        cdef ETuple outer, inner, key
+        cdef object v, mv, b
+        cdef dict gens = None
+        cdef list mapping = [vars.index(z) if z in vars else -1 for z in my_vars]
+        cdef bint all_outer = len(mapping) > 0
+        for k in range(len(mapping)):
+            if mapping[k] < 0:
+                all_outer = False
+                break
 
-            except AttributeError:
-                pass
+        if all_outer:
+            # All of my variables occur in vars: map them by name.  The
+            # coefficients are converted with the full context (vars,
+            # base_ring), so they may also involve the names in vars, e.g.
+            # when converting a stacked polynomial ring into a flat one
+            # (issue 23629 backwards).
+            if base_ring is self.base_ring():
+                base_ring = None
+            tmp = [0] * len(vars)
+            for ix, a in self.monomial_coefficients().items():
+                for k in range(len(my_vars)):
+                    tmp[mapping[k]] = ix[k]
+                outer = ETuple(tmp)
+                if isinstance(a, (Polynomial, MPolynomial)):
+                    if base_ring is not None and a.parent() is base_ring:
+                        # the value does not involve any name of vars
+                        term_list = ((outer, a),)
+                    else:
+                        mpoly = a._mpoly_dict_recursive(vars, base_ring)
+                        term_list = [(exp.eadd(outer), coeff)
+                                     for exp, coeff in mpoly.items()]
+                elif base_ring is None or a.parent() is base_ring:
+                    term_list = ((outer, a),)
+                else:
+                    term_list = ((outer, base_ring(a)),)
+                for key, b in term_list:
+                    prev = D.get(key)
+                    D[key] = b if prev is None else prev + b
+            return D
 
-        if base_ring is self.base_ring():
-            base_ring = None
-
-        tmp = [0] * len(vars)
+        # Some (possibly none) of my variables do not occur in vars.  They
+        # are interpreted, by name, in base_ring, together with the
+        # variables of the coefficients of self, which may also involve the
+        # names in vars.
         for ix, a in self.monomial_coefficients().items():
-            for k in range(len(my_vars)):
-                tmp[mapping[k]] = ix[k]
-            if base_ring is not None:
-                a = base_ring(a)
-            D[ETuple(tmp)] = a
+            outer_exp = [0] * len(vars)
+            inner_exp = list(ix)
+            for i in range(len(my_vars)):
+                if mapping[i] >= 0:
+                    outer_exp[mapping[i]] = ix[i]
+                    inner_exp[i] = 0
+            outer = ETuple(outer_exp)
+            inner = ETuple(inner_exp)
+            terms = <dict> groups.get(outer)
+            if terms is None:
+                groups[outer] = {inner: a}
+            else:
+                terms[inner] = a
+
+        for outer, terms in groups.items():
+            if base_ring is None:
+                # Values stay where they are: reconstruct in my own parent.
+                v = self._parent.zero()
+                for inner, a in terms.items():
+                    mv = self._parent.one()
+                    for i in range(len(my_vars)):
+                        if inner[i]:
+                            mv = mv * self._parent.gen(i)**inner[i]
+                    v = v + mv * a
+                D[outer] = v
+                continue
+            for inner, a in terms.items():
+                mv = base_ring.one()
+                for i in range(len(my_vars)):
+                    if inner[i]:
+                        if gens is None:
+                            try:
+                                gens = base_ring.gens_dict_recursive()
+                            except (AttributeError, TypeError, ValueError):
+                                raise TypeError("cannot interpret the variable "
+                                                "%r in %s" % (my_vars[i], base_ring))
+                        if my_vars[i] not in gens:
+                            raise TypeError("cannot interpret the variable "
+                                            "%r in %s" % (my_vars[i], base_ring))
+                        mv = mv * gens[my_vars[i]]**inner[i]
+                if isinstance(a, (Polynomial, MPolynomial)):
+                    mpoly = a._mpoly_dict_recursive(vars, base_ring)
+                    term_list = [(exp.eadd(outer), mv * coeff)
+                                 for exp, coeff in mpoly.items()]
+                else:
+                    term_list = ((outer, mv * base_ring(a)),)
+                for key, b in term_list:
+                    prev = D.get(key)
+                    D[key] = b if prev is None else prev + b
         return D
 
     cdef long _hash_c(self) except -1:
