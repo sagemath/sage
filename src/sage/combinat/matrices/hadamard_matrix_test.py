@@ -301,6 +301,44 @@ def test_hadamard_eklo_matrices(n):
     _check_precomputed_hadamard(n, _construct_hadamard_from_sds, hadamard_matrix_from_sds)
 
 
+def _assert_published_hadamard_fingerprint(H, digest):
+    """Compare the sign rows with the certificate's CSV fingerprint."""
+    from hashlib import sha256
+
+    fingerprint = sha256()
+    for i in range(H.nrows()):
+        fingerprint.update((','.join(map(str, H.row(i))) + '\n').encode('ascii'))
+    assert fingerprint.hexdigest() == digest
+
+
+@pytest.mark.parametrize("n", [2148, 2636, 3356, 3964])
+def test_hadamard_kumar_bordered_availability(n):
+    from sage.combinat.matrices.hadamard_matrix import hadamard_matrix
+
+    assert hadamard_matrix(n, existence=True, construction_name=True) == (
+        f'bordered Goethals-Seidel {n}'
+    )
+
+
+@pytest.mark.longlong
+@pytest.mark.parametrize("n,digest", [
+    (2148, 'c52fc913053fb8f3ef9f9a7cec1b22500eccc00ed000957166724026d8b940f8'),
+    (2636, '0bbcd82bad52b039df94b8b7e95111bb4ab4e1d4dcca67ef0b36091bf8141296'),
+    (3356, '235a0f685b2f29daf207ac0012298376ba12b6c170431915c0d0483d942d45b5'),
+    (3964, 'abf81a80370d4808a41d1b8ea79f1d9c8e44a1e0ce27b5cfbf689cdf1b83b158'),
+])
+def test_hadamard_kumar_bordered(n, digest):
+    from sage.combinat.matrices.hadamard_matrix import (
+        _construct_bordered_goethals_seidel,
+        hadamard_matrix_bordered_goethals_seidel,
+    )
+
+    H = _check_precomputed_hadamard(
+        n, _construct_bordered_goethals_seidel, hadamard_matrix_bordered_goethals_seidel
+    )
+    _assert_published_hadamard_fingerprint(H, digest)
+
+
 def test_hadamard_bordered_5788_data():
     """Verify group autocorrelations and the Theorem 7 border identities."""
     from hashlib import sha256

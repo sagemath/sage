@@ -110,7 +110,7 @@ from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
 # Orders with a precomputed copy of the corresponding construction.
 _STORED_SDS = (3732, 4492, 5020, 5932)
-_STORED_BORDERED = (5788,)
+_STORED_BORDERED = (2148, 2636, 3356, 3964, 5788)
 _STORED_COOPER_WALLIS = (2076, 3460, 4844, 5436, 6228, 6644, 7172, 7612,
                          7852, 8476, 8996)
 
@@ -2029,6 +2029,63 @@ def hadamard_matrix_spence_construction(n, existence=False, check=True):
     return H
 
 
+def _cyclic_product_indices(factors):
+    r"""
+    Return the indices of `y-x` and `-x` on a product of cyclic groups.
+
+    The indices are in lexicographic order of the coordinates.
+    """
+    from itertools import product
+
+    offsets = []
+    stride = 1
+    for factor in reversed(factors):
+        offsets.insert(0, [[(y - x) % factor * stride for y in range(factor)]
+                           for x in range(factor)])
+        stride *= factor
+    differences = [list(map(sum, product(*row))) for row in product(*offsets)]
+    return differences, [row[0] for row in differences]
+
+
+def _goethals_seidel_blocks(A, B, C, D, reversal):
+    """Return the four rows of blocks with the indicated column permutation."""
+    BR, CR, DR = (X.matrix_from_columns(reversal) for X in (B, C, D))
+    BT, CT, DT = (X.T.matrix_from_columns(reversal) for X in (B, C, D))
+    return [[A, BR, CR, DR],
+            [-BR, A, DT, -CT],
+            [-CR, -DT, A, BT],
+            [-DR, CT, -BT, A]]
+
+
+def _group_developed_rows(sequences, differences):
+    """Develop sign sequences on the group using its difference table."""
+    return [matrix(ZZ, [[sequence[j] for j in row] for row in differences])
+            for sequence in sequences]
+
+
+def _kumar_bordered_goethals_seidel(factors, quotient, sequences, corner, top, left):
+    """Build the bordered array of [Kumar2026]_ in the published order."""
+    from itertools import product
+
+    differences, inverse = _cyclic_product_indices(factors)
+    A, B, C, D = _group_developed_rows(
+        ([1 if c == '+' else -1 for c in row] for row in sequences),
+        differences,
+    )
+    # The certificate uses x+y for the unreversed off-diagonal sequences.
+    core = block_matrix(_goethals_seidel_blocks(A, B.T, C.T, D.T, inverse))
+    quotient_elements = {coords: i for i, coords in
+                         enumerate(product(*(range(q) for q in quotient)))}
+    cosets = [quotient_elements[tuple(x % q for x, q in zip(coords, quotient))]
+              for coords in product(*(range(f) for f in factors))]
+    indices = [j * len(quotient_elements) + coset for j in range(4) for coset in cosets]
+    corner = matrix(ZZ, [[1 if c == '+' else -1 for c in row] for row in corner])
+    top = matrix(ZZ, [[1 if c == '+' else -1 for c in row] for row in top])
+    left = matrix(ZZ, [[1 if c == '+' else -1 for c in row] for row in left])
+    return block_matrix([[corner, top.matrix_from_columns(indices)],
+                         [left.matrix_from_rows(indices), core]], subdivide=False)
+
+
 def hadamard_matrix_bordered_goethals_seidel(n, existence=False, check=True):
     r"""
     Construct a Hadamard matrix using [EKLO2026]_, Theorem 7.
@@ -2046,6 +2103,11 @@ def hadamard_matrix_bordered_goethals_seidel(n, existence=False, check=True):
     `C_2^2 \times \mathbb{F}_{19^2}`. Its border has size 12 and is
     constant on the 361-element cosets of `C_{19}^2`. The matrix of this
     order is returned from a precomputed, verified copy.
+
+    Orders 2148, 2636, 3356 and 3964 are from [Kumar2026]_.
+    Their borders are constant on the cosets of subgroups of indices
+    3, 4, 8 and 4, respectively. Sage loads these four orders from
+    precomputed copies verified against their constructions.
 
     For a sequence `a` indexed by the development group, set
     `A_{x,y}=a_{y-x}`, and let `R` act by inversion in that group. The core is
@@ -2110,15 +2172,19 @@ def hadamard_matrix_bordered_goethals_seidel(n, existence=False, check=True):
 
 def _construct_bordered_goethals_seidel(n, existence=False, check=True):
     """Develop the bordered Goethals-Seidel array from the published seeds."""
-    from itertools import product
-
     from sage.combinat.matrices.hadamard_matrix_data import (
         ALPOGE_BORDERED_DATA,
         EKLO_BORDERED_DATA,
+        KUMAR_BORDERED_DATA,
     )
 
     if existence:
-        return n in ALPOGE_BORDERED_DATA or n in EKLO_BORDERED_DATA
+        return n in ALPOGE_BORDERED_DATA or n in EKLO_BORDERED_DATA or n in KUMAR_BORDERED_DATA
+    if n in KUMAR_BORDERED_DATA:
+        H = _kumar_bordered_goethals_seidel(*KUMAR_BORDERED_DATA[n])
+        if check:
+            assert is_hadamard_matrix(H)
+        return H
     if n in EKLO_BORDERED_DATA:
         factors, border, orbit, data = EKLO_BORDERED_DATA[n]
         top_pair_repetitions = 1
@@ -2129,33 +2195,11 @@ def _construct_bordered_goethals_seidel(n, existence=False, check=True):
         raise ValueError(f'No larger-border Goethals-Seidel data for order {n}')
 
     size = len(data[0]) // 4
-    coordinates = list(product(*(range(f) for f in factors)))
-    strides = []
-    stride = 1
-    for factor in reversed(factors):
-        strides.insert(0, stride)
-        stride *= factor
-
-    # Row-major mixed-radix indices of y-x and -x in the development group.
-    differences = [[sum(((y-x) % f) * s
-                        for x, y, f, s in zip(row, col, factors, strides))
-                    for col in coordinates] for row in coordinates]
-    inverse = [sum((-x % f) * s for x, f, s in zip(row, factors, strides))
-               for row in coordinates]
+    differences, inverse = _cyclic_product_indices(factors)
     seeds = [[1 if c == '+' else -1 for c in data[0][i*size:(i+1)*size]]
              for i in range(4)]
-    A, B, C, D = [matrix(ZZ, [[seed[k] for k in row] for row in differences])
-                  for seed in seeds]
-
-    def reverse_columns(M):
-        return M.matrix_from_columns(inverse)
-
-    BR, CR, DR = map(reverse_columns, (B, C, D))
-    BTR, CTR, DTR = map(reverse_columns, (B.T, C.T, D.T))
-    core = block_matrix([[A, BR, CR, DR],
-                         [-BR, A, DTR, -CTR],
-                         [-CR, -DTR, A, BTR],
-                         [-DR, CTR, -BTR, A]])
+    A, B, C, D = _group_developed_rows(seeds, differences)
+    core = block_matrix(_goethals_seidel_blocks(A, B, C, D, inverse))
 
     # Expand the compressed borders on the subgroup cosets.
     width = len(data[1]) // border
