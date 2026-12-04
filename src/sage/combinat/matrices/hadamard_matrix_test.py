@@ -301,14 +301,19 @@ def test_hadamard_eklo_matrices(n):
     _check_precomputed_hadamard(n, _construct_hadamard_from_sds, hadamard_matrix_from_sds)
 
 
-def _assert_published_hadamard_fingerprint(H, digest):
-    """Compare the sign rows with the certificate's CSV fingerprint."""
+def _hadamard_csv_fingerprint(H):
+    """Hash the sign rows in the certificates' CSV format."""
     from hashlib import sha256
 
     fingerprint = sha256()
     for i in range(H.nrows()):
         fingerprint.update((','.join(map(str, H.row(i))) + '\n').encode('ascii'))
-    assert fingerprint.hexdigest() == digest
+    return fingerprint.hexdigest()
+
+
+def _assert_published_hadamard_fingerprint(H, digest):
+    """Compare the sign rows with the certificate's CSV fingerprint."""
+    assert _hadamard_csv_fingerprint(H) == digest
 
 
 @pytest.mark.parametrize("n", [2148, 2636, 3356, 3964])
@@ -363,6 +368,56 @@ def test_hadamard_kumar_yamada(n, digest):
 
     H = _check_precomputed_hadamard(n, _kumar_yamada_kiyasu, _load_hadamard_matrix)
     _assert_published_hadamard_fingerprint(H, digest)
+
+
+def _check_kumar_large_hadamard(n, build, digest):
+    """Check the raw and normalized output without keeping two large matrices."""
+    from sage.combinat.matrices.hadamard_matrix import (
+        _load_hadamard_matrix,
+        hadamard_matrix,
+        normalise_hadamard,
+    )
+    from sage.rings.integer_ring import ZZ
+
+    H = build(n, check=False)
+    _assert_published_hadamard_fingerprint(H, digest)
+    _assert_hadamard_by_hamming(H)
+    normalized_digest = _hadamard_csv_fingerprint(normalise_hadamard(H))
+    subdivisions = H.get_subdivisions()
+    del H
+
+    stored = _load_hadamard_matrix(n)
+    assert stored.dimensions() == (n, n) and stored.base_ring() is ZZ
+    assert stored.is_mutable()
+    assert stored.get_subdivisions() == subdivisions
+    _assert_published_hadamard_fingerprint(stored, digest)
+    del stored
+
+    H = hadamard_matrix(n)
+    _assert_published_hadamard_fingerprint(H, normalized_digest)
+    assert H.get_subdivisions() == subdivisions
+    assert set(H.row(0)) == set(H.column(0)) == {1}
+
+
+@pytest.mark.parametrize("n", [6108, 7532, 10180])
+def test_hadamard_kumar_miyamoto_availability(n):
+    from sage.combinat.matrices.hadamard_matrix import hadamard_matrix
+
+    assert hadamard_matrix(n, existence=True, construction_name=True) == (
+        f'Miyamoto blocks with T-matrices {n}'
+    )
+
+
+@pytest.mark.longlong
+@pytest.mark.parametrize("n,digest", [
+    (6108, '98a99283752d0b9c431f84ea315675b86a8fd1592a863c14ea26f35c969e2d71'),
+    (7532, '7dc4eaeb49f9846cc4839ffc9b9c8c2c3c8b57121f1ad4497da0b69062340e95'),
+    (10180, 'ab7266f5c63fe20962deec4f41490cc2642fb48a882c76ec98a235c0ee2ed152'),
+])
+def test_hadamard_kumar_miyamoto(n, digest):
+    from sage.combinat.matrices.hadamard_matrix_gsi import _kumar_miyamoto
+
+    _check_kumar_large_hadamard(n, _kumar_miyamoto, digest)
 
 
 def test_hadamard_bordered_5788_data():

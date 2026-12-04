@@ -110,6 +110,7 @@ from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
 # Orders with a precomputed copy of the corresponding construction.
 _STORED_SDS = (3732, 4492, 5020, 5932)
+_STORED_MIYAMOTO_BLOCKS = (6108, 7532, 10180)
 _STORED_YAMADA_KIYASU = (2572, 3436, 3820, 4204, 6796)
 _STORED_BORDERED = (2148, 2636, 3356, 3964, 5788)
 _STORED_COOPER_WALLIS = (2076, 3460, 4844, 5436, 6228, 6644, 7172, 7612,
@@ -514,9 +515,17 @@ def hadamard_matrix_miyamoto_construction(n, existence=False, check=True):
     if not (symmetric_conference_matrix(q+1, existence=True) and hadamard_matrix(q-1, existence=True)):
         raise ValueError(f'The order {n} is not covered by Miyamoto construction.')
 
-    m = (q-1) // 2
-
     C = symmetric_conference_matrix(q + 1)
+    K = hadamard_matrix(q - 1)
+    H = _miyamoto_from_conference(C, K)
+    if check:
+        assert is_hadamard_matrix(H)
+    return H
+
+
+def _miyamoto_from_conference(C, K):
+    """Construct the sixteen Miyamoto blocks from ordered input matrices."""
+    m = K.nrows() // 2
 
     neg = [i for i in range(2, m+2) if C[1, i] == -1]
     pos = [i for i in range(m+2, 2*m+2) if C[1, i] == 1]
@@ -529,11 +538,10 @@ def hadamard_matrix_miyamoto_construction(n, existence=False, check=True):
     C2 = C.submatrix(row=2, col=m+2, nrows=m, ncols=m)
     C4 = C.submatrix(row=m+2, col=m+2, nrows=m, ncols=m)
 
-    K = hadamard_matrix(q - 1)
-    K1 = K.submatrix(row=0, col=0, nrows=(q-1)//2, ncols=(q-1)//2)
-    K2 = K.submatrix(row=0, col=(q-1)//2, nrows=(q-1)//2, ncols=(q-1)//2)
-    K3 = -K.submatrix(row=(q-1)//2, col=0, nrows=(q-1)//2, ncols=(q-1)//2)
-    K4 = K.submatrix(row=(q-1)//2, col=(q-1)//2, nrows=(q-1)//2, ncols=(q-1)//2)
+    K1 = K.submatrix(row=0, col=0, nrows=m, ncols=m)
+    K2 = K.submatrix(row=0, col=m, nrows=m, ncols=m)
+    K3 = -K.submatrix(row=m, col=0, nrows=m, ncols=m)
+    K4 = K.submatrix(row=m, col=m, nrows=m, ncols=m)
 
     Zr = zero_matrix(m)
     Us = [[C1, C2, Zr, Zr], [C2.T, C4, Zr, Zr], [Zr, Zr, C1, C2], [Zr, Zr, C2.T, C4]]
@@ -554,8 +562,6 @@ def hadamard_matrix_miyamoto_construction(n, existence=False, check=True):
                       [-one, -e,  one,        e, -one, -e,  one, -e],
                       [-e.T, -T(3, 0),  e.T,  T(3, 1), -e.T, -T(3, 2), -e.T,  T(3, 3)]])
 
-    if check:
-        assert is_hadamard_matrix(H)
     return H
 
 
@@ -2535,6 +2541,11 @@ def hadamard_matrix(n, existence=False, check=True, construction_name=False):
     elif n in _STORED_YAMADA_KIYASU:
         if existence:
             return report_name("complex Yamada-Kiyasu " + name)
+        M = _load_hadamard_matrix(n)
+        precomputed = True
+    elif n in _STORED_MIYAMOTO_BLOCKS:
+        if existence:
+            return report_name("Miyamoto blocks with T-matrices " + name)
         M = _load_hadamard_matrix(n)
         precomputed = True
     elif hadamard_matrix_miyamoto_construction(n, existence=True):

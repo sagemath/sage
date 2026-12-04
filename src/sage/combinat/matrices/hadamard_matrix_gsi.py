@@ -143,3 +143,102 @@ def _kumar_yamada_kiyasu(n, check=False):
     if check:
         assert is_hadamard_matrix(H)
     return H
+
+
+def _miyamoto_williamson_input(A, B, C, D):
+    """
+    Relabel a Williamson array for the reflection in Miyamoto's blocks.
+
+    The permutation in each quadrant sends the paired indices of a half
+    swap to the pairs of the reflection j -> 1-j.
+    """
+    w = A.nrows()
+    m = 2*w
+    K = block_matrix([[A, B, C, D], [-B, A, -D, C],
+                      [-C, D, A, -B], [-D, -C, B, A]])
+    places = [0] * m
+    pairs = ((j, (1-j) % m) for j in range(m) if j < (1-j) % m)
+    for i, (j, k) in enumerate(pairs):
+        places[j] = i
+        places[k] = w + i
+    indices = places + [m + i for i in places]
+    return K.matrix_from_rows_and_columns(indices, indices)
+
+
+def _miyamoto_paley_conference(q, generator):
+    """Return Paley's conference matrix in multiplicative coordinates."""
+    m = (q-1) // 2
+    points = ([0] + [pow(generator, 2*j, q) for j in range(m)]
+              + [pow(generator, 2*j+1, q) for j in range(m)])
+    character = [-1] * q
+    character[0] = 0
+    for j in range(1, q):
+        character[j*j % q] = 1
+    core = matrix(ZZ, [[character[(y-x) % q] for y in points] for x in points])
+    edge = ones_matrix(ZZ, 1, q)
+    return block_matrix([[matrix(ZZ, [[0]]), edge], [edge.T, core]])
+
+
+def _miyamoto_t_sequences(q, generator, williamson, sequences):
+    r"""
+    Multiply Miyamoto's bordered blocks by the published T-sequences.
+
+    The supports partition the cyclic group of shifts. Consequently, each
+    block of the tensor sum is a signed copy of one Miyamoto block.
+    """
+    from sage.combinat.matrices.hadamard_matrix import _miyamoto_from_conference
+
+    m = (q-1) // 2
+    K = _miyamoto_williamson_input(*williamson)
+    C = _miyamoto_paley_conference(q, generator)
+    M = _miyamoto_from_conference(C, K)
+    T = len(sequences[0])
+    shifts = {j: (i, 1 if sign == '+' else -1)
+              for i, row in enumerate(sequences) for j, sign in enumerate(row)
+              if sign != '0'}
+    blocks = [[M.submatrix(i*q, j*q, q, q) for i in range(4)] for j in range(4)]
+    del M
+    reflection = [0] + [1 + half*m + (1-j) % m for half in range(2) for j in range(m)]
+
+    # Each entry is the signed one-based index of an ingredient. The
+    # off-diagonal blocks in the bottom-right subarray use the transpose.
+    layout = ((1, 2, 3, 4), (-2, 1, 4, -3),
+              (-3, -4, 1, 2), (-4, 3, -2, 1))
+    H = zero_matrix(ZZ, 4*T*q)
+    for i, row in enumerate(layout):
+        for j, signed in enumerate(row):
+            reflected = i != j
+            transposed = reflected and i > 0 and j > 0
+            ingredient = blocks[abs(signed)-1]
+            if transposed:
+                ingredient = [block.T for block in ingredient]
+            if reflected:
+                ingredient = [block.matrix_from_columns(reflection) for block in ingredient]
+            for a in range(T):
+                for b in range(T):
+                    column = -b if reflected else b
+                    shift = (a-column if transposed else column-a) % T
+                    k, sign = shifts[shift]
+                    block = ingredient[k]
+                    H.set_block((i*T+a)*q, (j*T+b)*q,
+                                block if (signed > 0) == (sign > 0) else -block)
+    return H
+
+
+def _kumar_miyamoto(n, check=False):
+    """Construct the near-Williamson cases of [Kumar2026]_."""
+    from sage.combinat.matrices.hadamard_matrix import is_hadamard_matrix
+    from sage.combinat.matrices.hadamard_matrix_data import (
+        KUMAR_MIYAMOTO_DATA,
+        KUMAR_NEAR_WILLIAMSON_DATA,
+    )
+
+    q, generator, sequences = KUMAR_MIYAMOTO_DATA[n]
+    rows = KUMAR_NEAR_WILLIAMSON_DATA[q]
+    A, B, C, D = [matrix.circulant([1 if c == '+' else -1 for c in row])
+                  for row in rows]
+    reverse = range(A.nrows()-1, -1, -1)
+    H = _miyamoto_t_sequences(q, generator, (A.matrix_from_columns(reverse), B, C, D), sequences)
+    if check:
+        assert is_hadamard_matrix(H)
+    return H
