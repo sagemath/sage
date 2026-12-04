@@ -226,7 +226,7 @@ def _miyamoto_t_sequences(q, generator, williamson, sequences):
 
 
 def _kumar_miyamoto(n, check=False):
-    """Construct the near-Williamson cases of [Kumar2026]_."""
+    """Construct the Miyamoto block cases of [Kumar2026]_."""
     from sage.combinat.matrices.hadamard_matrix import is_hadamard_matrix
     from sage.combinat.matrices.hadamard_matrix_data import (
         KUMAR_MIYAMOTO_DATA,
@@ -234,11 +234,56 @@ def _kumar_miyamoto(n, check=False):
     )
 
     q, generator, sequences = KUMAR_MIYAMOTO_DATA[n]
-    rows = KUMAR_NEAR_WILLIAMSON_DATA[q]
-    A, B, C, D = [matrix.circulant([1 if c == '+' else -1 for c in row])
-                  for row in rows]
-    reverse = range(A.nrows()-1, -1, -1)
-    H = _miyamoto_t_sequences(q, generator, (A.matrix_from_columns(reverse), B, C, D), sequences)
+    if n == 11292:
+        williamson = _conference_118_williamson()
+    else:
+        rows = KUMAR_NEAR_WILLIAMSON_DATA[q]
+        A, B, C, D = [matrix.circulant([1 if c == '+' else -1 for c in row])
+                      for row in rows]
+        reverse = range(A.nrows()-1, -1, -1)
+        williamson = (A.matrix_from_columns(reverse), B, C, D)
+    H = _miyamoto_t_sequences(q, generator, williamson, sequences)
+    if check:
+        assert is_hadamard_matrix(H)
+    return H
+
+
+def _conference_118_williamson():
+    r"""
+    Construct symmetric Williamson-type matrices of order 235.
+
+    Apply Corollary 27 of [SY1990]_ to the normalized conference core
+    from [Kumar2026]_ and Yamada's two circulants of order 117.
+    """
+    from sage.combinat.matrices.hadamard_matrix_data import KUMAR_CONFERENCE_118_UPPER
+
+    upper = KUMAR_CONFERENCE_118_UPPER
+    size = len(upper) + 1
+    core = zero_matrix(ZZ, size)
+    for i, row in enumerate(upper):
+        for j, sign in enumerate(row, i+1):
+            core[i, j] = core[j, i] = 1 if sign == '+' else -1
+    alpha, beta = _yamada_rows(233, 3, (1, 2))
+    Id = identity_matrix(ZZ, size)
+    M, N = map(matrix.circulant, (beta, alpha))
+    U = (Id, zero_matrix(ZZ, size), core, core)
+    V = (M, N, Id, Id)
+    J2 = ones_matrix(ZZ, 2)
+    P = matrix(ZZ, [[1, -1], [-1, 1]])
+    unit = matrix(ZZ, [[1]])
+    edge = ones_matrix(ZZ, 1, 2 * size)
+    return [block_matrix([[unit, sign * edge], [sign * edge.T,
+                           u.tensor_product(J2) + v.tensor_product(P)]])
+            for u, v, sign in zip(U, V, (1, -1, -1, -1))]
+
+
+def _kumar_symmetric_miyamoto(n, check=False):
+    """Build order 11292 from the order-118 conference matrix."""
+    from sage.combinat.matrices.hadamard_matrix import is_hadamard_matrix
+    from sage.combinat.matrices.hadamard_matrix_data import KUMAR_MIYAMOTO_DATA
+
+    q, generator, sequences = KUMAR_MIYAMOTO_DATA[n]
+    H = _miyamoto_t_sequences(q, generator, _conference_118_williamson(), sequences)
     if check:
         assert is_hadamard_matrix(H)
     return H

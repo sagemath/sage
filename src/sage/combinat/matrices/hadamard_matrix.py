@@ -110,7 +110,7 @@ from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
 # Orders with a precomputed copy of the corresponding construction.
 _STORED_SDS = (3732, 4492, 5020, 5932)
-_STORED_MIYAMOTO_BLOCKS = (6108, 7532, 10180)
+_STORED_MIYAMOTO_BLOCKS = (6108, 7532, 10180, 11292)
 _STORED_YAMADA_KIYASU = (2572, 3436, 3820, 4204, 6796)
 _STORED_BORDERED = (2148, 2636, 3356, 3964, 5788)
 _STORED_COOPER_WALLIS = (2076, 3460, 4844, 5436, 6228, 6644, 7172, 7612,

@@ -399,7 +399,7 @@ def _check_kumar_large_hadamard(n, build, digest):
     assert set(H.row(0)) == set(H.column(0)) == {1}
 
 
-@pytest.mark.parametrize("n", [6108, 7532, 10180])
+@pytest.mark.parametrize("n", [6108, 7532, 10180, 11292])
 def test_hadamard_kumar_miyamoto_availability(n):
     from sage.combinat.matrices.hadamard_matrix import hadamard_matrix
 
@@ -418,6 +418,14 @@ def test_hadamard_kumar_miyamoto(n, digest):
     from sage.combinat.matrices.hadamard_matrix_gsi import _kumar_miyamoto
 
     _check_kumar_large_hadamard(n, _kumar_miyamoto, digest)
+
+
+@pytest.mark.longlong
+def test_hadamard_kumar_symmetric_miyamoto():
+    from sage.combinat.matrices.hadamard_matrix_gsi import _kumar_miyamoto
+
+    _check_kumar_large_hadamard(11292, _kumar_miyamoto,
+                               '03b29b373d81e48a7d7b0fbc180988342b8bb63f78e1d7c25d31a2510d1fea53')
 
 
 def test_hadamard_bordered_5788_data():
