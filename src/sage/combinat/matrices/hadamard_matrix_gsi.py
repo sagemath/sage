@@ -1,5 +1,5 @@
 r"""
-Large Hadamard constructions from [Kumar2026]_.
+Large Hadamard constructions from [Kum2026]_.
 """
 
 from sage.matrix.constructor import block_matrix, matrix
@@ -53,7 +53,7 @@ def _quadrant_array(X, Y):
 
 def _quaternary_conference(factors, rows, reflection, border, character_border):
     r"""
-    Develop the zero-diagonal Szöllősi array of [Kumar2026]_.
+    Develop the zero-diagonal Szöllősi array of [Kum2026]_.
 
     The ordinary border has all off-corner entries equal to one in
     the two upper blocks. The character border is stored on the
@@ -226,7 +226,7 @@ def _miyamoto_t_sequences(q, generator, williamson, sequences):
 
 
 def _kumar_miyamoto(n, check=False):
-    """Construct the Miyamoto block cases of [Kumar2026]_."""
+    """Construct the Miyamoto block cases of [Kum2026]_."""
     from sage.combinat.matrices.hadamard_matrix import is_hadamard_matrix
     from sage.combinat.matrices.hadamard_matrix_data import (
         KUMAR_MIYAMOTO_DATA,
@@ -253,7 +253,7 @@ def _conference_118_williamson():
     Construct symmetric Williamson-type matrices of order 235.
 
     Apply Corollary 27 of [SY1990]_ to the normalized conference core
-    from [Kumar2026]_ and Yamada's two circulants of order 117.
+    from [Kum2026]_ and Yamada's two circulants of order 117.
     """
     from sage.combinat.matrices.hadamard_matrix_data import KUMAR_CONFERENCE_118_UPPER
 

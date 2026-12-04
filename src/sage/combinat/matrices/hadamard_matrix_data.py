@@ -714,7 +714,7 @@ EKLO_T_MATRIX_DATA = {
 }
 
 
-# [Kumar2026]_ certificates at d885022, in their published coordinate order.
+# [Kum2026]_ certificates at d885022, in their published coordinate order.
 # Each record has the group factors, quotient factors, sign sequences, and
 # the corner, top border and left border compressed on quotient cosets.
 KUMAR_BORDERED_DATA = {
@@ -1105,7 +1105,7 @@ KUMAR_BORDERED_DATA = {
 }
 
 
-# [Kumar2026]_ complex Yamada–Kiyasu certificates at d885022.
+# [Kum2026]_ complex Yamada–Kiyasu certificates at d885022.
 # For each order: q, the quadratic modulus parameter, the primitive
 # element's coefficients, and the zero-diagonal conference array data.
 # Its optional character borders are encoded as powers of i (-1 for zero).
@@ -1266,7 +1266,7 @@ KUMAR_YAMADA_DATA = {
 }
 
 
-# [Kumar2026]_ Miyamoto block certificates and their near-Williamson
+# [Kum2026]_ Miyamoto block certificates and their near-Williamson
 # first rows. Each parameter record has q, a primitive root, and the
 # four T-sequences, using the certificate's signs and block order.
 KUMAR_MIYAMOTO_DATA = {
@@ -1297,7 +1297,7 @@ KUMAR_NEAR_WILLIAMSON_DATA = {
 
 
 # Strict upper triangle of the normalized order-118 conference core in
-# [Kumar2026]_, after removing the all-positive border. It is the input
+# [Kum2026]_, after removing the all-positive border. It is the input
 # of the order-11292 certificate's Seberry–Yamada construction.
 KUMAR_CONFERENCE_118_UPPER = (
     '+++--+--+----+-+--++++-+-++--+--+--+----+-+--++-++-++-++-++-++-++++-+-+-++-+'

@@ -2071,7 +2071,7 @@ def _group_developed_rows(sequences, differences):
 
 
 def _kumar_bordered_goethals_seidel(factors, quotient, sequences, corner, top, left):
-    """Build the bordered array of [Kumar2026]_ in the published order."""
+    """Build the bordered array of [Kum2026]_ in the published order."""
     from itertools import product
 
     differences, inverse = _cyclic_product_indices(factors)
@@ -2111,7 +2111,7 @@ def hadamard_matrix_bordered_goethals_seidel(n, existence=False, check=True):
     constant on the 361-element cosets of `C_{19}^2`. The matrix of this
     order is returned from a precomputed, verified copy.
 
-    Orders 2148, 2636, 3356 and 3964 are from [Kumar2026]_.
+    Orders 2148, 2636, 3356 and 3964 are from [Kum2026]_.
     Their borders are constant on the cosets of subgroups of indices
     3, 4, 8 and 4, respectively. Sage loads these four orders from
     precomputed copies verified against their constructions.
