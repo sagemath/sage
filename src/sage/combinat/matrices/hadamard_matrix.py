@@ -110,6 +110,7 @@ from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
 # Orders with a precomputed copy of the corresponding construction.
 _STORED_SDS = (3732, 4492, 5020, 5932)
+_STORED_YAMADA_KIYASU = (2572, 3436, 3820, 4204, 6796)
 _STORED_BORDERED = (2148, 2636, 3356, 3964, 5788)
 _STORED_COOPER_WALLIS = (2076, 3460, 4844, 5436, 6228, 6644, 7172, 7612,
                          7852, 8476, 8996)
@@ -2531,6 +2532,11 @@ def hadamard_matrix(n, existence=False, check=True, construction_name=False):
         if existence:
             return report_name(name)
         M = turyn_type_hadamard_matrix_smallcases(n, check=False)
+    elif n in _STORED_YAMADA_KIYASU:
+        if existence:
+            return report_name("complex Yamada-Kiyasu " + name)
+        M = _load_hadamard_matrix(n)
+        precomputed = True
     elif hadamard_matrix_miyamoto_construction(n, existence=True):
         name = "miyamoto " + name
         if existence:

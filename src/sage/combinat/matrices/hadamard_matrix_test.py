@@ -339,6 +339,32 @@ def test_hadamard_kumar_bordered(n, digest):
     _assert_published_hadamard_fingerprint(H, digest)
 
 
+
+@pytest.mark.parametrize("n", [2572, 3436, 3820, 4204, 6796])
+def test_hadamard_kumar_yamada_availability(n):
+    from sage.combinat.matrices.hadamard_matrix import hadamard_matrix
+
+    assert hadamard_matrix(n, existence=True, construction_name=True) == (
+        f'complex Yamada-Kiyasu {n}'
+    )
+
+
+@pytest.mark.longlong
+@pytest.mark.parametrize("n,digest", [
+    (2572, 'ebf232c3f7a8b99e47c25c004cd3a6fd759710c7ce88b856ee4931ac5ed6f8b6'),
+    (3436, '752c0014cffb470a2bb1a83e0ab4f3842b9d96785b698dd8f3a1778331b43f70'),
+    (3820, '145a49849d9b6b01e9ec0cba0ba0486f89e859fd2bbc926a663337f9f9587f49'),
+    (4204, '35b69b50dd0999be8287dbde1978f602aa976a25c7d9ba4b755fa6f2a40c4c1d'),
+    (6796, '3f25fafaa55c8e47109341696534bb1cdea32dbe9cc3c83e0b35054c724b4446'),
+])
+def test_hadamard_kumar_yamada(n, digest):
+    from sage.combinat.matrices.hadamard_matrix import _load_hadamard_matrix
+    from sage.combinat.matrices.hadamard_matrix_gsi import _kumar_yamada_kiyasu
+
+    H = _check_precomputed_hadamard(n, _kumar_yamada_kiyasu, _load_hadamard_matrix)
+    _assert_published_hadamard_fingerprint(H, digest)
+
+
 def test_hadamard_bordered_5788_data():
     """Verify group autocorrelations and the Theorem 7 border identities."""
     from hashlib import sha256
