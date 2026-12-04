@@ -15132,9 +15132,7 @@ class GenericGraph(GenericGraph_pyx):
             sage: g.subgraph([0])
             Subgraph of (): Graph on 1 vertex
             sage: _ = g.plot()  # optional - sage.plot
-            
         """
-        
         try:
             G = self.__class__(weighted=self._weighted,
                                loops=self.allows_loops(),
