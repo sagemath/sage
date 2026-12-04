@@ -449,7 +449,8 @@ cdef class CoinBackend(GenericBackend):
         if i < 0 or i >= self.si.getNumRows():
             raise ValueError("The constraint's index i must satisfy 0 <= i < number_of_constraints")
         rows[0] = i
-        self.si.deleteRows(1,rows)
+        self.si.deleteRows(1, rows)
+        del self.row_names[i]
 
     cpdef remove_constraints(self, constraints) noexcept:
         r"""
@@ -491,21 +492,28 @@ cdef class CoinBackend(GenericBackend):
             ValueError: The constraint's index i must satisfy 0 <= i < number_of_constraints
         """
         cdef int i, c
-        cdef int m = len(constraints)
-        cdef int * rows = <int *>check_malloc(m * sizeof(int *))
         cdef int nrows = self.si.getNumRows()
+        cdef set removed = set()
 
-        for i in xrange(m):
-
-            c = constraints[i]
+        for c in constraints:
             if c < 0 or c >= nrows:
-                sig_free(rows)
                 raise ValueError("The constraint's index i must satisfy 0 <= i < number_of_constraints")
+            removed.add(c)
 
-            rows[i] = c
+        cdef int m = len(removed)
+        if not m:
+            return
 
-        self.si.deleteRows(m,rows)
-        sig_free(rows)
+        indices = sorted(removed)
+        names = [name for i, name in enumerate(self.row_names) if i not in removed]
+        cdef int *rows = <int *>check_malloc(m * sizeof(int))
+        try:
+            for i in range(m):
+                rows[i] = indices[i]
+            self.si.deleteRows(m, rows)
+        finally:
+            sig_free(rows)
+        self.row_names = names
 
     cpdef add_linear_constraint(self, coefficients, lower_bound, upper_bound, name = None) noexcept:
         """

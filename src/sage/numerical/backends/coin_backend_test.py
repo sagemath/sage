@@ -58,6 +58,18 @@ class TestCoinBackend(GenericBackendTests):
         finally:
             default_mip_solver(former_solver)
 
+    def test_row_names_after_removing_constraints(self, backend):
+        backend.add_variable()
+        for name in ('A', 'B', 'C', 'D'):
+            backend.add_linear_constraint([(0, 1)], None, 1, name)
+
+        backend.remove_constraints([2, 0])
+        assert [backend.row_name(i) for i in range(backend.nrows())] == ['B', 'D']
+
+        backend.remove_constraint(0)
+        backend.add_linear_constraint([(0, 1)], None, 1, 'E')
+        assert [backend.row_name(i) for i in range(backend.nrows())] == ['D', 'E']
+
     def test_feature(self):
         from sage.features.mip_backends import COIN
 
