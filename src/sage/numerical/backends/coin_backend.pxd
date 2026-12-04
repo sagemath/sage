@@ -37,7 +37,7 @@ cdef extern from "CoinPackedVectorBase.hpp":
 
 cdef extern from "CoinPackedVector.hpp":
      cdef cppclass CoinPackedVector(CoinPackedVectorBase):
-         void insert(float, float)
+         void insert(int, double)
 
 cdef extern from "CoinShallowPackedVector.hpp":
      cdef cppclass CoinShallowPackedVector:
