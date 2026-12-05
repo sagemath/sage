@@ -16,15 +16,39 @@ from . import double_hom_el
 from . import double_schur
 
 class DoubleSupersymmetricFunctions(UniqueRepresentation, Parent):
-    def __init__(self, Sym):
-        self.Sym = Sym
+    def __init__(self, R):
+        if R not in Rings().Commutative():
+            raise ValueError("the base ring must be a commutative ring")
+        cat = GradedHopfAlgebras(R).Commutative().Cocommutative()
+        if R in PrincipalIdealDomains():
+            cat &= UniqueFactorizationDomains()
+        Parent.__init__(self, base=R, category=cat.WithRealizations())
 
     def homogeneous(self):
-        return double_hom_el.double_SupersymFunctionAlgebra(self)
+        return double_hom_el.double_SupersymFunctionAlgebra_hom_el(self)
+
+    h = homogeneous
 
     def elementary(self):
-        return double_hom_el.double_SupersymFunctionAlgebra(self, basis_name="double elementary")
+        return double_hom_el.double_SupersymFunctionAlgebra_hom_el(self, basis_name="double elementary")
+
+    e = elementary
 
     def schur(self):
-        return double_schur.double_SupersymFunctionAlgebra(self)
+        return double_schur.double_SupersymFunctionAlgebra_schur(self)
 
+    s = schur
+
+    def _repr_(self):
+        r"""
+        Return the string representation of ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.combinat.super_sf.double_supersym import DoubleSupersymmetricFunctions
+            sage: R = DoubleSupersymmetricFunctions(QQ)
+            sage: R._repr_()
+            'Double Supersymmetric functions over Rational Field'
+        """
+        return "Double Supersymmetric functions over %s" % self._base
+    
