@@ -904,21 +904,20 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
                 return new_MP(self, _p)
             elif base_ring.has_coerce_map_from(element.parent()._mpoly_base_ring(self.variable_names())):
                 return self(element._mpoly_dict_recursive(self.variable_names(), base_ring))
-            elif set(element.parent().variable_names()).issubset(set(self.variable_names())):
-                # conversion by name: the coefficients may involve further
-                # target variable names, which _mpoly_dict_recursive
-                # resolves recursively (issue 23629, converse direction)
-                try:
-                    return self(element._mpoly_dict_recursive(self.variable_names(), base_ring))
-                except (TypeError, ValueError, ArithmeticError):
-                    # e.g. polynomial fraction field coefficients that the
-                    # string fallback below can evaluate
-                    pass
             else:
                 variable_names_s = element.parent().variable_names()
                 variable_names_t = self.variable_names()
 
                 if set(variable_names_s).issubset(variable_names_t):
+                    # conversion by name: the coefficients may involve further
+                    # target variable names, which _mpoly_dict_recursive
+                    # resolves recursively (issue 23629, converse direction)
+                    try:
+                        return self(element._mpoly_dict_recursive(variable_names_t, base_ring))
+                    except (TypeError, ValueError, ArithmeticError):
+                        # e.g. coefficients that do not fit the target
+                        # context; fall through to the conversion below
+                        pass
                     for v in variable_names_s:
                         ind_map.append(variable_names_t.index(v)+1)
                 else:
@@ -1495,7 +1494,7 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
             return op == Py_NE
 
         def cmp_key(x):
-            return (x.base_ring(), [str(v) for v in x.gens()], x.term_order())
+            return (x.base_ring(), x.variable_names(), x.term_order())
         return richcmp(cmp_key(left), cmp_key(right), op)
 
     def __reduce__(self):
