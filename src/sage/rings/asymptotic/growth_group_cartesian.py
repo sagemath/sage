@@ -513,7 +513,7 @@ class GenericProduct(CartesianProductPoset, GenericGrowthGroup):
 
     _repr_ = GenericGrowthGroup._repr_
 
-    def _repr_short_(self):
+    def _repr_short_(self) -> str:
         r"""
         A short (shorter than :meth:`._repr_`) representation string
         for this Cartesian product of growth groups.
@@ -888,7 +888,7 @@ class GenericProduct(CartesianProductPoset, GenericGrowthGroup):
         from .growth_group import _is_lt_one_
         is_lt_one = _is_lt_one_
 
-        def _repr_(self, latex=False):
+        def _repr_(self, latex=False) -> str:
             r"""
             A representation string for this Cartesian product element.
 
@@ -915,11 +915,9 @@ class GenericProduct(CartesianProductPoset, GenericGrowthGroup):
 
             mul = ' ' if latex else '*'
             s = mul.join(f(v) for v in self.value if not v.is_one())
-            if s == '':
-                return '1'
-            return s
+            return s if s else '1'
 
-        def _latex_(self):
+        def _latex_(self) -> str:
             r"""
             A representation string for this Cartesian product element.
 
