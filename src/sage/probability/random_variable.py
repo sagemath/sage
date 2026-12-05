@@ -32,8 +32,31 @@ class RandomVariable_generic(Parent):
     A random variable.
     """
     def __init__(self, X, RR):
+        r"""
+        Initialize a random variable.
+
+        INPUT:
+
+        - ``X`` -- a probability space
+        - ``RR`` -- the codomain ring of the random variable
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2], {1: 1/2, 2: 1/2})
+            sage: F = DiscreteRandomVariable(X, {1: 10, 2: 20})
+            sage: F.probability_space() is X
+            True
+
+        The first argument must be a probability space::
+
+            sage: from sage.probability.random_variable import RandomVariable_generic
+            sage: RandomVariable_generic(42, QQ)
+            Traceback (most recent call last):
+            ...
+            TypeError: argument X (= 42) must be a probability space
+        """
         if not isinstance(X, ProbabilitySpace_generic):
-            raise TypeError("Argument X (= %s) must be a probability space" % X)
+            raise TypeError("argument X (= %s) must be a probability space" % X)
         Parent.__init__(self, X)
         self._codomain = RR
 
@@ -186,8 +209,15 @@ class DiscreteRandomVariable(RandomVariable_generic):
         return "Discrete random variable defined by %s" % F
 
     def function(self):
-        """
-        The function defining the random variable.
+        r"""
+        Return the function defining this random variable.
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2], {1: 1/2, 2: 1/2})
+            sage: F = DiscreteRandomVariable(X, {1: 10, 2: 20})
+            sage: F.function()
+            {1: 10, 2: 20}
         """
         return self._function
 
@@ -543,6 +573,15 @@ class ProbabilitySpace_generic(RandomVariable_generic):
         RandomVariable_generic.__init__(self, self, RR)
 
     def domain(self):
+        r"""
+        Return the domain of this probability space.
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2], {1: 1/2, 2: 1/2})
+            sage: X.domain()
+            (1, 2)
+        """
         return self._domain
 
 
