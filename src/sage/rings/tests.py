@@ -460,9 +460,10 @@ def check_karatsuba_multiplication(base_ring, maxdeg1, maxdeg2,
         sage: for C in rings:                                                           # needs sage.modules
         ....:     check_karatsuba_multiplication(C, 10, 10)
 
-    Zero-tests over ``QQbar`` are currently very slow, so we test only very small examples::
+    Zero-tests over ``QQbar`` can be very slow and resource-intensive
+    (:issue:`35715`), so we test only very small examples::
 
-        sage: check_karatsuba_multiplication(QQbar, 3, 3, numtests=2)    # long time, needs sage.rings.number_field
+        sage: check_karatsuba_multiplication(QQbar, 2, 2, numtests=2)  # long time
 
     Larger degrees (over ``ZZ``, using FLINT)::
 
