@@ -116,7 +116,8 @@ Building Sage
 Sage is a large project with many dependencies. To build it, we recommend using
 Conda. You can instead use the approach described in the section
 `Sage-the-distribution (classical build) <../installation/source-distro.html>`_
-of the Sage installation guide, or use ``uv``, see `System Package Manager <../installation/source.html#using-system-package-manager>`_.
+of the Sage installation guide, or use ``uv``, see
+:ref:`System Package Manager <system_package_manager>`.
 
 Here we concentrate on using Conda.  If you don't have Conda installed, you can install it by following the `official
 instructions <https://github.com/conda-forge/miniforge?tab=readme-ov-file#install>`_
