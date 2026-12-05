@@ -2335,6 +2335,8 @@ class DocTestWorker(multiprocessing.Process):
         finally:
             msgpipe.close()
             self.outtmpfile.close()
+            self.result_queue.close()
+            self.result_queue.join_thread()
 
     def start(self):
         """
