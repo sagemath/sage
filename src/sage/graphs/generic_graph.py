@@ -7066,6 +7066,18 @@ class GenericGraph(GenericGraph_pyx):
             sage: F = g.faces()
             sage: hasattr(g, '_embedding')
             False
+
+        Check that :issue:`35902` is fixed for graphs with incomparable vertex
+        labels::
+
+            sage: g = Graph([('A', 1)])
+            sage: len(g.faces())
+            1
+            sage: set(g.faces()[0]) == {('A', 1), (1, 'A')}
+            True
+            sage: g = Graph([('A', 1), (1, 'B'), ('B', 'A'), (1, 2)])
+            sage: sorted(len(f) for f in g.faces())
+            [3, 5]
         """
         if not self.order() or not self.size():
             return []
@@ -7094,9 +7106,14 @@ class GenericGraph(GenericGraph_pyx):
 
         # Storage for face paths
         faces = []
-        minedge = min(edgeset)
+        try:
+            minedge = min(edgeset)
+            edgeset.discard(minedge)
+            comparable = True
+        except TypeError:
+            minedge = edgeset.pop()
+            comparable = False
         path = [minedge]
-        edgeset.discard(minedge)
 
         # Trace faces
         while edgeset:
@@ -7106,9 +7123,12 @@ class GenericGraph(GenericGraph_pyx):
             e = (v, next_node)
             if e == path[0]:
                 faces.append(path)
-                minedge = min(edgeset)
+                if comparable:
+                    minedge = min(edgeset)
+                    edgeset.discard(minedge)
+                else:
+                    minedge = edgeset.pop()
                 path = [minedge]
-                edgeset.discard(minedge)
             else:
                 path.append(e)
                 edgeset.discard(e)
