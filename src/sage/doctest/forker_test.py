@@ -9,9 +9,9 @@ import pytest
 
 
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="doctest workers require fork")
-@pytest.mark.parametrize("interrupt", [False, True], ids=["large-traceback", "partial-result"])
-def test_worker_result(tmp_path, interrupt):
-    """The parent can wait for the worker to exit and then retrieve a complete result."""
+@pytest.mark.parametrize("case", ["large-traceback", "interrupted-write", "pickling-error"])
+def test_worker_result(tmp_path, case):
+    """The worker can exit before the parent reads, and only complete results are visible."""
     code = textwrap.dedent("""\
         import atexit
         import multiprocessing
@@ -23,33 +23,35 @@ def test_worker_result(tmp_path, interrupt):
         from sage.doctest.control import DocTestDefaults
         from sage.doctest.forker import DocTestWorker
 
-        interrupt = sys.argv[1] == "True"
+        case = sys.argv[1]
         payload = "x" * (1 << 20)
         marker = Path(os.environ["TMPDIR"]) / "cleanup"
 
         def record_threads():
             marker.write_text(" ".join(t.name for t in threading.enumerate()))
 
-        class Interrupt:
+        class BrokenItem:
             def __reduce__(self):
-                os._exit(7)
+                if case == "interrupted-write":
+                    os._exit(7)
+                raise ValueError("cannot pickle this item")
 
         class Source:
             basename = path = "test"
 
             def create_doctests(self, namespace):
-                if interrupt:
-                    # Stop serialization after writing the first large item.
-                    return [], dict(tab=False, line_number=False, optionals=[payload, Interrupt()])
                 atexit.register(record_threads)
-                raise ValueError(payload)
+                if case == "large-traceback":
+                    raise ValueError(payload)
+                # Interrupt serialization after writing the first large item.
+                return [], dict(tab=False, line_number=False, optionals=[payload, BrokenItem()])
 
         worker = DocTestWorker(Source(), DocTestDefaults(environment="sage.doctest"))
         worker.start()
         try:
             worker.join(timeout=15)
             assert worker.exitcode is not None, "worker hung before the parent read its result"
-            assert worker.exitcode == (7 if interrupt else 0), worker.exitcode
+            assert worker.exitcode == (7 if case == "interrupted-write" else 0), worker.exitcode
             worker.save_result_output()
         finally:
             if worker.is_alive():
@@ -57,17 +59,20 @@ def test_worker_result(tmp_path, interrupt):
                 worker.join()
 
         _, result = worker.result
-        if interrupt:
-            assert result.err == "noresult"
-        else:
+        if case == "large-traceback":
             assert result.err is ValueError
             assert result.tb.endswith("ValueError: " + payload + "\\n")
+        else:
+            assert result.err == "noresult"
+        if case != "interrupted-write":
             assert "QueueFeederThread" not in marker.read_text()
         """)
-    result = subprocess.run([sys.executable, "-c", code, str(interrupt)],
+    result = subprocess.run([sys.executable, "-c", code, case],
                             env={**os.environ, "TMPDIR": str(tmp_path)},
                             capture_output=True, text=True, timeout=60, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
+    if case == "pickling-error":
+        assert "ValueError: cannot pickle this item" in result.stderr
 
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="macOS psutil initialization")
