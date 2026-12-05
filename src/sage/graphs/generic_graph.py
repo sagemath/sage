@@ -19599,7 +19599,7 @@ class GenericGraph(GenericGraph_pyx):
              {0: {0: None, 1: 0, 2: 1}, 1: {1: None, 2: 1}, 2: {2: None}})
             sage: g.shortest_path_all_pairs(algorithm='Dijkstra_NetworkX')              # needs networkx
             ({0: {0: 0, 1: 1, 2: 2}, 1: {1: 0, 2: 1}, 2: {2: 0}},
-             {0: {0: None, 1: 1, 2: 1}, 1: {1: None, 2: 2}, 2: {2: None}})
+             {0: {0: None, 1: 0, 2: 1}, 1: {1: None, 2: 1}, 2: {2: None}})
             sage: g.shortest_path_all_pairs(algorithm='Dijkstra_Boost')
             ({0: {0: 0, 1: 1, 2: 2}, 1: {1: 0, 2: 1}, 2: {2: 0}},
              {0: {0: None, 1: 0, 2: 1}, 1: {1: None, 2: 1}, 2: {2: None}})
@@ -19657,6 +19657,17 @@ class GenericGraph(GenericGraph_pyx):
             Traceback (most recent call last):
             ...
             RuntimeError: Dijkstra algorithm does not work with negative weights, use Bellman-Ford instead
+
+        Predecessors with ``Dijkstra_NetworkX`` agree with other algorithms
+        (:issue:`43288`)::
+
+            sage: G = graphs.PathGraph(4)
+            sage: _, pred_bfs = G.shortest_path_all_pairs(algorithm='BFS')
+            sage: _, pred_nx = G.shortest_path_all_pairs(algorithm='Dijkstra_NetworkX')  # needs networkx
+            sage: pred_nx == pred_bfs                                                    # needs networkx
+            True
+            sage: pred_nx[0]                                                             # needs networkx
+            {0: None, 1: 0, 2: 1, 3: 2}
         """
         from sage.rings.infinity import Infinity
 
@@ -19748,7 +19759,7 @@ class GenericGraph(GenericGraph_pyx):
                 dist[u] = {v: self._path_length(p, by_weight=by_weight,
                                                 weight_function=weight_function)
                            for v, p in paths.items()}
-                pred[u] = {v: None if len(p) <= 1 else p[1]
+                pred[u] = {v: None if len(p) <= 1 else p[-2]
                            for v, p in paths.items()}
             return dist, pred
 
