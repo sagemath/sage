@@ -65,6 +65,7 @@ import time
 import traceback
 import typing
 import warnings
+import weakref
 from collections import defaultdict
 from dis import findlinestarts
 from queue import Empty
@@ -2200,17 +2201,47 @@ class _WorkerResultQueue(multiprocessing.queues.Queue):
     """
 
     def __init__(self):
+        """
+        Create the queue and result file before the worker forks.
+
+        Exercised by the pytest cases in ``forker_test.test_worker_result``.
+        """
         super().__init__(1, ctx=multiprocessing.get_context())
         self._file = tempfile.TemporaryFile()
+        # The parent can discard a worker without collecting its result.
+        weakref.finalize(self, self._file.close)
 
     def publish(self, result):
-        """Make the result available only after it has been fully written."""
-        multiprocessing.reduction.dump(result, self._file)
-        self._file.flush()
+        """
+        Publish the worker's result after closing its copy of the file.
+
+        Exercised by the pytest cases in ``forker_test.test_worker_result``.
+        """
+        try:
+            with self._file:
+                multiprocessing.reduction.dump(result, self._file)
+        except Exception:
+            # Match the queue feeder's handling of serialization errors.
+            # The parent reports a missing result as a framework error.
+            traceback.print_exc()
+            return
+        # The class itself serves as a small, picklable notification.
         self.put(_WorkerResultQueue, block=False)
 
     def get(self, block=True, timeout=None):
-        """Read the published result when its notification arrives."""
+        """
+        Read the published result when its notification arrives.
+
+        Ordinary queue items pass through unchanged::
+
+            sage: from sage.doctest.forker import _WorkerResultQueue
+            sage: q = _WorkerResultQueue()
+            sage: q.put(None)
+            sage: q.get() is None
+            True
+            sage: q.close()
+            sage: q.join_thread()
+        """
         item = super().get(block, timeout)
         if item is _WorkerResultQueue:
             with self._file:
@@ -2219,7 +2250,11 @@ class _WorkerResultQueue(multiprocessing.queues.Queue):
         return item
 
     def close(self):
-        """Close this process's copy of the queue and the result file."""
+        """
+        Close this process's copy of the queue and the result file.
+
+        Exercised by the pytest cases in ``forker_test.test_worker_result``.
+        """
         super().close()
         self._file.close()
 
@@ -2367,12 +2402,12 @@ class DocTestWorker(multiprocessing.Process):
             result = task(self.options, self.outtmpfile, msgpipe, baseline=self.baseline)
             self.result_queue.publish(result)
         finally:
-            msgpipe.close()
-            self.outtmpfile.close()
             # Worker exit callbacks may fork to shut down external interfaces.
             # Finish the feeder thread before those callbacks run.
             self.result_queue.close()
             self.result_queue.join_thread()
+            msgpipe.close()
+            self.outtmpfile.close()
 
     def start(self):
         """
