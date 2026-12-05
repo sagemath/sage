@@ -5,9 +5,6 @@ AUTHORS:
 
 - Kevin Stueve (2010-01-17): in ``is_prime(n)``, delegated calculation to ``n.is_prime()``
 """
-
-from __future__ import annotations
-
 # ****************************************************************************
 #       Copyright (C) 2006 William Stein <wstein@gmail.com>
 #
@@ -17,22 +14,23 @@ from __future__ import annotations
 # (at your option) any later version.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
+from __future__ import annotations
+
 import math
 from collections.abc import Iterable, Iterator
 from collections.abc import Sequence as AbcSequence
-from typing import Any, Literal, overload, TYPE_CHECKING
-
-from sage.misc.misc_c import prod
-from sage.rings.rational import Rational
-from sage.structure.coerce import py_scalar_to_element
-from sage.structure.element import parent
+from typing import TYPE_CHECKING, Any, Literal, overload
 
 from sage.arith.functions import LCM_list
+from sage.misc.misc_c import prod
 from sage.rings.abc import ComplexField, RealField
 from sage.rings.fast_arith import arith_int, arith_llong, prime_range
 from sage.rings.integer import GCD_list, Integer
 from sage.rings.integer_ring import ZZ
+from sage.rings.rational import Rational
 from sage.rings.rational_field import QQ
+from sage.structure.coerce import py_scalar_to_element
+from sage.structure.element import parent
 from sage.structure.sequence import Sequence
 
 if TYPE_CHECKING:
@@ -608,7 +606,7 @@ def is_pseudoprime(n) -> bool:
     return ZZ(n).is_pseudoprime()
 
 
-def is_prime_power(n, get_data=False):
+def is_prime_power(n, get_data=False) -> bool | tuple:
     r"""
     Test whether ``n`` is a positive power of a prime number.
 
@@ -678,7 +676,7 @@ def is_prime_power(n, get_data=False):
     return ZZ(n).is_prime_power(get_data=get_data)
 
 
-def is_pseudoprime_power(n, get_data=False):
+def is_pseudoprime_power(n, get_data=False) -> bool | tuple:
     r"""
     Test if ``n`` is a power of a pseudoprime.
 
@@ -929,7 +927,7 @@ def prime_powers(start, stop=None):
     return output
 
 
-def primes_first_n(n, leave_pari=False):
+def primes_first_n(n, leave_pari=False) -> list:
     r"""
     Return the first `n` primes.
 
@@ -961,7 +959,7 @@ def primes_first_n(n, leave_pari=False):
 # It's impressively fast given that it's in Pure Python.
 
 
-def eratosthenes(n):
+def eratosthenes(n) -> list:
     r"""
     Return a list of the primes `\leq n`.
 
@@ -3125,7 +3123,7 @@ def is_square(n, root=False):
     return m()
 
 
-def is_squarefree(n):
+def is_squarefree(n) -> bool:
     """
     Test whether ``n`` is square free.
 
@@ -5062,7 +5060,6 @@ def number_of_divisors(n) -> Integer:
         sage: number_of_divisors(100r)                                                  # needs sage.libs.pari
         9
     """
-
     return ZZ(n).number_of_divisors()
 
 
@@ -6090,7 +6087,7 @@ def subfactorial(n):
     return factorial(n) * sum((-1)**k / factorial(k) for k in range(n + 1))
 
 
-def is_power_of_two(n):
+def is_power_of_two(n) -> bool:
     r"""
     Return whether `n` is a power of 2.
 
@@ -6159,13 +6156,13 @@ def differences(lis, n=1) -> list:
 
     - Timothy Clemans (2008-03-09)
     """
+    from itertools import pairwise
     n = ZZ(n)
     if n < 1:
         raise ValueError('n must be greater than 0')
-    lis = [lis[i + 1] - num for i, num in enumerate(lis[:-1])]
-    if n == 1:
-        return lis
-    return differences(lis, n - 1)
+    for _ in range(n):
+        lis = [b - a for a, b in pairwise(lis)]
+    return lis
 
 
 def _key_complex_for_display(a):

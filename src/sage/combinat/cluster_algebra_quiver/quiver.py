@@ -1234,7 +1234,7 @@ class ClusterQuiver(SageObject):
         """
         return self._digraph.is_directed_acyclic()
 
-    def is_bipartite(self, return_bipartition=False):
+    def is_bipartite(self, return_bipartition=False) -> bool | tuple:
         """
         Return ``True`` if ``self`` is bipartite.
 
@@ -1245,6 +1245,11 @@ class ClusterQuiver(SageObject):
 
             sage: ClusterQuiver(['A',[4,3],1]).is_bipartite()
             False
+
+        TESTS::
+
+            sage: ClusterQuiver(['A',[3,3],1]).is_bipartite(True)
+            ({0, 2, 4}, {1, 3, 5})
         """
         dg = self._digraph.copy(immutable=False)
         dg.delete_vertices(range(self._n, self._n + self._m))
@@ -1971,7 +1976,8 @@ class ClusterQuiver(SageObject):
         return (type(mt) in [QuiverMutationType_Irreducible,
                              QuiverMutationType_Reducible] and mt.is_finite())
 
-    def is_mutation_finite(self, nr_of_checks=None, return_path=False) -> bool:
+    def is_mutation_finite(self, nr_of_checks=None,
+                           return_path=False) -> bool | tuple:
         """
         Return whether ``self`` is mutation-finite.
 
