@@ -53,7 +53,9 @@ import hashlib
 import importlib.util
 import linecache
 import multiprocessing
+import multiprocessing.queues
 import os
+import pickle
 import platform
 import re
 import signal
@@ -2188,13 +2190,47 @@ class DocTestDispatcher(SageObject):
             self.parallel_dispatch()
 
 
+class _WorkerResultQueue(multiprocessing.queues.Queue):
+    """
+    Store a forked worker's single result in a temporary file.
+
+    The parent may wait for the worker to exit before calling ``get()``.
+    Sending just a small notification through the queue lets the worker
+    join its feeder thread without waiting for the parent to read.
+    """
+
+    def __init__(self):
+        super().__init__(1, ctx=multiprocessing.get_context())
+        self._file = tempfile.TemporaryFile()
+
+    def publish(self, result):
+        """Make the result available only after it has been fully written."""
+        multiprocessing.reduction.dump(result, self._file)
+        self._file.flush()
+        self.put(_WorkerResultQueue, block=False)
+
+    def get(self, block=True, timeout=None):
+        """Read the published result when its notification arrives."""
+        item = super().get(block, timeout)
+        if item is _WorkerResultQueue:
+            with self._file:
+                self._file.seek(0)
+                return pickle.load(self._file)
+        return item
+
+    def close(self):
+        """Close this process's copy of the queue and the result file."""
+        super().close()
+        self._file.close()
+
+
 class DocTestWorker(multiprocessing.Process):
     """
     The DocTestWorker process runs one :class:`DocTestTask` for a given
     source. It returns messages about doctest failures (or all tests if
-    verbose doctesting) through a pipe and returns results through a
-    ``multiprocessing.Queue`` instance (both these are created in the
-    :meth:`start` method).
+    verbose doctesting) through a pipe. It writes its single result to a
+    temporary file shared with the parent, which can retrieve it with
+    ``result_queue.get()``.
 
     It runs the task in its own process-group, such that killing the
     process group kills this process together with its child processes.
@@ -2263,9 +2299,7 @@ class DocTestWorker(multiprocessing.Process):
         # not Python file objects!
         self.rmessages, self.wmessages = os.pipe()
 
-        # Create Queue for the result. Since we're running only one
-        # doctest, this "queue" will contain only 1 element.
-        self.result_queue = multiprocessing.Queue(1)
+        self.result_queue = _WorkerResultQueue()
 
         # Temporary file for stdout/stderr of the child process.
         # Normally, this isn't used in the master process except to
@@ -2330,11 +2364,13 @@ class DocTestWorker(multiprocessing.Process):
         os.close(self.rmessages)
         msgpipe = os.fdopen(self.wmessages, "w")
         try:
-            task(self.options, self.outtmpfile, msgpipe, self.result_queue,
-                 baseline=self.baseline)
+            result = task(self.options, self.outtmpfile, msgpipe, baseline=self.baseline)
+            self.result_queue.publish(result)
         finally:
             msgpipe.close()
             self.outtmpfile.close()
+            # Worker exit callbacks may fork to shut down external interfaces.
+            # Finish the feeder thread before those callbacks run.
             self.result_queue.close()
             self.result_queue.join_thread()
 
@@ -2412,10 +2448,8 @@ class DocTestWorker(multiprocessing.Process):
 
     def save_result_output(self):
         """
-        Annotate ``self`` with ``self.result`` (the result read through
-        the ``result_queue`` and with ``self.output``, the complete
-        contents of ``self.outtmpfile``. Then close the Queue and
-        ``self.outtmpfile``.
+        Store the worker's result in ``self.result`` and the contents of
+        ``self.outtmpfile`` in ``self.output``. Then close both files.
 
         EXAMPLES::
 
@@ -2445,7 +2479,9 @@ class DocTestWorker(multiprocessing.Process):
             self.result = self.result_queue.get(block=False)
         except Empty:
             self.result = (0, DictAsObject({'err': 'noresult'}))
-        del self.result_queue
+        finally:
+            self.result_queue.close()
+            del self.result_queue
 
         self.outtmpfile.seek(0)
         self.output = bytes_to_str(self.outtmpfile.read())
