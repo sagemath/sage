@@ -2458,13 +2458,28 @@ def continued_fraction_list(x, type='std', partial_convergents=False,
 
         sage: continued_fraction(RBF(e))                                                # needs sage.symbolic
         [2; 1, 2, 1, 1, 4, 1, 1, 6, 1, 1, 8, 1, 1, 10, 1, 1, 12]
+
+    Honour ``nterms``, ``partial_convergents``, and ``bits`` on rationals
+    (:issue:`43285`)::
+
+        sage: continued_fraction_list(45/19, nterms=3)
+        [2, 2, 1]
+        sage: continued_fraction_list(45/19, type='hj', nterms=3)
+        [3, 2, 3]
+        sage: continued_fraction_list(45/19, partial_convergents=True)
+        ([2, 2, 1, 2, 2], [(2, 1), (5, 2), (7, 3), (19, 8), (45, 19)])
+        sage: continued_fraction_list(45/19, bits=4)                                    # needs sage.rings.real_mpfi
+        [2]
     """
     from .rational_field import QQ
 
-    try:
-        return x.continued_fraction_list(type=type)
-    except AttributeError:
-        pass
+    if not partial_convergents and bits is None:
+        try:
+            l = x.continued_fraction_list(type=type)
+        except AttributeError:
+            pass
+        else:
+            return l if nterms is None else l[:nterms]
 
     if bits is not None:
         from .real_mpfi import RealIntervalField
@@ -2515,7 +2530,7 @@ def continued_fraction_list(x, type='std', partial_convergents=False,
     if cf is None:
         raise ValueError("does not know how to compute the continued fraction of %s" % x)
 
-    if nterms:
+    if nterms is not None:
         limit = min(cf.length(), nterms)
     elif cf.length() != Infinity:
         limit = cf.length()
