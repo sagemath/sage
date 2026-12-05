@@ -4,6 +4,7 @@ doc_sources = [
   'homebrew.rst',
   'index.rst',
   'launching.rst',
+  'pixi.rst',
   'source.rst',
   'troubles.rst',
   'source-distro.rst',

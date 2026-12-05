@@ -201,6 +201,7 @@ More information
    :maxdepth: 2
 
    conda
+   pixi
    homebrew
    source
    source-distro

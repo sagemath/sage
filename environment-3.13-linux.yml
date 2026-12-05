@@ -422,7 +422,7 @@ dependencies:
   - tqdm=4.70.1=pyhfa0c392_0
   - traitlets=5.16.1=pyhcf101f3_0
   - truststore=0.10.5=pyh5ded981_0
-  - ty=0.0.97=h39d0f39_0
+  - ty=0.0.98=h39d0f39_0
   - typing-extensions=4.16.0=h69aa097_0
   - typing-inspection=0.4.5=pyh5ded981_0
   - typing_extensions=4.16.0=pyhcf101f3_0
