@@ -19750,17 +19750,12 @@ class GenericGraph(GenericGraph_pyx):
             return dist, pred
 
         if algorithm == "Dijkstra_NetworkX":
-            dist = dict()
-            pred = dict()
+            from networkx import dijkstra_predecessor_and_distance
+            gnx = self.networkx_graph(weight_function=weight_function)
+            dist, pred = {}, {}
             for u in self:
-                paths = self.shortest_paths(u, by_weight=by_weight,
-                                            algorithm=algorithm,
-                                            weight_function=weight_function)
-                dist[u] = {v: self._path_length(p, by_weight=by_weight,
-                                                weight_function=weight_function)
-                           for v, p in paths.items()}
-                pred[u] = {v: None if len(p) <= 1 else p[-2]
-                           for v, p in paths.items()}
+                pred_u, dist[u] = dijkstra_predecessor_and_distance(gnx, u)
+                pred[u] = {v: p[0] if p else None for v, p in pred_u.items()}
             return dist, pred
 
         if algorithm != "Floyd-Warshall-Python":
