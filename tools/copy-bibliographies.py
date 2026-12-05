@@ -28,15 +28,21 @@ def copy_bibliographies(source: Path, destination: Path, stamp: Path) -> None:
             pending = Path(temporary.name)
             temporary.write(data)
         try:
+            # Invalidate the stamp before mutating the staged files so an
+            # interrupted sync cannot hide changes from the next build.
+            if not changed:
+                stamp.unlink(missing_ok=True)
             pending.replace(target)
         finally:
             pending.unlink(missing_ok=True)
         changed = True
     for target in destination.glob("*.bib"):
         if target.name not in contents:
+            if not changed:
+                stamp.unlink(missing_ok=True)
             target.unlink()
             changed = True
-    if changed or not stamp.exists():
+    if not stamp.exists():
         stamp.touch()
 
 
