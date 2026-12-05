@@ -140,7 +140,7 @@ from sage.rings.real_mpfr import RealField
 from sage.schemes.curves.constructor import Curve
 import sage.libs.mpmath.all as mpall
 
-lazy_import('sage.rings.qqbar', 'number_field_elements_from_algebraics')
+lazy_import("sage.rings.qqbar", "number_field_elements_from_algebraics")
 
 
 def voronoi_ghost(cpoints, n=6, CC=CDF):
@@ -205,7 +205,10 @@ def bisect(L, t):
 
     - ``t`` -- real number between `t_0` and `t_n`
 
-    OUTPUT: integer i, giving the position in L where t would be in
+    OUTPUT:
+
+    Integer; the index ``i`` such that ``L[i][0] <= t < L[i+1][0]``. If ``t``
+    equals ``L[i][0]`` exactly, then ``i`` is returned.
 
     EXAMPLES:
 
@@ -297,6 +300,7 @@ class ConvergenceError(ValueError):
         sage: isinstance(ConvergenceError(),ValueError)
         True
     """
+
     pass
 
 
@@ -369,7 +373,7 @@ def differential_basis_baker(f):
             return None
     x, y = f.parent().gens()
     return [
-        x**(a[0] - 1) * y**(a[1] - 1)
+        x ** (a[0] - 1) * y ** (a[1] - 1)
         for a in P.integral_points()
         if P.interior_contains(a)
     ]
@@ -408,10 +412,10 @@ def reparameterize_differential_minpoly(minpoly, z0):
     r"""
     Rewrites a minimal polynomial to write is around `z_0`.
 
-    Given a minimal polynomial `m(z,g)`, where `g` corresponds to a differential
-    on the surface (that is, it is represented as a rational function, and
-    implicitly carries a factor `dz`), we rewrite the minpoly in terms of
-    variables `\bar{z}, \bar{g}` s.t now `\bar{z}=0 \Leftrightarrow z=z_0`.
+    Given a minimal polynomial `m(z,g)` for a differential `g dz`,
+    we compute the minimal polynomial for the same differential expressed
+    in local coordinates around the point `z_0`. The transformation uses
+    `\bar{z} = z - z_0` for finite `z_0`, or `\bar{z} = z^{-1}` when `z_0 = \infty`.
 
     INPUT:
 
@@ -420,7 +424,10 @@ def reparameterize_differential_minpoly(minpoly, z0):
     - ``z0`` -- complex number or infinity; the point about which to
       reparameterize
 
-    OUTPUT: a polynomial in two variables giving the reparameterize minimal polynomial
+    OUTPUT:
+
+    Polynomial in two variables (with names ending in "bar") giving
+    the reparameterized minimal polynomial
 
     EXAMPLES:
 
@@ -467,7 +474,7 @@ def reparameterize_differential_minpoly(minpoly, z0):
 
     if Inf:
         F = F.fraction_field()
-        mt = F(minpoly(F.gen(0)**(-1), -F.gen(0)**2 * F.gen(1)))
+        mt = F(minpoly(F.gen(0) ** (-1), -F.gen(0) ** 2 * F.gen(1)))
         mt.reduce()
         mt = mt.numerator()
     else:
@@ -627,7 +634,7 @@ class RiemannSurface:
         prec=53,
         certification=True,
         differentials=None,
-        integration_method="rigorous"
+        integration_method="rigorous",
     ):
         r"""
         TESTS::
@@ -645,9 +652,9 @@ class RiemannSurface:
         self._integration_method = integration_method
         self._R = f.parent()
         if len(self._R.gens()) != 2:
-            raise ValueError('only bivariate polynomials supported')
+            raise ValueError("only bivariate polynomials supported")
         if f.degree() <= 1:
-            raise ValueError('equation must be of degree at least 2')
+            raise ValueError("equation must be of degree at least 2")
         z, w = self._R.gen(0), self._R.gen(1)
         self._CC = ComplexField(self._prec)
         self._RR = RealField(self._prec)
@@ -774,7 +781,10 @@ class RiemannSurface:
 
         OUTPUT:
 
-        A set of complex numbers corresponding to solutions of `f(z_0,w) = 0`.
+        A list of complex numbers, representing the distinct solutions ``w`` to
+        ``f(z0, w) = 0``. The length of the list is typically ``self.degree``
+        (the degree of `f` in `w`). At ramification points, the list will contain
+        fewer than ``self.degree`` distinct values.
 
         EXAMPLES::
 
@@ -948,8 +958,8 @@ class RiemannSurface:
             0.152628501142363
 
         If the Riemann surface does not have certified homotopy continuation,
-        then the delta will just be the minimum distance away from a branch
-        point::
+        then the delta will just be the minimum distance between branch
+        points::
 
             sage: T = RiemannSurface(f, certification=False)
             sage: z1 = T._vertices[0]
@@ -972,7 +982,7 @@ class RiemannSurface:
 
             # compute M
             upperbounds = [
-                sum(ak[k] * (abs(z1) + rho)**k for k in range(ak.degree()))
+                sum(ak[k] * (abs(z1) + rho) ** k for k in range(ak.degree()))
                 for ak in self._aks
             ]
             upperbounds.reverse()
@@ -992,7 +1002,7 @@ class RiemannSurface:
             return (
                 rho
                 * (
-                    ((rho * Y - epsilon)**2 + 4 * epsilon * M).sqrt()
+                    ((rho * Y - epsilon) ** 2 + 4 * epsilon * M).sqrt()
                     - (rho * Y + epsilon)
                 )
                 / (2 * M - 2 * rho * Y)
@@ -1408,7 +1418,7 @@ class RiemannSurface:
         """
         D = {e: self._edge_permutation(e) for e in self.downstairs_edges()}
         for (a, b), p in list(D.items()):
-            D[(b, a)] = p**(-1)
+            D[(b, a)] = p ** (-1)
         return D
 
     @cached_method
@@ -1872,7 +1882,7 @@ class RiemannSurface:
             base = self.f.base_ring()
             # It's important we use a degree ordering; see below.
             R = self._R
-            k = PolynomialRing(base, names='Z,W,U', order='degrevlex')
+            k = PolynomialRing(base, names="Z,W,U", order="degrevlex")
             dehom = k.Hom(R)([R.gen(0), R.gen(1), R.one()])
             fnew = self.f(k.gen(0) / k.gen(2), k.gen(1) / k.gen(2)).numerator()
 
@@ -1896,7 +1906,7 @@ class RiemannSurface:
             # lowest degree generators are a basis of the relevant subspace.
             d = fnew.total_degree()
             J2 = k.ideal(J).intersection(
-                k.ideal([k.gen(0), k.gen(1), k.gen(2)])**(d - 3)
+                k.ideal([k.gen(0), k.gen(1), k.gen(2)]) ** (d - 3)
             )
             generators = [dehom(c) for c in J2.gens() if c.degree() == d - 3]
             if len(generators) != self.genus:
@@ -2202,7 +2212,7 @@ class RiemannSurface:
         alpha = self._RR(912 / 1000)
         # alpha set manually for scaling purposes. Basic benchmarking shows
         # that ~0.9 is a sensible value.
-        E_global = self._RR(2)**(-self._prec + 3)
+        E_global = self._RR(2) ** (-self._prec + 3)
 
         # Output will iteratively store the output of the integral.
         V = VectorSpace(self._CC, len(differentials))
@@ -2244,11 +2254,11 @@ class RiemannSurface:
             # z1_minus_z0.abs(), so we shall compute this factor without those
             # multiplications as a function of rho_t / rt which should thus be
             # more resistance to floating-point errors.
-            pf2 = (alpha + (1 - alpha) * (rt / rho_t))**2 / (
-                  (1 - alpha) * (1 - rt / rho_t)
+            pf2 = (alpha + (1 - alpha) * (rt / rho_t)) ** 2 / (
+                (1 - alpha) * (1 - rt / rho_t)
             )
             expr = (
-                rho_t / rt + ((rho_t / rt)**2 - 1).sqrt()
+                rho_t / rt + ((rho_t / rt) ** 2 - 1).sqrt()
             )  # Note this is really exp(arcosh(rho_t/rt))
             Ni = 3
             cw = zwt(ct)[1]
@@ -2263,17 +2273,16 @@ class RiemannSurface:
                 m = [a(rho_z) / z_1 for a in ai_pos]
                 l = len(m)
                 M_tilde = 2 * max(
-                    (m[i].abs())**(1 / self._RR(l - i)) for i in range(l)
+                    (m[i].abs()) ** (1 / self._RR(l - i)) for i in range(l)
                 )
                 cg = g(cz, cw)
                 cdgdz = dgdz(cz, cg)
                 M = delta_z * cdgdz.abs() + pf2 * M_tilde
                 N_required = (
-                    (M * (self._RR.pi() + 64 / (15 * (expr**2 - 1))) / E_global).log()
-                    / (2 * expr.log())
-                )
+                    M * (self._RR.pi() + 64 / (15 * (expr**2 - 1))) / E_global
+                ).log() / (2 * expr.log())
                 if N_required.is_positive_infinity():
-                    return 2**max(60, self._prec)
+                    return 2 ** max(60, self._prec)
                 Ni = max(Ni, N_required.ceil())
             return Ni
 
@@ -2317,7 +2326,7 @@ class RiemannSurface:
 
         return output * z1_minus_z0
 
-    def matrix_of_integral_values(self, differentials, integration_method='heuristic'):
+    def matrix_of_integral_values(self, differentials, integration_method="heuristic"):
         r"""
         Compute the path integrals of the given differentials along the homology
         basis.
@@ -2415,7 +2424,10 @@ class RiemannSurface:
         r"""
         Compute the period matrix of the surface.
 
-        OUTPUT: a matrix of complex values
+        OUTPUT:
+
+        A ``Matrix`` over a complex field, representing the period matrix
+        of the combined surface.
 
         EXAMPLES::
 
@@ -2454,7 +2466,10 @@ class RiemannSurface:
         r"""
         Compute the Riemann matrix.
 
-        OUTPUT: a matrix of complex values
+        OUTPUT:
+
+        A ``Matrix`` over a complex field, representing the Riemann matrix
+        of the combined surface.
 
         EXAMPLES::
 
@@ -2514,7 +2529,7 @@ class RiemannSurface:
 
             T = self._L[e]
             P += [path(t[0]) for t in T]
-        return point2d(P, size=1) + point2d(self.branch_locus, color='red')
+        return point2d(P, size=1) + point2d(self.branch_locus, color="red")
 
     def plot_paths3d(self, thickness=0.01):
         r"""
@@ -2564,7 +2579,7 @@ class RiemannSurface:
                 for w in ws:
                     P += point3d(
                         [z.real_part(), z.imag_part(), w.imag_part()],
-                        color='purple',
+                        color="purple",
                         size=20,
                     )
         return P
@@ -2739,7 +2754,7 @@ class RiemannSurface:
             True
         """
         if not epscomp:
-            epscomp = 2**(-self._prec + 30)
+            epscomp = 2 ** (-self._prec + 30)
         QQalg = QQ.algebraic_closure()
 
         def polynomialize_element(alpha):
@@ -3037,13 +3052,13 @@ class RiemannSurface:
             CCzg = PolynomialRing(self._CC, ["zbar", "gbar"])
             mp_list = [CCzg(mp) for mp in mp_list]
             J = 1 / z_end
-            endscale = -(z_end**(-2))
+            endscale = -(z_end ** (-2))
 
             def initialise(z, i):
                 DF = ComplexField(2 * self._prec)
                 DFw = PolynomialRing(DF, "wbar")
                 z = DF(z)
-                R = DF(z**(-1))
+                R = DF(z ** (-1))
                 wR = DFw(self.f(R, DFw.gen(0))).roots(multiplicities=False)[w_start]
                 newg = -(R**2) * self.cohomology_basis()[i](R, wR) / self._dfdw(R, wR)
                 err = mp_list[i](z, newg).abs()
@@ -3080,7 +3095,7 @@ class RiemannSurface:
         if prec is None:
             prec = self._prec
         # tau here is playing the role of the desired error.
-        tau = self._RR(2)**(-prec + 3)
+        tau = self._RR(2) ** (-prec + 3)
         one = self._RR.one()
         la = self._RR.pi() / 2
 
@@ -3104,7 +3119,7 @@ class RiemannSurface:
                 d = mp.monomial_coefficients()
                 mp = sum(
                     [
-                        d[k] * CCzg.gen(0)**k[0] * CCzg.gen(1)**k[1]
+                        d[k] * CCzg.gen(0) ** k[0] * CCzg.gen(1) ** k[1]
                         for k in d.keys()
                         if d[k].abs() > tau
                     ]
@@ -3113,13 +3128,13 @@ class RiemannSurface:
                 a = QQ(max([(cst - iz) / ig for (iz, ig) in d.keys() if ig > 0]))
                 sum_coeffs = sum(
                     [
-                        d[k] * A.gen(0)**k[1]
+                        d[k] * A.gen(0) ** k[1]
                         for k in d.keys()
                         if ((k[1] == 0 and k[0] == cst) or k[1] * a + k[0] - cst == 0)
                     ]
                 )
                 G = max([r.abs() for r in sum_coeffs.roots(multiplicities=False)])
-                cutoffs.append(((a + 1) * tau / G)**(1 / self._CC(a + 1)) / J.abs())
+                cutoffs.append(((a + 1) * tau / G) ** (1 / self._CC(a + 1)) / J.abs())
                 aes.append(a)
             cutoff_individually = bool(
                 not all(ai <= 0 for ai in aes) and cutoff_individually
@@ -3190,12 +3205,14 @@ class RiemannSurface:
                             newg -= delta
                         else:
                             if raise_errors:
-                                raise ConvergenceError("Newton iteration fails to converge")
+                                raise ConvergenceError(
+                                    "Newton iteration fails to converge"
+                                )
                             else:
                                 outg.append(newg)
                 fj = V(outg)
                 u1 = la * hj.cosh()
-                w = u1 / (2 * u2.cosh()**2)
+                w = u1 / (2 * u2.cosh() ** 2)
                 return (fj, valid), w * fj
 
             f0, v0 = fv(h0, (self.genus * [0], self.genus * [False]))
@@ -3234,7 +3251,7 @@ class RiemannSurface:
                             outg.append(newg)
                 fj = V(outg)
                 u1 = la * hj.cosh()
-                w = u1 / (2 * u2.cosh()**2)
+                w = u1 / (2 * u2.cosh() ** 2)
                 return fj, w * fj
 
             u1, u2 = (la * h0.cosh(), la * h0.sinh())
@@ -3277,7 +3294,7 @@ class RiemannSurface:
                     D = min(
                         one,
                         max(
-                            D1**(D1.log() / D2.log()),
+                            D1 ** (D1.log() / D2.log()),
                             D2**2,
                             tau * D3_over_tau,
                             D4,
@@ -3406,7 +3423,7 @@ class RiemannSurface:
                 # We choose the first vertex we want to go to.
                 # If the closest vertex is closer than the nearest branch point, just take that vertex
                 # otherwise we need something smarter.
-                delta = self._RR(2)**(-self._prec + 1)
+                delta = self._RR(2) ** (-self._prec + 1)
                 if not (
                     (zP - self._vertices[V_index]).abs() < (zP - b).abs()
                     or (zP - b).abs() <= delta
@@ -3459,7 +3476,7 @@ class RiemannSurface:
                     ]
                     ts = [
                         ((c - zP) * (zV - zP).conjugate()).real()
-                        / (zP - zV).norm()**2
+                        / (zP - zV).norm() ** 2
                         for c in fl
                     ]
                     ds = [
@@ -3472,7 +3489,7 @@ class RiemannSurface:
                         zV = self._vertices[V_index]
                         ts = [
                             ((c - zP) * (zV - zP).conjugate()).real()
-                            / (zP - zV).norm()**2
+                            / (zP - zV).norm() ** 2
                             for c in fl
                         ]
                         ds = [
@@ -3579,7 +3596,7 @@ class RiemannSurface:
         return ans
 
     def reduce_over_period_lattice(
-        self, vector, method='ip', b=None, r=None, normalised=False
+        self, vector, method="ip", b=None, r=None, normalised=False
     ):
         r"""
         Reduce a vector over the period lattice.
@@ -3665,7 +3682,7 @@ class RiemannSurface:
             if r is None:
                 r = b // 4
             S = 2**b
-            if H * S > 2**(self._prec - 4):
+            if H * S > 2 ** (self._prec - 4):
                 raise ValueError("insufficient precision for b=%s" % b)
 
             def C2Z(v):
@@ -3896,7 +3913,7 @@ class RiemannSurface:
         # If this error bound is too restrictive, this method might fail and
         # not return. One might want to change the way this error is handled.
         if not eps:
-            eps = self._RR(2)**(-self._prec + 3)
+            eps = self._RR(2) ** (-self._prec + 3)
         dl = []
 
         PZ = PolynomialRing(self._R.base(), "z").fraction_field()
@@ -3912,7 +3929,7 @@ class RiemannSurface:
 
             g0 = self._R(gs[0])
             gis = [
-                sum([PZ(gi.list()[i]) * RF.gen()**i for i in range(len(gi.list()))])
+                sum([PZ(gi.list()[i]) * RF.gen() ** i for i in range(len(gi.list()))])
                 for gi in gs[1:]
             ]
 
@@ -4006,7 +4023,7 @@ def integer_matrix_relations(M1, M2, b=None, r=None):
     if r is None:
         r = b // 4
     S = 2**b
-    if H * S > 2**(prec - 4):
+    if H * S > 2 ** (prec - 4):
         raise ValueError("insufficient precision for b=%s" % b)
     g1 = M1.ncols()
     g2 = M2.ncols()
@@ -4024,10 +4041,15 @@ def integer_matrix_relations(M1, M2, b=None, r=None):
     D = Matrix(R, g1, g2, vars[3 * g1 * g2 : 4 * g1 * g2])
     W = ((M1 * A + B) - (M1 * C + D) * M2).list()
     vars = R.gens()
-    mt = Matrix(ZZ, [[1 if i == j else 0 for j in range(4 * g1 * g2)] +
-      [(S * w.monomial_coefficient(vi).real_part()).round() for w in W] +
-      [(S * w.monomial_coefficient(vi).imag_part()).round() for w in W]
-                     for i, vi in enumerate(vars)])
+    mt = Matrix(
+        ZZ,
+        [
+            [1 if i == j else 0 for j in range(4 * g1 * g2)]
+            + [(S * w.monomial_coefficient(vi).real_part()).round() for w in W]
+            + [(S * w.monomial_coefficient(vi).imag_part()).round() for w in W]
+            for i, vi in enumerate(vars)
+        ],
+    )
     # we compute an LLL-reduced basis of this lattice:
     mtL = mt.LLL()
 
@@ -4040,6 +4062,419 @@ def integer_matrix_relations(M1, M2, b=None, r=None):
 
     c = 2**r
     return [vectomat(v) for v in mtL if all(a.abs() <= c for a in v[g1 * g2 :])]
+
+
+def poincare_form(M, transformation=False):
+    r"""
+    Compute the Poincaré normal form of an integral matrix.
+
+    We follow the method described by Martens in [Mar1992]_. Given a `2m \times 2g`
+    integral matrix `M` (`1 \le m < g`) of maximal rank such that `M J M^T` is
+    non-singular, we first factor out a lower-triangular integer matrix on the
+    left if necessary so that the greatest common divisor of the `2m \times 2m`
+    subdeterminants of `M` is `1`. We then compute a non-singular integer
+    matrix `S`, a symplectic unimodular matrix `T`, and the Poincaré normal
+    form `N = \begin{pmatrix} I_m & 0 & 0 & 0 \\ 0 & X & \Delta & 0 \end{pmatrix}`
+    such that `S N T = M`, where `\Delta = \operatorname{diag}(d_1, \dots, d_m)`
+    has positive integer diagonal entries with `d_{i+1} \mid d_i` and `X` is an
+    `m \times (g - m)` matrix with an initial string of `1`s along its main
+    diagonal and `0` elsewhere.
+
+    If ``transformation`` is ``True``, we also return the transformation
+    matrices ``S`` and ``T`` such that ``S * N * T == M``.
+
+    INPUT:
+
+    - ``M`` -- matrix with integer entries of size `2m \times 2g`
+      (`1 \le m < g`) with `M J M^T` non-singular
+
+    - ``transformation`` -- boolean (default: ``False``); if ``True``,
+      also return the transformation matrices ``S`` and ``T``
+
+    OUTPUT:
+
+    - ``N`` -- the Poincaré normal form of ``M``
+
+    - ``S`` -- integer `2m \times 2m` non-singular transformation matrix such
+      that ``S * N * T == M`` (if ``transformation`` is ``True``)
+
+    - ``T`` -- integer `2g \times 2g` symplectic transformation matrix such
+      that ``S * N * T == M`` (if ``transformation`` is ``True``)
+
+    EXAMPLES::
+
+        sage: from sage.schemes.riemann_surfaces.riemann_surface import poincare_form
+        sage: M = Matrix(ZZ, [
+        ....:     [1, 0, 0, 0, 0, -1, 0, -1],
+        ....:     [0, 1, 0, 0, -1, -1, -1, 0],
+        ....:     [0, 0, 1, 0, 0, 1, 0, 0],
+        ....:     [0, 0, 0, 1, 1, 0, 0, 0]])
+        sage: N, S, T = poincare_form(M, transformation=True)
+        sage: N
+        [1 0 0 0 0 0 0 0]
+        [0 1 0 0 0 0 0 0]
+        [0 0 1 0 2 0 0 0]
+        [0 0 0 1 0 2 0 0]
+        sage: bool(S * N * T == M)
+        True
+
+    Matrices whose maximal subdeterminants have greatest common divisor
+    greater than `1` are handled by factoring out a lower-triangular integer
+    matrix on the left, and the returned ``T`` is symplectic::
+
+        sage: M2 = Matrix(ZZ, [[-3, 3, 0, -1], [-3, 3, 3, -3]])
+        sage: N2, S2, T2 = poincare_form(M2, transformation=True)
+        sage: N2
+        [1 0 0 0]
+        [0 1 5 0]
+        sage: bool(S2 * N2 * T2 == M2)
+        True
+        sage: J2 = block_matrix([[Matrix.zero(ZZ, 2, 2), Matrix.identity(ZZ, 2)],
+        ....:                    [-Matrix.identity(ZZ, 2), Matrix.zero(ZZ, 2, 2)]])
+        sage: bool(T2 * J2 * T2.transpose() == J2)
+        True
+
+    Matrices with invariant factors equal to `1` are also supported::
+
+        sage: M3 = Matrix(ZZ, [[1, 0, 0, 0], [0, 3, 1, 4]])
+        sage: N3, S3, T3 = poincare_form(M3, transformation=True)
+        sage: N3
+        [1 0 0 0]
+        [0 1 1 0]
+        sage: bool(S3 * N3 * T3 == M3)
+        True
+
+    When `\Delta` is not a multiple of the identity, its diagonal entries are
+    ordered in a descending divisibility chain `d_{i+1} \mid d_i`::
+
+        sage: M4 = Matrix(ZZ, [
+        ....:     [1, 0, 0, 0, 0, 0, 0, 0],
+        ....:     [0, 1, 0, 0, 0, 0, 0, 0],
+        ....:     [0, 0, 1, 0, 2, 0, 0, 0],
+        ....:     [0, 0, 0, 1, 0, 6, 0, 0]])
+        sage: N4, S4, T4 = poincare_form(M4, transformation=True)
+        sage: N4
+        [1 0 0 0 0 0 0 0]
+        [0 1 0 0 0 0 0 0]
+        [0 0 1 0 6 0 0 0]
+        [0 0 0 1 0 2 0 0]
+        sage: bool(S4 * N4 * T4 == M4)
+        True
+        sage: J4 = block_matrix([[Matrix.zero(ZZ, 4, 4), Matrix.identity(ZZ, 4)],
+        ....:                    [-Matrix.identity(ZZ, 4), Matrix.zero(ZZ, 4, 4)]])
+        sage: bool(T4 * J4 * T4.transpose() == J4)
+        True
+    """
+    M = M.change_ring(ZZ)
+    n_r, n_c = M.nrows(), M.ncols()
+
+    if n_r % 2 != 0 or n_c % 2 != 0:
+        raise ValueError("Matrix dimensions must be even")
+
+    if n_r == 0 or n_r >= n_c:
+        raise ValueError("Matrix must satisfy 0 < nrows < ncols")
+
+    if M.rank() != n_r:
+        raise ValueError("Matrix is not full rank")
+
+    m = n_r // 2
+    g = n_c // 2
+
+    I_g = Matrix.identity(ZZ, g)
+    zero_g = Matrix.zero(ZZ, g, g)
+    J = Matrix.block([[zero_g, I_g], [-I_g, zero_g]])
+
+    if (M * J * M.transpose()).det() == 0:
+        raise ValueError("MJM^T is singular")
+
+    def symplectic_matrix(type, A, size):
+        I_s = Matrix.identity(ZZ, size)
+        Z_s = Matrix.zero(ZZ, size, size)
+        if type == "1":
+            return block_matrix([[I_s, A], [Z_s, I_s]])
+        if type == "2":
+            return block_matrix([[I_s, Z_s], [A, I_s]])
+        if type == "3":
+            return block_matrix([[A, Z_s], [Z_s, A.transpose().inverse().change_ring(ZZ)]])
+        raise ValueError(f"Invalid symplectic type: {type}")
+
+    S = Matrix.identity(ZZ, n_r)
+    T = Matrix.identity(ZZ, n_c)
+
+    # Step 1: Fix/check subdeterminants
+    D_snf, U_snf, _ = M.smith_form()
+    D_sq = D_snf[:n_r, :n_r]
+    if D_sq != Matrix.identity(ZZ, n_r):
+        L_full = U_snf.inverse().change_ring(ZZ) * D_sq
+        H, _ = L_full.transpose().hermite_form(transformation=True)
+        S_step1 = H.transpose()
+        M_curr = (S_step1.inverse() * M).change_ring(ZZ)
+    else:
+        S_step1 = Matrix.identity(ZZ, n_r)
+        M_curr = M
+
+    # Step 2: Frobenius alternating form
+    MJMT = (M_curr * J * M_curr.transpose()).change_ring(ZZ)
+    _, S_trans = MJMT.skew_form(transformation=True)
+
+    # Permute 2x2 blocks to [[0, D], [-D, 0]]
+    idx = [2 * i for i in range(m)] + [2 * i + 1 for i in range(m)]
+    P_group = Matrix.identity(ZZ, 2 * m)[:, idx]
+    S_trans = S_trans * P_group
+    MJMT = S_trans.transpose() * MJMT * S_trans
+
+    # Reorder diagonal of D in descending divisibility chain
+    d_block = MJMT[:m, m : 2 * m]
+    d_values = [abs(int(d_block[i, i])) for i in range(m)]
+    order = sorted(range(m), key=lambda i: d_values[i], reverse=True)
+    P_sigma = Matrix.identity(ZZ, m)[:, order]
+    Q = Matrix.block(
+        [[P_sigma, Matrix.zero(ZZ, m, m)], [Matrix.zero(ZZ, m, m), P_sigma]]
+    )
+
+    MJMT = Q.transpose() * MJMT * Q
+    S_trans = S_trans * Q
+    d_block = MJMT[:m, m : 2 * m]
+
+    M_curr = S_trans.transpose() * M_curr
+    S = S_trans.transpose() * S
+
+    def reduce_row_pairs(row_idx, start_pair):
+        nonlocal M_curr, T
+
+        # Zero right-block entries in pairs start_pair to g-1
+        for c in range(start_pair, g):
+            a = ZZ(M_curr[row_idx, c])
+            b = ZZ(M_curr[row_idx, g + c])
+
+            if b == 0:
+                continue
+
+            if a == 0:
+                K = Matrix.identity(ZZ, 2 * g)
+                K[c, c] = 0
+                K[g + c, c] = 1
+                K[c, g + c] = -1
+                K[g + c, g + c] = 0
+                M_curr *= K
+                T *= K
+                continue
+
+            d, u, v = a.xgcd(b)
+            K = Matrix.identity(ZZ, 2 * g)
+            K[c, c] = u
+            K[g + c, c] = v
+            K[c, g + c] = -b // d
+            K[g + c, g + c] = a // d
+            M_curr *= K
+            T *= K
+
+        # Euclidean reduction in left block start_pair to g-1
+        for c in range(start_pair + 1, g):
+            b = ZZ(M_curr[row_idx, c])
+            if b == 0:
+                continue
+
+            a = ZZ(M_curr[row_idx, start_pair])
+
+            if a == 0:
+                P = Matrix.identity(ZZ, g)
+                P.swap_columns(start_pair, c)
+                K = symplectic_matrix("3", P, g)
+                M_curr *= K
+                T *= K
+                continue
+
+            d, u, v = a.xgcd(b)
+            A = Matrix.identity(ZZ, g)
+            A[start_pair, start_pair] = u
+            A[c, start_pair] = v
+            A[start_pair, c] = -b // d
+            A[c, c] = a // d
+            K = symplectic_matrix("3", A, g)
+            M_curr *= K
+            T *= K
+
+        if M_curr[row_idx, start_pair] < 0:
+            A = Matrix.identity(ZZ, g)
+            A[start_pair, start_pair] = -1
+            K = symplectic_matrix("3", A, g)
+            M_curr *= K
+            T *= K
+
+    # Step 3: Normalize first m rows to [I_m 0]
+    for j in range(m):
+        reduce_row_pairs(j, j)
+
+    m_block = M_curr[:m, :m]
+    A = Matrix.identity(ZZ, g)
+    A[:m, :m] = m_block.inverse().change_ring(ZZ)
+    K = symplectic_matrix("3", A, g)
+    M_curr *= K
+    T *= K
+
+    # Step 4: Operations on last g-m columns of each block
+    r_rank = 0
+    for j in range(min(m, g - m)):
+        r = m + j
+        reduce_row_pairs(r, m + j)
+        k = ZZ(M_curr[r, m + j])
+
+        if k == 0:
+            # By Steps 1 and 2, d_i = 1 for all i >= j; clear remaining
+            # starred entries in M_4 using columns g+j to g+m-1.
+            for i in range(j, m):
+                for tau in range(m + j, g):
+                    val = ZZ(M_curr[m + i, g + tau])
+
+                    if val == 0:
+                        continue
+
+                    U = Matrix.identity(ZZ, g)
+                    U[tau, i] = val
+                    K = symplectic_matrix("3", U, g)
+                    M_curr *= K
+                    T *= K
+            break
+
+        # Apply Picard's trick if k != 1
+        d_j = ZZ(d_block[j, j])
+        if k != 1:
+            c_gcd, alpha_p, beta = k.xgcd(d_j)
+            alpha = alpha_p - 1
+            Sg = Matrix.zero(ZZ, g, g)
+            Sg[m + j, m + j] = 1
+            K = symplectic_matrix("1", Sg, g)
+            M_curr *= K
+            T *= K
+
+            Sg = Matrix.zero(ZZ, g, g)
+            Sg[j, m + j] = beta
+            Sg[m + j, j] = beta
+            Sg[m + j, m + j] = alpha
+            K = symplectic_matrix("2", Sg, g)
+            M_curr *= K
+            T *= K
+
+            Sg = Matrix.zero(ZZ, g, g)
+            Sg[m + j, m + j] = -(k // c_gcd)
+            K = symplectic_matrix("1", Sg, g)
+            M_curr *= K
+            T *= K
+
+        # Clear column g+m+j in rows m+j+1 to2m-1
+        for s in range(m + j + 1, 2 * m):
+            val = ZZ(M_curr[s, g + m + j])
+
+            if val == 0:
+                continue
+
+            d_s = ZZ(d_block[s - m, s - m])
+            q = val // d_s
+            U = Matrix.identity(ZZ, g)
+            U[m + j, s - m] = q
+            K = symplectic_matrix("3", U, g)
+            M_curr *= K
+            T *= K
+
+        # Clear entries to the left of (r, m+j) in columns m to m+j-1
+        for c in range(m, m + j):
+            val = ZZ(M_curr[r, c])
+            if val == 0:
+                continue
+            U = Matrix.identity(ZZ, g)
+            U[m + j, c] = -val
+            K = symplectic_matrix("3", U, g)
+            M_curr *= K
+            T *= K
+
+        r_rank += 1
+
+    # Step 5: Clear remaining starred entries in M_3,
+    # then clear the lower-left m x m block Y
+    for i in range(r_rank, m):
+        for c in range(m, g):
+            val = ZZ(M_curr[m + i, c])
+
+            if val == 0:
+                continue
+
+            Sg = Matrix.zero(ZZ, g, g)
+            Sg[i, c] = -val
+            Sg[c, i] = -val
+            K = symplectic_matrix("2", Sg, g)
+            M_curr *= K
+            T *= K
+
+    Y = M_curr[m : 2 * m, 0:m]
+    if not Y.is_zero():
+        clear_matrix = symplectic_matrix("2", -Y, m)
+        M_curr = clear_matrix * M_curr
+        S = clear_matrix * S
+
+    # M_curr is now in Poincaré normal form
+    if transformation:
+        return (
+            M_curr,
+            (S_step1 * S.inverse()).change_ring(ZZ),
+            T.inverse().change_ring(ZZ),
+        )
+
+    return M_curr
+
+
+def reduce_riemann_matrix(M, Z):
+    r"""
+    Reduce the Riemann matrix `Z` of the Riemann surface to `Z'` using a
+    reduction matrix `M` following Martens' algorithm in [Mar1992]_.
+
+    The matrix `M` is a reduction matrix associated with the Riemann surface,
+    often derived from an idempotent `e` of its endomorphism algebra. The
+    row space of `e` defines `M`, which in turn encodes a specific reduction
+    of the Riemann surface.
+
+    The resulting matrix `Z'` is a Riemann matrix symplectically equivalent to
+    `Z` such that its top-left `m \times m` block is isogenous to the Riemann
+    matrix of the reduced factor of the Jacobian associated with `Z` (with a
+    rational off-diagonal `m \times (g - m)` block). More precisely, `Z'` is
+    obtained from `Z` by a symplectic change of homology basis defined by a
+    matrix `T` (from ``poincare_form(M)``) which transforms the homology basis
+    such that the reduction encoded by `M` corresponds to a projection onto the
+    first `2m` basis elements of the new lattice, where `m` is the complex
+    dimension (and `2m` the real dimension) of the reduced Jacobian factor.
+
+    INPUT:
+
+    - ``M`` -- the reduction matrix associated to the Riemann surface
+    - ``Z`` -- the Riemann matrix of the Riemann surface
+
+    OUTPUT:
+
+    - ``Z'`` -- the reduced Riemann matrix
+
+    EXAMPLES::
+
+        sage: from sage.schemes.riemann_surfaces.riemann_surface import reduce_riemann_matrix
+        sage: CC = ComplexField(53)
+        sage: Z = Matrix(CC, [[1 + I, 1/2], [1/2, 1 + I]])
+        sage: M = Matrix(ZZ, [[1, 1, 0, 0], [0, 0, 1, 1]])
+        sage: reduce_riemann_matrix(M, Z)  # abs tol 1e-10
+        [-0.230769230769231 + 0.153846153846154*I                       -0.500000000000000]
+        [                      -0.500000000000000  0.250000000000000 + 0.500000000000000*I]
+    """
+    _, _, T = poincare_form(M, transformation=True)
+    n = M.ncols() // 2
+    J = Matrix.block(
+        [
+            [Matrix.zero(ZZ, n, n), Matrix.identity(ZZ, n)],
+            [-Matrix.identity(ZZ, n), Matrix.zero(ZZ, n, n)],
+        ]
+    )
+    E = Matrix.identity(ZZ, n)
+    EZ = block_matrix([E, Z], nrows=1)
+    GZp = EZ * (J * T).inverse()
+
+    return numerical_inverse(GZp[:, :n]) * GZp[:, n:]
 
 
 class RiemannSurfaceSum(RiemannSurface):
