@@ -7,12 +7,20 @@ Bibliography
 ..  [GAP] The GAP Group, GAP - Groups, Algorithms, and
     Programming, Version 4.4; 2005, https://www.gap-system.org
 
-..  [GAPkg] GAP Packages,
-    https://www.gap-system.org/Packages/packages.html
+.. bibliography::
+   :filter: False
 
-..  [GP] PARI/GP, https://pari.math.u-bordeaux.fr/
+   GAPkg
 
-..  [Mag] Magma, http://magma.maths.usyd.edu.au/magma/
+.. bibliography::
+   :filter: False
+
+   GP
+
+.. bibliography::
+   :filter: False
+
+   Mag
 
 ..  [Max] Maxima, http://maxima.sf.net/
 
@@ -44,7 +52,9 @@ Bibliography
     for Computer Algebra, University of Kaiserslautern (2005).
     https://www.singular.uni-kl.de
 
-..  [SJ] William Stein, David Joyner, Sage: System for Algebra and
-    Geometry Experimentation, Comm. Computer Algebra {39} (2005) 61-64.
+.. bibliography::
+   :filter: False
+
+   SJ
 
 ..  [ThreeJS] three.js, http://threejs.org

@@ -144,12 +144,13 @@ coordinates in terms of Cartesian coordinates::
 
 .. PLOT::
 
-    E = EuclideanSpace(3)
-    cartesian = E.cartesian_coordinates()
-    spherical = E.spherical_coordinates()
-    r, th, ph = spherical[:]
-    g = spherical.plot(cartesian, color={r:'red', th:'green', ph:'orange'})
-    sphinx_plot(g)
+    with assuming(*assumptions(), replace=True):
+        E = EuclideanSpace(3)
+        cartesian = E.cartesian_coordinates()
+        spherical = E.spherical_coordinates()
+        r, th, ph = spherical[:]
+        g = spherical.plot(cartesian, color={r:'red', th:'green', ph:'orange'})
+        sphinx_plot(g)
 
 Note that
 
@@ -171,14 +172,15 @@ spherical coordinates in the plane `\theta=\pi/2` in terms of the coordinates
 
 .. PLOT::
 
-    E = EuclideanSpace(3)
-    cartesian = E.cartesian_coordinates()
-    spherical = E.spherical_coordinates()
-    x, y, z = cartesian[:]
-    r, th, ph = spherical[:]
-    g = spherical.plot(cartesian, fixed_coords={th: pi/2}, ambient_coords=(x,y),
-                       color={r:'red', th:'green', ph:'orange'})
-    sphinx_plot(g)
+    with assuming(*assumptions(), replace=True):
+        E = EuclideanSpace(3)
+        cartesian = E.cartesian_coordinates()
+        spherical = E.spherical_coordinates()
+        x, y, z = cartesian[:]
+        r, th, ph = spherical[:]
+        g = spherical.plot(cartesian, fixed_coords={th: pi/2}, ambient_coords=(x,y),
+                           color={r:'red', th:'green', ph:'orange'})
+        sphinx_plot(g)
 
 Similarly the grid of spherical coordinates in the half-plane `\phi=0`
 drawn in terms of the coordinates `(x, z)` is obtained via::
@@ -189,14 +191,15 @@ drawn in terms of the coordinates `(x, z)` is obtained via::
 
 .. PLOT::
 
-    E = EuclideanSpace(3)
-    cartesian = E.cartesian_coordinates()
-    spherical = E.spherical_coordinates()
-    x, y, z = cartesian[:]
-    r, th, ph = spherical[:]
-    g = spherical.plot(cartesian, fixed_coords={ph: 0}, ambient_coords=(x,z),
-                       color={r:'red', th:'green', ph:'orange'})
-    sphinx_plot(g)
+    with assuming(*assumptions(), replace=True):
+        E = EuclideanSpace(3)
+        cartesian = E.cartesian_coordinates()
+        spherical = E.spherical_coordinates()
+        x, y, z = cartesian[:]
+        r, th, ph = spherical[:]
+        g = spherical.plot(cartesian, fixed_coords={ph: 0}, ambient_coords=(x,z),
+                           color={r:'red', th:'green', ph:'orange'})
+        sphinx_plot(g)
 
 Relations between the Cartesian and spherical vector frames
 -----------------------------------------------------------

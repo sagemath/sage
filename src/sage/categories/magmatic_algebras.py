@@ -185,7 +185,7 @@ class MagmaticAlgebras(Category_over_base_ring):
                 methods, in the specified order:
 
                 - :meth:`.product_on_basis`
-                - :meth:`.product_by_coercion`
+                - :meth:`~sage.categories.magmas.Magmas.Realizations.ParentMethods.product_by_coercion`
 
                 EXAMPLES::
 

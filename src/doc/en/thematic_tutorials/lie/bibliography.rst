@@ -9,8 +9,10 @@ Bibliography
    Iwahori vectors and the Bruhat order*. :arxiv:`1002.2996`,
    :arxiv:`1002.2996`.
 
-.. [BumpSchilling2017] \D. Bump and A. Schilling, *Crystal bases:
-   representations and combinatorics*, World Scientific, 2017.
+.. bibliography::
+   :filter: False
+
+   BumpSchilling2017
 
 .. [Carrell1994] \J. B. Carrell. The Bruhat graph of a Coxeter group, a
    conjecture of Deodhar, and rational smoothness of Schubert varieties. In
@@ -48,8 +50,10 @@ Bibliography
    in MathPhys Odyssey 2001, in : Prog. Math. Phys., vol 23, Birkhauser Boston,
    Boston, MA 2002, pp. 205--272.
 
-.. [HainesEtAl2009] \T. J. Haines, R. E. Kottwitz, and
-   A. Prasad. *Iwahori-Hecke Algebras*. :arxiv:`math/0309168`.
+.. bibliography::
+   :filter: False
+
+   HainesEtAl2009
 
 .. [HongKang2002] \J. Hong and S.-J. Kang. *Introduction to Quantum
    Groups and Crystal Bases*. AMS Graduate Studies in Mathematics,

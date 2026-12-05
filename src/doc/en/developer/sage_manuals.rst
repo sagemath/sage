@@ -83,6 +83,43 @@ function's documentation.  Type
     $ meson compile -C builddir
     $ meson compile -C builddir doc-html-reference-reference_top
 
+Building directly with Sphinx
+=============================
+
+The English manuals can also be built as one Sphinx project, including the
+curated reference manual.  With Sage and its documentation dependencies
+installed in the active Python environment, run from the source checkout::
+
+    python -m sphinx -W --keep-going -b html -j 4 src/doc/en build/sphinx-html/en
+
+Open ``build/sphinx-html/en/index.html`` to view the result.  This is an
+opt-in build while the transition from the split manuals is being tested.
+It generates the missing reference pages and package documentation on the
+first run; no preceding ``sage --docbuild`` or inventory build is needed.
+Generated module pages retain the existing reference-manual URLs.
+
+Sphinx manages the parallel workers (``-j``), cross-references, search index,
+and incremental cache.  Rerun the same command after editing documentation,
+module docstrings, included files, or bibliography files.  After fixing an
+RST or import error, rerun the same command with the same output directory.
+The ``.doctrees`` cache lets Sphinx reuse unaffected pages and rebuild the
+changed documents and their dependents.  ``-W --keep-going`` reports errors
+while allowing other pages to finish.  Sphinx still regenerates its global
+index and search pages on each run; ``-E`` explicitly requests a full reread.
+The source directory must be writable when generated pages need to change.
+An installed MathJax is copied into the HTML output; otherwise the pages use
+the MathJax CDN to render mathematics.
+
+For a Meson build, the corresponding target uses the documentation source
+copies in the build directory::
+
+    meson configure builddir -Dsphinx-jobs=4
+    meson compile -C builddir doc-html-sphinx
+
+Its output is in ``builddir/src/doc/sphinx-html/en``; warnings fail this target.
+The existing ``doc-html`` and ``doc-pdf`` targets still build the split manuals,
+including translations.
+
 .. _chapter-sage_manuals_links:
 
 Hyperlinks

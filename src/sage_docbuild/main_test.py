@@ -44,6 +44,23 @@ def test_format_columns():
     assert format_columns([]) == '\n'
 
 
+def test_generator_root_through_editable_package_symlink(tmp_path, monkeypatch):
+    import sage.env
+
+    checkout = tmp_path / 'checkout'
+    main = checkout / 'src/sage_docbuild/__main__.py'
+    main.parent.mkdir(parents=True)
+    main.touch()
+    bootstrap = checkout / 'tools/bootstrap-docs.py'
+    bootstrap.parent.mkdir()
+    bootstrap.touch()
+    package = tmp_path / 'editable package'
+    package.symlink_to(main.parent, target_is_directory=True)
+    monkeypatch.setattr(docbuild_main, '__file__', str(package / '__main__.py'))
+    monkeypatch.setattr(sage.env, 'SAGE_ROOT', None)
+    assert docbuild_main.sage_root_for(tmp_path / 'separate build/src/doc') == checkout
+
+
 @pytest.mark.parametrize(
     ('options', 'expected'),
     [
