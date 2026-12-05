@@ -1272,6 +1272,17 @@ cdef class PermutationGroupElement(MultiplicativeGroupElement):
             ....:         prod = P1('(1,2,3)') * P2('(4,5)')
             ....:         assert prod.parent() == coercion_model.common_parent(P1, P2)
             ....:         assert prod == S('(1,2,3)(4,5)')
+        
+        Check that :issue:`37437` is fixed::
+
+            sage: [1] * SymmetricGroup(2).an_element()
+            Traceback (most recent call last):
+            ...
+            TypeError: unsupported operand parent(s) for *: '<class 'list'>' and 'Symmetric group of order 2! as a permutation group'
+            sage: RSK(SymmetricGroup(2).an_element())
+            Traceback (most recent call last):
+            ...
+            TypeError: object of type 'sage.groups.perm_gps.permgroup_element.SymmetricGroupElement' has no len()
         """
         if type(left) is type(right) and \
            (<PermutationGroupElement> left)._parent is (<PermutationGroupElement> right)._parent:
@@ -1295,15 +1306,16 @@ cdef class PermutationGroupElement(MultiplicativeGroupElement):
                     return prod
 
         elif isinstance(right, SymmetricGroupElement):
-            pl = <PermutationGroupElement> left
-            pr = <PermutationGroupElement> right
-            Pleft = pl._parent
-            Pright = pr._parent
-            if Pleft._domain == Pright._domain:
-                prod = pr._new_c()
-                for i in range(pr.n):
-                    prod.perm[i] = pr.perm[pl.perm[i]]
-                return prod
+            if isinstance(left, PermutationGroupElement):
+                pl = <PermutationGroupElement> left
+                pr = <PermutationGroupElement> right
+                Pleft = pl._parent
+                Pright = pr._parent
+                if Pleft._domain == Pright._domain:
+                    prod = pr._new_c()
+                    for i in range(pr.n):
+                        prod.perm[i] = pr.perm[pl.perm[i]]
+                    return prod
 
         return coercion_model.bin_op(left, right, operator.mul)
 
