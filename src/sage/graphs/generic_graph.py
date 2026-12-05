@@ -5683,6 +5683,17 @@ class GenericGraph(GenericGraph_pyx):
             ....:           multiedges=True, immutable=True)
             sage: G.cycle_basis()
             [[3, 2], [4, 1, 2, 3], [4, 1, 2, 3]]
+
+        Multigraphs with isolated vertices or order one (:issue:`43286`)::
+
+            sage: Graph(1, multiedges=True).cycle_basis()
+            []
+            sage: G = Graph([(0, 1), (0, 1)], multiedges=True)
+            sage: G.add_vertex(2)
+            sage: G.cycle_basis()
+            [[1, 0]]
+            sage: Graph([(0, 0, 'a')], multiedges=True, loops=True).cycle_basis(output='edge')
+            [[(0, 0, 'a')]]
         """
         if output not in ['vertex', 'edge']:
             raise ValueError('output must be either vertex or edge')
@@ -5697,7 +5708,8 @@ class GenericGraph(GenericGraph_pyx):
                            [])
 
             from sage.graphs.graph import Graph
-            T = Graph(self.min_spanning_tree(), multiedges=True, format='list_of_edges')
+            T = Graph([self, self.min_spanning_tree()],
+                      format='vertices_and_edges', multiedges=True)
             H = self.copy(immutable=False)
             H.delete_edges(T.edge_iterator())
             root = next(T.vertex_iterator())
