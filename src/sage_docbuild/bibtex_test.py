@@ -11,7 +11,7 @@ import pytest
 pytest.importorskip('sphinxcontrib.bibtex')
 
 
-def build(source, output, builder='html', fresh=False, doctrees=None):
+def build(source, output, builder='html', fresh=False, doctrees=None, returncode=0):
     command = [sys.executable, '-m', 'sphinx', '-b', builder, '-W', '--keep-going',
                '-j', '2', str(source), str(output)]
     if fresh:
@@ -19,7 +19,8 @@ def build(source, output, builder='html', fresh=False, doctrees=None):
     if doctrees is not None:
         command[3:3] = ['-d', str(doctrees)]
     result = subprocess.run(command, capture_output=True, text=True, check=False)
-    assert result.returncode == 0, result.stdout + result.stderr
+    assert result.returncode == returncode, result.stdout + result.stderr
+    return result.stdout + result.stderr
 
 
 @pytest.fixture(params=[False, True], ids=['one-bibfile', 'two-bibfiles'])
@@ -108,6 +109,51 @@ def test_html_citations_and_incremental_build(manual, tmp_path):
     assert 'href="index.html#otherkey"' in (output / 'chapter.html').read_text()
 
 
+@pytest.fixture
+def manual_with_uncited_page(manual):
+    with (manual / 'index.rst').open('a') as file:
+        file.write('\n   uncited\n')
+    (manual / 'uncited.rst').write_text(
+        'Unrelated page\n==============\n\nNo citations here.\n')
+    return manual
+
+
+def test_bibliography_dependency_preserves_uncited_pages(manual_with_uncited_page, tmp_path):
+    source = manual_with_uncited_page
+    output = tmp_path / 'html'
+    build(source, output)
+    unrelated = output / 'uncited.html'
+    before = unrelated.stat().st_mtime_ns
+    citing = [output / 'index.html', output / 'chapter.html']
+    mtimes = {path: path.stat().st_mtime_ns for path in citing}
+    bibliography = source / 'refs.bib'
+    bibliography.write_text(bibliography.read_text().replace(
+        'A title with preserved capitals', 'A corrected title'))
+    build(source, output)
+    assert 'A corrected title' in (output / 'index.html').read_text()
+    assert all(path.stat().st_mtime_ns != mtime for path, mtime in mtimes.items())
+    assert unrelated.stat().st_mtime_ns == before
+
+
+@pytest.mark.parametrize('citation', ['[NewEntry]_', ':cite:p:`NewEntry`'])
+def test_missing_citation_recovers_from_bibliography_edit(manual_with_uncited_page, tmp_path, citation):
+    source = manual_with_uncited_page
+    (source / 'chapter.rst').write_text(
+        f'A missing reference\n===================\n\nSee {citation}.\n')
+    output = tmp_path / 'html'
+    assert 'NewEntry' in build(source, output, returncode=1)
+    unrelated = output / 'uncited.html'
+    before = unrelated.stat().st_mtime_ns
+    with (source / 'refs.bib').open('a') as file:
+        file.write('''
+@misc{NewEntry, author = {Example, Alice}, title = {The missing reference}, year = {2026}}
+''')
+    build(source, output)
+    assert 'index.html#newentry' in (output / 'chapter.html').read_text()
+    assert 'The missing reference' in (output / 'index.html').read_text()
+    assert unrelated.stat().st_mtime_ns == before
+
+
 def test_separate_manuals_and_latex(manual, tmp_path):
     # No objects.inv or citation cache from the reference catalogue is
     # required, and both old and new citation syntax have local PDF targets.
@@ -143,12 +189,19 @@ def test_missing_citation_is_an_error(manual, tmp_path):
 def test_case_collision_is_an_error(manual, tmp_path):
     with (manual / 'refs.bib').open('a') as file:
         file.write('\n@misc{otherkey, note={A different entry}}\n')
+        file.write('@misc{existingkey, note={Another collision}}\n')
     result = subprocess.run(
         [sys.executable, '-m', 'sphinx', '-b', 'html', str(manual), str(tmp_path / 'html')],
         capture_output=True, text=True, check=False,
     )
     assert result.returncode != 0
     assert 'case-insensitive duplicate keys' in result.stderr
+    first = manual / ('extra.bib' if (manual / 'extra.bib').exists() else 'refs.bib')
+    assert f"'OtherKey' in {str(first)!r}, 'otherkey' in {str(manual / 'refs.bib')!r}" in result.stderr
+    assert (
+        f"'ExistingKey' in {str(manual / 'refs.bib')!r}, "
+        f"'existingkey' in {str(manual / 'refs.bib')!r}"
+    ) in result.stderr
 
 
 def test_local_definition_and_its_removal(manual, tmp_path):

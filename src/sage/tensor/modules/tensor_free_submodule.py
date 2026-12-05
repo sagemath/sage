@@ -22,9 +22,9 @@ from sage.misc.lazy_attribute import lazy_attribute
 from sage.sets.disjoint_set import DisjointSet
 from sage.typeset.unicode_characters import unicode_otimes
 
-from .comp import CompFullySym, CompFullyAntiSym, CompWithSym
-from .tensor_free_module import TensorFreeModule
+from .comp import CompFullyAntiSym, CompFullySym, CompWithSym
 from .finite_rank_free_module import FiniteRankFreeModule_abstract
+from .tensor_free_module import TensorFreeModule
 
 
 class TensorFreeSubmodule_sym(TensorFreeModule):
@@ -229,7 +229,7 @@ class TensorFreeSubmodule_sym(TensorFreeModule):
         return "Free module of {}type-({},{}) tensors on the {}{}".format(
             prefix.lower(), self._tensor_type[0], self._tensor_type[1], self._fmodule, suffix)
 
-    def _is_symmetry_coarsening_of(self, coarser_comp, finer_comp):
+    def _is_symmetry_coarsening_of(self, coarser_comp, finer_comp) -> bool:
         r"""
         Return whether ``coarser_comp`` has coarser symmetry than ``finer_comp``.
 
@@ -285,7 +285,7 @@ class TensorFreeSubmodule_sym(TensorFreeModule):
             except AttributeError:
                 return [], []
 
-        def is_coarsening_of(self_sym_list, other_sym_list):
+        def is_coarsening_of(self_sym_list, other_sym_list) -> bool:
             # Use the union-find data structure
             S = DisjointSet(self_tensor_type[0] + self_tensor_type[1])
             for index_set in self_sym_list:
@@ -358,7 +358,7 @@ class TensorFreeSubmodule_sym(TensorFreeModule):
 
         return resu
 
-    def is_submodule(self, other):
+    def is_submodule(self, other) -> bool:
         r"""
         Return ``True`` if ``self`` is a submodule of ``other``.
 
