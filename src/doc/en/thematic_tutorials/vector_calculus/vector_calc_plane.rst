@@ -90,11 +90,12 @@ various options)::
 
 .. PLOT::
 
-    E = EuclideanSpace(2)
-    X = E.default_chart(); x, y = X[:]
-    v = E.vector_field(-y, x, name='v')
-    g = v.plot()
-    sphinx_plot(g)
+    with assuming(*assumptions(), replace=True):
+        E = EuclideanSpace(2)
+        X = E.default_chart(); x, y = X[:]
+        v = E.vector_field(-y, x, name='v')
+        g = v.plot()
+        sphinx_plot(g)
 
 One may also define a vector field by setting the components in a second
 stage::
