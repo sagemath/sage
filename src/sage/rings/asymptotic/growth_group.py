@@ -440,7 +440,7 @@ class Variable(CachedRepresentation, SageObject):
         """
         return not self == other
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         Return a representation string of this variable.
 
@@ -454,7 +454,7 @@ class Variable(CachedRepresentation, SageObject):
         """
         return self.var_repr
 
-    def _latex_(self):
+    def _latex_(self) -> str:
         r"""
         Return a LaTeX-representation string of this variable.
 
@@ -488,7 +488,7 @@ class Variable(CachedRepresentation, SageObject):
         """
         return self.var_bases
 
-    def is_monomial(self):
+    def is_monomial(self) -> bool:
         r"""
         Return whether this is a monomial variable.
 
@@ -688,7 +688,7 @@ class PartialConversionElement(SageObject):
         self.growth_group = growth_group
         self.raw_element = raw_element
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         Return a representation string of this partial conversion element.
 
@@ -706,7 +706,7 @@ class PartialConversionElement(SageObject):
     def split(self):
         r"""
         Split the contained ``raw_element`` according to the growth group's
-        :meth:`GrowthGroup._split_raw_element_`.
+        :meth:`~sage.rings.asymptotic.growth_group.GenericGrowthGroup._split_raw_element_`.
 
         EXAMPLES::
 
@@ -741,7 +741,7 @@ class PartialConversionElement(SageObject):
         other = PartialConversionElement(self.growth_group, raw_other)
         return here, other
 
-    def is_compatible(self, other):
+    def is_compatible(self, other) -> bool:
         r"""
         Wrapper to :meth:`GenericGrowthGroup.is_compatible`.
 
@@ -907,7 +907,7 @@ def _log_factor_(self, base=None, locals=None):
     - ``locals`` -- dictionary which may contain the following keys and values:
 
       - ``'log'`` -- value: a function. If not used, then the usual
-        :class:`log <sage.functions.log.Function_log>` is taken.
+        :class:`log <sage.functions.log.Function_log1>` is taken.
 
     OUTPUT:
 
@@ -1179,7 +1179,7 @@ class GenericGrowthElement(MultiplicativeGroupElement):
         """
         pass
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         A representation string for this generic element.
 
@@ -1395,7 +1395,7 @@ class GenericGrowthElement(MultiplicativeGroupElement):
         - ``locals`` -- dictionary which may contain the following keys and values:
 
           - ``'log'`` -- value: a function. If not used, then the usual
-            :class:`log <sage.functions.log.Function_log>` is taken.
+            :class:`log <sage.functions.log.Function_log1>` is taken.
 
         OUTPUT:
 
@@ -1614,6 +1614,8 @@ class GenericGrowthGroup(UniqueRepresentation, Parent, WithLocals):
 
         :class:`MonomialGrowthGroup`,
         :class:`ExponentialGrowthGroup`
+
+    .. automethod:: _split_raw_element_
     """
     # TODO: implement some sort of 'assume', where basic assumptions
     # for the variables can be stored. --> within the Cartesian product
@@ -1826,7 +1828,7 @@ class GenericGrowthGroup(UniqueRepresentation, Parent, WithLocals):
         self._var_ = var
         super().__init__(category=category, base=base)
 
-    def _repr_short_(self):
+    def _repr_short_(self) -> str:
         r"""
         A short representation string of this abstract growth group.
 
@@ -1848,9 +1850,9 @@ class GenericGrowthGroup(UniqueRepresentation, Parent, WithLocals):
             vars = ', ' + vars
         return 'Generic(%s%s)' % (parent_to_repr_short(self.base()), vars)
 
-    def _repr_(self, condense=False):
+    def _repr_(self, condense=False) -> str:
         r"""
-        A representations string of this growth group.
+        A representation string of this growth group.
 
         INPUT:
 
@@ -2182,7 +2184,7 @@ class GenericGrowthGroup(UniqueRepresentation, Parent, WithLocals):
         """
         pass
 
-    def is_compatible(self, other):
+    def is_compatible(self, other) -> bool:
         r"""
         Return whether this growth group is compatible with ``other`` meaning
         that both are of the same type and have the same variables, but
@@ -2594,7 +2596,7 @@ class AbstractGrowthGroupFunctor(ConstructionFunctor):
         self.var = var
         super().__init__(domain, Monoids() & Posets())
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         Return a representation string of this functor.
 
@@ -2752,7 +2754,7 @@ class MonomialGrowthElement(GenericGrowthElement):
         """
         return self._raw_element_
 
-    def _repr_(self, latex=False):
+    def _repr_(self, latex=False) -> str:
         r"""
         A representation string for this monomial growth element.
 
@@ -2812,7 +2814,7 @@ class MonomialGrowthElement(GenericGrowthElement):
             return repr_op(var, '^') + str(self.exponent)
         return repr_op(var, '^') + '(' + str(self.exponent) + ')'
 
-    def _latex_(self):
+    def _latex_(self) -> str:
         r"""
         A LaTeX-representation string for this monomial growth element.
 
@@ -2942,7 +2944,7 @@ class MonomialGrowthElement(GenericGrowthElement):
         - ``locals`` -- dictionary which may contain the following keys and values:
 
           - ``'log'`` -- value: a function. If not used, then the usual
-            :class:`log <sage.functions.log.Function_log>` is taken.
+            :class:`log <sage.functions.log.Function_log1>` is taken.
 
         OUTPUT:
 
@@ -3018,7 +3020,7 @@ class MonomialGrowthElement(GenericGrowthElement):
         - ``locals`` -- dictionary which may contain the following keys and values:
 
           - ``'log'`` -- value: a function. If not used, then the usual
-            :class:`log <sage.functions.log.Function_log>` is taken.
+            :class:`log <sage.functions.log.Function_log1>` is taken.
 
         OUTPUT: a growth element
 
@@ -3327,7 +3329,7 @@ class MonomialGrowthGroup(GenericGrowthGroup):
         ('AdditiveInverse', 'Inverse', False),
         ('AdditiveCommutative', 'Commutative', False)]
 
-    def _repr_short_(self):
+    def _repr_short_(self) -> str:
         r"""
         A short representation string of this monomial growth group.
 
@@ -3807,7 +3809,7 @@ class ExponentialGrowthElement(GenericGrowthElement):
         """
         return self._raw_element_
 
-    def _repr_(self, latex=False):
+    def _repr_(self, latex=False) -> str:
         r"""
         A representation string for this exponential growth element.
 
@@ -3863,7 +3865,7 @@ class ExponentialGrowthElement(GenericGrowthElement):
                 '{' + latex_repr(var)._latex_() + '}'
         return repr_op(str(self.base), '^', var)
 
-    def _latex_(self):
+    def _latex_(self) -> str:
         r"""
         A LaTeX-representation string for this exponential growth element.
 
@@ -4018,7 +4020,7 @@ class ExponentialGrowthElement(GenericGrowthElement):
         - ``locals`` -- dictionary which may contain the following keys and values:
 
           - ``'log'`` -- value: a function. If not used, then the usual
-            :class:`log <sage.functions.log.Function_log>` is taken.
+            :class:`log <sage.functions.log.Function_log1>` is taken.
 
         OUTPUT:
 
@@ -4223,7 +4225,7 @@ class ExponentialGrowthGroup(GenericGrowthGroup):
                  "coercions work properly.".format(self),
                  RuntimeWarning, 2)
 
-    def _repr_short_(self):
+    def _repr_short_(self) -> str:
         r"""
         A short representation string of this exponential growth group.
 

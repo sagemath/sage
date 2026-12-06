@@ -1215,18 +1215,22 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
     Return `k` edge-disjoint spanning trees of minimum cost.
 
     This method implements the Roskind-Tarjan algorithm for finding `k`
-    minimum-cost edge-disjoint spanning trees in simple undirected graphs
-    [RT1985]_. When edge weights are taken into account, the algorithm ensures
-    that the sum of the weights of the returned spanning trees is minimized. The
-    time complexity of the algorithm is in `O(k^2n^2)` for the unweighted case
-    and otherwise in `O(m\log{m} + k^2n^2)`.
+    minimum-cost edge-disjoint spanning trees in undirected graphs [RT1985]_.
+    When edge weights are taken into account, the algorithm ensures that the sum
+    of the weights of the returned spanning trees is minimized. The time
+    complexity of the algorithm is in `O(k^2n^2)` for the unweighted case and
+    otherwise in `O(m\log{m} + k^2n^2)`.
+
+    Loops are ignored and each copy of a multiple edge counts as a distinct
+    edge. The edges of the returned trees carry the labels of the corresponding
+    edges of the graph, so that the copies of a multiple edge can be told apart.
 
     This method raises an error if the graph does not contain the requested
     number of spanning trees.
 
     INPUT:
 
-    - ``G`` -- a simple undirected graph
+    - ``G`` -- an undirected graph
 
     - ``k`` -- the requested number of edge-disjoint spanning trees
 
@@ -1314,10 +1318,55 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
         sage: F = G.edge_disjoint_spanning_trees(k=2)
         sage: len(F)
         2
+
+    The number of trees can reach the minimum degree of the graph::
+
+        sage: G = graphs.CompleteGraph(7)
+        sage: G.add_edges([(7, 0), (7, 1), (7, 2)])
+        sage: F = edge_disjoint_spanning_trees(G, 3)
+        sage: [f.is_tree() for f in F]
+        [True, True, True]
+        sage: len(set(frozenset(e) for f in F for e in f.edge_iterator(labels=False)))
+        21
+        sage: len(G.edge_disjoint_spanning_trees())
+        3
+
+    Graphs with multiple edges and loops::
+
+        sage: G = Graph([(0, 1, 'a'), (0, 1, 'b'), (1, 2, 'c'), (1, 2, 'd'),
+        ....:            (0, 2, 'e'), (0, 2, 'f'), (0, 0, 'g')],
+        ....:           multiedges=True, loops=True)
+        sage: F = edge_disjoint_spanning_trees(G, 3)
+        sage: [f.is_tree() for f in F]
+        [True, True, True]
+        sage: sorted(l for f in F for l in f.edge_labels())
+        ['a', 'b', 'c', 'd', 'e', 'f']
+        sage: edge_disjoint_spanning_trees(G, 4)
+        Traceback (most recent call last):
+        ...
+        EmptySetError: this graph does not contain the required number of trees/arborescences
+        sage: G.add_vertex(3)
+        sage: edge_disjoint_spanning_trees(G, 1)
+        Traceback (most recent call last):
+        ...
+        EmptySetError: this graph does not contain the required number of trees/arborescences
+
+    The weights are also taken into account when `k = 1`, including the
+    cheapest copy of a multiple edge::
+
+        sage: G = Graph([(0, 1, 3), (1, 2, 1), (0, 2, 1)])
+        sage: F = edge_disjoint_spanning_trees(G, 1, by_weight=True)
+        sage: sum(F[0].edge_labels())
+        2
+        sage: F = edge_disjoint_spanning_trees(G, 1, weight_function=lambda e: e[2])
+        sage: sum(F[0].edge_labels())
+        2
+        sage: G = Graph([(0, 1, 2), (0, 1, 1), (0, 0, 0)], multiedges=True, loops=True)
+        sage: edge_disjoint_spanning_trees(G, 1, by_weight=True)[0].edges(sort=True)
+        [(0, 1, 1)]
     """
     if G.is_directed():
         raise ValueError("this method is for undirected graphs only")
-    G._scream_if_not_simple()
 
     from sage.categories.sets_cat import EmptySetError
     from sage.graphs.graph import Graph
@@ -1327,11 +1376,14 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
     elif not k:
         return []
     elif k == 1:
-        E = G.min_spanning_tree()
-        if not E and G.order() != 1:
+        # Kruskal considers every copy of a multiple edge (see issue #43217)
+        algorithm = 'Kruskal' if G.has_multiple_edges() else 'Prim_Boost'
+        E = G.min_spanning_tree(by_weight=by_weight, weight_function=weight_function,
+                                check_weight=check_weight, algorithm=algorithm)
+        if len(E) != G.order() - 1:
             raise EmptySetError(msg_no_solution)
         return [Graph([G, E], format='vertices_and_edges')]
-    elif k > 1 + min(G.degree()) // 2:
+    elif k > min(G.degree()) or k * (G.order() - 1) > G.size():
         raise EmptySetError(msg_no_solution)
 
     # Initialization of data structures
@@ -1341,18 +1393,6 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
     #   endpoints in the same tree of forest Fi.
     partition = [DisjointSet_of_hashables(G) for _ in range(k + 1)]
 
-    # Mapping from edge to forests:
-    # - edge_index[e] == i if edge e is in Fi, and 0 if not in any Fi
-    # This mapping is sufficient to extract the spanning trees.
-    edge_index = {frozenset(e): 0 for e in G.edge_iterator(labels=False)}
-
-    # Data structure to maintain the edge sets of each forest.
-    # This is not a requirement of the algorithm as we can use the mapping
-    # edge_index. However, it is convenient to maintain the forest as graphs to
-    # simplify some operations.
-    H = Graph([G, []], format='vertices_and_edges')
-    F = [H.copy() for _ in range(k + 1)]
-
     # We consider the edges by increasing weight
     by_weight, weight_function = G._get_weight_function(by_weight=by_weight,
                                                         weight_function=weight_function,
@@ -1360,7 +1400,25 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
     if not by_weight:
         weight_function = None
 
-    for x, y, _ in G.edges(sort=by_weight, key=weight_function):
+    # The edges of G, loops excluded. An edge is referred to by its index in
+    # this list, so that the copies of a multiple edge are distinguished.
+    edges = [e for e in G.edges(sort=by_weight, key=weight_function) if e[0] != e[1]]
+
+    # Mapping from edge to forests:
+    # - edge_index[e_idx] == i if edges[e_idx] is in Fi, and 0 if not in any Fi
+    # This mapping is sufficient to extract the spanning trees.
+    edge_index = [0] * len(edges)
+
+    # Data structure to maintain the edge sets of each forest.
+    # This is not a requirement of the algorithm as we can use the mapping
+    # edge_index. However, it is convenient to maintain the forest as graphs to
+    # simplify some operations. As a forest has no multiple edges,
+    # forest_edge[i] maps the endpoints of an edge of Fi to that edge.
+    H = Graph([G, []], format='vertices_and_edges')
+    F = [H.copy() for _ in range(k + 1)]
+    forest_edge = [{} for _ in range(k + 1)]
+
+    for e0, (x, y, _) in enumerate(edges):
         # {x, y} is edge e0 in the algorithm
 
         if partition[0].find(x) == partition[0].find(y):
@@ -1373,27 +1431,29 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
         # Label assigned to each edge by the labeling algorithm
         edge_label = {}
 
-        # We use a queue of edges
-        queue = [(x, y)]
+        # We use a queue of edges, each with its endpoints in the order in
+        # which they are considered
+        queue = [(e0, x, y)]
         queue_begin = 0
         queue_end = 1
 
         # We find the tree Ti in Fi containing x, root Ti at x and
-        # compute the parent pi(v) of every vertex in Ti
+        # compute the parent pi(v) of every vertex in Ti, and the edge pe[i][v]
+        # joining v to its parent
         p = [{x: x} for _ in range(k + 1)]
+        pe = [{} for _ in range(k + 1)]
         for i in range(1, k + 1):
             # BFS will consider only vertices of the tree Ti of Fi containing x
             for u, v in F[i].breadth_first_search(x, edges=True):
                 p[i][v] = u
+                pe[i][v] = forest_edge[i][frozenset((u, v))]
 
         # and we search for an augmenting sequence
         augmenting_sequence_found = False
         while queue_begin < queue_end:
-            e = queue[queue_begin]
+            e_idx, v, w = queue[queue_begin]
             queue_begin += 1
-            fe = frozenset(e)
-            i = (edge_index[fe] % k) + 1
-            v, w = e
+            i = (edge_index[e_idx] % k) + 1
             if partition[i].find(v) != partition[i].find(w):
                 # v and w are in different subtrees of Fi. We have detected an
                 # augmenting sequence since we can join the two subtrees.
@@ -1401,7 +1461,7 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
                 break
             else:
                 # One of v and w is in the subtree of labeled edges in Fi
-                if v == x or (v in p[i] and frozenset((v, p[i][v])) in edge_label):
+                if v == x or (v in p[i] and pe[i][v] in edge_label):
                     u = w
                 else:
                     u = v
@@ -1413,14 +1473,14 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
 
                 # Stack of edges to be labeled
                 edges_to_label = []
-                while u != x and (u in p[i] and frozenset((u, p[i][u])) not in edge_label):
-                    edges_to_label.append((u, p[i][u]))
+                while u != x and (u in p[i] and pe[i][u] not in edge_label):
+                    edges_to_label.append((pe[i][u], u, p[i][u]))
                     u = p[i][u]
 
                 # We now label edges
                 while edges_to_label:
                     ep = edges_to_label.pop()
-                    edge_label[frozenset(ep)] = fe
+                    edge_label[ep[0]] = e_idx
                     queue.append(ep)
                     queue_end += 1
 
@@ -1428,25 +1488,32 @@ def edge_disjoint_spanning_trees(G, k, by_weight=False, weight_function=None, ch
             # We perform the corresponding augmentation
             partition[i].union(v, w)
 
-            while fe in edge_label:
-                F[edge_index[fe]].delete_edge(fe)
-                F[i].add_edge(fe)
-                e, edge_index[fe], i = edge_label[fe], i, edge_index[fe]
-                fe = frozenset(e)
+            while e_idx in edge_label:
+                j = edge_index[e_idx]
+                a, b, _ = edges[e_idx]
+                F[j].delete_edge(a, b)
+                del forest_edge[j][frozenset((a, b))]
+                F[i].add_edge(a, b)
+                forest_edge[i][frozenset((a, b))] = e_idx
+                edge_index[e_idx] = i
+                e_idx, i = edge_label[e_idx], j
 
-            # Finally, add edge e = e0 = (x, y) to Fi
-            F[i].add_edge(e)
-            edge_index[fe] = i
+            # Finally, add edge e_idx = e0 = (x, y) to Fi
+            F[i].add_edge(x, y)
+            forest_edge[i][frozenset((x, y))] = e_idx
+            edge_index[e_idx] = i
 
         else:
             # x and y are in a same tree in every Fi, so in a same clump
             partition[0].union(x, y)
 
-    res = [F[i] for i in range(1, k + 1) if F[i].size() == G.order() - 1]
+    res = [i for i in range(1, k + 1) if F[i].size() == G.order() - 1]
     if len(res) != k:
         raise EmptySetError(msg_no_solution)
 
-    for f in res:
-        for u, v in f.edges(sort=False, labels=False):
-            f.set_edge_label(u, v, G.edge_label(u, v))
-    return res
+    # The edges of the trees get the labels of the corresponding edges of G
+    for i in res:
+        for e_idx in forest_edge[i].values():
+            u, v, label = edges[e_idx]
+            F[i].set_edge_label(u, v, label)
+    return [F[i] for i in res]
