@@ -197,7 +197,9 @@ png = dependency(['libpng', 'png', 'png16'], version: '>=1.2')
 zlib = dependency('zlib', version: '>=1.2.11')
 # BEGIN eclib selection
 ec = disabler()
-force_eclib_fallback = get_option('wrap_mode') == 'forcefallback' or 'eclib' in get_option('force_fallback_for')
+force_eclib_fallback = get_option('wrap_mode') == 'forcefallback' or 'eclib' in get_option(
+  'force_fallback_for',
+)
 if not get_option('eclib').disabled() and not force_eclib_fallback
   # Some conda packages report 20231211 for a compatible later release.
   # https://github.com/conda-forge/eclib-feedstock/issues/48
@@ -274,22 +276,29 @@ endif
 # BEGIN eclib FLINT check
 if ec.found() and ec.version() == '20261021'
   if not flint.found() or not flint_version.version_compare('>=3.5.0')
-    error('eclib 20261021 requires FLINT >= 3.5.0. Install matching system eclib, FLINT and Singular, use the legacy eclib fallback, or disable eclib.')
+    error(
+      'eclib 20261021 requires FLINT >= 3.5.0. Install matching system eclib, FLINT and Singular, use the legacy eclib fallback, or disable eclib.',
+    )
   endif
   if host_machine.system() == 'linux'
     # Don't build against a second FLINT when using the system Singular.
     # Keep all three shared dependencies loaded even though the probe only reads
     # the FLINT version and never calls a Singular or eclib function.
     if flint.type_name() == 'internal' or not meson.can_run_host_binaries()
-      error('Cannot verify a common system FLINT for eclib 20261021 and Singular. Use matching system packages, the legacy eclib fallback, or disable eclib.')
+      error(
+        'Cannot verify a common system FLINT for eclib 20261021 and Singular. Use matching system packages, the legacy eclib fallback, or disable eclib.',
+      )
     endif
-    flint_check = cc.run(files('../build/test/check_eclib_flint.c')[0],
+    flint_check = cc.run(
+      files('../build/test/check_eclib_flint.c')[0],
       name: 'eclib and Singular share the Sage FLINT',
       args: ['-Wl,--no-as-needed'],
       dependencies: [flint, singular, ec],
     )
     if not flint_check.compiled() or flint_check.returncode() != 0
-      error('eclib 20261021, Singular and Sage must use the same shared FLINT. Install matching packages, use the legacy eclib fallback, or disable eclib.')
+      error(
+        'eclib 20261021, Singular and Sage must use the same shared FLINT. Install matching packages, use the legacy eclib fallback, or disable eclib.',
+      )
     endif
   endif
 endif
