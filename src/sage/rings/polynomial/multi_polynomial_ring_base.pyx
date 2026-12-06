@@ -640,17 +640,20 @@ cdef class MPolynomialRing_base(Ring):
         convert the dict of ETuples with respect to other_vars to
         a dict with respect to ``self.variable_names()``.
         """
-        # This is probably horribly inefficient
-        other_vars = list(x.parent().variable_names())
-        name_mapping = [(other_vars.index(var) if var in other_vars else -1)
-                        for var in self.variable_names()]
+        positions = {var: i for i, var in enumerate(x.parent().variable_names())}
+        name_mapping = [positions.get(var) for var in self.variable_names()]
         K = self.base_ring()
         D = {}
-        var_range = range(len(self.variable_names()))
-        for ix, a in x.monomial_coefficients().items():
-            ix = ETuple([0 if name_mapping[t] == -1 else ix[name_mapping[t]]
-                         for t in var_range])
-            D[ix] = K(a)
+        mc = x.monomial_coefficients()
+        if name_mapping == list(range(len(name_mapping))):
+            # the variable names of x and of self agree, in order: only
+            # the coefficients have to be converted
+            for ix, a in mc.items():
+                D[ix] = a if a.parent() is K else K(a)
+            return D
+        for ix, a in mc.items():
+            D[ETuple([0 if i is None else ix[i]
+                      for i in name_mapping])] = a if a.parent() is K else K(a)
         return D
 
     def __richcmp__(left, right, int op):
