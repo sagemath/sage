@@ -22,6 +22,10 @@ install = ['--skip-subprojects=ecl,maxima']
 # (including the CMake FLINT fallback) are handled by meson-python.
 setup = ['--default-library=static']
 
+[tool.meson-python.wheel]
+# Static archives are linked into the extensions, not installed in the wheel.
+exclude = ['{libdir_static}/*']
+
 [project]
 authors = [
   { email = "sage-support@googlegroups.com", name = "The Sage Developers" },
