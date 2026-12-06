@@ -1062,10 +1062,10 @@ class GammaH_class(CongruenceSubgroup):
         N = self.level()
         H = self._list_of_elements_in_H()
         if N % 4 == 0:
-            return ZZ(0)
+            return ZZ.zero()
         for p, r in N.factor():
             if p % 4 == 3:
-                return ZZ(0)
+                return ZZ.zero()
         return (euler_phi(N) // len(H)) * len([x for x in H if (x**2 + 1) % N == 0])
 
     def nu3(self):
@@ -1089,10 +1089,10 @@ class GammaH_class(CongruenceSubgroup):
         N = self.level()
         H = self._list_of_elements_in_H()
         if N % 9 == 0:
-            return ZZ(0)
+            return ZZ.zero()
         for p, r in N.factor():
             if p % 3 == 2:
-                return ZZ(0)
+                return ZZ.zero()
         lenHpm = len(H)
         if N - ZZ(1) not in H:
             lenHpm *= 2

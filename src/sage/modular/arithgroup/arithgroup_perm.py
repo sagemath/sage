@@ -242,7 +242,7 @@ def word_of_perms(w, p1, p2):
         p2 = PermutationConstructor(p2)
 
     G = p1.parent()
-    if G != p2.parent(): # find a minimal parent
+    if G != p2.parent():  # find a minimal parent
         G2 = p2.parent()
         if G.has_coerce_map_from(G2):
             p2 = G(p2)
@@ -394,33 +394,33 @@ def ArithmeticSubgroup_Permutation(
         R = PermutationConstructor(R,check=check)
 
     if L is not None:
-        if R is not None: # initialize from L,R
+        if R is not None:  # initialize from L,R
             if S2 is None:
                 S2 = R * ~L * R
             if S3 is None:
                 S3 = L * ~R
-        elif S2 is not None: # initialize from L,S2
+        elif S2 is not None:  # initialize from L,S2
             if S3 is None:
                 S3 = ~S2 * ~L
             if R is None:
                 R = ~S2 * ~L * S2
-        elif S3 is not None: # initialize from L,S3
+        elif S3 is not None:  # initialize from L,S3
             if S2 is None:
                 S2 = ~L * ~S3
             if R is None:
                 R = S3 * ~L * ~S3
     elif R is not None:
-        if S2 is not None: # initialize from R, S2
+        if S2 is not None:  # initialize from R, S2
             if L is None:
                 L = ~S2 * ~R * S2
             if S3 is None:
                 S3 = R * ~S2
-        elif S3 is not None: # initialize from R, S3
+        elif S3 is not None:  # initialize from R, S3
             if L is None:
                 L = ~S3 * ~R * S3
             if S2 is None:
                 S2 = ~S3 * R
-    else: # initialize from S2, S3
+    else:  # initialize from S2, S3
         if L is None:
             L = ~S3 * ~S2
         if R is None:
@@ -447,12 +447,12 @@ def ArithmeticSubgroup_Permutation(
     s3 = [i-1 for i in S3.domain()]
     l = [i-1 for i in L.domain()]
     r = [i-1 for i in R.domain()]
-    _equalize_perms((s2,s3,l,r))
+    _equalize_perms((s2, s3, l, r))
 
-    if inv.is_one(): # the group is even
-        G = EvenArithmeticSubgroup_Permutation(s2,s3,l,r)
-    else: # the group is odd
-        G = OddArithmeticSubgroup_Permutation(s2,s3,l,r)
+    if inv.is_one():  # the group is even
+        G = EvenArithmeticSubgroup_Permutation(s2, s3, l, r)
+    else:  # the group is odd
+        G = OddArithmeticSubgroup_Permutation(s2, s3, l, r)
 
     if relabel:
         G.relabel()
@@ -578,7 +578,7 @@ class ArithmeticSubgroup_Permutation_class(ArithmeticSubgroup):
         return hash((tuple(self.relabel(inplace=False)._S2),
                      tuple(self.relabel(inplace=False)._S3)))
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         String representation of ``self``.
 
@@ -905,7 +905,7 @@ class ArithmeticSubgroup_Permutation_class(ArithmeticSubgroup):
         S3_test = [None] * n
 
         m_win = self._canonical_rooted_labels(0)
-        for i in range(n): # conjugation
+        for i in range(n):  # conjugation
             S2_win[m_win[i]] = m_win[self._S2[i]]
             S3_win[m_win[i]] = m_win[self._S3[i]]
 
@@ -917,9 +917,9 @@ class ArithmeticSubgroup_Permutation_class(ArithmeticSubgroup):
 
             for i in range(n-1):
                 if (S2_test[i] < S2_win[i] or
-                    (S2_test[i] == S2_win[i] and S3_test[i] < S3_win[i])):
-                    S2_win,S2_test = S2_test,S2_win
-                    S3_win,S3_test = S3_test,S3_win
+                        (S2_test[i] == S2_win[i] and S3_test[i] < S3_win[i])):
+                    S2_win, S2_test = S2_test, S2_win
+                    S3_win, S3_test = S3_test, S3_win
                     m_win = m_test
                     break
 
@@ -1017,7 +1017,7 @@ class ArithmeticSubgroup_Permutation_class(ArithmeticSubgroup):
 
         return (l_cycle_length, r_cycle_length)
 
-    def _contains_sl2(self, a, b, c, d):
+    def _contains_sl2(self, a, b, c, d) -> bool:
         r"""
         Test whether ``[a,b;c,d]`` is in the group or not.
 
@@ -1043,13 +1043,13 @@ class ArithmeticSubgroup_Permutation_class(ArithmeticSubgroup):
             sage: m4 in P
             False
         """
-        w = sl2z_word_problem([a,b,c,d])
+        w = sl2z_word_problem([a, b, c, d])
 
         perms = [self.relabel(inplace=False)._L,self.relabel(inplace=False)._R]
         widths = self._index_to_lr_cusp_width()
 
         k = 0
-        for (i,j) in w:
+        for i, j in w:
             for _ in range(j % widths[i][k]):
                 k = perms[i][k]
 
@@ -1184,9 +1184,9 @@ class ArithmeticSubgroup_Permutation_class(ArithmeticSubgroup):
         return self.__class__(ss2,ss3,ll,rr,True)
 
     def coset_graph(self,
-            right_cosets=False,
-            s2_edges=True, s3_edges=True, l_edges=False, r_edges=False,
-            s2_label='s2', s3_label='s3', l_label='l', r_label='r'):
+                    right_cosets=False,
+                    s2_edges=True, s3_edges=True, l_edges=False, r_edges=False,
+                    s2_label='s2', s3_label='s3', l_label='l', r_label='r'):
         r"""
         Return the right (or left) coset graph.
 
@@ -1477,8 +1477,8 @@ class ArithmeticSubgroup_Permutation_class(ArithmeticSubgroup):
             return True
 
         # e>1, m>1
-        onehalf = ZZ(2).inverse_mod(m) # i.e. 2^(-1) mod m
-        onefifth = ZZ(5).inverse_mod(e) # i.e. 5^(-1) mod e
+        onehalf = ZZ(2).inverse_mod(m)  # i.e. 2^(-1) mod m
+        onefifth = ZZ(5).inverse_mod(e)  # i.e. 5^(-1) mod e
         c, d = CRT_basis([m, e])
         # c=0 mod e, c=1 mod m; d=1 mod e, d=0 mod m
         a = L**c
@@ -2093,7 +2093,7 @@ class EvenArithmeticSubgroup_Permutation(ArithmeticSubgroup_Permutation_class):
         orientation = {x0: []}
         while True:
             # complete the current 3-loop in the tree
-            if s3[x0] != x0: # loop of length 3
+            if s3[x0] != x0:  # loop of length 3
                 x1 = s3[x0]
                 x2 = s3[x1]
                 orientation[x0].append(x1)
@@ -2113,7 +2113,7 @@ class EvenArithmeticSubgroup_Permutation(ArithmeticSubgroup_Permutation_class):
                     word_reps[x2] = ['s3'] + word_reps[x1]
                 l.append(x1)
                 l.append(x2)
-            else: # elliptic generator
+            else:  # elliptic generator
                 gens.append((x0, x0, 's3'))
 
             # now perform links with s while we find another guy
@@ -2121,10 +2121,10 @@ class EvenArithmeticSubgroup_Permutation(ArithmeticSubgroup_Permutation_class):
                 x1 = l.pop(randint(0, len(l) - 1))
                 x0 = s2[x1]
 
-                if x1 != x0: # loop of length 2
+                if x1 != x0:  # loop of length 2
                     if x0 in tree:
                         gens.append((x1, x0, 's2'))
-                        del l[l.index(x0)] # x0 must be in l
+                        del l[l.index(x0)]  # x0 must be in l
                     else:
                         orientation[x1].append(x0)
                         orientation[x0] = [x1]
@@ -2136,7 +2136,7 @@ class EvenArithmeticSubgroup_Permutation(ArithmeticSubgroup_Permutation_class):
                             reps[x0] = S2m * reps[x1]
                             word_reps[x0] = ['s2'] + word_reps[x1]
                         break
-                else: # elliptic generator
+                else:  # elliptic generator
                     gens.append((x1, x1, 's2'))
 
             else:
@@ -2250,17 +2250,18 @@ class EvenArithmeticSubgroup_Permutation(ArithmeticSubgroup_Permutation_class):
             while waiting:
                 x0 = None
                 while waiting and x0 is None:
-                    x1 = waiting.pop(randint(0,len(waiting)-1))
+                    x1 = waiting.pop(randint(0, len(waiting)-1))
                     x0 = s[x1]
 
                 if x0 is not None:
-                    if x1 != x0: # loop of length 2
+                    if x1 != x0:  # loop of length 2
                         if x0 in tree:
-                            gens.append((x1,x0,'s'))
+                            gens.append((x1, x0, 's'))
                             if x0 in waiting:
-                                del waiting[waiting.index(x0)] # x0 must be in l
+                                # x0 must be in l
+                                del waiting[waiting.index(x0)]
                         else:
-                            tree.add_edge(x1,x0,'s')
+                            tree.add_edge(x1, x0, 's')
                             if on_right:
                                 reps[x0] = reps[x1] * S2m
                                 word_reps[x0] = word_reps[x1] + 's'
@@ -2268,8 +2269,8 @@ class EvenArithmeticSubgroup_Permutation(ArithmeticSubgroup_Permutation_class):
                                 reps[x0] = S2m * reps[x1]
                                 word_reps[x0] = 's' + word_reps[x1]
                             break
-                    else: # elliptic generator
-                        gens.append((x1,x1,'s'))
+                    else:  # elliptic generator
+                        gens.append((x1, x1, 's'))
 
             else:
                 break
@@ -2515,7 +2516,7 @@ class EvenArithmeticSubgroup_Permutation(ArithmeticSubgroup_Permutation_class):
             raise ValueError("Group contains an element of order 4, hence no index 2 odd subgroups")
         n = self.index()
         s2old, s3old = self.S2(), self.S3()
-        s2cycs = s2old.cycle_tuples() # no singletons can exist
+        s2cycs = s2old.cycle_tuples()  # no singletons can exist
         s3cycs = s3old.cycle_tuples(singletons=True)
         s2 = PermutationConstructor([x + tuple(y + n for y in x) for x in s2cycs])
         s3 = PermutationConstructor([x + tuple(y + n for y in x) for x in s3cycs])
@@ -2606,7 +2607,7 @@ class EvenArithmeticSubgroup_Permutation(ArithmeticSubgroup_Permutation_class):
             return []
         n = self.index()
         s2old, s3old = self.S2(), self.S3()
-        s2cycs = s2old.cycle_tuples() # no singletons can exist
+        s2cycs = s2old.cycle_tuples()  # no singletons can exist
         s3cycs = s3old.cycle_tuples(singletons=True)
         s2 = PermutationConstructor([x + tuple(y + n for y in x) for x in s2cycs])
         s3 = PermutationConstructor([x + tuple(y + n for y in x) for x in s3cycs])
@@ -2662,9 +2663,9 @@ def HsuExample10():
          R=(1,7,9,10,6)(2,3)(4,5,8)
     """
     return ArithmeticSubgroup_Permutation(
-            L="(1,4)(2,5,9,10,8)(3,7,6)",
-            R="(1,7,9,10,6)(2,3)(4,5,8)",
-            relabel=False)
+        L="(1,4)(2,5,9,10,8)(3,7,6)",
+        R="(1,7,9,10,6)(2,3)(4,5,8)",
+        relabel=False)
 
 
 def HsuExample18():
@@ -2682,6 +2683,6 @@ def HsuExample18():
          R=(1,12,18)(2,6,13,9,4,8,17,7)(3,16,14)(5,11)(10,15)
     """
     return ArithmeticSubgroup_Permutation(
-            L="(1,2)(3,4)(5,6,7)(8,9,10)(11,12,13,14,15,16,17,18)",
-            R="(1,12,18)(2,6,13,9,4,8,17,7)(3,16,14)(5,11)(10,15)",
-            relabel=False)
+        L="(1,2)(3,4)(5,6,7)(8,9,10)(11,12,13,14,15,16,17,18)",
+        R="(1,12,18)(2,6,13,9,4,8,17,7)(3,16,14)(5,11)(10,15)",
+        relabel=False)

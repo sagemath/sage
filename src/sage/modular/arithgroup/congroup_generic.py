@@ -143,7 +143,7 @@ class CongruenceSubgroupBase(ArithmeticSubgroup):
             [ 3  4]
         """
         N = self.level()
-        return self([1-N, -N, N, 1+N])
+        return self([1 - N, -N, N, 1 + N])
 
     def is_congruence(self) -> bool:
         r"""
@@ -297,7 +297,7 @@ class CongruenceSubgroupFromGroup(CongruenceSubgroupBase):
         """
         return CongruenceSubgroup_constructor, (self.image_mod_n(),)
 
-    def _contains_sl2(self, a, b, c, d):
+    def _contains_sl2(self, a, b, c, d) -> bool:
         r"""
         Test whether ``[a,b;c,d]`` is an element of ``self``.
 
@@ -351,10 +351,10 @@ class CongruenceSubgroupFromGroup(CongruenceSubgroupBase):
         from sage.groups.matrix_gps.finitely_generated import MatrixGroup
 
         G = self.image_mod_n()
-        H = MatrixGroup([ g.matrix() for g in G.gens()] + [G.matrix_space()(-1)])
+        H = MatrixGroup([g.matrix() for g in G.gens()] + [G.matrix_space()(-1)])
         return CongruenceSubgroup_constructor(H)
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         String representation of ``self``.
 
@@ -376,7 +376,8 @@ class CongruenceSubgroupFromGroup(CongruenceSubgroupBase):
             sage: sage.modular.arithgroup.congroup_generic.CongruenceSubgroupFromGroup(MatrixGroup([matrix(Zmod(2), 2, [1,1,1,0])])).index()
             2
         """
-        return prod([p**(3*e-2)*(p*p-1) for (p,e) in self.level().factor()]) // self.image_mod_n().order()
+        return prod([p**(3 * e - 2) * (p * p - 1)
+                     for p, e in self.level().factor()]) // self.image_mod_n().order()
 
     def image_mod_n(self):
         r"""
@@ -430,7 +431,7 @@ class CongruenceSubgroup(CongruenceSubgroupFromGroup):
         """
         CongruenceSubgroupBase.__init__(self, *args, **kwds)
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         """
         Return the string representation of ``self``.
 
@@ -526,10 +527,10 @@ class CongruenceSubgroup(CongruenceSubgroupFromGroup):
             H = self._generators_for_H()
             if level > N:
                 d = level // N
-                diffs = [ N*i for i in range(d) ]
-                newH = [ h + diff for h in H for diff in diffs ]
+                diffs = [N * i for i in range(d)]
+                newH = [h + diff for h in H for diff in diffs]
                 return GammaH(level, [x for x in newH if gcd(level, x) == 1])
-            return GammaH(level, [ h % level for h in H ])
+            return GammaH(level, [h % level for h in H])
         raise NotImplementedError
 
 
@@ -577,7 +578,7 @@ def _minimize_level(G):
         k = len([g for g in Glist if g.matrix().change_ring(Zmod(d)) == 1])
         if k == i // j:
             if d == 1:
-                return ZZ(1)
+                return ZZ.one()
             G = MatrixGroup([g.matrix().change_ring(Zmod(d)) for g in G.gens()])
             N = d
             break

@@ -401,7 +401,7 @@ class Gamma0_class(GammaH_class):
         R = IntegerModRing(N)
         return [GammaH(N, H) for H in R.multiplicative_subgroups()]
 
-    def _contains_sl2(self, a, b, c, d):
+    def _contains_sl2(self, a, b, c, d) -> bool:
         r"""
         Test whether x is an element of this group.
 
@@ -429,7 +429,7 @@ class Gamma0_class(GammaH_class):
             TypeError: matrix [ 1  0]
             [23  1] is not an element of Congruence Subgroup Gamma0(12)
         """
-        return (c % self.level() == 0)
+        return c % self.level() == 0
 
     def _find_cusps(self):
         r"""
@@ -513,8 +513,8 @@ class Gamma0_class(GammaH_class):
             [1, 1, 0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 2, 0, 0, 0, 2, 0, 0]
         """
         n = self.level()
-        if n % 4 == 0:
-            return ZZ(0)
+        if not n % 4:
+            return ZZ.zero()
         return prod([1 + kronecker_symbol(-4, p) for p, _ in n.factor()])
 
     def nu3(self):

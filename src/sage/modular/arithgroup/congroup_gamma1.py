@@ -213,7 +213,7 @@ class Gamma1_class(GammaH_class):
             return [self(g, check=False) for g in gen_list]
         raise ValueError("Unknown algorithm '%s' (should be either 'farey' or 'todd-coxeter')" % algorithm)
 
-    def _contains_sl2(self, a, b, c, d):
+    def _contains_sl2(self, a, b, c, d) -> bool:
         r"""
         Test whether x is an element of this group.
 
@@ -234,7 +234,7 @@ class Gamma1_class(GammaH_class):
         """
         N = self.level()
         # don't need to check d == 1 mod N as this is automatic from det
-        return ((a % N == 1) and (c % N == 0))
+        return (a % N == 1) and (c % N == 0)
 
     def nu2(self):
         r"""
@@ -308,7 +308,7 @@ class Gamma1_class(GammaH_class):
             sage: [Gamma1(n).projective_index() for n in [1..16]]
             [1, 3, 4, 6, 12, 12, 24, 24, 36, 36, 60, 48, 84, 72, 96, 96]
         """
-        return prod([p**(2*e) - p**(2*e-2) for (p,e) in self.level().factor()])
+        return prod([p**(2*e) - p**(2*e-2) for p, e in self.level().factor()])
 
     ##################################################################################
     # Dimension formulas for Gamma1, accepting a Dirichlet character as an argument. #
@@ -442,7 +442,7 @@ class Gamma1_class(GammaH_class):
             return Gamma0(N).dimension_cusp_forms(k)
 
         if (k <= 0) or ((k % 2) == 1 and eps.is_even()) or ((k % 2) == 0 and eps.is_odd()):
-            return ZZ(0)
+            return ZZ.zero()
 
         if k == 1:
             from sage.modular.modform.weight1 import dimension_wt1_cusp_forms
@@ -452,15 +452,15 @@ class Gamma1_class(GammaH_class):
 
         if algorithm == "Quer":
             n = eps.order()
-            dim = ZZ(0)
+            dim = ZZ.zero()
             for d in n.divisors():
-                G = GammaH_constructor(N,(eps**d).kernel())
+                G = GammaH_constructor(N, (eps**d).kernel())
                 dim = dim + moebius(d)*G.dimension_cusp_forms(k)
             return dim//phi(n)
 
         if algorithm == "CohenOesterle":
             from sage.modular.dims import CohenOesterle
-            return ZZ( K(Gamma0(N).index() * (k-1)/ZZ(12)) + CohenOesterle(eps,k) )
+            return ZZ(K(Gamma0(N).index() * (k-1)/ZZ(12)) + CohenOesterle(eps, k))
 
         # algorithm not in ["CohenOesterle", "Quer"]:
         raise ValueError("Unrecognised algorithm in dimension_cusp_forms")
@@ -526,13 +526,13 @@ class Gamma1_class(GammaH_class):
 
         # Note case of k = 0 and trivial character already dealt with separately, so k <= 0 here is valid:
         if (k <= 0) or ((k % 2) == 1 and eps.is_even()) or ((k % 2) == 0 and eps.is_odd()):
-            return ZZ(0)
+            return ZZ.zero()
 
         if algorithm == "Quer":
             n = eps.order()
-            dim = ZZ(0)
+            dim = ZZ.zero()
             for d in n.divisors():
-                G = GammaH_constructor(N,(eps**d).kernel())
+                G = GammaH_constructor(N, (eps**d).kernel())
                 dim = dim + moebius(d)*G.dimension_eis(k)
             return dim//phi(n)
 
@@ -542,7 +542,7 @@ class Gamma1_class(GammaH_class):
             # We use the Cohen-Oesterle formula in a subtle way to
             # compute dim M_k(N,eps) (see Ch. 6 of William Stein's book on
             # computing with modular forms).
-            alpha = -ZZ( K(Gamma0(N).index()*(j-1)/ZZ(12)) + CohenOesterle(eps,j) )
+            alpha = -ZZ(K(Gamma0(N).index()*(j-1)/ZZ(12)) + CohenOesterle(eps, j))
             if k == 1:
                 return alpha
             return alpha - self.dimension_cusp_forms(k, eps)
