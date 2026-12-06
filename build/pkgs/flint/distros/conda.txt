@@ -1,1 +1,1 @@
-libflint>=3.5.0
+libflint

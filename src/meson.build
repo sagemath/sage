@@ -123,7 +123,7 @@ if is_windows
   # TODO: Reenable the following once conda's python is fixed
   # https://github.com/conda-forge/python-feedstock/pull/770
   # # In its currently released version, flint is not working on Windows; thus always use subproject
-  # #flint = dependency('flint', version: '>=3.5.0')
+  # #flint = dependency('flint', version: '>=3.1.3')
   # cmake = import('cmake')
   # cmake_opts = cmake.subproject_options()
   # cmake_opts.add_cmake_defines({'BUILD_SHARED_LIBS': 'OFF'})
@@ -131,8 +131,15 @@ if is_windows
   # flint = flint_proj.dependency('flint')
   # meson.override_dependency('flint', flint)
   flint = disabler()
+  flint_version = ''
 else
-  flint = dependency('flint', version: '>=3.5.0')
+  flint = dependency('flint', version: '>=3.0.0')
+  flint_version = flint.version()
+  if flint_version.version_compare('<3.1')
+    # In older versions of flint, pkg-config file is broken, so we manually use find_library
+    # This has been fixed in flint v3.1: https://github.com/flintlib/flint/pull/1647
+    flint = cc.find_library('flint')
+  endif
 endif
 
 blas_order = []
@@ -188,25 +195,38 @@ if not mtx.found()
 endif
 png = dependency(['libpng', 'png', 'png16'], version: '>=1.2')
 zlib = dependency('zlib', version: '>=1.2.11')
+# BEGIN eclib selection
 ec = disabler()
-if not get_option('eclib').disabled()
+force_eclib_fallback = get_option('wrap_mode') == 'forcefallback' or 'eclib' in get_option('force_fallback_for')
+if not get_option('eclib').disabled() and not force_eclib_fallback
   # Some conda packages report 20231211 for a compatible later release.
   # https://github.com/conda-forge/eclib-feedstock/issues/48
   ec = dependency(
     'eclib',
     version: ['>=20231211', '<=20250627'],
     required: false,
+    allow_fallback: false,
   )
+  if not ec.found()
+    ec = dependency(
+      'eclib',
+      version: '==20261021',
+      required: false,
+      allow_fallback: false,
+    )
+  endif
 endif
 if not ec.found()
+  # Keep the legacy fallback so that selecting eclib never upgrades Sage's FLINT.
   ec = dependency(
     'eclib',
-    version: '==20261021',
+    version: ['>=20231211', '<=20250627'],
     required: get_option('eclib'),
     allow_fallback: not is_windows,
     disabler: true,
   )
 endif
+# END eclib selection
 ecm = cc.find_library('ecm', required: false, disabler: true)
 gmpxx = dependency('gmpxx', required: not is_windows, disabler: true)
 fflas = dependency(
@@ -251,6 +271,29 @@ else
   singular_proj = subproject('singular')
   singular_factory = singular_proj.get_variable('factory_dep')
 endif
+# BEGIN eclib FLINT check
+if ec.found() and ec.version() == '20261021'
+  if not flint.found() or not flint_version.version_compare('>=3.5.0')
+    error('eclib 20261021 requires FLINT >= 3.5.0. Install matching system eclib, FLINT and Singular, use the legacy eclib fallback, or disable eclib.')
+  endif
+  if host_machine.system() == 'linux'
+    # Don't build against a second FLINT when using the system Singular.
+    # Keep all three shared dependencies loaded even though the probe only reads
+    # the FLINT version and never calls a Singular or eclib function.
+    if flint.type_name() == 'internal' or not meson.can_run_host_binaries()
+      error('Cannot verify a common system FLINT for eclib 20261021 and Singular. Use matching system packages, the legacy eclib fallback, or disable eclib.')
+    endif
+    flint_check = cc.run(files('../build/test/check_eclib_flint.c')[0],
+      name: 'eclib and Singular share the Sage FLINT',
+      args: ['-Wl,--no-as-needed'],
+      dependencies: [flint, singular, ec],
+    )
+    if not flint_check.compiled() or flint_check.returncode() != 0
+      error('eclib 20261021, Singular and Sage must use the same shared FLINT. Install matching packages, use the legacy eclib fallback, or disable eclib.')
+    endif
+  endif
+endif
+# END eclib FLINT check
 # Cannot be found via pkg-config
 ntl = cc.find_library('ntl', required: not is_windows, disabler: true)
 
