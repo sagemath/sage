@@ -70,7 +70,7 @@ case "${1:?Expected dependencies, venv, build, verify, pytest, or doctest}" in
         python314="$(brew --prefix python@3.14)/bin/python3.14"
         uv venv --python "$python314" --system-site-packages "$CI_RUN_DIR/venv"
         activate
-        # Freeze the bottled Python dependencies so adding pytest cannot upgrade them.
+        # Freeze the bottled dependencies while adding pytest and the renamed data packages.
         python -m pip freeze --all --exclude sagemath > "$CI_RESULTS/bottled-python.txt"
         python "$CI_HELPERS/check.py" requirements > "$CI_RESULTS/test-requirements.txt"
         uv pip install --python "$VIRTUAL_ENV/bin/python" --no-sources --only-binary=:all: -c "$CI_RESULTS/bottled-python.txt" \
