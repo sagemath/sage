@@ -24,7 +24,6 @@ from sage.misc.call import attrcall
 from sage.misc.constant_function import ConstantFunction
 from sage.misc.flatten import flatten
 from sage.misc.lazy_import import LazyImport
-from sage.rings.integer_ring import ZZ
 from sage.structure.element import have_same_parent, parent
 
 
@@ -214,16 +213,32 @@ class CoxeterGroups(Category_singleton):
                 sage: W = WeylGroup(["B", 3])                                           # needs sage.combinat sage.groups
                 sage: W.braid_relations()                                               # needs sage.combinat sage.groups
                 [[[1, 2, 1], [2, 1, 2]], [[1, 3], [3, 1]], [[2, 3, 2, 3], [3, 2, 3, 2]]]
+
+            Infinite edges give no braid relations, even when the label
+            is a nonintegral negative number::
+
+                sage: # needs sage.combinat sage.graphs sage.groups
+                sage: W = CoxeterGroup([[1, -4/3], [-4/3, 1]])
+                sage: W.braid_relations()
+                []
+                sage: W.one().reduced_words()
+                [[]]
+                sage: W = CoxeterGroup([[1, -4/3, 3], [-4/3, 1, 2], [3, 2, 1]])
+                sage: W.braid_relations()
+                [[[1, 3, 1], [3, 1, 3]], [[2, 3], [3, 2]]]
+                sage: W.from_reduced_word([1, 3, 1]).reduced_word_graph().size()
+                1
             """
+            from sage.rings.integer_ring import ZZ
             rels = []
             M = self.coxeter_matrix()
-            I = self.index_set()
-            for ii, i in enumerate(I):
-                for j in I[ii + 1:]:
-                    m = M[i, j]
-                    rel = [i, j] * m
-                    rels.append([rel[:m], rel[m:] if m % 2 else
-                                 list(reversed(rel[m:]))])
+            for i, j in combinations(self.index_set(), 2):
+                m = M[i, j]
+                if m <= -1:
+                    continue
+                m = ZZ(m)
+                rel = [i, j] * (m // 2 + 1)
+                rels.append([rel[:m], rel[1:m + 1]])
             return rels
 
         def braid_group_as_finitely_presented_group(self):
@@ -1412,7 +1427,9 @@ class CoxeterGroups(Category_singleton):
             r"""
             Test whether the Coxeter relations hold for ``self``.
 
-            This checks nothing in the case of infinite order.
+            This skips pairs with infinite order. For floating-point
+            matrices, the comparison of the expected power with the
+            identity allows for rounding errors.
 
             TESTS::
 
@@ -1433,68 +1450,47 @@ class CoxeterGroups(Category_singleton):
                 sage: W = SignedPermutations(3)                                         # needs sage.combinat
                 sage: W._test_coxeter_relations()                                       # needs sage.combinat
 
-                sage: # needs sage.groups
-                sage: W = CoxeterGroup([[1,4], [4,1]], base_ring=RDF)
-                sage: W._test_coxeter_relations()
-                sage: W = CoxeterGroup([[1,4], [4,1]], base_ring=RR)
+                sage: # needs sage.combinat sage.groups sage.rings.real_mpfr sage.symbolic
+                sage: for R in (RDF, RR):
+                ....:     CoxeterGroup(['B', 2], base_ring=R)._test_coxeter_relations()
+                sage: W = CoxeterGroup(['A', 2], base_ring=RealField(6))
                 sage: W._test_coxeter_relations()
             """
+            from sage.rings.integer_ring import ZZ
             tester = self._tester(**options)
             s = self.simple_reflections()
             one = self.one()
-            inexact_base_ring = False
-            tolerance = None
-            # Matrix realizations over inexact rings only satisfy finite
-            # relations up to roundoff.
-            try:
-                base_ring = self.base_ring()
-                inexact_base_ring = not base_ring.is_exact()
-            except (AttributeError, NotImplementedError):
-                pass
-            if inexact_base_ring:
-                try:
-                    tolerance = max(100 * base_ring.epsilon(), 1e-10)
-                except (AttributeError, TypeError, NotImplementedError):
-                    tolerance = 1e-10
 
-            def elements_equal(x, y):
-                if x == y:
-                    return True
-                if not inexact_base_ring:
-                    return False
-                try:
-                    x_mat = x.matrix()
-                    y_mat = y.matrix()
-                except (AttributeError, TypeError, NotImplementedError):
-                    return False
-                if (x_mat.nrows(), x_mat.ncols()) != (y_mat.nrows(), y_mat.ncols()):
-                    return False
-                try:
-                    return all(abs(a - b) <= tolerance
-                               for a, b in zip(x_mat.list(), y_mat.list()))
-                except (TypeError, ValueError):
-                    return False
+            def assert_one(x):
+                if x == one:
+                    return
+                if hasattr(x, 'matrix'):
+                    from sage.rings import abc
+                    M = x.matrix()
+                    R = M.base_ring()
+                    if isinstance(R, (abc.RealField, abc.RealDoubleField,
+                                      abc.ComplexField, abc.ComplexDoubleField)):
+                        # Require agreement to half the working precision.
+                        epsilon = abs(R.epsilon())
+                        if all(abs(a)**2 < epsilon for a in (M - one.matrix()).list()):
+                            return
+                tester.assertEqual(x, one, "Coxeter relation fails")
 
             for si in s:
-                tester.assertTrue(elements_equal(si**2, one),
-                                  "Coxeter generator does not square to one")
+                assert_one(si**2)
             try:
                 cox_mat = self.coxeter_matrix()
             except ImportError:
                 return
-            I = cox_mat.index_set()
-            for ii, i in enumerate(I):
-                for j in I[ii + 1:]:
-                    mij = cox_mat[i, j]
-                    if mij <= -1:  # any label <= -1 stands for an infinite bond
-                        continue
-                    mij = ZZ(mij)
-                    l = s[i] * s[j]
-                    tester.assertTrue(elements_equal(l**mij, one),
-                                      "Coxeter relation fails")
-                    for p in range(1, mij):
-                        tester.assertFalse(elements_equal(l**p, one),
-                                           "unexpected relation")
+            for i, j in combinations(cox_mat.index_set(), 2):
+                m = cox_mat[i, j]
+                if m <= -1:
+                    continue
+                m = ZZ(m)
+                x = s[i] * s[j]
+                assert_one(x**m)
+                for p in range(1, m):
+                    tester.assertNotEqual(x**p, one, "unexpected relation")
 
     class ElementMethods:
         def has_descent(self, i, side='right', positive=False) -> bool:
@@ -1966,7 +1962,8 @@ class CoxeterGroups(Category_singleton):
             if len(R) == 1:
                 return Graph({tuple(R[0]): []}, immutable=True)
 
-            P = self.parent()
+            from sage.rings.integer_ring import ZZ
+            M = self.parent().coxeter_matrix()
             edges = []
             for i, _x in enumerate(R):
                 x = tuple(_x)
@@ -1980,7 +1977,9 @@ class CoxeterGroups(Category_singleton):
                     if j == len(x):
                         continue
                     a, b = x[j], y[j]
-                    m = P.coxeter_matrix()[a, b]
+                    # Both a and b are left descents of the common suffix
+                    # element, so their product has finite order.
+                    m = ZZ(M[a, b])
                     subword = [a, b] * (m // 2)
                     subword2 = [b, a] * (m // 2)
                     if m % 2:

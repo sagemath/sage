@@ -621,20 +621,17 @@ class CoxeterMatrix(CoxeterType, metaclass=ClasscallMetaclass):
             sage: M = loads(dumps(C))
             sage: M._index_set
             (1, 2, 3, 4)
-            sage: C = CoxeterMatrix([[1,-2],[-2,1]])
-            sage: loads(dumps(C)) == C
-            True
-            sage: loads(dumps(C)).coxeter_type()
-            [ 1 -2]
-            [-2  1]
-            sage: C = CoxeterMatrix([[1,-4/3],[-4/3,1]])
-            sage: loads(dumps(C)) == C
-            True
-            sage: loads(dumps(C)).coxeter_type()
-            [   1 -4/3]
-            [-4/3    1]
+
+        The abstract type of an infinite dihedral group does not record the
+        choice of label for its infinite edge::
+
+            sage: for m in [-2, -4/3]:
+            ....:     C = CoxeterMatrix([[1, m], [m, 1]], index_set=('b', 'a'))
+            ....:     D = loads(dumps(C))
+            ....:     assert D['b', 'a'] == m and D.index_set() == ('b', 'a')
+            ....:     assert D.is_affine() and D.coxeter_type() is C.coxeter_type()
         """
-        if self._coxeter_type:
+        if self._coxeter_type and (self._is_finite or all(m >= -1 for m in self._matrix.list())):
             return (CoxeterMatrix, (self._coxeter_type,))
         return (CoxeterMatrix, (self._matrix, self._index_set))
 
@@ -1106,6 +1103,18 @@ def recognize_coxeter_type_from_matrix(coxeter_matrix, index_set):
         Coxeter type of ['I', 9]
         sage: CoxeterMatrix(matrix([[1,-1],[-1,1]]), index_set=[0,1]).coxeter_type()
         Coxeter type of ['A', 1, 1]
+        sage: M = matrix(RDF, [[1, oo], [oo, 1]])
+        sage: recognize_coxeter_type_from_matrix(M, (0, 1))
+        Coxeter type of ['A', 1, 1]
+
+    The same infinite edge gives the same abstract type across base rings::
+
+        sage: # needs sage.groups
+        sage: M = [[1, -2], [-2, 1]]
+        sage: W = CoxeterGroup(M, base_ring=QQ)
+        sage: V = CoxeterGroup(M, base_ring=ZZ)
+        sage: W.gen(0) * V.gen(1) == W.gen(0) * W.gen(1)
+        True
 
     Check that this works for reducible types with relabellings
     (:issue:`24892`)::
@@ -1142,15 +1151,8 @@ def recognize_coxeter_type_from_matrix(coxeter_matrix, index_set):
                 ct = CoxeterType(['G', 2])
             elif e > 0 and e < float('inf'):  # Remaining non-affine types
                 ct = CoxeterType(['I', e])
-            elif e == -1:  # the standard infinite dihedral group Z_2 \ast Z_2
+            else:  # Otherwise it is infinite dihedral group Z_2 \ast Z_2
                 ct = CoxeterType(['A', 1, 1])
-            else:
-                # A generalized bond (an edge label ``<= -2`` or a
-                # non-integer negative label) does not correspond to a
-                # standard finite or affine Coxeter type, so the type is
-                # left undetermined (e.g. so that pickling preserves the
-                # actual matrix instead of collapsing the bond to ``-1``).
-                return None
             SV = S.vertices(sort=True)
             if not ct.is_affine():
                 types.append(ct.relabel({1: SV[0],
