@@ -5443,6 +5443,17 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
             ...
             ZeroDivisionError
 
+        Exact division over a rational function field (:issue:`38928`)::
+
+            sage: Q.<z> = Frac(QQ['z'])
+            sage: R.<x,y> = Q[]
+            sage: r = x*y - (2*z-1)/(z^2+z+1) * x + y/z
+            sage: p = r * (x + z*y - 1/z^2)
+            sage: p.quo_rem(p)
+            (1, 0)
+            sage: p.quo_rem(r)
+            (x + z*y - 1/z^2, 0)
+
         Test many base rings::
 
             sage: R.<x,y,z> = GF(2^32+15)[]
@@ -5506,6 +5517,20 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
             py_quo = self//right
             py_rem = self - right*py_quo
             return py_quo, py_rem
+
+        # Try exact division first; singclap_pdivide cannot handle all
+        # transcendental extension coefficients.
+        count = singular_polynomial_length_bounded(self._poly, 15)
+        if count >= 15:
+            sig_on()
+        try:
+            quo = p_Divide(p_Copy(self._poly, r), p_Copy(right._poly, r), r)
+        finally:
+            if count >= 15:
+                sig_off()
+        if quo != NULL:
+            rem = p_Add_q(p_Copy(self._poly, r), p_Neg(pp_Mult_qq(right._poly, quo, r), r), r)
+            return new_MP(parent, quo), new_MP(parent, rem)
 
         if r != currRing:
             rChangeCurrRing(r)   # singclap_pdivide
