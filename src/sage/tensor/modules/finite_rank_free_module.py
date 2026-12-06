@@ -717,7 +717,7 @@ class FiniteRankFreeModule_abstract(UniqueRepresentation, ReflexiveModule_abstra
 
     ambient = ambient_module # compatible with sage.modules.with_basis.subquotient.SubmoduleWithBasis
 
-    def is_submodule(self, other):
+    def is_submodule(self, other) -> bool:
         """
         Return ``True`` if ``self`` is a submodule of ``other``.
 
@@ -1540,7 +1540,9 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
             elif key == (0, 1):
                 T = self.dual()
             elif sym or antisym:
-                from sage.tensor.modules.tensor_free_submodule import TensorFreeSubmodule_sym
+                from sage.tensor.modules.tensor_free_submodule import (
+                    TensorFreeSubmodule_sym,
+                )
                 T = TensorFreeSubmodule_sym(self, (k, l), sym=sym, antisym=antisym)
             else:
                 from sage.tensor.modules.tensor_free_module import TensorFreeModule
@@ -1758,7 +1760,9 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
             elif p == 1:
                 L = FiniteRankDualFreeModule(self)
             else:
-                from sage.tensor.modules.ext_pow_free_module import ExtPowerDualFreeModule
+                from sage.tensor.modules.ext_pow_free_module import (
+                    ExtPowerDualFreeModule,
+                )
                 L = ExtPowerDualFreeModule(self, p)
             self._dual_exterior_powers[p] = L
             return L
@@ -1816,8 +1820,7 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
         :class:`~sage.tensor.modules.free_module_linear_group.FreeModuleLinearGroup`
         for more documentation.
         """
-        from sage.tensor.modules.free_module_linear_group import \
-                                                          FreeModuleLinearGroup
+        from sage.tensor.modules.free_module_linear_group import FreeModuleLinearGroup
         if self._general_linear_group is None:
             self._general_linear_group = FreeModuleLinearGroup(self)
         return self._general_linear_group
@@ -2273,7 +2276,7 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
             sage: t.display(e)
             4 e^0∧e^1 + 5 e^1∧e^2
         """
-        from .comp import CompWithSym, CompFullyAntiSym
+        from .comp import CompFullyAntiSym, CompWithSym
 
         # 0/ Compatibility checks:
         if comp._ring is not self._ring:
@@ -3488,8 +3491,8 @@ class FiniteRankDualFreeModule(ReflexiveModule_dual, FiniteRankFreeModule_abstra
                                          tensor.base_module() is self._fmodule:
                 resu = self.element_class(self._fmodule, 1, name=tensor._name,
                                           latex_name=tensor._latex_name)
-                for basis, comp in tensor._components.items():
-                    resu._components[basis] = comp.copy()
+                for basis_, comp_ in tensor._components.items():
+                    resu._components[basis_] = comp_.copy()
                 return resu
             raise TypeError("cannot coerce the {} ".format(tensor) +
                             "to an element of {}".format(self))

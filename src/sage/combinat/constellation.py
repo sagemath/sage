@@ -541,7 +541,7 @@ class Constellation_class(Element):
                 return richcmp_not_equal(lx, rx, op)
         return rich_to_bool(op, 0)
 
-    def is_isomorphic(self, other, return_map=False):
+    def is_isomorphic(self, other, return_map=False) -> bool | tuple:
         r"""
         Test of isomorphism.
 
