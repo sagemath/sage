@@ -1956,7 +1956,7 @@ class ClusterSeed(SageObject):
         """
         return self.quiver()._digraph.is_directed_acyclic()
 
-    def is_bipartite(self, return_bipartition=False):
+    def is_bipartite(self, return_bipartition=False) -> bool | tuple:
         r"""
         Return ``True`` iff ``self`` is bipartite (i.e., if the underlying
         quiver is bipartite).
@@ -4092,7 +4092,8 @@ class ClusterSeed(SageObject):
             return False
         return mt.is_finite()
 
-    def is_mutation_finite(self, nr_of_checks=None, return_path=False):
+    def is_mutation_finite(self, nr_of_checks=None,
+                           return_path=False) -> tuple[bool, list[int] | None]:
         r"""
         Return ``True`` if ``self`` is of finite mutation type.
 

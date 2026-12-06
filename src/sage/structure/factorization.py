@@ -224,7 +224,7 @@ class Factorization(SageObject):
         ...
         TypeError: no conversion of this rational to integer
     """
-    def __init__(self, x, unit=None, cr=False, sort=True, simplify=True):
+    def __init__(self, x, unit=None, cr: bool=False, sort: bool=True, simplify: bool=True) -> None:
         """
         Create a :class:`Factorization` object.
 
@@ -348,7 +348,7 @@ class Factorization(SageObject):
         """
         return self.__x[i]
 
-    def __setitem__(self, i, v):
+    def __setitem__(self, i, v) -> None:
         """
         Set the `i`-th factor of ``self``.
 
@@ -367,7 +367,7 @@ class Factorization(SageObject):
         """
         raise TypeError("'Factorization' object does not support item assignment")
 
-    def __len__(self):
+    def __len__(self) -> int:
         """
         Return the number of prime factors of ``self``, not counting
         the unit part.
@@ -623,7 +623,7 @@ class Factorization(SageObject):
             # history -- we've always assumed factored things commute
             return True
 
-    def _set_cr(self, cr):
+    def _set_cr(self, cr) -> None:
         """
         Change whether or not the factorization is printed with
         carriage returns after each factor.
@@ -643,7 +643,7 @@ class Factorization(SageObject):
         """
         self.__cr = bool(cr)
 
-    def simplify(self):
+    def simplify(self) -> None:
         """
         Combine adjacent products as much as possible.
 
@@ -672,7 +672,7 @@ class Factorization(SageObject):
         if repeat:
             self.simplify()
 
-    def sort(self, key=None):
+    def sort(self, key=None) -> None:
         r"""
         Sort the factors in this factorization.
 
@@ -1435,7 +1435,7 @@ class Factorization(SageObject):
         from sage.misc.misc_c import prod
         return prod([p for p, _ in self.__x])
 
-    def is_complete_factorization(self):
+    def is_complete_factorization(self) -> bool:
         """
         Return whether this factorization is a complete rather than
         a partial factorization, i.e., whether all the bases

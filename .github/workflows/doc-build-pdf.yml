@@ -1,25 +1,14 @@
 name: Build documentation (PDF)
 
 on:
-  pull_request:
-  merge_group:
-  push:
-    branches:
-      - develop
-  workflow_dispatch:
-    # Allow to run manually
-
-concurrency:
-  # Cancel previous runs of this workflow for the same branch
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  workflow_call:
 
 env:
   PYTHON_VERSION: 3.13
 
 jobs:
   doc-pdf:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -68,6 +57,15 @@ jobs:
           # Let Meson discover the compiler through the ccache wrappers.
           export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
           pip install --no-build-isolation --config-settings=builddir=builddir . -v
+
+      - name: Check that doc-pdf only schedules inventory and PDF builds
+        shell: bash -el {0}
+        run: |
+          ninja -C builddir -t inputs doc-pdf > "$RUNNER_TEMP/doc-pdf-inputs"
+          if grep -E '^src/doc/html[^/]+$' "$RUNNER_TEMP/doc-pdf-inputs"; then
+            echo "::error::HTML and PDF targets in this build would share Sphinx doctrees."
+            exit 1
+          fi
 
       - name: Build documentation
         shell: bash -l {0}
