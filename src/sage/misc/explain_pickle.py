@@ -159,7 +159,7 @@ import re
 import sys
 import types
 
-from typing import TYPE_CHECKING, Literal
+from typing import Literal
 import zlib as comp
 import bz2 as comp_other
 
@@ -169,9 +169,6 @@ from sage.misc.sage_input import SageInputBuilder, SageInputExpression
 from sage.misc.sage_eval import sage_eval
 from sage.misc.persist import (unpickle_override, unpickle_global, dumps,
                                register_unpickle_override, SageUnpickler)
-
-if TYPE_CHECKING:
-    from sage.misc.sage_input import SageInputBuilder, SageInputExpression
 
 
 # Python 3 does not have a "ClassType". Instead, we ensure that

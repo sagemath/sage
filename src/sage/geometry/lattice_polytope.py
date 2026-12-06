@@ -129,7 +129,7 @@ from copyreg import constructor as copyreg_constructor
 from functools import reduce
 from io import IOBase, StringIO
 from subprocess import PIPE, Popen
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import sage.geometry.abc
 from sage.arith.misc import GCD as gcd
@@ -145,7 +145,6 @@ from sage.matrix.constructor import matrix
 from sage.misc.cachefunc import cached_method
 from sage.misc.flatten import flatten
 from sage.misc.lazy_import import lazy_import
-from sage.misc.sage_input import SageInputBuilder, SageInputExpression
 from sage.misc.temporary_file import tmp_filename
 from sage.modules.free_module_element import vector
 from sage.rings.integer import Integer
@@ -157,6 +156,9 @@ from sage.structure.richcmp import richcmp, richcmp_method
 from sage.structure.sage_object import SageObject
 from sage.structure.sequence import Sequence
 from sage.structure.unique_representation import UniqueRepresentation
+
+if TYPE_CHECKING:
+    from sage.misc.sage_input import SageInputBuilder, SageInputExpression
 
 lazy_import("sage.combinat.posets.posets", 'FinitePoset')
 lazy_import("sage.geometry.hasse_diagram", 'lattice_from_incidences')
