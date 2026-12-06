@@ -23,7 +23,8 @@ AUTHORS:
 
 - Simon King: used a faster way of conversion from the base ring
 
-- Kwankyu Lee (2013-06-02): enhanced :meth:`quo_rem`
+- Kwankyu Lee (2013-06-02): enhanced
+  :meth:`quo_rem <sage.rings.polynomial.polynomial_element.Polynomial_generic_dense.quo_rem>`
 
 - Julian Rueth (2012-05-25,2014-05-09): fixed is_squarefree() for imperfect
   fields, fixed division without remainder over QQbar; added ``_cache_key``
@@ -31,7 +32,8 @@ AUTHORS:
 
 - Simon King (2013-10): implemented copying of :class:`PolynomialBaseringInjection`
 
-- Bruno Grenet (2014-07-13): enhanced :meth:`quo_rem`
+- Bruno Grenet (2014-07-13): enhanced
+  :meth:`quo_rem <sage.rings.polynomial.polynomial_element.Polynomial_generic_dense.quo_rem>`
 
 - Kiran Kedlaya (2016-03): added root counting
 
@@ -41,7 +43,10 @@ AUTHORS:
 
 - David Zureick-Brown (2017-09): added is_weil_polynomial
 
-- Sebastian Oehms (2018-10): made :meth:`roots` and  :meth:`factor` work over more
+- Sebastian Oehms (2018-10): made
+  :meth:`roots <sage.rings.polynomial.polynomial_element.Polynomial.roots>` and
+  :meth:`factor <sage.rings.polynomial.polynomial_element.Polynomial.factor>`
+  work over more
   cases of proper integral domains (see :issue:`26421`)
 """
 
@@ -163,6 +168,8 @@ cdef class Polynomial(CommutativePolynomial):
     .. automethod:: _rmul_
     .. automethod:: _mul_
     .. automethod:: _mul_trunc_
+    .. automethod:: _derivative
+    .. automethod:: _is_squarefree_generic
     """
 
     def __init__(self, parent, is_gen=False, construct=False):
@@ -1020,18 +1027,18 @@ cdef class Polynomial(CommutativePolynomial):
         cdef Py_ssize_t d2 = pol.degree()
 
         # Special case constant polynomials
-        if d1 == -1: # self is the 0 polynomial
+        if d1 == -1:  # self is the 0 polynomial
             if d2 == -1:
-                return rich_to_bool(op, 0) # both polynomials are 0
-            elif d2 == 0:
+                return rich_to_bool(op, 0)  # both polynomials are 0
+            if d2 == 0:
                 return richcmp(self._parent._base.zero(), pol.get_unsafe(0), op)
-            return rich_to_bool_sgn(op, -1) # we have d2 > 0
-        elif d1 == 0: # self is a nonzero constant
+            return rich_to_bool_sgn(op, -1)  # we have d2 > 0
+        if d1 == 0:  # self is a nonzero constant
             if d2 == -1:
                 return richcmp(self.get_unsafe(0), pol._parent._base.zero(), op)
-            elif d2 == 0:
+            if d2 == 0:
                 return richcmp(self.get_unsafe(0), pol.get_unsafe(0), op)
-            return rich_to_bool_sgn(op, -1) # we have d2 > d1 == 0
+            return rich_to_bool_sgn(op, -1)  # we have d2 > d1 == 0
 
         # For different degrees, compare the degree
         if d1 != d2:
@@ -1364,7 +1371,7 @@ cdef class Polynomial(CommutativePolynomial):
             sage: CIF(c)                                                                # needs sage.rings.complex_interval_field
             0.6324555320336758?*I
             sage: complex(c)
-            0.6324555320336758j
+            0.6324555320336759j
 
             sage: K.<x> = Frac(RR['x'])
             sage: ZZ(2*x/x)              # indirect doctest
@@ -3272,10 +3279,9 @@ cdef class Polynomial(CommutativePolynomial):
                 else:
                     terms.append(sib(coeffs[i], True))
             return sib.sum(terms, simplify=True)
-        elif coerced:
+        if coerced:
             return sib(self.constant_coefficient(), True)
-        else:
-            return sib(self._parent)(sib(self.constant_coefficient(), True))
+        return sib(self._parent)(sib(self.constant_coefficient(), True))
 
     def __setitem__(self, n, value):
         """
@@ -3834,8 +3840,7 @@ cdef class Polynomial(CommutativePolynomial):
         """
         if isinstance(R, Map):
             return self.map_coefficients(R)
-        else:
-            return self._parent.change_ring(R)(self.list(copy=False))
+        return self._parent.change_ring(R)(self.list(copy=False))
 
     cpdef dict _mpoly_dict_recursive(self, tuple variables=None, base_ring=None):
         """
@@ -3850,46 +3855,96 @@ cdef class Polynomial(CommutativePolynomial):
             sage: f = 7*x^5 + x^2 - 2*x - 3
             sage: f._mpoly_dict_recursive()
             {(0,): -3, (1,): -2, (2,): 1, (5,): 7}
+
+        The variable of ``self`` need not occur among the target
+        variables; it is then interpreted, by name, in the base ring
+        (see :issue:`23629`)::
+
+            sage: U.<u> = PolynomialRing(QQ)
+            sage: Src.<w> = PolynomialRing(U)
+            sage: Target = PolynomialRing(PolynomialRing(QQ, ['w', 'u', 'q']),
+            ....:                     ['x', 'y'])
+            sage: Target(u*w + w^2 + 1)
+            w^2 + w*u + 1
+
+        The coefficients may involve further target variable names even
+        when the variable of ``self`` is one of the target variables::
+
+            sage: B.<u> = PolynomialRing(QQ, implementation='generic')
+            sage: Src.<w> = PolynomialRing(B)
+            sage: f = u*w + w^2 + 1
+            sage: Flat = PolynomialRing(QQ, ['w', 'u', 'q'])
+            sage: Flat(f)
+            w^2 + w*u + 1
         """
         if not self:
             return {}
 
         cdef ETuple const_ix
-        cdef list mpolys
         cdef Py_ssize_t k
+        cdef dict D
 
         var = self._parent.variable_name()
         if variables is None:
             variables = self._parent.variable_names_recursive()
         if var not in variables:
-            x = base_ring(self) if base_ring else self
+            # self does not involve any of the target variables; it is
+            # interpreted, by name, in base_ring, while the names in
+            # variables remain available for the coefficients
             const_ix = ETuple((0,)*len(variables))
-            return { const_ix: x }
-
-        cdef tuple prev_variables = variables[:variables.index(var)]
-        const_ix = ETuple((0,)*len(prev_variables))
-        mpolys = None
-
-        if prev_variables:
+            if base_ring is None:
+                return {const_ix: self}
+            if self.is_constant():
+                return {const_ix: base_ring(self.constant_coefficient())}
             try:
-                mpolys = [a._mpoly_dict_recursive(prev_variables, base_ring)
-                          for a in self]
-            except AttributeError:
-                pass
+                gens = base_ring.gens_dict_recursive()
+                if var not in gens:
+                    raise ValueError
+                gen = gens[var]
+            except (AttributeError, TypeError, ValueError):
+                raise TypeError("cannot interpret the variable %r in %s"
+                                % (var, base_ring))
+            D = {}
+            for k, a in enumerate(self):
+                if not a:
+                    continue
 
-        if mpolys is None:
-            if base_ring is not None and base_ring is not self.base_ring():
-                mpolys = [{const_ix: base_ring(a)} if a else {} for a in self]
+                m = gen**k
+                if isinstance(a, (Polynomial, MPolynomial)):
+                    terms = a._mpoly_dict_recursive(variables, base_ring).items()
+                else:
+                    terms = ((const_ix, base_ring(a)),)
+
+                for key, b in terms:
+                    prev = D.get(key)
+                    D[key] = m * b if prev is None else prev + m * b
+            return D
+
+        # The variable of self occurs among the target variables, say at
+        # position pos.  The coefficients are converted with the full
+        # context (variables, base_ring), so that they may also involve
+        # other target variable names.
+        cdef Py_ssize_t pos = variables.index(var)
+        cdef Py_ssize_t tail = len(variables) - pos - 1
+        cdef ETuple var_key
+        D = {}
+        for k, a in enumerate(self):
+            if not a:
+                continue
+            var_key = ETuple((0,)*pos + (k,) + (0,)*tail)
+            if isinstance(a, (Polynomial, MPolynomial)):
+                if base_ring is not None and a.parent() is base_ring:
+                    terms = ((var_key, a),)
+                else:
+                    mpoly = a._mpoly_dict_recursive(variables, base_ring)
+                    terms = [(i.eadd(var_key), b) for i, b in mpoly.items()]
+            elif base_ring is None or a.parent() is base_ring:
+                terms = ((var_key, a),)
             else:
-                mpolys = [{const_ix: a} if a else {} for a in self]
-
-        cdef dict D = {}
-        cdef tuple leftovers = (0,) * (len(variables) - len(prev_variables) - 1)
-        for k in range(len(mpolys)):
-            for i, a in mpolys[k].items():
-                j = ETuple((k,) + leftovers)
-                D[i + j] = a
-
+                terms = ((var_key, base_ring(a)),)
+            for key, b in terms:
+                prev = D.get(key)
+                D[key] = b if prev is None else prev + b
         return D
 
     def __copy__(self):
@@ -4140,7 +4195,7 @@ cdef class Polynomial(CommutativePolynomial):
 
         .. SEEALSO::
 
-           :meth:`_derivative`
+           :meth:`~sage.rings.polynomial.polynomial_element.Polynomial._derivative`
 
         EXAMPLES::
 
@@ -4360,13 +4415,25 @@ cdef class Polynomial(CommutativePolynomial):
 
         This shows that the issue at :issue:`7711` is resolved::
 
-            sage: P.<x,z> = PolynomialRing(GF(2147483647))
+            sage: P.<x,z> = PolynomialRing(GF(2^29 - 3))
             sage: Q.<y> = PolynomialRing(P)
             sage: p = x + y + z
             sage: p.integral()
-            -1073741823*y^2 + (x + z)*y
+            -268435454*y^2 + (x + z)*y
 
-            sage: P.<x,z> = PolynomialRing(GF(next_prime(2147483647)))
+            sage: P.<x,z> = PolynomialRing(GF(2^29 + 11))
+            sage: Q.<y> = PolynomialRing(P)
+            sage: p = x + y + z
+            sage: p.integral()
+            268435462*y^2 + (x + z)*y
+
+            sage: P.<x,z> = PolynomialRing(GF(2^31 - 1))
+            sage: Q.<y> = PolynomialRing(P)
+            sage: p = x + y + z
+            sage: p.integral()
+            1073741824*y^2 + (x + z)*y
+
+            sage: P.<x,z> = PolynomialRing(GF(2^31 + 11))
             sage: Q.<y> = PolynomialRing(P)
             sage: p = x + y + z
             sage: p.integral()
@@ -4494,7 +4561,7 @@ cdef class Polynomial(CommutativePolynomial):
         INPUT:
 
         - ``kwargs`` -- any keyword arguments are passed to the method
-          :meth:`_factor_univariate_polynomial` of the base ring if it
+          ``_factor_univariate_polynomial`` of the base ring if it
           defines such a method.
 
         OUTPUT:
@@ -5368,7 +5435,7 @@ cdef class Polynomial(CommutativePolynomial):
 
             The actual algorithm for computing greatest common divisors depends
             on the base ring underlying the polynomial ring. If the base ring
-            defines a method :meth:`_gcd_univariate_polynomial`, then this method
+            defines a method ``_gcd_univariate_polynomial``, then this method
             will be called (see examples below).
 
         EXAMPLES::
@@ -6300,8 +6367,7 @@ cdef class Polynomial(CommutativePolynomial):
         zero = self._parent.base_ring().zero()
         if sparse:
             return [c for c in self.list() if c != zero]
-        else:
-            return self.list()
+        return self.list()
 
     def global_height(self, prec=None):
         """
@@ -6313,7 +6379,7 @@ cdef class Polynomial(CommutativePolynomial):
         INPUT:
 
         - ``prec`` -- desired floating point precision (default:
-          default :class:`RealField` precision)
+          default :func:`~sage.rings.real_mpfr.RealField` precision)
 
         OUTPUT: a real number
 
@@ -6397,7 +6463,7 @@ cdef class Polynomial(CommutativePolynomial):
         - ``v`` -- a prime or prime ideal of the base ring
 
         - ``prec`` -- desired floating point precision (default:
-          default :class:`RealField` precision)
+          default :func:`~sage.rings.real_mpfr.RealField` precision)
 
         OUTPUT: a real number
 
@@ -6446,7 +6512,7 @@ cdef class Polynomial(CommutativePolynomial):
         - ``i`` -- integer
 
         - ``prec`` -- desired floating point precision (default:
-          default :class:`RealField` precision)
+          default :func:`~sage.rings.real_mpfr.RealField` precision)
 
         OUTPUT: a real number
 
@@ -6645,8 +6711,7 @@ cdef class Polynomial(CommutativePolynomial):
         coeffs = self.list()
         if 0 <= d < len(coeffs):
             return coeffs[d]
-        else:
-            return self._parent.base_ring().zero()
+        return self._parent.base_ring().zero()
 
     def monomials(self):
         """
@@ -7677,8 +7742,7 @@ cdef class Polynomial(CommutativePolynomial):
             q = q.shift(prec - q.degree() - 1)
             if monic:
                 return q
-            else:
-                return (p1.leading_coefficient()**p2.degree() *
+            return (p1.leading_coefficient()**p2.degree() *
                         p2.leading_coefficient()**p1.degree() * q).change_ring(S)
 
         else:
@@ -8137,7 +8201,9 @@ cdef class Polynomial(CommutativePolynomial):
         always ill-conditioned; there's a footnote at the end of the
         docstring about this.
 
-        If the output ring is a :class:`RealIntervalField` or :class:`ComplexIntervalField`
+        If the output ring is a
+        :func:`~sage.rings.real_mpfi.RealIntervalField` or
+        :func:`~sage.rings.complex_interval_field.ComplexIntervalField`
         of a given precision, then the answer will always be correct (or an
         exception will be raised, if a case is not implemented). Each root
         will be contained in one of the returned intervals, and the
@@ -8181,7 +8247,7 @@ cdef class Polynomial(CommutativePolynomial):
             [4, 2]
 
         A new ring.  In the example below, we add the special method
-        :meth:`_roots_univariate_polynomial` to the base ring, and observe
+        ``_roots_univariate_polynomial`` to the base ring, and observe
         that this method is called instead to find roots of
         polynomials over this ring.  This facility can be used to
         easily extend root finding to work over new rings you
@@ -8606,7 +8672,8 @@ cdef class Polynomial(CommutativePolynomial):
 
         ALGORITHM:
 
-        For brevity, we will use ``RR`` to mean any :class:`RealField` of any precision;
+        For brevity, we will use ``RR`` to mean any
+        :func:`~sage.rings.real_mpfr.RealField` of any precision;
         similarly for ``RIF``, ``CC``, and ``CIF``. Since Sage has no specific
         implementation of Gaussian rationals (or of number fields with
         embedding, at all), when we refer to Gaussian rationals below we
@@ -8913,8 +8980,7 @@ cdef class Polynomial(CommutativePolynomial):
 
             if multiplicities:
                 return rts_mult
-            else:
-                return [rt for (rt, mult) in rts_mult]
+            return [rt for (rt, mult) in rts_mult]
 
         if isinstance(L, SymbolicRing):
             if self.degree() == 2:
@@ -8934,8 +9000,7 @@ cdef class Polynomial(CommutativePolynomial):
                 if l:
                     if multiplicities:
                         return l
-                    else:
-                        return [val for val,m in l]
+                    return [val for val,m in l]
             from sage.symbolic.ring import SR
             vname = 'do_not_use_this_name_in_a_polynomial_coefficient'
             var = SR(vname)
@@ -8945,8 +9010,7 @@ cdef class Polynomial(CommutativePolynomial):
                              multiplicities=multiplicities)
             if multiplicities:
                 return [(rt.rhs(), mult) for rt, mult in zip(*rts)]
-            else:
-                return [rt.rhs() for rt in rts]
+            return [rt.rhs() for rt in rts]
 
         if L != K or isinstance(L, sage.rings.abc.AlgebraicField_common):
             # So far, the only "special" implementations are for real
@@ -8978,8 +9042,7 @@ cdef class Polynomial(CommutativePolynomial):
 
                 if multiplicities:
                     return rts
-                else:
-                    return [rt for (rt, mult) in rts]
+                return [rt for (rt, mult) in rts]
 
             if (isinstance(K, IntegerRing_class) or isinstance(K, RationalField)
                 or isinstance(K, sage.rings.abc.AlgebraicField_common) or input_gaussian) and \
@@ -8996,8 +9059,7 @@ cdef class Polynomial(CommutativePolynomial):
 
                 if multiplicities:
                     return rts
-                else:
-                    return [rt for (rt, mult) in rts]
+                return [rt for (rt, mult) in rts]
 
             if output_fp and output_complex and not input_gaussian:
                 # If we want the complex roots, and the input is not
@@ -9127,8 +9189,7 @@ cdef class Polynomial(CommutativePolynomial):
             rts_L.append((xL, mult))
         if multiplicities:
             return rts_L
-        else:
-            return [rt for (rt, _) in rts_L]
+        return [rt for (rt, _) in rts_L]
 
     def real_roots(self):
         """
@@ -9520,7 +9581,9 @@ cdef class Polynomial(CommutativePolynomial):
 
         .. SEEALSO::
 
-            Polynomial rings have a method :meth:`weil_polynomials` to compute sets of Weil
+            Polynomial rings have a method
+            :meth:`~sage.rings.polynomial.polynomial_ring.PolynomialRing_integral_domain.weil_polynomials`
+            to compute sets of Weil
             polynomials. This computation uses the iterator
             :class:`sage.rings.polynomial.weil.weil_polynomials.WeilPolynomials`.
 
@@ -9553,8 +9616,7 @@ cdef class Polynomial(CommutativePolynomial):
             b = Q.all_roots_in_interval(-2*q.sqrt(), 2*q.sqrt())
         if return_q:
             return (b, self.base_ring()(q.sqrt())) if b else (b, 0)
-        else:
-            return b
+        return b
 
     def is_lorentzian(self, explain=False):
         r"""
@@ -9648,7 +9710,7 @@ cdef class Polynomial(CommutativePolynomial):
 
             The actual algorithm for computing the extended gcd depends on the
             base ring underlying the polynomial ring. If the base ring defines
-            a method :meth:`_xgcd_univariate_polynomial`, then this method will be
+            a method ``_xgcd_univariate_polynomial``, then this method will be
             called (see examples below).
 
         EXAMPLES::
@@ -9662,7 +9724,7 @@ cdef class Polynomial(CommutativePolynomial):
             x
 
         One can easily add xgcd functionality to new rings by providing a
-        method :meth:`_xgcd_univariate_polynomial`::
+        method ``_xgcd_univariate_polynomial``::
 
             sage: R.<x> = QQ[]
             sage: S.<y> = R[]
@@ -9909,8 +9971,7 @@ cdef class Polynomial(CommutativePolynomial):
         """
         if self.is_constant():
             return ()
-        else:
-            return self._parent.gens()
+        return self._parent.gens()
 
     def args(self):
         """
@@ -10159,8 +10220,7 @@ cdef class Polynomial(CommutativePolynomial):
         if n < 0:
             if n > self.degree():
                 return self._new_generic([])
-            else:
-                return self._new_generic(self.coefficients(sparse=False)[-int(n):])
+            return self._new_generic(self.coefficients(sparse=False)[-int(n):])
 
     def __lshift__(self, k):
         """
@@ -10311,7 +10371,7 @@ cdef class Polynomial(CommutativePolynomial):
 
         If the base ring implements ``_is_squarefree_univariate_polynomial``,
         then this method gets used instead of the generic algorithm in
-        :meth:`_is_squarefree_generic`::
+        :meth:`~sage.rings.polynomial.polynomial_element.Polynomial._is_squarefree_generic`::
 
             sage: R.<x> = QQbar[]
             sage: (x^2).is_squarefree()
@@ -11521,13 +11581,16 @@ cdef class Polynomial(CommutativePolynomial):
 
         Given a family of polynomials defined over a polynomial ring. A specialization
         is a particular member of that family. The specialization can be specified either
-        by a dictionary or a :class:`SpecializationMorphism`.
+        by a dictionary or a
+        :class:`~sage.rings.polynomial.flatten.SpecializationMorphism`.
 
         INPUT:
 
         - ``D`` -- dictionary (optional)
 
-        - ``phi`` -- :class:`SpecializationMorphism` (optional)
+        - ``phi`` --
+          :class:`~sage.rings.polynomial.flatten.SpecializationMorphism`
+          (optional)
 
         OUTPUT: a new polynomial
 
@@ -12068,8 +12131,7 @@ cdef class Polynomial_generic_dense(Polynomial):
         """
         if a:
             return self._new_c([a],P)
-        else:
-            return self._new_c([],P)
+        return self._new_c([],P)
 
     def __reduce__(self):
         """
@@ -12358,8 +12420,7 @@ cdef class Polynomial_generic_dense(Polynomial):
         """
         if not self._coeffs:
             return self.base_ring().zero()
-        else:
-            return self._coeffs[0]
+        return self._coeffs[0]
 
     cpdef list list(self, bint copy=True):
         """
@@ -12375,8 +12436,7 @@ cdef class Polynomial_generic_dense(Polynomial):
         """
         if copy:
             return list(self._coeffs)
-        else:
-            return self._coeffs
+        return self._coeffs
 
     def degree(self, gen=None):
         """
@@ -12437,8 +12497,7 @@ cdef class Polynomial_generic_dense(Polynomial):
         if n < 0:
             if n > len(self._coeffs) - 1:
                 return self._parent([])
-            else:
-                return self._new_c(self._coeffs[-int(n):], self._parent)
+            return self._new_c(self._coeffs[-int(n):], self._parent)
 
     @coerce_binop
     def quo_rem(self, other):
@@ -12874,7 +12933,9 @@ cdef class ConstantPolynomialSection(Map):
     """
     This class is used for conversion from a polynomial ring to its base ring.
 
-    Since :issue:`9944`, it calls the :meth:`constant_coefficient` method,
+    Since :issue:`9944`, it calls the
+    :meth:`constant_coefficient <sage.rings.polynomial.polynomial_element.Polynomial.constant_coefficient>`
+    method,
     which can be optimized for a particular polynomial type.
 
     EXAMPLES::
@@ -12929,7 +12990,7 @@ cdef class PolynomialBaseringInjection(Morphism):
     This class is used for conversion from a ring to a polynomial
     over that ring.
 
-    It calls the :meth:`_new_constant_poly` method on the generator,
+    It calls the ``_new_constant_poly`` method on the generator,
     which should be optimized for a particular polynomial type.
 
     Technically, it should be a method of the polynomial ring, but
@@ -13122,7 +13183,8 @@ cpdef bint polynomial_is_variable(x) noexcept:
     r"""
     Test whether the given polynomial is a variable of its parent ring.
 
-    Implemented for instances of :class:`Polynomial` and :class:`MPolynomial`.
+    Implemented for instances of :class:`Polynomial` and
+    :class:`~sage.rings.polynomial.multi_polynomial.MPolynomial`.
 
     .. SEEALSO::
 

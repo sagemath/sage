@@ -713,7 +713,7 @@ class ToricLattice_generic(FreeModule_generic_pid):
             vector space.
 
         See also :meth:`span_of_basis`,
-        :meth:`~sage.modules.free_module.FreeModule_generic_pid.submodule`,
+        :meth:`~sage.modules.free_module.Module_free_ambient.submodule`,
         and
         :meth:`~sage.modules.free_module.FreeModule_generic_pid.submodule_with_basis`,
 
@@ -757,7 +757,7 @@ class ToricLattice_generic(FreeModule_generic_pid):
             vector space.
 
         See also :meth:`span`,
-        :meth:`~sage.modules.free_module.FreeModule_generic_pid.submodule`,
+        :meth:`~sage.modules.free_module.Module_free_ambient.submodule`,
         and
         :meth:`~sage.modules.free_module.FreeModule_generic_pid.submodule_with_basis`,
 
@@ -987,7 +987,7 @@ class ToricLattice_ambient(ToricLattice_generic, FreeModule_ambient_pid):
         EXAMPLES::
 
             sage: N = ToricLattice(3)
-            sage: N.plot()                                                              # needs sage.plot
+            sage: N.plot()
             Graphics3d Object
         """
         if "show_lattice" not in options:
@@ -1024,7 +1024,8 @@ class ToricLattice_sublattice_with_basis(ToricLattice_generic,
     EXAMPLES:
 
     The intended way to get objects of this class is to use
-    :meth:`submodule_with_basis` method of toric lattices::
+    :meth:`~sage.modules.free_module.FreeModule_generic_pid.submodule_with_basis`
+    method of toric lattices::
 
         sage: N = ToricLattice(3)
         sage: sublattice = N.submodule_with_basis([(1,1,0), (3,2,1)])
@@ -1118,12 +1119,12 @@ class ToricLattice_sublattice_with_basis(ToricLattice_generic,
 
             sage: N = ToricLattice(3)
             sage: sublattice = N.submodule_with_basis([(1,1,0), (3,2,1)])
-            sage: sublattice.plot()                                                     # needs sage.plot
+            sage: sublattice.plot()
             Graphics3d Object
 
         Now we plot both the ambient lattice and its sublattice::
 
-            sage: N.plot() + sublattice.plot(point_color='red')                         # needs sage.plot
+            sage: N.plot() + sublattice.plot(point_color='red')
             Graphics3d Object
         """
         if "show_lattice" not in options:
@@ -1164,7 +1165,8 @@ class ToricLattice_sublattice(ToricLattice_sublattice_with_basis,
     EXAMPLES:
 
     The intended way to get objects of this class is to use
-    :meth:`submodule` method of toric lattices::
+    :meth:`~sage.modules.free_module.Module_free_ambient.submodule`
+    method of toric lattices::
 
         sage: N = ToricLattice(3)
         sage: sublattice = N.submodule([(1,1,0), (3,2,1)])
@@ -1304,7 +1306,8 @@ class ToricLattice_quotient(FGP_Module_class):
     EXAMPLES:
 
     The intended way to get objects of this class is to use
-    :meth:`quotient` method of toric lattices::
+    :meth:`~sage.geometry.toric_lattice.ToricLattice_generic.quotient`
+    method of toric lattices::
 
         sage: N = ToricLattice(3)
         sage: sublattice = N.submodule([(1,1,0), (3,2,1)])
@@ -1573,7 +1576,7 @@ class ToricLattice_quotient(FGP_Module_class):
         raise NotImplementedError("quotients of toric lattices can only be "
                                   "extended to ZZ or QQ, not %s!" % R)
 
-    def is_torsion_free(self):
+    def is_torsion_free(self) -> bool:
         r"""
         Check if ``self`` is torsion-free.
 

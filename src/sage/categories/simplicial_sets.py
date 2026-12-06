@@ -71,7 +71,7 @@ class SimplicialSets(Category_singleton):
         return [Sets()]
 
     class ParentMethods:
-        def is_finite(self):
+        def is_finite(self) -> bool:
             """
             Return ``True`` if this simplicial set is finite, i.e., has a
             finite number of nondegenerate simplices.
@@ -86,7 +86,7 @@ class SimplicialSets(Category_singleton):
             """
             return SimplicialSets.Finite() in self.categories()
 
-        def is_pointed(self):
+        def is_pointed(self) -> bool:
             """
             Return ``True`` if this simplicial set is pointed, i.e., has a
             base point.
@@ -231,7 +231,7 @@ class SimplicialSets(Category_singleton):
                 - ``domain`` -- (default: ``None``) use this to specify a
                   particular one-point space as the domain. The default
                   behavior is to use the
-                  :func:`sage.topology.simplicial_set.Point` function to use a
+                  :func:`sage.topology.simplicial_set_examples.Point` function to use a
                   standard one-point space.
 
                 EXAMPLES::
@@ -991,7 +991,7 @@ class SimplicialSets(Category_singleton):
                 opt_verb.reset_default()
                 return AM.quotient_module(SM)
 
-            def is_simply_connected(self):
+            def is_simply_connected(self) -> bool:
                 """
                 Return ``True`` if this pointed simplicial set is simply connected.
 

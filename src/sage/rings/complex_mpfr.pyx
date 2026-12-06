@@ -143,7 +143,7 @@ def ComplexField(prec=53, names=None):
     .. SEEALSO::
 
         - :class:`~sage.rings.complex_mpfr.ComplexField_class`
-        - :class:`~sage.rings.real_arb.ComplexBallField` (complex numbers with
+        - :class:`~sage.rings.complex_arb.ComplexBallField` (complex numbers with
           rigorous error bounds)
     """
     global cache
@@ -222,8 +222,8 @@ class ComplexField_class(sage.rings.abc.ComplexField):
         0
         sage: CC.precision()
         200
-        sage: CC.variable_name()
-        'I'
+        sage: CC.variable_names()
+        ()
         sage: CC == ComplexField(200)
         True
         sage: CC == ComplexField(53)
@@ -234,7 +234,7 @@ class ComplexField_class(sage.rings.abc.ComplexField):
     .. SEEALSO::
 
         - :func:`~sage.rings.complex_mpfr.ComplexField` (constructor)
-        - :class:`~sage.rings.real_arb.ComplexBallField` (complex numbers with
+        - :class:`~sage.rings.complex_arb.ComplexBallField` (complex numbers with
           rigorous error bounds)
         - :mod:`~sage.rings.real_mpfr`
     """
@@ -257,7 +257,7 @@ class ComplexField_class(sage.rings.abc.ComplexField):
         """
         self._prec = int(prec)
         from sage.categories.fields import Fields
-        Parent.__init__(self, self._real_field(), names=('I',),
+        Parent.__init__(self, self._real_field(), names=(),
                         normalize=False,
                         category=Fields().Infinite().Metric().Complete())
         self._populate_coercion_lists_(coerce_list=[RRtoCC(self._real_field(), self)],
@@ -556,19 +556,16 @@ class ComplexField_class(sage.rings.abc.ComplexField):
         if isinstance(S, ComplexField_class):
             if self._prec <= S._prec:
                 return self._generic_coerce_map(S)
-            else:
-                return None
+            return None
         if S is complex:
             if self._prec <= 53:
                 return self._generic_coerce_map(S)
-            else:
-                return None
+            return None
         late_import()
         if S is CDF:
             if self._prec <= 53:
                 return self._generic_coerce_map(S)
-            else:
-                return None
+            return None
         if S in [AA, QQbar, CLF, RLF]:
             return self._generic_coerce_map(S)
         # Needed to discover the correct coerce map. Without this, the maps
@@ -1028,8 +1025,7 @@ cdef class ComplexNumber(sage.structure.element.FieldElement):
         """
         if self._prec <= 53:
             return numpy_complex_interface
-        else:
-            return numpy_object_interface
+        return numpy_object_interface
 
     def _sage_input_(self, sib: SageInputBuilder, coerced: bool | Literal[2]) -> SageInputExpression:
         r"""
@@ -1110,8 +1106,7 @@ cdef class ComplexNumber(sage.structure.element.FieldElement):
         sum = sib.sum([real_part, imag_part], simplify=True)
         if sum._sie_is_negation():
             return -sib(self.parent())(sum._sie_operand)
-        else:
-            return sib(self.parent())(sum)
+        return sib(self.parent())(sum)
 
         # The following (untested) implementation sets CC_I = CC.gen(),
         # allowing to write 2 + 3*CC_I instead of CC(2 + 3*I).
@@ -1373,23 +1368,23 @@ cdef class ComplexNumber(sage.structure.element.FieldElement):
 
             sage: a = ComplexNumber(2,1)
             sage: pari(a)
-            2.00000000000000 + 1.00000000000000*I
+            2.00000000000... + 1.00000000000...*I
             sage: pari(a).type()
             't_COMPLEX'
             sage: type(pari(a))
             <class 'cypari2.gen.Gen'>
             sage: a.__pari__()
-            2.00000000000000 + 1.00000000000000*I
+            2.00000000000... + 1.00000000000...*I
             sage: type(a.__pari__())
             <class 'cypari2.gen.Gen'>
             sage: a = CC(pi)                                                            # needs sage.symbolic
             sage: pari(a)                                                               # needs sage.symbolic
-            3.14159265358979
+            3.14159265358...
             sage: pari(a).type()                                                        # needs sage.symbolic
             't_REAL'
             sage: a = CC(-2).sqrt()
             sage: pari(a)
-            1.41421356237310*I
+            1.41421356237...*I
         """
         if self.is_real():
             return self.real().__pari__()
@@ -1976,12 +1971,12 @@ cdef class ComplexNumber(sage.structure.element.FieldElement):
         i = mpfr_cmp(left.__re, (<ComplexNumber>right).__re)
         if i < 0:
             return rich_to_bool(op, -1)
-        elif i > 0:
+        if i > 0:
             return rich_to_bool(op, 1)
         i = mpfr_cmp(left.__im, (<ComplexNumber>right).__im)
         if i < 0:
             return rich_to_bool(op, -1)
-        elif i > 0:
+        if i > 0:
             return rich_to_bool(op, 1)
         return rich_to_bool(op, 0)
 
@@ -2036,7 +2031,7 @@ cdef class ComplexNumber(sage.structure.element.FieldElement):
         """
         Plots this complex number as a point in the plane.
 
-        The accepted options are the ones of :meth:`~sage.plot.point.point2d`.
+        The accepted options are the ones of :func:`~sage.plot.point.point2d`.
         Type ``point2d.options`` to see all options.
 
         .. NOTE::
@@ -2938,8 +2933,7 @@ cdef class ComplexNumber(sage.structure.element.FieldElement):
         """
         if self == 0:
             return 1
-        else:
-            return infinity.infinity
+        return infinity.infinity
 
     def sqrt(self, all=False):
         """
@@ -2977,8 +2971,7 @@ cdef class ComplexNumber(sage.structure.element.FieldElement):
                 mpfr_sqrt(z.__im, z.__im, rnd)
             if all:
                 return [z, -z] if z else [z]
-            else:
-                return z
+            return z
         # self = x + yi = (a+bi)^2
         # expand, substitute, solve
         # a^2 = (x + sqrt(x^2+y^2))/2
@@ -3008,8 +3001,7 @@ cdef class ComplexNumber(sage.structure.element.FieldElement):
                 mpfr_neg(z.__im, z.__im, rnd)
         if all:
             return [z, -z]
-        else:
-            return z
+        return z
 
     def nth_root(self, n, all=False):
         """
@@ -3406,7 +3398,7 @@ cdef inline mp_exp_t max_exp(ComplexNumber z) noexcept:
     """
     if mpfr_zero_p(z.__im):
         return mpfr_get_exp(z.__re)
-    elif mpfr_zero_p(z.__re):
+    if mpfr_zero_p(z.__re):
         return mpfr_get_exp(z.__im)
     return max_exp_t(mpfr_get_exp(z.__re), mpfr_get_exp(z.__im))
 
