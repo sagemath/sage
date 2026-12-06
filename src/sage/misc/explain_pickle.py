@@ -152,13 +152,14 @@ old pickles to work).
 # (at your option) any later version.
 #                  http://www.gnu.org/licenses/
 # *****************************************************************************
-
+from __future__ import annotations
 
 import pickletools
 import re
 import sys
 import types
 
+from typing import Literal
 import zlib as comp
 import bz2 as comp_other
 
@@ -357,7 +358,7 @@ class PickleObject:
         self.expression = expression
         self.immutable = False
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: bool | Literal[2]) -> SageInputExpression:
         r"""
         Extracts the expression from a PickleObject, and sets the immutable
         flag.
