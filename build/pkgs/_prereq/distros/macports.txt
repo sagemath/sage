@@ -14,3 +14,7 @@ boost
 autoconf
 automake
 libtool
+gcc10
++gfortran
+readline
+ncurses
