@@ -318,7 +318,11 @@ class LazySeriesRing(UniqueRepresentation, Parent):
             sage: R = LazyPowerSeriesRing(ZZ, 'z')
             sage: L.has_coerce_map_from(R)
             True
-            sage: L(R(lambda n: n))
+            sage: e = L(R(lambda n: n)); e
+            z + z^3 + z^5 + O(z^7)
+            sage: e.valuation()
+            1
+            sage: e
             z + z^3 + z^5 + z^7 + O(z^8)
             sage: L(R([2,4,6])) == L.zero()
             True
@@ -902,12 +906,39 @@ class LazySeriesRing(UniqueRepresentation, Parent):
             sage: stream = Lz._convert_stream_lazily(g._coeff_stream, ZZ)
             sage: stream[1].parent()
             Rational Field
+
+        The conversion is lazy: constructing the wrapper evaluates no
+        coefficient of the source, not even to determine its order (the
+        true order of an inexact stream may be undecidable, as for an
+        all-zero source)::
+
+            sage: P = LazyPowerSeriesRing(ZZ, 'z')
+            sage: Q = LazyPowerSeriesRing(QQ, 'z')
+            sage: calls = []
+            sage: def f(n):
+            ....:     calls.append(n)
+            ....:     return 0 if n < 50 else 1
+            sage: e = Q(P(f))
+            sage: calls
+            []
+            sage: e[60]
+            1
+            sage: e[60].parent()
+            Rational Field
+            sage: Q(P(lambda n: 0))[3]
+            0
         """
         CR = self._stream_coefficient_ring
         if (isinstance(stream, Stream_inexact)
                 and source_base_ring is not CR):
+            # the order BOUND of the source, not its true order: the
+            # true order of an inexact stream is found by searching for
+            # a nonzero coefficient, which may never terminate (an
+            # all-zero source) and which would evaluate the source
+            # eagerly here; the wrapper searches lazily, at access time
             return Stream_function(lambda i: CR(stream[i]),
-                                   stream._is_sparse, stream.order())
+                                   stream._is_sparse,
+                                   stream._approximate_order)
         return stream
 
     def _series_from_lazy_power_stream(self, stream, valuation,
