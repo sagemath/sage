@@ -31,3 +31,47 @@ for p in _autoloads do
 od;
 
 SetInfoLevel(InfoWarning, _orig_warn_level);
+
+# GAP's generic Order and Size methods can search forever over an algebraic
+# extension of Q (sage#42383). Restriction of scalars gives faithful rational
+# matrices, for which GAP decides finiteness. Prefer native methods with the
+# same filters, and avoid reinstalling ours when restoring a saved workspace.
+if not IsBound(GAPInfo.SageAlgebraicMatrixOrders) then
+    InstallMethod(Order, "matrix over an algebraic extension of Q",
+        [IsOrdinaryMatrix and IsAlgebraicElementCollColl], -1,
+        function(mat)
+            local F, order;
+            F := DefaultField(mat[1]);
+            if not IsAlgebraicExtension(F) or LeftActingDomain(F) <> Rationals then
+                TryNextMethod();
+            fi;
+            # As in GAP's cyclotomic method, try small orders before
+            # enlarging the matrix by the degree of the field.
+            if NrRows(mat) = NrCols(mat) then
+                order := OrderMatTrial(mat, 6);
+                if order <> fail then
+                    return order;
+                fi;
+            fi;
+            return Order(BlownUpMat(Basis(F), mat));
+        end);
+
+    InstallMethod(Size, "matrix group over an algebraic extension of Q",
+        [IsMatrixGroup and IsAlgebraicElementCollCollColl], -1,
+        function(G)
+            local F;
+            if not HasGeneratorsOfGroup(G) then
+                TryNextMethod();
+            fi;
+            F := DefaultFieldOfMatrixGroup(G);
+            if not IsAlgebraicExtension(F) or LeftActingDomain(F) <> Rationals then
+                TryNextMethod();
+            fi;
+            if Length(GeneratorsOfGroup(G)) = 1 then
+                return Order(GeneratorsOfGroup(G)[1]);
+            fi;
+            return Size(Range(BlowUpIsomorphism(G, Basis(F))));
+        end);
+
+    GAPInfo.SageAlgebraicMatrixOrders := true;
+fi;

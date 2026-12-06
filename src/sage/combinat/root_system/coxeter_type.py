@@ -21,15 +21,35 @@ import sage.rings.abc
 
 from sage.combinat.root_system.cartan_type import CartanType
 from sage.misc.abstract_method import abstract_method
-from sage.misc.cachefunc import cached_method
+from sage.misc.cachefunc import cached_function, cached_method
 from sage.misc.classcall_metaclass import ClasscallMetaclass
 from sage.matrix.args import SparseEntry
 from sage.matrix.constructor import Matrix
 from sage.misc.lazy_import import lazy_import
+from sage.rings.integer_ring import ZZ
+from sage.rings.rational_field import QQ
 from sage.structure.unique_representation import UniqueRepresentation
 from sage.structure.sage_object import SageObject
 
 lazy_import('sage.rings.universal_cyclotomic_field', 'UniversalCyclotomicField')
+
+_RADICANDS = {4: 2, 5: 5, 6: 3}
+
+
+@cached_function
+def _quadratic_coefficient(m):
+    r"""
+    Return `2\cos(\pi/m)` in its quadratic field for `m=4,5,6`.
+
+    EXAMPLES::
+
+        sage: from sage.combinat.root_system.coxeter_type import _quadratic_coefficient
+        sage: _quadratic_coefficient(6)^2                                              # needs sage.rings.number_field
+        3
+    """
+    from sage.rings.number_field.number_field import QuadraticField
+    root = QuadraticField(_RADICANDS[m]).gen()
+    return (1 + root) / 2 if m == 5 else root
 
 
 class CoxeterType(SageObject, metaclass=ClasscallMetaclass):
@@ -346,6 +366,103 @@ class CoxeterType(SageObject, metaclass=ClasscallMetaclass):
         return False
 
     @cached_method
+    def _normalized_labels(self):
+        """
+        Map each label to its value for computing the reflection matrices.
+
+        A single generalized label can determine the base ring of the
+        entire input matrix. Recover the integers for finite bonds and the
+        exact binary values for floating-point labels.
+
+        EXAMPLES::
+
+            sage: # needs sage.graphs
+            sage: m = RR(-1.1)
+            sage: labels = CoxeterMatrix([[1,m],[m,1]])._normalized_labels()
+            sage: labels[m] == m.exact_rational()
+            True
+            sage: labels[RR(1)].parent()
+            Integer Ring
+        """
+        labels = {}
+        for m in set(self.coxeter_matrix()._matrix.list()):
+            if m in ZZ:
+                labels[m] = ZZ(m)
+            elif hasattr(m, 'as_integer_ratio'):
+                labels[m] = QQ(m.as_integer_ratio())
+            elif m in QQ:
+                labels[m] = QQ(m)
+            else:
+                labels[m] = m
+        return labels
+
+    def _reflection_base_ring(self):
+        """
+        Return the default ring for the reflection representation.
+
+        EXAMPLES::
+
+            sage: # needs sage.graphs sage.rings.number_field
+            sage: CoxeterType(['B',3,1])._reflection_base_ring() == QuadraticField(2)
+            True
+        """
+        labels = self._normalized_labels().values()
+        bonds = {m for m in labels if m >= 4}
+        if not bonds:
+            R = ZZ
+        elif len(bonds) == 1 and bonds.issubset(_RADICANDS):
+            R = _quadratic_coefficient(bonds.pop()).parent()
+        else:
+            R = UniversalCyclotomicField()
+
+        # Generalized infinite bonds contribute their own labels to the form.
+        for m in labels:
+            if m <= -1 and not R.has_coerce_map_from(m.parent()):
+                if m.parent().has_coerce_map_from(R):
+                    R = m.parent()
+                else:
+                    from sage.rings.qqbar import QQbar
+                    return QQbar
+        return R
+
+    def _reflection_coefficients(self, R, bilinear=False):
+        r"""
+        Return the coefficients `-2B_{ij}` (or `B_{ij}` if ``bilinear``),
+        indexed by the distinct labels of the Coxeter matrix.
+
+        EXAMPLES::
+
+            sage: # needs sage.graphs sage.rings.number_field
+            sage: K = QuadraticField(5)
+            sage: CoxeterType(['I',5])._reflection_coefficients(K)
+            {1: -2, 5: 1/2*a + 1/2}
+            sage: L = QuadraticField(2, 'b', embedding=-AA(2).sqrt())
+            sage: CoxeterType(['B',2])._reflection_coefficients(L)[4]
+            -b
+        """
+        coefficients = {}
+        for label, m in self._normalized_labels().items():
+            if m <= -1:
+                c = -2 * m
+            elif m <= 3:
+                c = ZZ((-2, 0, 1)[m - 1])
+            elif isinstance(R, sage.rings.abc.UniversalCyclotomicField):
+                z = R.gen(2 * m)
+                c = z + ~z
+            elif isinstance(R, sage.rings.abc.NumberField_quadratic):
+                if m in _RADICANDS:
+                    c = _quadratic_coefficient(m)
+                else:
+                    z = UniversalCyclotomicField().gen(2 * m)
+                    c = (z + ~z).to_cyclotomic_field()
+            else:
+                from sage.functions.trig import cos
+                from sage.symbolic.constants import pi
+                c = 2 * cos(pi / m)
+            coefficients[label] = R(c / -2 if bilinear else c)
+        return coefficients
+
+    @cached_method
     def bilinear_form(self, R=None):
         """
         Return the bilinear form over ``R`` associated to ``self``.
@@ -379,32 +496,8 @@ class CoxeterType(SageObject, metaclass=ClasscallMetaclass):
         if R is None:
             R = UniversalCyclotomicField()
 
-        # Compute the matrix with entries `- \cos( \pi / m_{ij} )`.
-        if isinstance(R, sage.rings.abc.UniversalCyclotomicField):
-            E = R.gen
-
-            def val(x):
-                if x > -1:
-                    return (E(2*x) + ~E(2*x)) / R(-2)
-                return R(x)
-        elif isinstance(R, sage.rings.abc.NumberField_quadratic):
-            E = UniversalCyclotomicField().gen
-
-            def val(x):
-                if x > -1:
-                    return R((E(2*x) + ~E(2*x)).to_cyclotomic_field()) / R(-2)
-                return R(x)
-        else:
-            from sage.functions.trig import cos
-            from sage.symbolic.constants import pi
-            from sage.symbolic.ring import SR
-
-            def val(x):
-                if x > -1:
-                    return -R(cos(pi / SR(x)))
-                return R(x)
-
-        entries = [SparseEntry(i, j, val(mat[i, j]))
+        coefficients = self._reflection_coefficients(R, bilinear=True)
+        entries = [SparseEntry(i, j, coefficients[mat[i, j]])
                    for i in range(n) for j in range(n)
                    if mat[i, j] != 2]
         bilinear = Matrix(R, n, entries)
