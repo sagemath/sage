@@ -30,7 +30,6 @@ AUTHORS:
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
-from functools import cmp_to_key
 from sage.misc.abstract_method import abstract_method
 from sage.misc.cachefunc import cached_method
 from sage.misc.bindable_class import BindableClass
@@ -95,6 +94,23 @@ def normalized_laurent_polynomial(R, p):
         return R(p)
 
 
+def sorting_key(w):
+    """
+    Return a sorting key that refines reverse Bruhat order.
+
+    Length increases strictly along Bruhat order. Break ties by the
+    generic comparison of the indices.
+
+    EXAMPLES::
+
+        sage: from sage.algebras.iwahori_hecke_algebra import sorting_key
+        sage: W = WeylGroup(['A',2,1])
+        sage: sorting_key(W.simple_reflection(1)) < sorting_key(W.one())
+        True
+    """
+    return (-w.length(), w)
+
+
 def index_cmp(x, y):
     """
     Compare two term indices ``x`` and ``y`` by Bruhat order, then by word
@@ -110,20 +126,11 @@ def index_cmp(x, y):
         True
         sage: index_cmp(x, y)
         1
+        sage: index_cmp(x, x)
+        0
     """
-    if x.bruhat_le(y) or x.length() < y.length():
-        return 1
-    if y.bruhat_le(x) or x.length() > y.length():
-        return -1
-    # fallback case, in order to define a total order
-    if x < y:
-        return -1
-    if x > y:
-        return 1
-    return 0
-
-
-sorting_key = cmp_to_key(index_cmp)
+    kx, ky = sorting_key(x), sorting_key(y)
+    return (kx > ky) - (kx < ky)
 
 
 class IwahoriHeckeAlgebra(Parent, UniqueRepresentation):
@@ -1854,6 +1861,29 @@ class IwahoriHeckeAlgebra(Parent, UniqueRepresentation):
                 T[1] - 1
                 sage: Cp.to_T_basis(s)
                 T[1] + 1
+
+            TESTS:
+
+            The affine expansion from :issue:`42345` has nontrivial
+            Kazhdan-Lusztig polynomials::
+
+                sage: # needs sage.rings.number_field
+                sage: R.<v> = LaurentPolynomialRing(QQ)
+                sage: H = IwahoriHeckeAlgebra(['B',3,1], v^2)
+                sage: t = H.T()(H.Cp()[2,3,1,0,2,3,1,2,0])
+                sage: len(t)
+                160
+                sage: t[H.coxeter_group().one()]
+                v^-9 + 3*v^-7 + 2*v^-5
+
+            The permutation implementation also uses right descents in
+            the expansion::
+
+                sage: W = CoxeterGroup('A3', implementation='permutation')
+                sage: H = IwahoriHeckeAlgebra(W, 1)
+                sage: t = H.T()(H.Cp()[1,2,3,2])
+                sage: t[W.from_reduced_word([2,3])]
+                1
             """
             H = self.realization_of()
             generic_KL = getattr(H._generic_iwahori_hecke_algebra, self._basis_name)()
@@ -1882,12 +1912,12 @@ class IwahoriHeckeAlgebra(Parent, UniqueRepresentation):
         \frac{1}{2}(\ell(w)-\ell(v)-1)`.
 
         More generally, if the quadratic relations are of the form
-        (T_s-q_1)(T_s-q_2)=0` and `\sqrt{-q_1q_2}` exists then, for a simple
+        `(T_s-q_1)(T_s-q_2)=0` and `\sqrt{-q_1q_2}` exists then, for a simple
         reflection `s`, the corresponding Kazhdan-Lusztig basis element is:
 
         .. MATH::
 
-            C^{\prime}_s = (-q_1 q_2)^{-1/2} (T_s + 1).
+            C^{\prime}_s = (-q_1 q_2)^{-1/2} (T_s - q_2).
 
         See [KL1979]_ for more details.
 
@@ -3040,30 +3070,22 @@ class IwahoriHeckeAlgebra_nonstandard(IwahoriHeckeAlgebra):
             """
             A = self.realization_of()
             T = A.T()
-            Ts = T.algebra_generators()
 
             if w == A._W.one():  # the identity element of the Coxeter group
                 return T.one()
 
-            s = w.first_descent()
-            ws = w.apply_simple_reflection(s)
+            s = w.first_descent(side='right')
+            shorter = self.to_T_basis(w.apply_simple_reflection(s, side='right'))
+            product = A.v_inv * (T.product_by_generator(shorter, s) - A._q2 * shorter)
 
-            cpw_s = self.to_T_basis(ws) * A.v_inv * (Ts[s] - A._q2 * T.one())
-
-            i = 1
-
-            def key_func(x):
-                return sorting_key(x.leading_support())
-
-            while i < len(cpw_s):
-                (x, c) = sorted(cpw_s.terms(), key=key_func)[i].leading_item()
-                mu = normalized_laurent_polynomial(A._base, c)[0, -x.length()]    # the coefficient of v^-len(x)
-                if mu != 0:
-                    cpw_s -= mu * self.to_T_basis(x)
-                else:
-                    i += 1
-
-            return cpw_s
+            # C'_ws C'_s = C'_w + sum mu(x, ws) C'_x over x < ws with xs < x.
+            # For the coefficient c of T_x in C'_ws, v^ell(x) c is a
+            # polynomial in v/u whose linear coefficient is mu(x, ws).
+            return product - T.linear_combination(
+                (self.to_T_basis(x), mu)
+                for x, c in shorter
+                for (u_degree, _), mu in c.dict().items()
+                if u_degree == -1 and x.has_descent(s, side='right'))
 
     C_prime = Cp
 
