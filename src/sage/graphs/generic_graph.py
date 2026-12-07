@@ -7129,7 +7129,7 @@ class GenericGraph(GenericGraph_pyx):
             e = (v, next_node)
             if e == path[0]:
                 faces.append(path)
-                minedge = min(edgeset) if key is None else min(edgeset, key=key)
+                minedge = min(edgeset, key=key)
                 path = [minedge]
                 edgeset.discard(minedge)
             else:
