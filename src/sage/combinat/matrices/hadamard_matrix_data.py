@@ -40,9 +40,10 @@ size, coset size, and compressed sign data, with conventions recorded below.
 represent `1,-1,i,-i`, respectively. The reconstruction and source
 fingerprint are recorded alongside the seeds.
 
-``EKLO_T_MATRIX_DATA`` stores the multiplier orbits of periodic T-matrices
-of orders 151 and 163 discussed in Section 4 of [EKLO2026]_. These rows
-are not T-sequences: their nonperiodic autocorrelations do not cancel.
+``T_MATRIX_DATA`` stores the multiplier orbits of periodic T-matrices
+of orders 151 and 163 discussed in Section 4 of [EKLO2026]_ and order
+463 from :issue:`43231`. These rows have cancelling periodic
+autocorrelations.
 
 TESTS::
 
@@ -64,10 +65,10 @@ TESTS::
     sage: sorted(EKLO_BORDERED_DATA)
     [5788]
     sage: from sage.combinat.matrices.hadamard_matrix_data import (
-    ....:     EKLO_T_MATRIX_DATA)
+    ....:     T_MATRIX_DATA)
     sage: [(t, len(U), len(state))
-    ....:  for t, (U, state) in sorted(EKLO_T_MATRIX_DATA.items())]
-    [(151, 5, 31), (163, 9, 19)]
+    ....:  for t, (U, state) in sorted(T_MATRIX_DATA.items())]
+    [(151, 5, 31), (163, 9, 19), (463, 11, 43)]
 """
 
 # This file is distributed under the terms of the GNU General Public License
@@ -721,4 +722,13 @@ EKLO_BH86_DATA = (
 EKLO_T_MATRIX_DATA = {
     151: ((1, 8, 19, 59, 64), '0001426131274052375433662712356'),
     163: ((1, 38, 40, 53, 58, 85, 104, 133, 140), '0412337537617626570'),
+}
+
+T_MATRIX_DATA = {
+    **EKLO_T_MATRIX_DATA,
+    # Johan Sokrates Wind's seed in :issue:`43231` uses powers of 3.
+    # Its 42-symbol period is constant on orbits of 3^42 mod 463.
+    # The states below list the same values by least orbit representative.
+    463: ((1, 15, 55, 134, 158, 225, 247, 337, 356, 362, 425),
+          '4123772407446633056113057601246275023234015'),
 }

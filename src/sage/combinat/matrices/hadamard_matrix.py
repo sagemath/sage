@@ -112,7 +112,7 @@ from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 _STORED_SDS = (3732, 4492, 5020, 5932)
 _STORED_BORDERED = (4792, 5788)
 _STORED_COOPER_WALLIS = (2076, 3460, 4844, 5436, 6228, 6644, 7172, 7612,
-                         7852, 8476, 8996)
+                         7852, 8476, 8996, 9260)
 
 
 def _load_hadamard_matrix(n):
@@ -1286,7 +1286,19 @@ def hadamard_matrix_cooper_wallis_construction(x1, x2, x3, x4, A, B, C, D, check
                      if coefficient), zero_matrix(A.base_ring(), m))
             row.append(block_types[coefficients])
         blocks.append(row)
-    H = block_matrix(blocks)
+
+    if all(block.base_ring() is ZZ and not block.is_sparse() for block in block_types.values()):
+        # Dense integer windows let us fill the result without repeatedly
+        # copying partial rows during augmentation of the small blocks.
+        size = 4*n*m
+        H = zero_matrix(ZZ, size)
+        for i, row in zip(range(0, size, m), blocks):
+            for j, block in zip(range(0, size, m), row):
+                H.set_block(i, j, block)
+        cuts = list(range(m, size, m))
+        H.subdivide(cuts, cuts)
+    else:
+        H = block_matrix(blocks)
     if check:
         assert is_hadamard_matrix(H)
     return H
@@ -1471,16 +1483,17 @@ def T_matrices_smallcases(n, existence=False, check=True):
     r"""
     Return four circulant T-matrices at an available order.
 
-    Currently orders 151 and 163 are implemented using the periodic
-    T-matrices discussed in [EKLO2026]_, Section 4. They have entries
+    Orders 151 and 163 use the periodic T-matrices from [EKLO2026]_,
+    Section 4. Order 463 uses Johan Sokrates Wind's seed in
+    :issue:`43231`. These matrices have entries
     `0,1,-1`, pairwise disjoint supports, and satisfy
     `\sum_{j=1}^4 T_jT_j^\top=nI`. Unlike T-sequences, their first rows
     need not have cancelling nonperiodic autocorrelations.
 
     The data is stored as signed states on multiplier orbits, with
-    multiplier groups of order 5 for 151 and order 9 for 163. Combined
+    multiplier groups of orders 5, 9 and 11, respectively. Combined
     with Williamson matrices, these give Hadamard matrices at orders
-    5436, 6644, 7852 and 7172, 8476, respectively.
+    5436, 6644, 7852 for 151, 7172, 8476 for 163, and 9260 for 463.
 
     INPUT:
 
@@ -1509,13 +1522,13 @@ def T_matrices_smallcases(n, existence=False, check=True):
         ...
         ValueError: No stored T-matrices of order 127
     """
-    from sage.combinat.matrices.hadamard_matrix_data import EKLO_T_MATRIX_DATA
+    from sage.combinat.matrices.hadamard_matrix_data import T_MATRIX_DATA
 
     if existence:
-        return n in EKLO_T_MATRIX_DATA
-    if n not in EKLO_T_MATRIX_DATA:
+        return n in T_MATRIX_DATA
+    if n not in T_MATRIX_DATA:
         raise ValueError(f'No stored T-matrices of order {n}')
-    multipliers, state = EKLO_T_MATRIX_DATA[n]
+    multipliers, state = T_MATRIX_DATA[n]
     rows = [[0] * n for _ in range(4)]
     seen = set()
     orbits = []
@@ -1566,8 +1579,10 @@ def hadamard_matrix_cooper_wallis_smallcases(n, check=True, existence=False):
     work; see https://github.com/schneiderlo/hadamard-2060. The quadruple
     is already provided by :func:`williamson_type_quadruples_smallcases`.
 
-    The eleven large orders from [EKLO2026]_ have precomputed, verified
-    copies of the normalized Cooper-Wallis matrices.
+    The order-463 T-matrices and the Williamson quadruple of order 5
+    give order 9260, following Johan Sokrates Wind in :issue:`43231`.
+    Order 9260 and the eleven large orders from [EKLO2026]_ have
+    precomputed, verified copies of the normalized Cooper-Wallis matrices.
 
     INPUT:
 
@@ -1600,10 +1615,12 @@ def hadamard_matrix_cooper_wallis_smallcases(n, check=True, existence=False):
         sage: hadamard_matrix_cooper_wallis_smallcases(20, existence=True)
         True
 
-    The general Hadamard matrix constructor also recognizes order 2060::
+    The general Hadamard matrix constructor also recognizes these orders::
 
         sage: matrix.hadamard(2060, existence=True)
         True
+        sage: matrix.hadamard(9260, existence=True, construction_name=True)
+        'cooper-wallis small cases: 9260'
 
     TESTS::
 
@@ -1699,9 +1716,11 @@ def _construct_cooper_wallis_smallcase(n, check=True, existence=False):
                 A, B, C, D = williamson_type_from_symmetric_butson(
                     H, check=check)
             else:
-                will_matrices = williamson_type_quadruples_smallcases(
-                    will_size)
-                A, B, C, D = map(matrix.circulant, will_matrices)
+                A, B, C, D = map(matrix.circulant, williamson_type_quadruples_smallcases(will_size))
+                if n == 9260:
+                    # Match the order and signs of the Williamson blocks
+                    # in Wind's construction before normalization.
+                    A, B, C, D = -C, -D, A, B
             M = hadamard_matrix_cooper_wallis_construction(e1, e2, e3, e4, A, B, C, D, check=False)
 
             if n == 2060 or will_size == 173 or stored_t_matrices:
