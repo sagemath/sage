@@ -1287,7 +1287,7 @@ def hadamard_matrix_cooper_wallis_construction(x1, x2, x3, x4, A, B, C, D, check
             row.append(block_types[coefficients])
         blocks.append(row)
 
-    if all(W.base_ring() is ZZ and not W.is_sparse() for W in will_matrices):
+    if all(block.base_ring() is ZZ and not block.is_sparse() for block in block_types.values()):
         # Dense integer windows let us fill the result without repeatedly
         # copying partial rows during augmentation of the small blocks.
         size = 4*n*m
