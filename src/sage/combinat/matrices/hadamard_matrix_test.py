@@ -1,4 +1,14 @@
+import os
+
 import pytest
+
+
+@pytest.fixture(autouse=True)
+def _require_opt_in_for_full_matrices(request):
+    """Keep longlong matrix reconstructions out of unfiltered pytest runs."""
+    if (request.node.get_closest_marker("longlong") is not None
+            and os.environ.get("SAGE_TEST_LARGE_HADAMARD") != "1"):
+        pytest.skip("set SAGE_TEST_LARGE_HADAMARD=1 to run full Hadamard matrix tests")
 
 
 @pytest.mark.parametrize("n", [40, 42, 44])
