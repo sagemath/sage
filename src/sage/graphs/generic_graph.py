@@ -7122,21 +7122,20 @@ class GenericGraph(GenericGraph_pyx):
         path = [minedge]
         edgeset.discard(minedge)
 
-        # Trace faces
-        while edgeset:
-            e = (v, next_node)
-            if e == path[0]:
-                faces.append(path)
-                minedge = min(edgeset) if key is None else min(edgeset, key=key)
-                path = [minedge]
-                edgeset.discard(minedge)
-            else:
-                path.append(e)
-                edgeset.discard(e)
-
-        if path:
-            faces.append(path)
-        return faces
+     # Trace faces
+     while edgeset:
+         u, v = path[-1]
+         neighbors = embedding[v]
+         next_node = neighbors[(neighbors.index(u) + 1) % len(neighbors)]
+         e = (v, next_node)
+         if e == path[0]:
+             faces.append(path)
+             minedge = min(edgeset) if key is None else min(edgeset, key=key)
+             path = [minedge]
+             edgeset.discard(minedge)
+         else:
+             path.append(e)
+             edgeset.discard(e)
 
     def n_faces(self, embedding=None):
         """
