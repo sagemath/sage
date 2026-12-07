@@ -50,14 +50,28 @@ class DatabaseParser(Parser):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.seen = set()
+        self.seen = {}
+        self.duplicates = {}
         self.data.want_entry = lambda key: True
 
     def process_entry(self, entry_type, key, fields):
-        if key.upper() in self.seen:
-            raise ExtensionError('bibliography contains case-insensitive duplicate keys')
-        self.seen.add(key.upper())
+        normalized = key.upper()
+        occurrence = (key, str(self.filename))
+        if normalized in self.seen:
+            self.duplicates.setdefault(normalized, [self.seen[normalized]]).append(occurrence)
+            return
+        self.seen[normalized] = occurrence
         super().process_entry(entry_type, key, fields)
+
+    def fail_on_duplicates(self):
+        if self.duplicates:
+            lines = [
+                ', '.join(f'{key!r} in {filename!r}' for key, filename in occurrences)
+                for occurrences in self.duplicates.values()
+            ]
+            raise ExtensionError(
+                'bibliography contains case-insensitive duplicate keys:\n' + '\n'.join(lines)
+            )
 
     def handle_error(self, error):
         raise ExtensionError(f'invalid bibliography: {error}')
@@ -180,8 +194,14 @@ class SageStyle(UnsrtStyle):
 
 def validate_database(app):
     """Reject keys which would collide in the legacy citation index."""
+    if app.config.bibtex_bibfiles is None:
+        return
+    bibfiles = dict.fromkeys(
+        (Path(app.confdir) / filename).resolve() for filename in app.config.bibtex_bibfiles
+    )
     parser = DatabaseParser(encoding=app.config.bibtex_encoding)
-    parser.parse_files(app.env.get_domain('cite').bibdata.bibfiles)
+    parser.parse_files(bibfiles)
+    parser.fail_on_duplicates()
 
 
 def add_bibliography(app, docname, source):
@@ -221,7 +241,9 @@ def outdated_bibliography_documents(app, env, added, changed, removed):
     domain = env.get_domain('cite')
     documents = {key.docname for key in domain.bibliographies}
     documents.update(reference.docname for reference in domain.citation_refs)
-    documents.update(domain.data.get('sage_legacy_refs', {}))
+    documents.update(docname
+                     for references in env.get_domain('citation').citation_refs.values()
+                     for docname in references)
     return sorted(documents)
 
 
@@ -339,7 +361,8 @@ def setup(app):
     app.setup_extension('sphinxcontrib.bibtex')
     app.add_directive('bibliography', BibliographyDirective, override=True)
     app.add_config_value('sage_bibtex_auto_bibliography', True, 'env')
-    app.connect('builder-inited', validate_database, priority=600)
+    # Reject duplicates before sphinxcontrib-bibtex populates its cache.
+    app.connect('builder-inited', validate_database, priority=400)
     app.connect('source-read', add_bibliography)
     app.connect('env-get-outdated', outdated_bibliography_documents)
     app.connect('build-finished', record_bibliography_build)

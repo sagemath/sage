@@ -3005,10 +3005,9 @@ class DynamicalSystem_projective(SchemeMorphism_polynomial_projective_space,
                 D.append(Q)
                 E.append([Q])
         from sage.graphs.digraph import DiGraph
-        g = DiGraph(dict(zip(V, E)), loops=True)
-        return g
+        return DiGraph(dict(zip(V, E)), loops=True)
 
-    def is_PGL_minimal(self, prime_list=None):
+    def is_PGL_minimal(self, prime_list=None) -> bool:
         r"""
         Check if this dynamical system is a minimal model in
         its conjugacy class.
@@ -3922,7 +3921,8 @@ class DynamicalSystem_projective(SchemeMorphism_polynomial_projective_space,
                 ram_type[c] = [m + 1]
         return sorted(ram_type.values())
 
-    def is_postcritically_finite(self, err=0.01, use_algebraic_closure=True):
+    def is_postcritically_finite(self, err=0.01,
+                                 use_algebraic_closure=True) -> bool:
         r"""
         Determine if this dynamical system is post-critically finite.
 
@@ -4008,7 +4008,7 @@ class DynamicalSystem_projective(SchemeMorphism_polynomial_projective_space,
             sage: f.is_postcritically_finite()
             False
         """
-        #iteration of subschemes not yet implemented
+        # iteration of subschemes not yet implemented
         if self.domain().dimension_relative() > 1:
             raise NotImplementedError("only implemented in dimension 1")
 
@@ -4027,16 +4027,9 @@ class DynamicalSystem_projective(SchemeMorphism_polynomial_projective_space,
             embedding = self.field_of_definition_critical(return_embedding=True)[1]
             F = self.change_ring(embedding)
 
-        crit_points = F.critical_points()
-        pcf = True
-        i = 0
-        while pcf and i < len(crit_points):
-            if not crit_points[i].is_preperiodic(F, err):
-                pcf = False
-            i += 1
-        return pcf
+        return all(p.is_preperiodic(F, err) for p in F.critical_points())
 
-    def is_dynamical_belyi_map(self):
+    def is_dynamical_belyi_map(self) -> bool:
         r"""
         Return if this dynamical system is a dynamical Belyi map.
 
@@ -4044,8 +4037,6 @@ class DynamicalSystem_projective(SchemeMorphism_polynomial_projective_space,
         dynamical system `f: \mathbb{P}^1  \to \mathbb{P}^1`
         where the branch points are contained in `\{0, 1, \infty \}`
         and the postcritical set is contained in `\{0, 1, \infty \}`.
-
-        Output: Boolean
 
         EXAMPLES::
 
@@ -6552,7 +6543,7 @@ class DynamicalSystem_projective(SchemeMorphism_polynomial_projective_space,
                 next_point = f(next_point)
         return post_critical_list
 
-    def is_chebyshev(self):
+    def is_chebyshev(self) -> bool:
         r"""
         Check if ``self`` is a Chebyshev polynomial.
 
@@ -6701,7 +6692,7 @@ class DynamicalSystem_projective(SchemeMorphism_polynomial_projective_space,
         r_vals = sorted([val for val in r.values() if val != 1])
         return r_vals == [0, 2, 2]
 
-    def is_Lattes(self):
+    def is_Lattes(self) -> bool:
         r"""
         Check if ``self`` is a Lattes map.
 
@@ -8259,7 +8250,7 @@ class DynamicalSystem_projective_field(DynamicalSystem_projective,
         source, possible_targets = tup
         return conjugating_set_helper(f, g, num_cpus, source, possible_targets)
 
-    def is_conjugate(self, other, R=None, num_cpus=2):
+    def is_conjugate(self, other, R=None, num_cpus=2) -> bool:
         r"""
         Return whether two dynamical systems are conjugate over their
         base ring (by default) or over the ring `R` entered as an
@@ -8460,7 +8451,7 @@ class DynamicalSystem_projective_field(DynamicalSystem_projective,
         source, possible_targets = tup
         return is_conjugate_helper(f, g, num_cpus, source, possible_targets)
 
-    def is_polynomial(self):
+    def is_polynomial(self) -> bool:
         r"""
         Check to see if the dynamical system has a totally ramified
         fixed point.
@@ -9130,7 +9121,7 @@ class DynamicalSystem_projective_field(DynamicalSystem_projective,
         """
         return self.as_scheme_morphism().reduce_base_field().as_dynamical_system()
 
-    def is_newton(self, return_conjugation=False):
+    def is_newton(self, return_conjugation=False) -> bool | tuple:
         r"""
         Return whether ``self`` is a Newton map.
 
@@ -9239,7 +9230,7 @@ class DynamicalSystem_projective_field(DynamicalSystem_projective,
 class DynamicalSystem_projective_finite_field(DynamicalSystem_projective_field,
                                               SchemeMorphism_polynomial_projective_space_finite_field):
 
-    def is_postcritically_finite(self, **kwds):
+    def is_postcritically_finite(self, **kwds) -> bool:
         r"""
         Every point is postcritically finite in a finite field.
 
