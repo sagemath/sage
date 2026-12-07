@@ -929,7 +929,6 @@ from copy import copy, deepcopy
 
 from sage.graphs.digraph import DiGraph
 from sage.matrix.constructor import matrix
-from sage.misc.cachefunc import cached_function
 from sage.misc.latex import latex
 from sage.misc.verbose import verbose
 from sage.misc.sageinspect import sage_getargspec
@@ -14655,7 +14654,6 @@ class _FSMProcessIteratorAll_(FSMProcessIterator):
 # ****************************************************************************
 
 
-@cached_function
 def setup_latex_preamble():
     r"""
     This function adds the package ``tikz`` with support for automata
@@ -14665,11 +14663,26 @@ def setup_latex_preamble():
     See the section on :ref:`finite_state_machine_LaTeX_output`
     in the introductory examples of this module.
 
+    This function is deliberately not cached: the potentially slow
+    check whether ``tikz`` is available is already cached by
+    :meth:`~sage.misc.latex.Latex.has_file`, and adding to the
+    preamble does nothing if the string is already present.
+
     TESTS::
 
         sage: from sage.combinat.finite_state_machine import setup_latex_preamble
         sage: setup_latex_preamble()
         sage: (r"\usepackage{tikz}" in latex.extra_preamble()) == latex.has_file("tikz.sty")
+        True
+
+    Check that the preamble is set up again after it has been reset
+    (:issue:`20383`)::
+
+        sage: latex.extra_preamble('')
+        sage: setup_latex_preamble()
+        sage: (r"\usepackage{tikz}" in latex.extra_preamble()) == latex.has_file("tikz.sty")
+        True
+        sage: (r"\usetikzlibrary{automata}" in latex.extra_preamble()) == latex.has_file("tikz.sty")
         True
     """
     latex.add_package_to_preamble_if_available('tikz')
