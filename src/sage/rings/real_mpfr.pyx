@@ -1698,7 +1698,7 @@ cdef class RealNumber(sage.structure.element.RingElement):
         """
         return self.str(10, e='*^')
 
-    def _sage_input_(self, sib: SageInputBuilder, coerced: bool) -> SageInputExpression:
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
