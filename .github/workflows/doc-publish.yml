@@ -62,39 +62,29 @@ jobs:
               return;
             }
             if (run.event !== 'pull_request') return;
-            if (!head?.owner?.login || !run.head_branch || !run.head_sha) {
+            if (!head?.owner?.login || !head.name || !run.head_branch || !run.head_sha) {
               throw new Error(`Run ${run.id} has incomplete PR head metadata`);
             }
 
-            const sameBranch = pr =>
-              pr.base.repo.id === repositoryId &&
-              pr.head.repo?.id === head.id &&
-              pr.head.ref === run.head_branch;
-            const isCurrent = pr =>
-              sameBranch(pr) && pr.state === 'open' && pr.head.sha === run.head_sha;
+            // A fork's commit lookup can miss PRs from its default branch.
+            const branchPRs = await github.paginate(github.rest.pulls.list, {
+              ...context.repo,
+              state: 'all',
+              head: `${head.owner.login}:${run.head_branch}`,
+              per_page: 100,
+            });
+            const linked = new Set((run.pull_requests ?? []).map(pr => pr.number));
+            const candidates = branchPRs.filter(pr =>
+              pr.base.repo.id === repositoryId && pr.head.repo?.id === head.id &&
+              pr.head.ref === run.head_branch && (!linked.size || linked.has(pr.number)));
+            const matches = candidates.filter(pr => pr.head.sha === run.head_sha);
 
-            // Check the live PR, not just the SHA recorded with the old run.
-            const linked = (run.pull_requests ?? []).filter(pr => pr.base.repo.id === repositoryId);
-            let candidates = await Promise.all(linked.map(async pr => {
-              const {data} = await github.rest.pulls.get({...context.repo, pull_number: pr.number});
-              return data;
-            }));
-            let matches = candidates.filter(isCurrent);
-
-            // GitHub can omit pull_requests for runs from forks.
-            if (matches.length === 0) {
-              const open = await github.paginate(github.rest.pulls.list, {
-                ...context.repo, state: 'open', head: `${head.owner.login}:${run.head_branch}`,
-                per_page: 100,
-              });
-              candidates = [...candidates, ...open];
-              matches = open.filter(isCurrent);
-            }
-
-            if (matches.length === 0 && candidates.some(sameBranch)) {
+            if ((matches.length === 0 && candidates.length !== 0) ||
+                (matches.length === 1 && matches[0].state !== 'open')) {
               core.notice(`Skipping preview for run ${run.id}: the PR is closed or its head has changed`);
               return;
             }
+
             if (matches.length !== 1 || !Number.isSafeInteger(matches[0].number) || matches[0].number < 1) {
               throw new Error(`Cannot identify a unique open PR for documentation run ${run.id}`);
             }
