@@ -7122,8 +7122,8 @@ class GenericGraph(GenericGraph_pyx):
         path = [minedge]
         edgeset.discard(minedge)
 
-     # Trace faces
-     while edgeset:
+      # Trace faces
+      while edgeset:
          u, v = path[-1]
          neighbors = embedding[v]
          next_node = neighbors[(neighbors.index(u) + 1) % len(neighbors)]
