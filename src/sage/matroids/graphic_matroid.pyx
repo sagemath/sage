@@ -1019,9 +1019,8 @@ cdef class GraphicMatroid(Matroid):
         Check that :issue:`42556` is fixed::
 
             sage: M = matroids.catalog.K4()
-            sage: G = Graph(multiedges=True)
-            sage: G.add_vertices(range(4))
-            sage: G.add_edges([(0,1),(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)])
+            sage: G = Graph([(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3),
+            ....:            (0, 1)], multiedges=True)
             sage: M2 = Matroid(G)
             sage: M.is_isomorphic(M2) or M2.is_isomorphic(M)
             False
