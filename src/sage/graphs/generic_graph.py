@@ -7007,9 +7007,10 @@ class GenericGraph(GenericGraph_pyx):
 
         .. NOTE::
 
-            ``embedding`` is an ordered list based on the hash order of the
-            vertices of graph. To avoid confusion, it might be best to set the
-            rot_sys based on a 'nice_copy' of the graph.
+        When ``embedding`` is not provided, starting edges for tracing faces
+        are chosen deterministically using standard comparison when vertex
+        labels are comparable, and otherwise using the iteration order of
+        vertices in the graph.
 
         .. SEEALSO::
 
@@ -7108,30 +7109,30 @@ class GenericGraph(GenericGraph_pyx):
         faces = []
         try:
             minedge = min(edgeset)
-            edgeset.discard(minedge)
-            comparable = True
+            key = None
         except TypeError:
-            minedge = edgeset.pop()
-            comparable = False
+            vertex_order = {v: i for i, v in enumerate(self)}
+
+            def key(e):
+                return (vertex_order[e[0]], vertex_order[e[1]])
+
+            minedge = min(edgeset, key=key)
+
         path = [minedge]
+        edgeset.discard(minedge)
 
         # Trace faces
         while edgeset:
-            u, v = path[-1]
-            neighbors = embedding[v]
-            next_node = neighbors[(neighbors.index(u) + 1) % len(neighbors)]
             e = (v, next_node)
             if e == path[0]:
                 faces.append(path)
-                if comparable:
-                    minedge = min(edgeset)
-                    edgeset.discard(minedge)
-                else:
-                    minedge = edgeset.pop()
+                minedge = min(edgeset) if key is None else min(edgeset, key=key)
                 path = [minedge]
+                edgeset.discard(minedge)
             else:
                 path.append(e)
                 edgeset.discard(e)
+
         if path:
             faces.append(path)
         return faces
