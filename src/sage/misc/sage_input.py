@@ -122,7 +122,7 @@ since if we are not careful we will get results in `\ZZ` instead of `\QQ`::
     ....:         return sib.name('QQ')(sib.int(self.numerator()))
     ....:     return sib(self.numerator())/sib.int(self.denominator())
 
-We see that the \method{name} method gives an SIE representing a \sage
+We see that the ``name`` method gives an SIE representing a Sage
 constant or function.::
 
     sage: test_qq_formatter(qq_sage_input_v3)
@@ -224,7 +224,7 @@ def sage_input(
         GF_2 = GF(2)
         (GF_2(0), GF_2(1))
 
-    When the preparser is enabled, we use the \sage generator syntax.::
+    When the preparser is enabled, we use the Sage generator syntax.::
 
         sage: K.<x> = GF(5)[]
         sage: sage_input(x^3 + 2*x, verify=True)
@@ -362,7 +362,7 @@ class SageInputBuilder:
         if so, we return it.  If ``x`` is already an SIE, we return
         it unchanged.
 
-        If ``x`` has a \method{_sage_input_} method, we call that
+        If ``x`` has a ``_sage_input_`` method, we call that
         method.
 
         Otherwise, if ``x`` is a value of some Python type that
@@ -385,7 +385,7 @@ class SageInputBuilder:
             GF(17)(5)
 
         The argument ``coerced=True`` or ``coerced=2`` will get
-        passed to the \method{_sage_input_} method of the argument.::
+        passed to the ``_sage_input_`` method of the argument::
 
             sage: sib = SageInputBuilder()
             sage: sib.result(sib(GF(17)(5), True))
@@ -548,9 +548,9 @@ class SageInputBuilder:
         will be disabled, and ``None`` if the result must work whether or not
         the preparser is enabled.
 
-        For example, this is useful in the \method{_sage_input_}
+        For example, this is useful in the ``_sage_input_``
         methods of :class:`~sage.rings.integer.Integer` and :class:`RealNumber`; but most
-        \method{_sage_input_} methods will not need to examine this.
+        ``_sage_input_`` methods will not need to examine this.
 
         EXAMPLES::
 
@@ -635,7 +635,7 @@ class SageInputBuilder:
         requested name of this ``sie`` to be ``name``.
 
         This should almost always be called as part of the
-        \method{_sage_input_} method of a parent.  It may also be called
+        ``_sage_input_`` method of a parent.  It may also be called
         on values of an arbitrary type, which may be useful if the values
         are both large and likely to be used multiple times in a single
         expression.
@@ -678,13 +678,13 @@ class SageInputBuilder:
         Enters ``x`` and ``sie`` in a cache, so that subsequent calls
         ``self(x)`` will directly return ``sie``.  Also, marks the
         requested name of this ``sie`` to be ``name``.  Differs from
-        the \method{cache} method in that the cache is keyed by
+        the ``cache`` method in that the cache is keyed by
         ``id(x)`` instead of by ``x``.
 
         This may be called on values of an arbitrary type, which may
         be useful if the values are both large and likely to be used
         multiple times in a single expression; it should be preferred to
-        \method{cache} if equality on the values is difficult or impossible
+        ``cache`` if equality on the values is difficult or impossible
         to compute.
 
         EXAMPLES::
@@ -866,7 +866,7 @@ class SageInputBuilder:
         Given a :class:`SageInputExpression` representing ``foo``,
         produces a :class:`SageInputExpression` representing ``foo[]``.
         Since this is not legal Python syntax, it is useful only for
-        producing the \sage generator syntax for a polynomial ring.
+        producing the Sage generator syntax for a polynomial ring.
 
         EXAMPLES::
 
@@ -950,13 +950,13 @@ class SageInputBuilder:
     def parent_with_gens(self, parent, sie, gen_names, name, gens_syntax=None):
         r"""
         This method is used for parents with generators, to manage the
-        \sage preparser generator syntax (like ``K.<x> = QQ[]``).
+        Sage preparser generator syntax (like ``K.<x> = QQ[]``).
 
-        The \method{_sage_input_} method of a parent class with
+        The ``_sage_input_`` method of a parent class with
         generators should construct a :class:`SageInputExpression` for
         the parent, and then call this method with the parent itself,
         the constructed SIE, a sequence containing the names of the
-        generators, and (optionally) another SIE to use if the \sage
+        generators, and (optionally) another SIE to use if the Sage
         generator syntax is used; typically this will be the same as
         the first SIE except omitting a ``names`` parameter.
 
@@ -1225,7 +1225,7 @@ _prec_atomic = 42
 class SageInputExpression:
     r"""
     Subclasses of this class represent expressions for :func:`sage_input`.
-    \sage classes should define a \method{_sage_input_} method, which
+    Sage classes should define a ``_sage_input_`` method, which
     will return an instance of :class:`SageInputExpression`, created using
     methods of :class:`SageInputBuilder`.
 
@@ -1392,7 +1392,7 @@ class SageInputExpression:
 
         Despite the obscure name, this is intended to be a public method.
 
-        See the documentation for \method{SIE_unary._sie_is_negation}
+        See the documentation for ``SIE_unary._sie_is_negation``
         for useful examples.
 
         EXAMPLES::
@@ -1656,7 +1656,7 @@ class SageInputExpression:
 
         EXAMPLES:
 
-        Actually, all of these are examples of the \method{_sie_format}
+        Actually, all of these are examples of the ``_sie_format``
         method on subclasses of :class:`SageInputExpression`;
         :class:`SageInputExpression` itself is an abstract base class
         (that cannot be instantiated).::
@@ -1687,10 +1687,10 @@ class SageInputExpression:
         used as a statement.
 
         On most :class:`SageInputExpression`s, this forwards directly
-        to the \method{_sie_format} method.  However, on
+        to the ``_sie_format`` method.  However, on
         :class:`SageInputExpression`s that actually represent
         statements (such as :class:`SIE_assign`), this method
-        has an implementation and \method{_sie_format} raises
+        has an implementation and ``_sie_format`` raises
         an error.  (This is to prevent accidental use of
         :class:`SIE_assign` as a value.)
 
@@ -1983,7 +1983,7 @@ class SIE_subscript(SageInputExpression):
 
         As a special case, ``key`` may be ``None``; this represents an
         empty subscript.  This is not legal Python syntax, but it is legal
-        in the \sage preparser in examples like ``K.<x> = QQ[]``.
+        in the Sage preparser in examples like ``K.<x> = QQ[]``.
 
         EXAMPLES::
 
@@ -2673,7 +2673,7 @@ class SIE_unary(SageInputExpression):
 
         Despite the obscure name, this is intended to be a public method.
 
-        This is used in the \method{_sage_input_} method for
+        This is used in the ``_sage_input_`` method for
         :class:`ComplexNumber`, so that ``sage_input(CC(-3))`` will
         produce ``-CC(3)`` instead of ``CC(-3)``.  (This is preferred
         so that you get ``x - CC(3)`` instead of ``x + CC(-3)``.)
@@ -2701,8 +2701,8 @@ class SIE_unary(SageInputExpression):
 
 class SIE_gens_constructor(SageInputExpression):
     r"""
-    This class represents an expression that can create a \sage parent
-    with named generators, optionally using the \sage preparser
+    This class represents an expression that can create a Sage parent
+    with named generators, optionally using the Sage preparser
     generators syntax (like ``K.<x> = QQ[]``).
 
     EXAMPLES::
@@ -2737,7 +2737,7 @@ class SIE_gens_constructor(SageInputExpression):
         - ``gen_names`` -- tuple of generator names
 
         - ``gens_syntax`` -- an optional :class:`SageInputExpression` for
-          constructing this parent using the \sage preparser generators syntax
+          constructing this parent using the Sage preparser generators syntax
 
         EXAMPLES::
 
@@ -2850,7 +2850,7 @@ class SIE_gens_constructor(SageInputExpression):
 
         There are several tricky cases here.
 
-        We prefer the \sage preparser generators syntax::
+        We prefer the Sage preparser generators syntax::
 
             sage: sage_input(polygen(ZZ))
             R.<x> = ZZ[]
@@ -3005,7 +3005,7 @@ class SIE_gen(SageInputExpression):
 
     def _sie_prepare(self, sif: SageInputFormatter) -> None:
         r"""
-        We override the \method{_sie_prepare} method from
+        We override the ``_sie_prepare`` method from
         :class:`SageInputExpression` to additionally mark the parent of this
         generator that the generator names must be assigned.
 
@@ -3172,7 +3172,7 @@ class SIE_import_name(SageInputExpression):
 
     def _sie_prepare(self, sif: SageInputFormatter) -> None:
         r"""
-        We override the \method{_sie_prepare} method from
+        We override the ``_sie_prepare`` method from
         :class:`SageInputExpression` to request a variable name.
 
         EXAMPLES::
@@ -3366,7 +3366,7 @@ class SageInputFormatter:
         If so, we generate the command to assign the variable, and return
         the name of the variable.
 
-        Otherwise, we format the expression by calling its \method{_sie_format}
+        Otherwise, we format the expression by calling its ``_sie_format``
         method, and add parentheses if necessary.
 
         EXAMPLES::
@@ -3377,7 +3377,7 @@ class SageInputFormatter:
             sage: sif = SageInputFormatter()
             sage: sie = sib(GF(5))
 
-        Here we ``cheat`` by calling \method{_sie_prepare} twice, to make it
+        Here we ``cheat`` by calling ``_sie_prepare`` twice, to make it
         use a variable.::
 
             sage: sie._sie_prepare(sif)
@@ -3646,7 +3646,7 @@ class SageInputAnswer(tuple[str, str, dict[str, Any]]):
         r"""
         Return a string representation for a :class:`SageInputAnswer`,
         such that if you evaluate this :class:`SageInputAnswer` at the
-        \sage command line, you get a result in a nice form ready to
+        Sage command line, you get a result in a nice form ready to
         copy-and-paste.
 
         EXAMPLES::
