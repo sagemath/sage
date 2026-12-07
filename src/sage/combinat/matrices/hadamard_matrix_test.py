@@ -1,4 +1,14 @@
+import os
+
 import pytest
+
+
+@pytest.fixture(autouse=True)
+def _require_opt_in_for_full_matrices(request):
+    """Keep longlong matrix reconstructions out of unfiltered pytest runs."""
+    if (request.node.get_closest_marker("longlong") is not None
+            and os.environ.get("SAGE_TEST_LARGE_HADAMARD") != "1"):
+        pytest.skip("set SAGE_TEST_LARGE_HADAMARD=1 to run full Hadamard matrix tests")
 
 
 @pytest.mark.parametrize("n", [40, 42, 44])
@@ -591,6 +601,20 @@ def test_tmatrix_unavailable(t):
     assert T_matrices_smallcases(t, existence=True) is False
     with pytest.raises(ValueError, match=f'No stored T-matrices of order {t}'):
         T_matrices_smallcases(t)
+
+
+def test_cooper_wallis_preserves_rational_base_ring():
+    from sage.combinat.matrices.hadamard_matrix import hadamard_matrix_cooper_wallis_construction
+    from sage.matrix.constructor import matrix
+    from sage.modules.free_module_element import vector
+    from sage.rings.integer_ring import ZZ
+    from sage.rings.rational_field import QQ
+
+    one = vector(QQ, [1])
+    zero = vector(QQ, [0])
+    W = matrix(ZZ, [[1]])
+    H = hadamard_matrix_cooper_wallis_construction(one, zero, zero, zero, W, W, W, W)
+    assert H.base_ring() is QQ
 
 
 @pytest.mark.parametrize('t', [151, 163])
