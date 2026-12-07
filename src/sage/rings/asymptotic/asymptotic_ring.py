@@ -942,7 +942,7 @@ class AsymptoticExpansion(CommutativeAlgebraElement):
         """
         self._summands_.merge(reverse=True)
 
-    def _repr_(self, latex=False):
+    def _repr_(self, latex=False) -> str:
         r"""
         A representation string for this asymptotic expansion.
 
@@ -974,7 +974,7 @@ class AsymptoticExpansion(CommutativeAlgebraElement):
             return '0'
         return s
 
-    def _latex_(self):
+    def _latex_(self) -> str:
         r"""
         A LaTeX-representation string for this asymptotic expansion.
 
