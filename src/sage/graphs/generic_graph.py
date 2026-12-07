@@ -7007,10 +7007,11 @@ class GenericGraph(GenericGraph_pyx):
 
         .. NOTE::
 
-        When ``embedding`` is not provided, starting edges for tracing faces
-        are chosen deterministically using standard comparison when vertex
-        labels are comparable, and otherwise using the iteration order of
-        vertices in the graph.
+            When ``embedding`` is not provided, starting edges for tracing faces
+            are chosen deterministically using standard comparison when vertex
+            labels are comparable, and otherwise using the iteration order of
+            vertices in the graph.
+
 
         .. SEEALSO::
 
