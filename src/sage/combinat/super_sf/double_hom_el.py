@@ -1,11 +1,62 @@
+r"""
+Homogeneous and Elementary Basis of Double Supersymmetric Functions
+
+AUTHORS:
+
+- Shriya M
+"""
 from . import super_sfa
 from itertools import combinations, combinations_with_replacement
-
-from sage.combinat.partition import Partitions, _Partitions
 from sage.misc.misc_c import prod
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
 class double_SupersymFunctionAlgebra_hom_el(super_sfa.SuperSymAlgebra_generic):
+    r"""
+    Double homogeneous and elementary supersymmetric functions.
+
+    The *double homogeneous supersymmetric function* on variables `\mathbf{x}`,
+    `\mathbf{y}` and `\mathbf{\alpha}` is defined as
+
+    .. MATH::
+
+        h_k(\mathbf{x} / \mathbf{y} \mid \mid \mathbf{\alpha}) = \sum_{a+b=k}\sum_{\substack{i_1 \geq \cdots \geq i_b \\ j_1 < \cdots < j_a}}
+        (y_{j_1} - \alpha_{1 - j_1}) \cdots (y_{j_a} - \alpha_{a - j_a}) (x_{i_1} - \alpha_{a + 1 - i_1})
+        \cdots (x_{i_b} - \alpha_{k - i_b}).
+
+    The *double elementary supersymmetric function* is defined as
+
+    .. MATH::
+
+        e_k(\mathbf{x} / \mathbf{y} \mid \mid \mathbf{\alpha}) = \sum_{a+b=k}\sum_{\substack{i_1 > \cdots > i_b \\ j_1 \leq \cdots \leq j_a}}
+        (y_{j_1} - \alpha_{1 - j_1}) \cdots (y_{j_a} - \alpha_{- a - j_a}) (x_{i_1} - \alpha_{- a - 1 - i_1})
+        \cdots (x_{i_b} - \alpha_{- k - i_b}).
+
+    These form multiplicative non-graded bases for the ring of supersymmetric
+    functions.
+
+    REFERENCES:
+
+    - [BHS25]_
+
+    INPUT:
+
+    - ``Supersym`` -- the ring of supersymmetric functions
+    - ``basis_name`` -- string (default: ``'homogeneous'``); one of the following
+
+        * ``'homogeneous'`` - homogeneous basis of supersymmetric functions
+        * ``'elementary'`` - elementary basis of supersymmetric functions
+
+    EXAMPLES::
+
+        sage: from sage.combinat.super_sf.super_sf import SuperSymmetricFunctions
+        sage: s = SuperSymmetricFunctions(QQ)
+        sage: h = s.h()
+        sage: h
+        Supersymmetric functions over Rational Field in the homogeneous basis
+        sage: e = s.e()
+        sage: e
+        Supersymmetric functions over Rational Field in the elementary basis
+    """
     def __init__(self, Supersym, basis_name="double homogeneous"):
         prefix = ''
         if basis_name == 'homogeneous':
@@ -29,7 +80,7 @@ class double_SupersymFunctionAlgebra_hom_el(super_sfa.SuperSymAlgebra_generic):
             x_gens = [R_gens[gen] for gen in x_gens]
             y_gens = [R_gens[gen] for gen in y_gens]
             alpha_gens = [R_gens[gen] for gen in alpha_gens]
-            def el_i(i, X_gens, Y_gens, x_count, y_count):
+            def el_i(i, X_gens, Y_gens, alpha_gens):
                 return R.sum(
                     sum(prod(seq1)
                         for seq1 in combinations(Y_gens, i - p))
