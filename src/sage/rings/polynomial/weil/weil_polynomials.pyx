@@ -21,30 +21,30 @@ parallel execution is not recommended for smaller problem sizes.
 
 AUTHOR:
 
--- Kiran S. Kedlaya (2007-05-28): initial version
--- (2015-08-29): switch from NTL to FLINT
--- (2017-10-03): consolidate Sage layer into .pyx file
-                 define WeilPolynomials iterator
-                 reverse convention for polynomials
-                 pass multiprecision integers to/from C
--- (2019-02-02): update for Python3
-                 improve parallel mode
--- (2019-12-19): final packaging for Sage (with help from David Roe)
--- (2026-02-10): extensive low-level optimization and reorganization
-                 move some input sanitization out of C layer
-                 improved algorithm for computing ranges
-                 (using truncated Hausdorff moment condition)
-                 more efficient application of Rolle condition (binary search)
-                 choose number of processes based on available cores
-                 import fmpz's directly as longs when possible
-                 compute Hankel determinants via Dodgson condensation when possible
-                 compute subresultants via Ducos method
-                 more balanced work-splitting
-                 more direct conversion of output to Sage polynomials
-                 improved chunking in parallel mode
--- (2026-08-26): better answer conversion from FLINT to Sage
-                 compute some Hankel determinants recursively
-                 option to filter by linear constraints on Frobenius traces
+- Kiran S. Kedlaya (2007-05-28): initial version
+- (2015-08-29): switch from NTL to FLINT
+- (2017-10-03): consolidate Sage layer into .pyx file
+  define WeilPolynomials iterator
+  reverse convention for polynomials
+  pass multiprecision integers to/from C
+- (2019-02-02): update for Python3
+  improve parallel mode
+- (2019-12-19): final packaging for Sage (with help from David Roe)
+- (2026-02-10): extensive low-level optimization and reorganization
+  move some input sanitization out of C layer
+  improved algorithm for computing ranges
+  (using truncated Hausdorff moment condition)
+  more efficient application of Rolle condition (binary search)
+  choose number of processes based on available cores
+  import fmpz's directly as longs when possible
+  compute Hankel determinants via Dodgson condensation when possible
+  compute subresultants via Ducos method
+  more balanced work-splitting
+  more direct conversion of output to Sage polynomials
+  improved chunking in parallel mode
+- (2026-08-26): better answer conversion from FLINT to Sage
+  compute some Hankel determinants recursively
+  option to filter by linear constraints on Frobenius traces
 
 A standalone version of this code can be found at
 https://github.com/kedlaya/root-unitary
