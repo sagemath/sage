@@ -1272,7 +1272,7 @@ cdef class PermutationGroupElement(MultiplicativeGroupElement):
             ....:         prod = P1('(1,2,3)') * P2('(4,5)')
             ....:         assert prod.parent() == coercion_model.common_parent(P1, P2)
             ....:         assert prod == S('(1,2,3)(4,5)')
-        
+
         Check that :issue:`37437` is fixed::
 
             sage: [1] * SymmetricGroup(2).an_element()
