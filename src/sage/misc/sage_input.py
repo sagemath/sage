@@ -395,6 +395,13 @@ class SageInputBuilder:
             sage: sib.result(sib(RealField(200)(1.5), 2))
             1.5
 
+        Any other value of ``coerced`` is rejected::
+
+            sage: sib(GF(17)(5), 3)
+            Traceback (most recent call last):
+            ...
+            ValueError: coerced must be True, False, or 2
+
         Since :func:`sage_input` directly calls this method, all
         of the following are indirect doctests.::
 
@@ -470,7 +477,9 @@ class SageInputBuilder:
             return x
 
         if hasattr(x, '_sage_input_'):
-            return x._sage_input_(self, coerced)
+            if isinstance(coerced, bool) or coerced == 2:
+                return x._sage_input_(self, coerced)
+            raise ValueError('coerced must be True, False, or 2')
 
         if x is None:
             return SIE_literal_stringrep(self, 'None')
