@@ -7135,7 +7135,12 @@ class GenericGraph(GenericGraph_pyx):
             else:
                 path.append(e)
                 edgeset.discard(e)
+
+        if path:
+            faces.append(path)
+
         return faces
+
 
     def n_faces(self, embedding=None):
         """
