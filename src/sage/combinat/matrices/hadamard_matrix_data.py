@@ -528,6 +528,16 @@ EKLO_GOETHALS_SEIDEL_DATA = {
 }
 
 
+# [OKA2026]_, Table 1. Rows correspond to a, b, c, d and columns to the
+# origin, nonzero squares and nonsquares of F_9. Bit j marks a negative
+# sign on the j-th orbit of C_7 x C_19 in lexicographic order.
+HADAMARD_4792_MASKS = (
+    (0x0c85b, 0x1c32a, 0x03cdc),
+    (0x08573, 0x07c3c, 0x187c2),
+    (0x08328, 0x09e3d, 0x16d4b),
+    (0x04ad2, 0x03e65, 0x1991b),
+)
+
 # Generalized bordered Goethals--Seidel data from [EKLO2026]_, Theorem 7.
 # Each record is (cyclic_factors, border_size, coset_size, data). The factors
 # specify lexicographic coordinates, last coordinate varying fastest. The six
