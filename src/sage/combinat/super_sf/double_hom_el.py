@@ -63,8 +63,8 @@ class double_SupersymFunctionAlgebra_hom_el(super_sfa.SuperSymAlgebra_generic):
 
         EXAMPLES::
 
-            sage: from sage.combinat.super_sf.super_sf import SuperSymmetricFunctions
-            sage: s = SuperSymmetricFunctions(QQ)
+            sage: from sage.combinat.super_sf.double_supersym import DoubleSupersymmetricFunctions
+            sage: s = DoubleSupersymmetricFunctions(QQ)
             sage: h = s.h()
             sage: TestSuite(h).run()
         """
@@ -88,8 +88,8 @@ class double_SupersymFunctionAlgebra_hom_el(super_sfa.SuperSymAlgebra_generic):
 
         EXAMPLES::
 
-            sage: from sage.combinat.super_sf.super_sf import SuperSymmetricFunctions
-            sage: s = SuperSymmetricFunctions(QQ)
+            sage: from sage.combinat.super_sf.double_supersym import DoubleSupersymmetricFunctions
+            sage: s = DoubleSupersymmetricFunctions(QQ)
             sage: e = s.e()
             sage: h = s.h()
             sage: f = e[6,5]
