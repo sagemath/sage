@@ -11,11 +11,32 @@ from sage.categories.rings import Rings
 from sage.categories.unique_factorization_domains import UniqueFactorizationDomains
 from sage.structure.parent import Parent
 from sage.structure.unique_representation import UniqueRepresentation
-from sage.combinat.free_module import CombinatorialFreeModule
 from . import double_hom_el
 from . import double_schur
 
 class DoubleSupersymmetricFunctions(UniqueRepresentation, Parent):
+    r"""
+    The abstract ring of commutative double supersymmetric functions.
+
+    A *double supersymmetric function* is a function `f(\mathbf{x}|\mathbf{y}||\mathbf{\alpha})` defined
+    over the variable sets `\mathbf{x}=(x_1, \cdots, x_m)`, `\mathbf{y}=(y_1, \cdots, y_n)` and
+    `\mathbf{\alpha}=(\alpha_1, \cdots, \alpha_k)` such that it is supersymmetric in the `\mathbf{x}` variables and
+    the `\mathbf{y}` variables and admits a multiparameter generalization `\mathbf{\alpha}` as well.
+
+    INPUT:
+
+    - ``R`` -- commutative ring
+
+    REFERENCES:
+
+    - [BHS25]_
+
+    EXAMPLES::
+
+        sage: from sage.combinat.super_sf.double_super_sf import DoubleSupersymmetricFunctions
+        sage: R = DoubleSupersymmetricFunctions(QQ)
+        sage: TestSuite(R).run(skip="_test_fraction_field")
+    """
     def __init__(self, R):
         if R not in Rings().Commutative():
             raise ValueError("the base ring must be a commutative ring")
