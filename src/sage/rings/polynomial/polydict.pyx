@@ -340,15 +340,16 @@ cdef class PolyDict:
             sage: from sage.rings.polynomial.polydict import PolyDict
             sage: from sage.structure.richcmp import op_EQ, op_NE, op_LT
             sage: p = PolyDict({})
-            sage: ans = p.rich_compare(p, op_EQ)
-            doctest:warning
-            ...
-            DeprecationWarning: the argument "sortkey" will become mandatory in future sage versions
-            See https://github.com/sagemath/sage/issues/34000 for details.
-            sage: ans
+            sage: p.rich_compare(p, op_EQ)  # no sortkey needed for (in)equality
             True
+            sage: p.rich_compare(PolyDict({(0,): 1}), op_LT)  # but for ordering
+            Traceback (most recent call last):
+            ...
+            TypeError: ordering of PolyDicts requires a sortkey
         """
-        if sortkey is None:
+        if sortkey is None and op != Py_EQ and op != Py_NE:
+            # the sortkey is only needed for ordering; deprecating (in)equality
+            # calls without it would put the warning machinery on a hot path
             from sage.misc.superseded import deprecation
             deprecation(34000, 'the argument "sortkey" will become mandatory in future sage versions')
 

@@ -491,7 +491,7 @@ class SymmetricFunctionsNonCommutingVariablesDual(UniqueRepresentation, Parent):
 
                 return m._apply_module_morphism(self, on_basis, codomain=R)
 
-            def is_symmetric(self):
+            def is_symmetric(self) -> bool:
                 r"""
                 Determine if a `NCSym^*` function, expressed in the
                 `\mathbf{w}` basis, is symmetric.
