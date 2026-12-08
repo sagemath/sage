@@ -68,6 +68,17 @@ class double_SupersymFunctionAlgebra_hom_el(super_sfa.SuperSymAlgebra_generic):
         super_sfa.SuperSymAlgebra_generic.__init__(self, SuperSym=Supersym, graded=False,
                                                     prefix=prefix, basis_name=basis_name)
 
+    def antipode(self, x):
+        if self.basis_name == 'homogeneous':
+            e = self.realization_of().e()
+            el = e(x)
+        elif self.basis_name == 'elementary':
+            h = self.realization_of().h()
+            el = h(x)
+
+        return self.sum_of_terms((lam, (-1)**(sum(lam) % 2) * a)
+                                    for lam, a in el)
+
     class Element(super_sfa.SuperSymAlgebra_generic.Element):
         def expand(self, n, m, l, alphabet_x='x', alphabet_y='y', alphabet_alpha='alpha'):
             basis_name = self.parent().basis_name
