@@ -7141,7 +7141,6 @@ class GenericGraph(GenericGraph_pyx):
 
         return faces
 
-
     def n_faces(self, embedding=None):
         """
         Return the number of faces of an embedded graph.
