@@ -33,7 +33,7 @@ class DoubleSupersymmetricFunctions(UniqueRepresentation, Parent):
 
     EXAMPLES::
 
-        sage: from sage.combinat.super_sf.double_super_sf import DoubleSupersymmetricFunctions
+        sage: from sage.combinat.super_sf.double_supersym import DoubleSupersymmetricFunctions
         sage: R = DoubleSupersymmetricFunctions(QQ)
         sage: TestSuite(R).run(skip="_test_fraction_field")
     """
@@ -46,16 +46,58 @@ class DoubleSupersymmetricFunctions(UniqueRepresentation, Parent):
         Parent.__init__(self, base=R, category=cat.WithRealizations())
 
     def homogeneous(self):
+        r"""
+        The homogeneous basis of double supersymmetric functions.
+
+        .. SEEALSO::
+
+            :mod:`sage.combinat.super_sf.double_hom_el`
+
+        EXAMPLES::
+
+            sage: from sage.combinat.super_sf.double_supersym import DoubleSupersymmetricFunctions
+            sage: s = DoubleSupersymmetricFunctions(QQ)
+            sage: s.homogeneous()
+            Supersymmetric functions over Rational Field in the homogeneous basis
+        """
         return double_hom_el.double_SupersymFunctionAlgebra_hom_el(self)
 
     h = homogeneous
 
     def elementary(self):
+        r"""
+        The elementary basis of double supersymmetric functions.
+
+        .. SEEALSO::
+
+            :mod:`sage.combinat.super_sf.double_hom_el`
+
+        EXAMPLES::
+
+            sage: from sage.combinat.super_sf.double_supersym import DoubleSupersymmetricFunctions
+            sage: s = DoubleSupersymmetricFunctions(QQ)
+            sage: s.elementary()
+            Supersymmetric functions over Rational Field in the homogeneous basis
+        """
         return double_hom_el.double_SupersymFunctionAlgebra_hom_el(self, basis_name="double elementary")
 
     e = elementary
 
     def schur(self):
+        r"""
+        The Schur basis of double supersymmetric functions.
+
+        .. SEEALSO::
+
+            :mod:`sage.combinat.super_sf.double_schur`
+
+        EXAMPLES::
+
+            sage: from sage.combinat.super_sf.double_supersym import DoubleSupersymmetricFunctions
+            sage: sym = DoubleSupersymmetricFunctions(QQ)
+            sage: sym.schur()
+            Supersymmetric functions over Rational Field in the Schur basis
+        """
         return double_schur.double_SupersymFunctionAlgebra_schur(self)
 
     s = schur
