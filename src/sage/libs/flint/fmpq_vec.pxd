@@ -18,8 +18,8 @@ cdef extern from "flint_wrap.h":
     void _fmpq_vec_clear(fmpq * vec, slong n) noexcept
     void _fmpq_vec_randtest(fmpq * f, flint_rand_t state, slong len, flint_bitcnt_t bits) noexcept
     void _fmpq_vec_randtest_uniq_sorted(fmpq * vec, flint_rand_t state, slong len, flint_bitcnt_t bits) noexcept
-    void _fmpq_vec_max_height(fmpz_t height, const fmpq * vec, slong len); noexcept
-    flint_bitcnt_t _fmpq_vec_max_height_bits(const fmpq * vec, slong len); noexcept
+    void _fmpq_vec_max_height(fmpz_t height, const fmpq * vec, slong len) noexcept
+    flint_bitcnt_t _fmpq_vec_max_height_bits(const fmpq * vec, slong len) noexcept
     bint _fmpq_vec_equal(const fmpq * vec1, const fmpq * vec2, slong len) noexcept
     void _fmpq_vec_sort(fmpq * vec, slong len) noexcept
     void _fmpq_vec_set_fmpz_vec(fmpq * res, const fmpz * vec, slong len) noexcept

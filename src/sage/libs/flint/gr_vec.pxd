@@ -116,7 +116,7 @@ cdef extern from "flint_wrap.h":
     int _gr_vec_dot_fmpz(gr_ptr res, gr_srcptr initial, int subtract, gr_srcptr vec1, const fmpz * vec2, slong len, gr_ctx_t ctx) noexcept
     int _gr_vec_dot_rev(gr_ptr res, gr_srcptr initial, int subtract, gr_srcptr vec1, gr_srcptr vec2, slong len, gr_ctx_t ctx) noexcept
     truth_t _gr_vec_contains(gr_srcptr vec, slong len, gr_srcptr x, gr_ctx_t ctx) noexcept
-    truth_t gr_vec_contains(const gr_vec_t vec, gr_srcptr x, gr_ctx_t ctx); noexcept
+    truth_t gr_vec_contains(const gr_vec_t vec, gr_srcptr x, gr_ctx_t ctx) noexcept
     int _gr_vec_sort(gr_ptr vec, slong len, gr_ctx_t ctx) noexcept
     int gr_vec_sort(gr_vec_t dest, const gr_vec_t src, gr_ctx_t ctx) noexcept
     void _gr_vec_permute(gr_ptr vec, slong * perm, slong len, gr_ctx_t ctx) noexcept

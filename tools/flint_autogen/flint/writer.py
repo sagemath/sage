@@ -99,6 +99,7 @@ def write_flint_cython_headers(output_dir, documentation=False):
                     for line in doc:
                         print('    # {}'.format(line), file=output)
                 for line in func_signatures:
+                    line = line.rstrip(';')
                     print('    {} noexcept'.format(line), file=output)
 
         if os.path.isfile(os.path.join(AUTOGEN_DIR, 'macros', prefix + '_macros.pxd')):
