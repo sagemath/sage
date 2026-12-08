@@ -111,15 +111,17 @@ def cython_namespace_package_support():
     import Cython.Utils
 
     orig_is_package_dir = Cython.Utils.is_package_dir
-    Cython.Utils.is_package_dir = Cython.Build.Cythonize.is_package_dir = (
-        Cython.Build.Dependencies.is_package_dir
-    ) = Cython.Utils.cached_function(is_package_or_sage_namespace_package_dir)
+    is_package_dir = Cython.Utils.cached_function(is_package_or_sage_namespace_package_dir)
+    # Both Cython modules import the function directly from Cython.Utils.
+    Cython.Utils.is_package_dir = is_package_dir
+    Cython.Build.Cythonize.is_package_dir = is_package_dir  # pyright: ignore[reportPrivateImportUsage]
+    Cython.Build.Dependencies.is_package_dir = is_package_dir  # pyright: ignore[reportPrivateImportUsage]
     try:
         yield
     finally:
-        Cython.Utils.is_package_dir = Cython.Build.Cythonize.is_package_dir = (
-            Cython.Build.Dependencies.is_package_dir
-        ) = orig_is_package_dir
+        Cython.Utils.is_package_dir = orig_is_package_dir
+        Cython.Build.Cythonize.is_package_dir = orig_is_package_dir  # pyright: ignore[reportPrivateImportUsage]
+        Cython.Build.Dependencies.is_package_dir = orig_is_package_dir  # pyright: ignore[reportPrivateImportUsage]
 
 
 def walk_packages(path=None, prefix="", onerror=None):
