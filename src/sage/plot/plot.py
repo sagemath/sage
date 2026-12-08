@@ -839,7 +839,7 @@ def xydata_from_point_list(points):
             ydata.append(float(xy.imag()))
         elif isinstance(xy, NumberFieldElement_base):
             if xy.parent().coerce_embedding() is None:
-                raise TypeError('invalid input for 2D point')
+                raise TypeError(f'the number field element xy = {xy} needs a coercion to the complex plane to be drawn as a 2D point; try defining an embedding for the parent number field')
             c = complex(xy)
             xdata.append(c.real)
             ydata.append(c.imag)
