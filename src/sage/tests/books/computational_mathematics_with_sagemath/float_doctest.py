@@ -254,7 +254,7 @@ Sage example in ./float.tex, line 1297::
 Sage example in ./float.tex, line 1314::
 
   sage: x = RDF.pi()/2; x.cos() # floating-point approximation of zero!
-  6.123233995736757e-17
+  6.1232339957367...e-17
   sage: x.cos().arccos() - x
   0.0
 
