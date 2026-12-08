@@ -219,10 +219,23 @@ class DiscreteRandomVariable(RandomVariable_generic):
 
     def translation_expectation(self, map):
         r"""
-        The expectation of the discrete random variable, namely
-        `\sum_{x \in S} p(x) X[e(x)]`, where `X` = self,
-        `S` is the probability space of `X`, and
-        `e` = map.
+        The expectation of the translated discrete random variable
+        `X \circ e`, where `X` = ``self`` and `e` = ``map``, namely
+        `\sum_{x \in S} p(x) X[e(x)]`, where `S` is the probability
+        space of `X`.
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2, 3],
+            ....:     {1: 1/3, 2: 1/3, 3: 1/3}, codomain=QQ)
+            sage: F = DiscreteRandomVariable(X, {1: 1, 2: 2, 3: 3}, codomain=QQ)
+            sage: F.translation_expectation(lambda x: x)
+            2
+
+        A constant map collapses the random variable to a constant::
+
+            sage: F.translation_expectation(lambda x: 1)
+            1
         """
         E = 0
         Omega = self.probability_space()
@@ -274,7 +287,20 @@ class DiscreteRandomVariable(RandomVariable_generic):
 
         .. MATH::
 
-           \mathrm{var}(X) = E((X-E(x))^2) = \sum_{x \in S} p(x) (X(x) - E(x))^2
+           \mathrm{var}(X) = E((X-E(X))^2) = \sum_{x \in S} p(x) (X(x) - E(X))^2
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2, 3],
+            ....:     {1: 1/3, 2: 1/3, 3: 1/3}, codomain=QQ)
+            sage: F = DiscreteRandomVariable(X, {1: 1, 2: 2, 3: 3}, codomain=QQ)
+            sage: F.translation_variance(lambda x: x)
+            2/3
+
+        A constant map yields zero variance::
+
+            sage: F.translation_variance(lambda x: 1)
+            0
         """
         Omega = self.probability_space()
         mu = self.translation_expectation(map)
@@ -331,16 +357,31 @@ class DiscreteRandomVariable(RandomVariable_generic):
 
     def translation_covariance(self, other, map):
         r"""
-        The covariance of the probability space X = ``self`` with image of Y =
-        ``other`` under the given map of the probability space.
+        The covariance of the discrete random variable X = ``self`` with
+        the image of Y = ``other`` under the given ``map``.
 
         Let `S` be the probability space of `X` = self,
         with probability function `p`, and `E(X)` be the
-        expectation of `X`. Then the variance of `X` is:
+        expectation of `X`. Then the covariance of `X` and `Y \circ e`
+        is:
 
         .. MATH::
 
-                     \text{cov}(X,Y) = E((X-E(X)\cdot (Y-E(Y)) = \sum_{x \in S} p(x) (X(x) - E(X))(Y(x) - E(Y))
+           \text{cov}(X, Y\circ e) = E((X-E(X))((Y\circ e)-E(Y\circ e))) = \sum_{x \in S} p(x) (X(x) - E(X))((Y\circ e)(x) - E(Y\circ e))
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2, 3],
+            ....:     {1: 1/3, 2: 1/3, 3: 1/3}, codomain=QQ)
+            sage: F = DiscreteRandomVariable(X, {1: 1, 2: 2, 3: 3}, codomain=QQ)
+            sage: G = DiscreteRandomVariable(X, {1: 1, 2: 4, 3: 9}, codomain=QQ)
+            sage: F.translation_covariance(G, lambda x: x)
+            8/3
+
+        A constant map gives zero covariance::
+
+            sage: F.translation_covariance(G, lambda x: 1)
+            0
         """
         Omega = self.probability_space()
         if Omega != other.probability_space():
@@ -384,8 +425,7 @@ class DiscreteRandomVariable(RandomVariable_generic):
     def translation_standard_deviation(self, map):
         r"""
         The standard deviation of the translated discrete random variable
-        `X \circ e`, where `X` = ``self`` and `e` =
-        map.
+        `X \circ e`, where `X` = ``self`` and `e` = ``map``.
 
         Let `S` be the probability space of `X` = ``self``,
         with probability function `p`, and `E(X)` be the
@@ -394,7 +434,20 @@ class DiscreteRandomVariable(RandomVariable_generic):
 
         .. MATH::
 
-            \sigma(X) = \sqrt{ \sum_{x \in S} p(x) (X(x) - E(x))^2}
+           \sigma(X) = \sqrt{ \sum_{x \in S} p(x) (X(x) - E(X))^2}
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2, 3],
+            ....:     {1: 1/3, 2: 1/3, 3: 1/3}, codomain=QQ)
+            sage: F = DiscreteRandomVariable(X, {1: 1, 2: 2, 3: 3}, codomain=QQ)
+            sage: F.translation_standard_deviation(lambda x: x)
+            sqrt(2/3)
+
+        A constant map gives zero standard deviation::
+
+            sage: F.translation_standard_deviation(lambda x: 1)
+            0
         """
         return sqrt(self.translation_variance(map))
 
@@ -427,9 +480,26 @@ class DiscreteRandomVariable(RandomVariable_generic):
         return cov/(sigX*sigY)
 
     def translation_correlation(self, other, map):
-        """
-        The correlation of the probability space X = ``self`` with image of Y =
-        ``other`` under map.
+        r"""
+        The correlation of the discrete random variable X = ``self`` with
+        the image of Y = ``other`` under ``map``.
+
+        EXAMPLES::
+
+            sage: X = DiscreteProbabilitySpace([1, 2, 3],
+            ....:     {1: 1/3, 2: 1/3, 3: 1/3}, codomain=QQ)
+            sage: F = DiscreteRandomVariable(X, {1: 1, 2: 2, 3: 3}, codomain=QQ)
+            sage: G = DiscreteRandomVariable(X, {1: 1, 2: 4, 3: 9}, codomain=QQ)
+            sage: F.translation_correlation(G, lambda x: x)
+            6/7*sqrt(2)*sqrt(2/3)
+
+        A constant map gives zero standard deviation, so the correlation
+        is undefined::
+
+            sage: F.translation_correlation(G, lambda x: 1)
+            Traceback (most recent call last):
+            ...
+            ValueError: Correlation not defined if standard deviations are not both nonzero.
         """
         cov = self.translation_covariance(other, map)
         sigX = self.standard_deviation()

@@ -55,6 +55,15 @@ jobs:
           export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
           pixi run --locked -e "$PIXI_ENVIRONMENT" -- build --wheel --verbose
 
+      - name: Check that doc-pdf only schedules inventory and PDF builds
+        shell: bash -el {0}
+        run: |
+          ninja -C builddir -t inputs doc-pdf > "$RUNNER_TEMP/doc-pdf-inputs"
+          if grep -E '^src/doc/html[^/]+$' "$RUNNER_TEMP/doc-pdf-inputs"; then
+            echo "::error::HTML and PDF targets in this build would share Sphinx doctrees."
+            exit 1
+          fi
+
       - name: Build documentation
         shell: bash
         run: |
