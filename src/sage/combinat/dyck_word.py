@@ -2011,7 +2011,7 @@ class DyckWord_complete(DyckWord):
             [3, 4, 2, 1]
         """
         if not self:
-            return Permutation([])  # type:ignore
+            return Permutation([])
         alist = self.to_area_sequence()
         m = max(alist)
         p1 = Word([m - alist[-i - 1]
@@ -2170,7 +2170,7 @@ class DyckWord_complete(DyckWord):
         """
         n = self.semilength()
         if n == 0:
-            return Permutation([])  # type:ignore
+            return Permutation([])
         D, touch_sequence = pealing(self, return_touches=True)
         pi = list(range(1, n + 1))
         while touch_sequence:
@@ -2271,7 +2271,7 @@ class DyckWord_complete(DyckWord):
                 v = min(v for v in values if v > n - i - area[n - i - 1])
                 pi.append(v)
                 values.remove(v)
-        return Permutation(pi)  # type:ignore
+        return Permutation(pi)
 
     def to_permutation(self, map) -> Permutation:
         r"""
