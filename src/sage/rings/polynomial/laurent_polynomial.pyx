@@ -467,21 +467,24 @@ cdef class LaurentPolynomial_univariate(LaurentPolynomial):
                 sage: (2*x + 2).is_unit()
                 False
 
-            We raise a NotImplementedError for non-square-free moduli::
+            Check that units over non-square-free moduli are also handled::
 
                 sage: R.<x> = LaurentPolynomialRing(Zmod(4))
-                sage: (1 + 2*x).is_unit()
-                Traceback (most recent call last):
-                ...
-                NotImplementedError: is_unit is not implemented for Laurent polynomials over Ring of integers modulo 4
+                sage: f = 1 + 2*x
+                sage: f.is_unit()
+                True
+                sage: f * (1 - 2*x)
+                1
 
         ALGORITHM:
 
         A Laurent polynomial is a unit if and only if its "unit part" is a unit.
         For a general ring, this requires checking that the polynomial reduces to
-        a single term with a unit coefficient. Since this is not implemented
-        for all rings, we handle the generic case by reducing modulo the prime
-        factors for square-free finite rings.
+        a single term with a unit coefficient. We handle the generic case for
+        finite rings by reducing modulo each distinct prime factor. For `Zmod(n)`,
+        reducing modulo `p` has a nilpotent kernel, and units lift across
+        nilpotent ideals. Thus, checking modulo each distinct prime divisor
+        suffices for all `Zmod(n)`.
         """
         R = self.base_ring()
         if R.is_integral_domain():
@@ -494,9 +497,6 @@ cdef class LaurentPolynomial_univariate(LaurentPolynomial):
                 return False
             from sage.arith.misc import factor
             fac = factor(n)
-            if any(e > 1 for _, e in fac):
-                raise NotImplementedError("is_unit is not implemented for Laurent polynomials over %s" % R)
-
             for p, e in fac:
                 Rp = IntegerModRing(p)
                 img = self.change_ring(Rp)
