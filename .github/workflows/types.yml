@@ -30,7 +30,9 @@ jobs:
           sudo apt-get install -y libpari-dev pari-gp
 
       - name: Static code check with ty
-        run: uv run --frozen --only-dev -- ty check --output-format=github --exit-zero-on-warning
+        run: |
+          uv sync --frozen --no-install-project
+          uv run --no-sync -- ty check --output-format=github --exit-zero-on-warning
 
       - name: Static code check with pyright
         uses: jakebailey/pyright-action@v3.0.2
