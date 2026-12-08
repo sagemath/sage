@@ -69,7 +69,7 @@ Python functions::
     sage: sage_getdoc(sage.misc.sageinspect.sage_getfile).lstrip()
     'Get the full file name associated to "obj" as a string...'
     sage: sage_getsource(sage.misc.sageinspect.sage_getfile)[4:]
-    'sage_getfile(obj) -> None | str:...'
+    'sage_getfile(obj) -> str | None:...'
 
 Unfortunately, no argspec is extractable from builtins. Hence, we use a
 generic argspec::
@@ -1218,7 +1218,7 @@ def _sage_getargspec_cython(source):
                                      varargs + keywords + '): pass')
 
 
-def sage_getfile(obj) -> None | str:
+def sage_getfile(obj) -> str | None:
     r"""
     Get the full file name associated to ``obj`` as a string.
 
@@ -1312,7 +1312,7 @@ def sage_getfile(obj) -> None | str:
     return sourcefile
 
 
-def sage_getfile_relative(obj) -> None | str:
+def sage_getfile_relative(obj) -> str | None:
     r"""
     Get the file name associated to ``obj`` as a string.
 
