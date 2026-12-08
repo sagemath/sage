@@ -69,6 +69,29 @@ class double_SupersymFunctionAlgebra_hom_el(super_sfa.SuperSymAlgebra_generic):
                                                     prefix=prefix, basis_name=basis_name)
 
     def antipode(self, x):
+        r"""
+        Return the antipode of ``x``.
+
+        INPUT:
+
+        - ``x`` -- element of ``self``
+
+        EXAMPLES::
+
+            sage: from sage.combinat.super_sf.super_sf import SuperSymmetricFunctions
+            sage: s = SuperSymmetricFunctions(QQ)
+            sage: e = s.e()
+            sage: h = s.h()
+            sage: f = e[6,5]
+
+            sage: # Tests
+            sage: h.antipode(h[2])
+            h[1, 1] - h[2]
+            sage: e(h.antipode(h[2]))
+            e[2]
+            sage: all(e(h[la].antipode()) == e[la] for la in Partitions(6))
+            True
+        """
         if self.basis_name == 'homogeneous':
             e = self.realization_of().e()
             el = e(x)
