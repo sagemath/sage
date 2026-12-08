@@ -1,15 +1,12 @@
 SAGE_SPKG_CONFIGURE([eclib], [
   SAGE_SPKG_DEPCHECK([ntl pari flint], [
     eclib_version=20250627
-    PKG_CHECK_MODULES([ECLIB_NEW], [eclib = 20261021], [
-      AC_MSG_CHECKING([whether system FLINT supports eclib 20261021])
+    PKG_CHECK_MODULES([ECLIB_NEW], [eclib >= 20261021], [
+      AC_MSG_CHECKING([whether system FLINT supports this eclib])
       sage_eclib_save_LIBS="$LIBS"
       LIBS="-lflint $LIBS"
       AC_LINK_IFELSE([AC_LANG_PROGRAM([[
         #include <flint/fmpz_mat.h>
-        #if __FLINT_RELEASE < 30500
-        # error "FLINT too old for eclib 20261021"
-        #endif
       ]], [[
         fmpz_mat_snf_transform(0, 0, 0, 0);
       ]])], [
@@ -28,7 +25,7 @@ SAGE_SPKG_CONFIGURE([eclib], [
           AC_MSG_CHECKING([whether eclib and Singular share the system FLINT])
           LIBS="-Wl,--no-as-needed -lflint $ECLIB_NEW_LIBS $sage_eclib_singular_libs $LIBS"
           AC_RUN_IFELSE([AC_LANG_SOURCE([[
-            #include "$srcdir/build/test/check_eclib_flint.c"
+            #include "$srcdir/src/sage/libs/eclib/check_flint.c"
           ]])], [AC_MSG_RESULT([yes])], [
             eclib_version=20250627
             AC_MSG_RESULT([no; using legacy eclib])
@@ -40,7 +37,12 @@ SAGE_SPKG_CONFIGURE([eclib], [
         ])
       ])
     ], [:])
-    PKG_CHECK_MODULES([ECLIB], [eclib = $eclib_version], [
+    AS_IF([test "$eclib_version" = 20261021], [
+      eclib_requirement=">= 20261021"
+    ], [
+      eclib_requirement="= 20250627"
+    ])
+    PKG_CHECK_MODULES([ECLIB], [eclib $eclib_requirement], [
       AC_CACHE_CHECK([for mwrank version >= 20250627], [ac_cv_path_MWRANK], [
         AC_PATH_PROGS_FEATURE_CHECK([MWRANK], [mwrank], [
             mwrank_version=`$ac_path_MWRANK -V 2>&1`

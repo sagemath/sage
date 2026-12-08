@@ -23,7 +23,7 @@ class EclibMesonTestCase(unittest.TestCase):
                         arguments=(), windows=False, succeeds=True):
         source = Path(__file__).resolve().parents[2]
         dependency = re.search(
-            r'^# BEGIN eclib selection\n.*?^# END eclib selection$',
+            r'^ec = disabler\(\)\n.*?(?=^ecm = cc\.find_library)',
             (source / 'src/meson.build').read_text(), re.M | re.S,
         ).group()
         wrap = configparser.ConfigParser()
@@ -71,12 +71,12 @@ endif
 
     def test_compatible_system(self):
         # Include the old version reported by some compatible conda packages.
-        for version in ('20231211', '20250122', '20250627', '20261021'):
+        for version in ('20231211', '20250122', '20250627', '20261021', '20261022'):
             with self.subTest(version=version):
                 self.check_selection(version, 'pkgconfig ' + version)
 
     def test_incompatible_or_missing_system(self):
-        for version in ('20231210', '20260422', '20260707', '20261019', '20261022', None):
+        for version in ('20231210', '20260422', '20260707', '20261019', None):
             with self.subTest(version=version):
                 self.check_selection(version, 'internal 20250627')
 
@@ -108,7 +108,7 @@ endif
                      'a Linux C compiler is required')
 class EclibFlintTestCase(unittest.TestCase):
     def test_shared_provider(self):
-        source = Path(__file__).resolve().with_name('check_eclib_flint.c')
+        source = Path(__file__).resolve().parents[2] / 'src/sage/libs/eclib/check_flint.c'
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / 'flint').mkdir()

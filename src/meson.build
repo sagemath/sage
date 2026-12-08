@@ -131,11 +131,9 @@ if is_windows
   # flint = flint_proj.dependency('flint')
   # meson.override_dependency('flint', flint)
   flint = disabler()
-  flint_version = ''
 else
   flint = dependency('flint', version: '>=3.0.0')
-  flint_version = flint.version()
-  if flint_version.version_compare('<3.1')
+  if flint.version().version_compare('<3.1')
     # In older versions of flint, pkg-config file is broken, so we manually use find_library
     # This has been fixed in flint v3.1: https://github.com/flintlib/flint/pull/1647
     flint = cc.find_library('flint')
@@ -195,8 +193,12 @@ if not mtx.found()
 endif
 png = dependency(['libpng', 'png', 'png16'], version: '>=1.2')
 zlib = dependency('zlib', version: '>=1.2.11')
-# BEGIN eclib selection
 ec = disabler()
+# Probe system versions without entering the wrap: the legacy and current
+# interfaces need different bindings, but the wrap supplies only the legacy one.
+# --wrap-mode=forcefallback or --force-fallback-for=eclib selects the bundled
+# release even when a system eclib is available (for example, in CI). Honor
+# these options and disabled eclib before probing system packages.
 force_eclib_fallback = get_option('wrap_mode') == 'forcefallback' or 'eclib' in get_option(
   'force_fallback_for',
 )
@@ -212,14 +214,14 @@ if not get_option('eclib').disabled() and not force_eclib_fallback
   if not ec.found()
     ec = dependency(
       'eclib',
-      version: '==20261021',
+      version: '>=20261021',
       required: false,
       allow_fallback: false,
     )
   endif
 endif
 if not ec.found()
-  # Keep the legacy fallback so that selecting eclib never upgrades Sage's FLINT.
+  # The bundled eclib 20250627 also works with system FLINT 3.0.
   ec = dependency(
     'eclib',
     version: ['>=20231211', '<=20250627'],
@@ -228,7 +230,6 @@ if not ec.found()
     disabler: true,
   )
 endif
-# END eclib selection
 ecm = cc.find_library('ecm', required: false, disabler: true)
 gmpxx = dependency('gmpxx', required: not is_windows, disabler: true)
 fflas = dependency(
@@ -273,25 +274,41 @@ else
   singular_proj = subproject('singular')
   singular_factory = singular_proj.get_variable('factory_dep')
 endif
-# BEGIN eclib FLINT check
-if ec.found() and ec.version() == '20261021'
-  if not flint.found() or not flint_version.version_compare('>=3.5.0')
+if ec.found() and ec.version().version_compare('>=20261021')
+  if not flint.found()
     error(
-      'eclib 20261021 requires FLINT >= 3.5.0. Install matching system eclib, FLINT and Singular, use the legacy eclib fallback, or disable eclib.',
+      'This eclib requires FLINT. Install matching system eclib, FLINT and Singular, use the legacy eclib fallback, or disable eclib.',
     )
+  endif
+  if meson.can_run_host_binaries()
+    eclib_flint_matrix = cpp.run(
+      files('sage/libs/eclib/check_flint_matrix.cpp')[0],
+      name: 'eclib matrix operations use the selected FLINT',
+      dependencies: [flint, ec],
+    )
+    eclib_flint_compatible = eclib_flint_matrix.compiled() and eclib_flint_matrix.returncode() == 0
+  else
+    eclib_flint_compatible = cpp.links(
+      files('sage/libs/eclib/check_flint_matrix.cpp')[0],
+      name: 'eclib matrix operations link with the selected FLINT',
+      dependencies: [flint, ec],
+    )
+  endif
+  if not eclib_flint_compatible
+    error('eclib and FLINT cannot share matrix data. Install compatible system packages, use the legacy eclib fallback, or disable eclib.')
   endif
   if host_machine.system() == 'linux'
     # Don't build against a second FLINT when using the system Singular.
-    # Keep all three shared dependencies loaded even though the probe only reads
-    # the FLINT version and never calls a Singular or eclib function.
+    # Keep all three shared dependencies loaded so the probe can detect copies
+    # of FLINT pulled in by eclib or Singular.
     if flint.type_name() == 'internal' or not meson.can_run_host_binaries()
       error(
         'Cannot verify a common system FLINT for eclib 20261021 and Singular. Use matching system packages, the legacy eclib fallback, or disable eclib.',
       )
     endif
     flint_check = cc.run(
-      files('../build/test/check_eclib_flint.c')[0],
-      name: 'eclib and Singular share the Sage FLINT',
+      files('sage/libs/eclib/check_flint.c')[0],
+      name: 'eclib and Singular share one FLINT',
       args: ['-Wl,--no-as-needed'],
       dependencies: [flint, singular, ec],
     )
@@ -302,7 +319,6 @@ if ec.found() and ec.version() == '20261021'
     endif
   endif
 endif
-# END eclib FLINT check
 # Cannot be found via pkg-config
 ntl = cc.find_library('ntl', required: not is_windows, disabler: true)
 
