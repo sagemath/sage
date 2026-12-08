@@ -41,27 +41,27 @@ class double_SupersymFunctionAlgebra_hom_el(super_sfa.SuperSymAlgebra_generic):
     INPUT:
 
     - ``Supersym`` -- the ring of supersymmetric functions
-    - ``basis_name`` -- string (default: ``'homogeneous'``); one of the following
+    - ``basis_name`` -- string (default: ``'double homogeneous'``); one of the following
 
-        * ``'homogeneous'`` - homogeneous basis of supersymmetric functions
-        * ``'elementary'`` - elementary basis of supersymmetric functions
+        * ``'double homogeneous'`` - homogeneous basis of supersymmetric functions
+        * ``'double elementary'`` - elementary basis of supersymmetric functions
 
     EXAMPLES::
 
-        sage: from sage.combinat.super_sf.super_sf import SuperSymmetricFunctions
-        sage: s = SuperSymmetricFunctions(QQ)
+        sage: from sage.combinat.super_sf.double_supersym import DoubleSupersymmetricFunctions
+        sage: s = DoubleSupersymmetricFunctions(QQ)
         sage: h = s.h()
         sage: h
-        Supersymmetric functions over Rational Field in the homogeneous basis
+        Supersymmetric functions over Rational Field in the double homogeneous basis
         sage: e = s.e()
         sage: e
-        Supersymmetric functions over Rational Field in the elementary basis
+        Supersymmetric functions over Rational Field in the double elementary basis
     """
     def __init__(self, Supersym, basis_name="double homogeneous"):
         prefix = ''
-        if basis_name == 'homogeneous':
+        if basis_name == 'double homogeneous':
             prefix = 'h'
-        elif basis_name == 'elementary':
+        elif basis_name == 'double elementary':
             prefix = 'e'
         else:
             raise ValueError("invalid basis name")
