@@ -58,6 +58,16 @@ class double_SupersymFunctionAlgebra_hom_el(super_sfa.SuperSymAlgebra_generic):
         Supersymmetric functions over Rational Field in the double elementary basis
     """
     def __init__(self, Supersym, basis_name="double homogeneous"):
+        r"""
+        Initialize ``self``.
+
+        EXAMPLES::
+
+            sage: from sage.combinat.super_sf.super_sf import SuperSymmetricFunctions
+            sage: s = SuperSymmetricFunctions(QQ)
+            sage: h = s.h()
+            sage: TestSuite(h).run()
+        """
         prefix = ''
         if basis_name == 'double homogeneous':
             prefix = 'h'
