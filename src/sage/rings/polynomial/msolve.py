@@ -5,7 +5,7 @@ Solution of polynomial systems using msolve
 based on Gröbner bases.
 
 This module provide implementations of some operations on polynomial ideals
-based on msolve. :
+based on msolve.
 
 It additionally provides a function for computing sample points
 per connected components of semi-algebraic sets defined by a single inequality
@@ -21,6 +21,7 @@ Note that the :ref:`optional package msolve <spkg_msolve>` must be installed.
     - :mod:`sage.rings.polynomial.multi_polynomial_ideal`
 
 AUTHORS:
+
 - Marc Mezzarobba (2022) -- initial version
 - Edern Gillot (2026) -- sample points per connected components of semi-algebraic sets
 """
@@ -37,9 +38,11 @@ AUTHORS:
 # ****************************************************************************
 
 import os
+import re
+import sys
+import codecs
 import tempfile
 import subprocess
-import itertools
 
 import sage.structure.proof.proof
 
@@ -57,8 +60,8 @@ from sage.rings.real_mpfi import RealIntervalField_class, RealIntervalField
 from sage.structure.sequence import Sequence
 from sage.modules.free_module_element import vector
 from sage.matrix.constructor import matrix
-from sage.functions.generalized import sign
-from sage.functions.other import floor, ceil
+from sage.rings.polynomial.polydict import ETuple
+from sage.rings.polynomial.multi_polynomial_ring_base import MPolynomialRing_base
 
 
 def _run_msolve(ideal, options):
@@ -342,11 +345,120 @@ def variety(ideal, ring, *, proof=True):
 
     return [KeyConvertingDict(out_ring, zip(vars, point)) for point in variety]
 
+
+def _run_msolve_logged(ideal, options, log=None):
+    r"""
+    Internal utility function
+
+    Run msolve as :func:`_run_msolve` does, but stream its messages (e.g. with
+    the option ``-v 2``) to ``log`` instead of discarding them.
+
+    The messages are passed on as soon as msolve writes them, partial lines
+    included: msolve writes the progress marks ``{1}{2}{4}...`` of its
+    multi-modular steps on a single line, flushing after each mark, and ends
+    that line only when the steps are over.
+
+    INPUT:
+
+    - ``ideal`` -- ideal of a multivariate polynomial ring over the rationals,
+      or over a prime field of characteristic less than `2^{31}`
+
+    - ``options`` -- list of strings; command line options of msolve, other
+      than ``-f`` and ``-o``
+
+    - ``log`` -- writable object (default: standard output); receives the
+      messages of msolve
+
+    OUTPUT:
+
+    - string; the result of msolve, without the messages
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _run_msolve_logged
+        sage: R.<x,y> = QQ[]
+        sage: out = _run_msolve_logged(R.ideal([x^2 - 2, y - x]), ['-P', '0', '-v', '0'])  # optional - msolve
+        sage: out.startswith('[0, [1,')  # optional - msolve
+        True
+
+    The messages are never mixed with the result::
+
+        sage: from io import StringIO
+        sage: log = StringIO()
+        sage: out = _run_msolve_logged(R.ideal([x^2 - 2, y - x]), ['-P', '0', '-v', '2'], log=log)  # optional - msolve
+        sage: out.startswith('[0, [1,'), 'INPUT DATA' in log.getvalue()  # optional - msolve
+        (True, True)
+    """
+
+    base = ideal.base_ring()
+    if not (base is QQ or isinstance(base, FiniteField) and
+            base.is_prime_field() and base.characteristic() < 2**31):
+        raise NotImplementedError(f"unsupported base field: {base}")
+    if log is None:
+        log = sys.stdout
+
+    drlpolring = ideal.ring().change_ring(order='degrevlex')
+    polys = ideal.change_ring(drlpolring).gens()
+    with tempfile.TemporaryDirectory() as tmpdir:
+        in_name = os.path.join(tmpdir, "in.ms")
+        out_name = os.path.join(tmpdir, "out.ms")
+        with open(in_name, 'w', encoding='ascii') as msolve_in:
+            print(",".join(drlpolring.variable_names()), file=msolve_in)
+            print(base.characteristic(), file=msolve_in)
+            print(*(pol._repr_().replace(" ", "") for pol in polys),
+                  sep=',\n', file=msolve_in)
+        # The result is written to a file (option -o), so that it is never
+        # mixed with the messages: msolve writes them on standard output up
+        # to version 0.9.5, and on standard error since version 0.10.0.
+        command = [msolve().absolute_filename(), "-f", in_name, "-o", out_name] + options
+        with subprocess.Popen(command, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT) as proc:
+            try:
+                decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+                fd = proc.stdout.fileno()
+                while True:
+                    chunk = os.read(fd, 65536)
+                    text = decoder.decode(chunk, final=not chunk)
+                    if text:
+                        log.write(text)
+                        if hasattr(log, "flush"):
+                            log.flush()
+                    if not chunk:
+                        break
+            except BaseException:
+                # e.g. a keyboard interrupt: do not leave msolve running
+                proc.kill()
+                raise
+        if proc.returncode != 0:
+            raise subprocess.CalledProcessError(proc.returncode, command)
+        with open(out_name, encoding='ascii') as msolve_out:
+            return msolve_out.read()
+
+
 def _format_output_msolve_grobner(ms_output):
     r"""
-    Internal utility function:
+    Internal utility function
 
-    Converts a msolve grobner basis format string into a list
+    Extract the leading monomials from the output of msolve for the flag
+    ``-g 1``.
+
+    INPUT:
+
+    - ``ms_output`` -- string; output of msolve for the flag ``-g 1``
+
+    OUTPUT:
+
+    - list of strings; the leading monomials of the Groebner basis, as written
+      by msolve (``['1']`` if and only if the system has no complex solution)
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _format_output_msolve_grobner
+        sage: _format_output_msolve_grobner("#Leading ideal data\n#---\n[1]:\n")
+        ['1']
+        sage: gb = _format_output_msolve_grobner("#Leading ideal data\n#---\n[y, \nx^2]:\n")
+        sage: [m.strip() for m in gb]
+        ['y', 'x^2']
     """
 
     sols = []
@@ -357,7 +469,6 @@ def _format_output_msolve_grobner(ms_output):
         if is_sol_reached and l2 != '' and l2[0] == '-':
             is_sol_reached = False
         if not is_sol_reached:
-            #print(l2)
             continue
         l = ''
         for c in l2:
@@ -368,11 +479,32 @@ def _format_output_msolve_grobner(ms_output):
         sols.append(l)
     return sols
 
+
 def _format_output_msolve_intervals(ms_output):
     r"""
-    Internal utility function:
+    Internal utility function
 
-    Converts a msolve isolation intervals format string into a list
+    Convert the output of msolve for the flag ``-P 0`` into a list.
+
+    INPUT:
+
+    - ``ms_output`` -- string; output of msolve for the flag ``-P 0``
+
+    OUTPUT:
+
+    - list; ``[0, [1, boxes]]`` if there are finitely many complex solutions,
+      where ``boxes`` contains, for each real solution, the list of the
+      isolating intervals ``[lo, hi]`` of its coordinates; ``[-1]`` if there is
+      no complex solution; a list starting with ``1`` if there are infinitely
+      many
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _format_output_msolve_intervals
+        sage: _format_output_msolve_intervals("[0, [1,\n[[[1 / 2^1, 3 / 2^2], [5, 5]]]\n]]:\n")
+        [0, [1, [[[1/2, 3/4], [5, 5]]]]]
+        sage: _format_output_msolve_intervals("[-1]:\n")
+        [-1]
     """
 
     sols = ""
@@ -383,30 +515,34 @@ def _format_output_msolve_intervals(ms_output):
         if is_sol_reached and l2 != '' and l2[0] == '-':
             is_sol_reached = False
         if not is_sol_reached:
-            #print(l2)
             continue
         sols += l2
     sols = sols.replace("\n", "").replace(":", "")
     return sage_eval(sols)
 
+
 def _is_smooth(poly, threads, msolve_verbose):
     r"""
+    Internal Function
+
     Function that checks for the smoothness of V(poly) where poly has
-    rational coefficients.
+    rational coefficients, i.e. whether poly and its partial derivatives have
+    no common complex zero.
 
     INPUT:
 
-        - ``poly`` -- polynomial with rational coefficients
+    - ``poly`` -- polynomial with rational coefficients, in a multivariate
+      polynomial ring (possibly with a single variable)
 
-        - ``threads`` -- integer; number of threads to be used by msolve in
-        computation
+    - ``threads`` -- integer; number of threads to be used by msolve in
+      computation
 
-        - ``msolve_verbose`` -- 0, 1 or 2; msolve parameter for explicit
-        description of computations, ranging from 0 (no desc) to 2 (full desc)
+    - ``msolve_verbose`` -- 0, 1 or 2; msolve parameter for explicit
+      description of computations, ranging from 0 (no desc) to 2 (full desc)
 
     OUTPUT:
 
-        - boolean; answer to the question "Is V(poly) smooth?"
+    - boolean; answer to the question "Is V(poly) smooth?"
 
     EXAMPLES::
 
@@ -429,30 +565,33 @@ def _is_smooth(poly, threads, msolve_verbose):
     variables = list(R.gens())
     input_list = [poly.derivative(variables[i]) for i in range(len(variables))]
     input_list.append(poly)
-    ms_out = sage.rings.polynomial.msolve._run_msolve(R.ideal(input_list), ['-g','1','-v',f"{msolve_verbose}",'-t',f"{threads}"])
+    ms_out = _run_msolve_logged(R.ideal(input_list), ['-g','1','-v',f"{msolve_verbose}",'-t',f"{threads}"])
     gb = _format_output_msolve_grobner(ms_out)
     if gb == ['1']:
         return True
     return False
 
+
 def _grp_random_matrix(n, changevar=True):
     r"""
     Internal Function
 
-    Function that generates a random (n x n) change of variables matrix, such
-    that all partial inverses B_k exist, for 0 <= k <= n.
+    Function that generates a random (n x n) change of variables matrix A, with
+    integer entries between 1 and 99, such that all partial inverses B_k exist,
+    for 0 <= k < n, where B_k denotes the inverse of the bottom-right
+    (n-k) x (n-k) block of A.
     In the notation of [BGS2026]_, the matrix satisfies hypothesis (A2).
 
     INPUT:
 
-        - ``n`` -- integer; number of variables
+    - ``n`` -- integer; number of variables
 
-        - ``changevar`` -- boolean (default ``True``); uses A = Identity if
-        set to ``False``
+    - ``changevar`` -- boolean (default ``True``); uses A = Identity if
+      set to ``False``
 
     OUTPUT:
 
-        - list of matrices; format [A, B_0 (= A^{-1}), B_1, ..., B_n]
+    - list of n+1 matrices; format [A, B_0 (= A^{-1}), B_1, ..., B_{n-1}]
 
     EXAMPLES::
 
@@ -479,21 +618,27 @@ def _grp_random_matrix(n, changevar=True):
         except ZeroDivisionError:
             pass
 
+
 def _derivative_order(poly):
     r"""
     Internal Function
 
     Function that re-labels the variables of the input polynomial such that its
-    partial derivatives have increasing degree.
+    partial derivatives have non-decreasing degree.
 
     INPUT:
 
-        - ``poly`` -- polynomial with rational coefficients
+    - ``poly`` -- polynomial with rational coefficients, in a multivariate
+      polynomial ring
 
     OUTPUT:
 
-        - polynomial; re-labeled polynomial with partial derivatives of
-        increasing degree
+    - list of integers ``order``; the relabelled variable `j` is the original
+      variable ``order[j]`` (use :func:`_undo_derivative_order` to map
+      points back)
+
+    - polynomial; re-labeled polynomial, in the same ring, with partial
+      derivatives of non-decreasing degree
 
     EXAMPLES::
 
@@ -501,7 +646,7 @@ def _derivative_order(poly):
         sage: R.<x,y,z> = QQ[]
         sage: f = x^3 + y + z
         sage: _derivative_order(f)
-        ((0,1,2), z^3 + x + y)
+        ([1, 2, 0], z^3 + x + y)
 
     ::
 
@@ -509,41 +654,77 @@ def _derivative_order(poly):
         sage: R.<x,y,z> = QQ[]
         sage: f = x + y + z^5
         sage: _derivative_order(f)
-        ((), z^5 + x + y)
+        ([0, 1, 2], z^5 + x + y)
+
+    A 3-cycle::
+
+        sage: from sage.rings.polynomial.msolve import _derivative_order, _undo_derivative_order
+        sage: R.<x,y,z> = QQ[]
+        sage: f = x^3 + y + z^2
+        sage: order, g = _derivative_order(f); order, g
+        ([1, 2, 0], z^3 + y^2 + x)
+        sage: p = [1, 2, 3]
+        sage: g(*p) == f(*_undo_derivative_order(p, order))
+        True
     """
 
-    from sage.combinat.words.word import Word
-    from sage.groups.perm_gps.permgroup_named import SymmetricGroup
-    from sage.symbolic.ring import SR
     R = poly.parent()
     variables = list(R.gens())
     n = len(variables)
-    der_deg = {variables[i] : poly.derivative(variables[i]).degree() for i in range(n)}
-    new_var = sorted(der_deg, key=lambda k: der_deg[k])
-    perm = Word(variables).standard_permutation() / Word(new_var).standard_permutation()
-    inv_perm = Word(new_var).standard_permutation() / Word(variables).standard_permutation()
-    sigma = (SymmetricGroup(range(n)))([perm[i]-1 for i in range(n)])
-    inv_sigma = (SymmetricGroup(range(n)))([inv_perm[i]-1 for i in range(n)])
-    return(inv_sigma, poly(*sigma(R.gens())))
+    degrees = [poly.derivative(v).degree() for v in variables]
+    order = sorted(range(n), key=lambda i: (degrees[i], i))
+    relabelled = R({ETuple([e[order[j]] for j in range(n)]): c
+                    for e, c in poly.monomial_coefficients().items()})
+    return order, relabelled
+
+
+def _undo_derivative_order(point, order):
+    r"""
+    Internal Function
+
+    Map a point from the relabelled variables of :func:`_derivative_order`
+    back to the original ones.
+
+    INPUT:
+
+    - ``point`` -- list; coordinates in the relabelled variables
+
+    - ``order`` -- list of integers; first output of :func:`_derivative_order`
+
+    OUTPUT:
+
+    - list; coordinates of the same point in the original variables
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _undo_derivative_order
+        sage: _undo_derivative_order([10, 20, 30], [1, 2, 0])
+        [30, 10, 20]
+    """
+    original = [None] * len(order)
+    for j, i in enumerate(order):
+        original[i] = point[j]
+    return original
+
 
 def _remove_absent_variable(P, x):
     r"""
     Internal Function
 
     Function that efficiently changes the parent ring of a polynomial to one
-    with less variables.
+    with fewer variables.
 
     INPUT:
 
-        - ``P`` -- multivariate polynomial with rational coefficients;
-        not tested for univariate polynomials.
+    - ``P`` -- multivariate polynomial with rational coefficients;
+      not tested for univariate polynomials.
 
-        - ``x`` -- tuple or list; list of variables such that
-        each variable appears in P.parent() and not in P itself.
+    - ``x`` -- variable, or tuple or list of variables; each of them is a
+      variable of P.parent() which does not appear in P itself.
 
     OUTPUT:
 
-        - polynomial; P, but such that P.parent() does not contain x anymore.
+    - polynomial; P, in the polynomial ring without the variables x.
 
     EXAMPLES::
 
@@ -563,8 +744,6 @@ def _remove_absent_variable(P, x):
         sage: g.parent()
         Multivariate Polynomial Ring in a, b, c over Rational Field
     """
-
-    from sage.rings.polynomial.polydict import PolyDict, ETuple
 
     # if x is just a variable, or is a list, make it a tuple
     if isinstance(x, list):
@@ -593,70 +772,77 @@ def _remove_absent_variable(P, x):
 
     return Q
 
+
 def _critical_points(f, threads, msolve_verbose, precision, k, n, list_of_matrices, sigma, variables, der_list):
     r"""
     Internal Function
 
-    Function computing the critical points of projection of V(f) on X_k-axis.
+    Function computing the critical points of step k, for 0 <= k < n. With
+    f^A(y) = f(Ay), these are the points x = Ay such that y_0 = sigma[0], ...,
+    y_{k-1} = sigma[k-1], and f^A and its partial derivatives with respect to
+    y_{k+1}, ..., y_{n-1} vanish at y: the critical points of the projection on
+    the y_k-axis, restricted to the part of V(f^A) where the first k
+    coordinates are fixed.
+
+    The coordinates x_0, ..., x_{k-1} of these points are affine functions of
+    x_k, ..., x_{n-1}, which msolve computes.
 
     INPUT:
 
-        - ``f`` -- polynomial with rational coefficients
+    - ``f`` -- polynomial with rational coefficients
 
-        - ``threads`` -- integer; number of threads to be used by msolve in
-        computation
+    - ``threads`` -- integer; number of threads to be used by msolve in
+      computation
 
-        - ``msolve_verbose`` -- 0, 1 or 2; msolve parameter for explicit
-        description of computations, ranging from 0 (no desc) to 2 (full desc)
+    - ``msolve_verbose`` -- 0, 1 or 2; msolve parameter for explicit
+      description of computations, ranging from 0 (no desc) to 2 (full desc)
 
-        - ``precision`` -- integer; number of bits of precision used by msolve
-        for real root approximation
+    - ``precision`` -- integer; number of bits of precision used by msolve
+      for real root approximation
 
-        - ``k`` -- integer; integer satisfying 0 <= k < n
+    - ``k`` -- integer; integer satisfying 0 <= k < n
 
-        - ``n`` -- integer; total number of variables
+    - ``n`` -- integer; total number of variables
 
-        - ``list_of_matrices`` -- list of matrices; change of variables
-        matrix A and its B_k's, formatted as in the output of _grp_random_matrix
+    - ``list_of_matrices`` -- list of matrices; change of variables
+      matrix A and its B_k's, formatted as in the output of
+      :func:`_grp_random_matrix`
 
-        - ``sigma`` -- list of integers; list of n-1 integers
+    - ``sigma`` -- list of n-1 rational numbers; only the first k are used
 
-        - ``variables`` -- list; list of all variables
+    - ``variables`` -- list; list of all variables of the parent ring of f
 
-        - ``der_list`` -- list of polynomials; list of partial derivatives of f
-        with respect to every element in `variables`
+    - ``der_list`` -- list of polynomials; list of partial derivatives of f
+      with respect to every element in ``variables``
 
     OUTPUT:
 
-        - list of k-1 polynomials; substitution expressions for the
-        first k-1 variables
-
-        - Isolation intervals with rational endpoints for the last (n-k)
-        coordinates of A applied to each critical point of the projection of
-        V^A on the X_k-axis, where the first coordinates have been
-        instantiated to sigma[0], ..., sigma[k-1]. This follows the msolve
-        output format for the -P0 flag.
+    - a :class:`_CriticalPoints` object; its attribute ``status`` tells whether
+      there are finitely many critical points, and ``boxes`` contains the
+      isolating boxes of the coordinates x_k, ..., x_{n-1} of the real ones.
+      These boxes can be refined by :func:`_refine_boxes`.
 
     EXAMPLES::
 
         sage: from sage.rings.polynomial.msolve import _critical_points
         sage: R.<x,y> = QQ[]
         sage: f = 2*x^2 - 7*x*y + 5*y^2 - 3*x + y - 2
-        sage: list_of_matrices = [matrix.identity(2),matrix.identity(2),matrix.identity(1)]
-        sage: _critical_points(f,1,0,64,0,2,list_of_matrices,[1],[x,y],[4*x-7*y-3,-7*x+10*y+1]) # optional - msolve
-        ([], [0, [1, [[[-1347862638603866387463337666665404373823/340282366920938463463374607431768211456, -336965659650966596865834416666351093455/85070591730234615865843651857942052864], [-977532083714800317570673827408959882821/340282366920938463463374607431768211456, -1955064167429600635141347654817919765641/680564733841876926926749214863536422912]], [[-391358347880930203571688104652522040287/340282366920938463463374607431768211456, -195679173940465101785844052326261020143/170141183460469231731687303715884105728], [-710151409083398159978660820745309637247099551539152056493/784637716923335095479473677900958302012794430558004314112, -177537852270849539994665205186327409311774887884788014123/196159429230833773869868419475239575503198607639501078528]]]]])
+        sage: list_of_matrices = [matrix.identity(2), matrix.identity(2), matrix.identity(1)]
+        sage: der_list = [f.derivative(x), f.derivative(y)]
+        sage: crit = _critical_points(f, 1, 0, 64, 0, 2, list_of_matrices, [1], [x,y], der_list) # optional - msolve
+        sage: crit.status, len(crit.boxes) # optional - msolve
+        (0, 2)
 
-    ::
+    At the last step, these are the points of V(f) on the line x = 1::
 
-        sage: from sage.rings.polynomial.msolve import _critical_points
-        sage: R.<x,y> = QQ[]
-        sage: f = 2*x^2 - 7*x*y + 5*y^2 - 3*x + y - 2
-        sage: list_of_matrices = [matrix.identity(2),matrix.identity(2),matrix.identity(1)]
-        sage: _critical_points(f,1,0,64,1,2,list_of_matrices,[1],[x,y],[4*x-7*y-3,-7*x+10*y+1]) # optional - msolve
-        ([1], [0, [1, [[[-2067805549065042515500332649899245241803/5444517870735015415413993718908291383296, -4135611098130085031000665299798490483605/10889035741470030830827987437816582766592]], [[537576687121691313374820319536824681359/340282366920938463463374607431768211456, 33598542945105707085926269971051542585/21267647932558653966460912964485513216]]]]])
+        sage: crit = _critical_points(f, 1, 0, 64, 1, 2, list_of_matrices, [1], [x,y], der_list) # optional - msolve
+        sage: crit.status, len(crit.boxes) # optional - msolve
+        (0, 2)
+        sage: all(abs(f(1, (a + b)/2)) < 2^-30 for [[a, b]] in crit.boxes) # optional - msolve
+        True
     """
 
-    # Computing the actual values to substitue into x_0, ..., x_{k-1}
+    # Computing the actual values to substitute into x_0, ..., x_{k-1}
     if k == 0:
         substitution = []
     else:
@@ -664,7 +850,8 @@ def _critical_points(f, threads, msolve_verbose, precision, k, n, list_of_matric
         right = list_of_matrices[1][list(range(k)), list(range(k,n))]
         sigma_k = matrix(sigma[:k]).transpose()
         vars_k = matrix(variables[k:]).transpose()
-        substitution = (inv_left * (sigma_k - (right * vars_k))).coefficients()
+        # .list(), not .coefficients(), which drops the zero entries
+        substitution = (inv_left * (sigma_k - (right * vars_k))).list()
 
     # Computing the system equivalent to f^A, df^A/dX_{k+1}, ..., df^A/dX_n.
     if k == n-1:
@@ -673,44 +860,444 @@ def _critical_points(f, threads, msolve_verbose, precision, k, n, list_of_matric
         left = matrix(der_list[k+1:])
         top_right = (list_of_matrices[0])[list(range(k+1)), list(range(k+1,n))]
         inv_right = list_of_matrices[k+2]
-        der_system = (left + (matrix(der_list[:k+1]) * top_right * inv_right)).coefficients()
+        der_system = (left + (matrix(der_list[:k+1]) * top_right * inv_right)).list()
     input_system = [f] + der_system
 
-    # Subsituting the former in the latter, with the right parent ring.
+    # Substituting the former in the latter, with the right parent ring.
     input_system = [p.subs({variables[i] : substitution[i] for i in range(k)}) for p in input_system]
     if k == n-1:
         Rk = PolynomialRing(QQ, variables[k:], n-k)
         input_system = [Rk(p) for p in input_system]
     else:
         input_system = [_remove_absent_variable(p,variables[:k]) for p in input_system]
+    # Leaving out the zero polynomials
+    input_system = [p for p in input_system if p != 0]
 
     # Calling msolve to solve the above system.
-    ms_out = sage.rings.polynomial.msolve._run_msolve((input_system[0].parent()).ideal(input_system), ['-P', '0', '-v', f"{msolve_verbose}", '-t', f"{threads}", '-p', f"{precision}"])
-    sol = _format_output_msolve_intervals(ms_out)
+    ring = input_system[0].parent()
+    ms_out = _run_msolve_logged(ring.ideal(input_system), ['-P', '1', '-v', f"{msolve_verbose}", '-t', f"{threads}", '-p', f"{precision}"])
+    return _CriticalPoints(ms_out, list(ring.variable_names()))
 
-    return substitution, sol
+
+# Parsing of msolve's -P 1 output, and refinement of the boxes of the critical
+# points from msolve's parametrization.
+
+_MSOLVE_TOKEN = re.compile(r"\[|\]|-?\d+(?:\s*/\s*\d+(?:\^\d+)?)?")
+
+
+def _msolve_number(tok):
+    r"""
+    Internal utility function
+
+    Convert a number of msolve's output into a rational number.
+
+    INPUT:
+
+    - ``tok`` -- string; an integer, ``a/b`` or ``a/2^e``
+
+    OUTPUT:
+
+    - rational number
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _msolve_number
+        sage: _msolve_number("-3"), _msolve_number("5 / 2^3"), _msolve_number("7/9")
+        (-3, 5/8, 7/9)
+    """
+    if '/' not in tok:
+        return QQ(ZZ(tok))
+    a, b = tok.split('/')
+    b = b.strip()
+    den = ZZ(2) ** int(b[2:]) if b.startswith('2^') else ZZ(b)
+    return QQ(ZZ(a.strip())) / den
+
+
+def _msolve_parse(text):
+    r"""
+    Internal utility function
+
+    Convert msolve's output, or a part of it, into nested lists of rational
+    numbers. Much faster than ``sage_eval`` on large outputs.
+
+    INPUT:
+
+    - ``text`` -- string; a list in msolve's output format
+
+    OUTPUT:
+
+    - nested lists of rational numbers; the variable names and the comments
+      are dropped
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _msolve_parse
+        sage: _msolve_parse("[0, [1, [[[1, 3/2^1], [-2, -1]]]]]:")
+        [0, [1, [[[1, 3/2], [-2, -1]]]]]
+    """
+    body = "\n".join(l for l in text.splitlines() if not l.startswith('#'))
+    body = re.sub(r"'[^']*'", "", body)
+    stack, cur = [], None
+    for tok in _MSOLVE_TOKEN.findall(body):
+        if tok == '[':
+            stack.append([])
+        elif tok == ']':
+            cur = stack.pop()
+            if stack:
+                stack[-1].append(cur)
+        elif stack:
+            stack[-1].append(_msolve_number(tok))
+    return cur
+
+
+def _msolve_top_level(body):
+    r"""
+    Internal utility function
+
+    Split the outermost list of msolve's output, or of a part of it (only
+    brackets and commas are scanned, not the digits).
+
+    INPUT:
+
+    - ``body`` -- string; a list in msolve's output format, without comments
+
+    OUTPUT:
+
+    - list of strings; the elements of the outermost list
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _msolve_top_level
+        sage: _msolve_top_level("[0, [1, 2], [3]]:")
+        ['0', ' [1, 2]', ' [3]']
+    """
+    depth, start, parts = 0, None, []
+    for m in re.finditer(r"[\[\],]", body):
+        c = m.group()
+        if c == '[':
+            depth += 1
+            if depth == 1:
+                start = m.end()
+        elif c == ']':
+            depth -= 1
+            if depth == 0:
+                parts.append(body[start:m.start()])
+                break
+        elif depth == 1:
+            parts.append(body[start:m.start()])
+            start = m.end()
+    return parts
+
+
+class _NoParametrization(Exception):
+    r"""
+    Internal exception: the parametrization cannot be used to refine the boxes,
+    the system must be solved again with more precision.
+    """
+
+
+class _CriticalPoints():
+    r"""
+    Internal class
+
+    msolve's answer for the critical points of a step, for the flag ``-P 1``.
+    The rational parametrization is parsed only if a refinement is needed, see
+    :meth:`parametrization`.
+
+    INPUT:
+
+    - ``text`` -- string; output of msolve for the flag ``-P 1``
+
+    - ``names`` -- list of strings; names of the variables of the system
+
+    ATTRIBUTES:
+
+    - ``names`` -- list of strings; as in the input
+
+    - ``status`` -- integer; 0 if there are finitely many complex solutions,
+      -1 if there are none, 1 if there are infinitely many
+
+    - ``boxes`` -- list; for each real solution, the list of the isolating
+      intervals ``[lo, hi]`` of its coordinates, in the order of ``names``
+      (empty list if ``status`` is not 0)
+
+    - ``ncomplex`` -- integer; number of complex solutions, counted with
+      multiplicities (0 if ``status`` is not 0); for information only
+
+    With ``-P 1``, msolve gives the boxes in the order of the variables of its
+    parametrization: it may permute the variables, so that the last one
+    separates the solutions (a variable it adds has no coordinate). The boxes
+    are put back in the order of ``names``.
+
+    EXAMPLES:
+
+    The last variable ``y`` takes the same value at both solutions, so msolve
+    puts ``x`` last; the boxes are still given in the order ``x, y``::
+
+        sage: from sage.rings.polynomial.msolve import _CriticalPoints, _run_msolve
+        sage: R.<x,y> = QQ[]
+        sage: out = _run_msolve(R.ideal([x^2 - 2, y - 3]), ['-P', '1', '-p', '32'])  # optional - msolve
+        sage: crit = _CriticalPoints(out, ['x', 'y'])  # optional - msolve
+        sage: crit.status, crit.ncomplex  # optional - msolve
+        (0, 2)
+        sage: [[float((a + b) / 2) for a, b in box] for box in crit.boxes]  # optional - msolve
+        [[-1.414213562..., 3.0], [1.414213562..., 3.0]]
+    """
+
+    def __init__(self, text, names):
+        body = "\n".join(l for l in text.splitlines() if not l.startswith('#'))
+        parts = _msolve_top_level(body)
+        self.names = list(names)
+        self.status = int(parts[0])
+        self.boxes, self.ncomplex, self._param_text, self._param = [], 0, None, None
+        if self.status != 0:
+            return
+        self._param_text = parts[1]
+        self.ncomplex = int(_msolve_top_level(parts[1])[2])
+        reals = _msolve_parse(parts[2])
+        self.boxes = [[list(iv) for iv in b] for b in reals[1]]
+        if self.boxes:
+            m = re.search(r"\[\s*('[^']*'(?:\s*,\s*'[^']*')*)\s*\]", self._param_text)
+            order = [v for v in re.findall(r"'([^']*)'", m.group(1)) if v in self.names]
+            if sorted(order) != sorted(self.names):
+                raise ValueError(f"msolve's variables {order} do not match {self.names}")
+            if order != self.names:
+                pos = [order.index(v) for v in self.names]
+                self.boxes = [[b[i] for i in pos] for b in self.boxes]
+
+    def parametrization(self):
+        r"""
+        Return the rational parametrization of the solutions computed by
+        msolve (only if ``status`` is 0).
+
+        The solutions are given by `x_i = -v_i(t) / (c_i w'(t))`, where `t`
+        runs over the roots of `w`. The last variable of msolve, which is
+        either a variable of the system or a variable added by msolve, is `t`
+        itself.
+
+        OUTPUT: tuple ``(pnames, lin, w, dw, coords)``, where polynomials are
+        lists of integer coefficients, lowest degree first
+
+        - ``pnames`` -- list of strings; names of the variables, in the order
+          used by msolve
+
+        - ``lin`` -- list of rational numbers; coefficients of msolve's linear
+          form
+
+        - ``w``, ``dw`` -- the polynomial `w` and its derivative
+
+        - ``coords`` -- list of the pairs `(v_i, c_i)`, for all the variables
+          of ``pnames`` but the last one
+
+        EXAMPLES::
+
+            sage: from sage.rings.polynomial.msolve import _CriticalPoints, _run_msolve
+            sage: R.<x,y> = QQ[]
+            sage: out = _run_msolve(R.ideal([x^2 - 2, y - x]), ['-P', '1'])  # optional - msolve
+            sage: crit = _CriticalPoints(out, ['x', 'y'])  # optional - msolve
+            sage: pnames, lin, w, dw, coords = crit.parametrization()  # optional - msolve
+            sage: pnames, w, dw, coords  # optional - msolve
+            (['x', 'y'], [-2, 0, 1], [0, 2], [([-4, 0], 1)])
+        """
+        if self._param is None:
+            text = self._param_text
+            m = re.search(r"\[\s*('[^']*'(?:\s*,\s*'[^']*')*)\s*\]", text)
+            names = re.findall(r"'([^']*)'", m.group(1))
+            data = _msolve_parse(text)
+            lin, (_one, (w, dw, coords)) = data[4], data[5]
+            self._param = (names, [QQ(a) for a in lin], [ZZ(c) for c in w[1]],
+                           [ZZ(c) for c in dw[1]],
+                           [([ZZ(c) for c in v[1]], ZZ(cf)) for v, cf in coords])
+        return self._param
+
+
+def _mean_value(P, dP, lo, hi, RBF):
+    r"""
+    Internal Function
+
+    Enclosure of the values of a univariate polynomial on an interval by the
+    mean value form `P(m) + P'([lo, hi]) [lo - m, hi - m]`, where `m` is the
+    middle of `[lo, hi]`. On small intervals, it is much tighter than plain
+    interval evaluation.
+
+    INPUT:
+
+    - ``P``, ``dP`` -- univariate polynomials over ``RBF``; the polynomial and
+      its derivative
+
+    - ``lo``, ``hi`` -- rational numbers; ends of the interval
+
+    - ``RBF`` -- real ball field
+
+    OUTPUT:
+
+    - element of ``RBF``; a ball containing `P([lo, hi])`
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _mean_value
+        sage: RBF = RealBallField(64); P = RBF['t']([-2, 0, 1])
+        sage: _mean_value(P, P.derivative(), 1, 2, RBF).contains_zero()
+        True
+    """
+    m = (lo + hi) / 2
+    return P(RBF(m)) + dP(RBF(lo).union(RBF(hi))) * RBF(lo - m).union(RBF(hi - m))
+
+
+def _refine_boxes(crit, bits, max_working=1 << 22):
+    r"""
+    Internal Function
+
+    Refine the boxes of the real critical points from msolve's
+    parametrization, without solving again.
+
+    Each root `t` of `w` is taken in the interval given by msolve's box and
+    contracted by the interval Newton operator on `w`; this is certified:
+    `w'` does not vanish on the interval, so the interval holds exactly one
+    root, which stays in the contracted interval. The coordinates follow as
+    `x_i = -v_i(t) / (c_i w'(t))`.
+
+    INPUT:
+
+    - ``crit`` -- a :class:`_CriticalPoints` object whose ``status`` is 0 (it
+      is not modified)
+
+    - ``bits`` -- integer; the refined intervals have width at most
+      `2^{-bits}`, relatively to the maximum of 1 and the absolute value of the
+      coordinate
+
+    - ``max_working`` -- integer (default `2^{22}`); maximal working precision,
+      in bits
+
+    OUTPUT:
+
+    - list; the refined boxes, in the same order and format as ``crit.boxes``
+
+    Raises ``_NoParametrization`` when the parametrization cannot be used
+    (the caller then solves again with more precision).
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _CriticalPoints, _run_msolve, _refine_boxes
+        sage: R.<x,y> = QQ[]
+        sage: out = _run_msolve(R.ideal([x^2 - 2, y - x^3]), ['-P', '1', '-p', '16'])  # optional - msolve
+        sage: crit = _CriticalPoints(out, ['x', 'y'])  # optional - msolve
+        sage: boxes = _refine_boxes(crit, 200)  # optional - msolve
+        sage: all(b - a <= 2^-198 for box in boxes for a, b in box)  # optional - msolve
+        True
+        sage: [all(a <= c <= b for (a, b), c in zip(box, pt)) for box, pt in zip(boxes, [[-sqrt(2), -2*sqrt(2)], [sqrt(2), 2*sqrt(2)]])]  # optional - msolve
+        [True, True]
+    """
+    names = crit.names
+    pnames, lin, w, dw, coords = crit.parametrization()
+    N = len(pnames)
+    last = pnames[-1]
+    if any(v not in names for v in pnames[:-1]) or (last not in names and lin[-1] == 0):
+        raise _NoParametrization("unexpected variables in the parametrization")
+    coef_bits = max(abs(c).nbits() for c in w + dw + [a for v, c in coords for a in v])
+    target = QQ(2) ** -int(bits)
+    cache = {}
+    out = []
+    for box in crit.boxes:
+        bx = dict(zip(names, box))
+        # the interval of the parameter t
+        if last in names:
+            a, b = bx[last]
+        else:
+            terms = [[-lin[i] / lin[-1] * lo, -lin[i] / lin[-1] * hi]
+                     for i, (lo, hi) in ((i, bx[pnames[i]]) for i in range(N - 1))]
+            a = sum(min(u) for u in terms)
+            b = sum(max(u) for u in terms)
+        W = coef_bits + 2 * int(bits) + 128
+        extra = 16
+        while True:
+            if W > max_working:
+                raise _NoParametrization("working precision too large")
+            if W not in cache:
+                RBF = RealBallField(W)
+                Pr = RBF['t']
+                Pdw = Pr(dw)
+                cache[W] = (RBF, Pr(w), Pdw, Pdw.derivative(),
+                            [(Pr(v), Pr(v).derivative(), cf) for v, cf in coords])
+            RBF, Pw, Pdw, Pd2w, Pcoords = cache[W]
+            ok = True
+            # interval Newton: [a, b] -> [a, b] ∩ (m - w(m) / w'([a, b]))
+            goal = target / QQ(2) ** extra * max(QQ(1), abs(a), abs(b))
+            for _ in range(200):
+                if b - a <= goal:
+                    break
+                dX = _mean_value(Pdw, Pd2w, a, b, RBF)
+                if dX.contains_zero():
+                    ok = False
+                    break
+                m = (a + b) / 2
+                Nt = RBF(m) - Pw(RBF(m)) / dX
+                lo, hi = Nt.lower().exact_rational(), Nt.upper().exact_rational()
+                na, nb = max(a, lo), min(b, hi)
+                if na > nb:
+                    raise _NoParametrization("Newton contraction is empty")
+                if nb - na > (b - a) / 2:      # not contracting: more precision
+                    if na == a and nb == b:
+                        ok = False
+                        break
+                a, b = na, nb
+            if not ok:
+                W *= 2
+                continue
+            # the coordinates on [a, b]
+            dW = _mean_value(Pdw, Pd2w, a, b, RBF)
+            new = {}
+            for i, (Pv, dPv, cf) in enumerate(Pcoords):
+                val = -_mean_value(Pv, dPv, a, b, RBF) / (RBF(cf) * dW)
+                new[pnames[i]] = [val.lower().exact_rational(), val.upper().exact_rational()]
+            if last in names:
+                new[last] = [a, b]
+            wide = [v for v, (lo, hi) in new.items()
+                    if hi - lo > target * max(QQ(1), abs(lo), abs(hi))]
+            if not wide:
+                break
+            extra += int(bits) // 2 + 16      # shrink t further
+            if extra > 64 * int(bits):
+                W *= 2
+        # both boxes contain the solution: intersect them
+        refined = []
+        for v in names:
+            lo, hi = new[v]
+            olo, ohi = bx[v]
+            if lo > ohi or hi < olo:
+                raise _NoParametrization("refined box outside msolve's box")
+            refined.append([max(lo, olo), min(hi, ohi)])
+        out.append(refined)
+    return out
+
 
 def _rough_eval(point,poly,precision):
     r"""
     Internal Function
 
-    Function computing the isolation interval that a polynomial takes on a box
-    approximating a point. Uses MPFI with precision management to obtain a
+    Function computing an approximation of the interval of the values that a
+    polynomial takes on a box. Uses MPFI with precision management to obtain a
     sufficiently precise result.
 
     INPUT:
 
-        - ``point`` -- list of lists; list of isolation intervals,
-        in msolve approximation format
+    - ``point`` -- list of lists; the box, as a list of intervals ``[lo, hi]``
+      with rational ends, one for each variable of the parent ring of ``poly``
 
-        - ``poly`` -- polynomial with rational coefficients
+    - ``poly`` -- polynomial with rational coefficients, in a multivariate
+      polynomial ring
 
-        - ``precision`` -- integer; number of bits of precision
+    - ``precision`` -- integer; number of bits of precision, multiplied by the
+      degree of ``poly`` to obtain the working precision
 
     OUTPUT:
 
-        - two rational numbers; lower and upper bounds for the value that `poly`
-        can take on the approximation box of `point`.
+    - two rational numbers; approximations of a lower and an upper bound for
+      the values of ``poly`` on the box. Their signs are exactly the signs of
+      these bounds: if both are positive (resp. negative), then ``poly`` is
+      positive (resp. negative) on the box. The numbers themselves are rounded
+      (conversion of floating-point numbers to simple rational numbers), so
+      they are not guaranteed bounds.
 
     EXAMPLES::
 
@@ -749,246 +1336,399 @@ def _rough_eval(point,poly,precision):
     val = poly.subs({varss[i]: RIF(point[i][0], point[i][1]) for i in range(len(varss))})
     return QQ(val.lower()), QQ(val.upper())
 
-def _matrix_box(n, point, mat, substitution, precision):
-        r"""
-        Internal Function
 
-        Function computing the isolation box of a real point after
-        transformation by a matrix.
-
-        INPUT:
-
-            - ``n`` -- integer; size of the matrix, number of coordinates
-
-            - ``point`` -- list of lists; list of isolation intervals,
-            in msolve approximation format
-
-            - ``matrix`` -- matrix; (n x n) matrix
-
-            - ``substitution`` -- list of k-1 polynomials; substitution
-            expressions for the first k-1 variables
-
-        OUTPUT:
-
-            - list; list of isolation intervals for the last n-k+1 coordinates
-            of matrix*point, in msolve approximation format.
-
-        EXAMPLES::
-
-            sage: from sage.rings.polynomial.msolve import _matrix_box
-            sage: point = [[-1451799264507203689716623995896282877863/340282366920938463463374607431768211456, -725899632253601844858311997948141438931/170141183460469231731687303715884105728], [-7605521109310547852362531254243109945643/2722258935367507707706996859454145691648, -3802760554655273926181265627121554972821/1361129467683753853853498429727072845824]]
-            sage: mat = matrix([[-4/285, 23/285], [23/285, -61/285]])
-            sage: _matrix_box(2,point,mat,[],32)
-            [[-8564627269994138835560416731927365110547/51722919771982646446432940329628768141312, -676154784473221487017927636731107771885/4083388403051261561560495289181218537472], [1035819594729568105717134690862703458723/4083388403051261561560495289181218537472, 13120381533241196005750372750927577143841/51722919771982646446432940329628768141312]]
-
-        ::
-
-            sage: from sage.rings.polynomial.msolve import _matrix_box
-            sage: R.<y> = QQ[]
-            sage: point = [[8609008234524257613322236371198172330028717152025991485713/12259964326927110866866776217202473468949912977468817408, 34436032938097030453288945484792689320114868608103965942853/49039857307708443467467104868809893875799651909875269632]]
-            sage: mat = matrix([[-4/285, 23/285], [23/285, -61/285]])
-            sage: _matrix_box(2,point,mat,[23/4*y - 2280],32)
-            [[-3850482337372267675004105508643453934188658654078985503643425499/455745783907024955809472105710176147498009590067937083916288000, -3651384946277361357542848290765513137647930278854323378221148693/432180477375486913563387134805923671156769549086990058567761920]]
-        """
-
-        first_coords_point = [_rough_eval(point, item, precision) for item in substitution]
-        extended_point = first_coords_point + point   # n intervals total
-
-        new_box = []
-        for j in range(n):
-            lo = QQ(0)
-            hi = QQ(0)
-            for i in range(n):
-                mji = mat[j, i]
-                ai, bi = extended_point[i][0], extended_point[i][1]
-                if mji >= 0:
-                    lo += mji * ai
-                    hi += mji * bi
-                else:
-                    lo += mji * bi   # negative coefficient flips the interval
-                    hi += mji * ai
-            new_box.append([lo, hi])
-
-        for coord in new_box[len(substitution):]:
-            if sign(coord[0]) != sign(coord[1]):
-                raise ValueError("Not precise enough to ensure coordinate sign after transformation. Consider increasing the precision.")
-
-        return new_box[len(substitution):]
-
-def _do_boxes_intersect(point_list):
+def _interval_affine(mat, box, shift=None):
     r"""
     Internal Function
 
-    Checks whether any point approximation box in a list intersects another
+    Smallest box containing the image of a box by the affine map
+    ``x -> mat * x + shift``, computed exactly.
 
     INPUT:
 
-        - ``point_list`` -- list of lists of lists; list of lists of
-        isolation intervals, in msolve approximation format
+    - ``mat`` -- matrix with rational entries
+
+    - ``box`` -- list of intervals ``[lo, hi]`` with rational ends, one for
+      each column of ``mat``
+
+    - ``shift`` -- list or vector of rational numbers, one for each row of
+      ``mat`` (default: zero)
 
     OUTPUT:
 
-        - boolean; ``True`` if any box intersects another, ``False`` otherwise.
+    - list of intervals ``[lo, hi]`` with rational ends, one for each row of
+      ``mat``
 
     EXAMPLES::
 
-        sage: from sage.rings.polynomial.msolve import _do_boxes_intersect
-        sage: _do_boxes_intersect([[[1,5],[1,5]],[[4,6],[4,6]]])
-        True
-
-    ::
-
-        sage: from sage.rings.polynomial.msolve import _do_boxes_intersect
-        sage: _do_boxes_intersect([[[-772128348493854694695583555343458510369567/12541446915238108009406134531505249201422336, -3088513393975418778782334221373834041472875/50165787660952432037624538126020996805689344], [163743502072905047911265299758077815677803/12541446915238108009406134531505249201422336, 40935875518226261977816324939519453919715/3135361728809527002351533632876312300355584]], [[-63929104321780636399523222353811278627653825746649463663397/3614825961865804784873935234089714897372943941580725875113984, -15982276080445159099880805588452819656865033733468878342853/903706490466451196218483808522428724343235985395181468778496], [744595217501201888721476986572526980938989991781930437317/225926622616612799054620952130607181085808996348795367194624, 2978380870004807554885907946290107923793429916027444276005/903706490466451196218483808522428724343235985395181468778496]]])
-        False
+        sage: from sage.rings.polynomial.msolve import _interval_affine
+        sage: _interval_affine(matrix(QQ, [[1, -2], [3, 0]]), [[0, 1], [1, 2]], [1, 0])
+        [[-3, 0], [0, 3]]
     """
+    image = []
+    for i in range(mat.nrows()):
+        lo = hi = QQ(0) if shift is None else QQ(shift[i])
+        for j in range(mat.ncols()):
+            m = mat[i, j]
+            if m >= 0:
+                lo += m * box[j][0]
+                hi += m * box[j][1]
+            else:
+                lo += m * box[j][1]
+                hi += m * box[j][0]
+        image.append([lo, hi])
+    return image
 
-    if len(point_list) < 2:
-        return False
-    n = len(point_list[0])
-    for i in range(len(point_list)):
-        for j in range(i + 1, len(point_list)):
-            if all(point_list[i][k][0] <= point_list[j][k][1] and point_list[j][k][0] <= point_list[i][k][1] for k in range(n)):
-                return True
-    return False
 
-def _transverse_intersection(poly, vars, point, low_prec, threads, msolve_verbose, precision):
+def _fibre_box(point, k, list_of_matrices, sigma):
     r"""
     Internal Function
 
-    Function computing points 'to the left' and 'to the right' of the critical
-    point, by means of the transverse line and real root approximation.
+    Box of the coordinates `y_k, \ldots, y_{n-1}` (where `x = A y`) of a
+    critical point of step `k`, given a box of its coordinates
+    `x_k, \ldots, x_{n-1}`: on the fibre
+    `y_0 = \sigma_0, \ldots, y_{k-1} = \sigma_{k-1}`, the map is exactly
+    `y_{k..} = B_k (x_{k..} - A[k.., ..k] \sigma)`.
 
     INPUT:
 
-        - ``poly`` -- polynomial with rational coefficients
+    - ``point`` -- list of intervals; box of `x_k, \ldots, x_{n-1}` (an element
+      of the attribute ``boxes`` of the output of :func:`_critical_points`)
 
-        - ``vars`` -- list; list of all variables of the parent ring of the
-        polynomial
-
-        - ``point`` -- list of lists; list of isolation intervals,
-        in msolve approximation format
-
-        - ``low_prec`` list; first coordinate of ``point``, but with isolating
-        interval at a lower precision
-
-        - ``threads`` -- integer; number of threads to be used by msolve in
-        computation
-
-        - ``msolve_verbose`` -- 0, 1 or 2; msolve parameter for explicit
-        description of computations, ranging from 0 (no desc) to 2 (full desc)
-
-        - ``precision`` -- integer; number of bits of precision used by msolve
-        for real root approximation
+    - ``k``, ``list_of_matrices``, ``sigma`` -- as in :func:`_critical_points`
 
     OUTPUT:
 
-        - Two points (in msolve format), each being to the 'left' and the
-        'right' of the critical point on the transverse line, and sufficiently
-        close to be in the right connected component.
+    - list of intervals ``[lo, hi]`` with rational ends; the smallest box
+      containing the image of ``point`` by this map
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _fibre_box
+        sage: A = matrix(QQ, [[2, 1], [1, 1]])
+        sage: L = [A, A.inverse(), matrix(QQ, [[1]])]
+        sage: _fibre_box([[3, 4]], 1, L, [1])
+        [[2, 3]]
+    """
+    n = list_of_matrices[0].nrows()
+    A = list_of_matrices[0]
+    Bk = list_of_matrices[k + 1]
+    if k == 0:
+        shift = None
+    else:
+        shift = -Bk * (A[list(range(k, n)), list(range(k))] * vector(QQ, sigma[:k]))
+    return _interval_affine(Bk, [list(iv) for iv in point], shift)
+
+
+def _simplest_rational(lo, hi, open_interval=False):
+    r"""
+    Internal Function
+
+    The rational number of smallest denominator in an interval, computed
+    exactly. If the interval contains integers, it is the one of smallest
+    absolute value.
+
+    INPUT:
+
+    - ``lo``, ``hi`` -- rational numbers; ends of the interval, in any order
+
+    - ``open_interval`` -- boolean (default ``False``); whether the ends are
+      excluded
+
+    OUTPUT:
+
+    - rational number
+
+    Raises a ``ValueError`` if the interval is open and ``lo == hi``.
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _simplest_rational
+        sage: _simplest_rational(1/3 - 1/100, 1/3 + 1/100)
+        1/3
+        sage: _simplest_rational(-5/7, -2/3), _simplest_rational(0, 1, True)
+        (-2/3, 1/2)
+    """
+    def positive(lo, hi, lo_open, hi_open):
+        # 0 <= lo < hi: continued fraction recursion
+        fl = lo.floor()
+        c = fl if (fl == lo and not lo_open) else fl + 1
+        if c < hi or (c == hi and not hi_open):
+            return QQ(c)
+        a, b = hi - fl, lo - fl
+        if b == 0:
+            ra = 1 / a
+            return fl + 1 / QQ(ra.floor() + 1 if hi_open else ra.ceil())
+        return fl + 1 / positive(1 / a, 1 / b, hi_open, lo_open)
+
+    lo, hi = QQ(lo), QQ(hi)
+    if lo > hi:
+        lo, hi = hi, lo
+    if lo == hi:
+        if open_interval:
+            raise ValueError("empty open interval")
+        return lo
+    if lo < 0 < hi or (not open_interval and (lo == 0 or hi == 0)):
+        return QQ(0)
+    if hi <= 0:
+        return -positive(-hi, -lo, open_interval, open_interval)
+    return positive(lo, hi, open_interval, open_interval)
+
+
+class _PrecisionError(ArithmeticError):
+    r"""
+    Internal exception: a certificate failed, the step must be redone with
+    more precision.
+    """
+
+
+def _slab_certificate(f, dir_der, list_of_matrices, sigma, k, ybox, precision):
+    r"""
+    Internal Function
+
+    Certified thin slab around a critical point of step `k`.
+
+    In the coordinates `y` (`x = A y`), on the fibre `y_0 = \sigma_0, \ldots,
+    y_{k-1} = \sigma_{k-1}`, the slab is `[l, h] \times B'`, where `[l, h]`
+    extends the box of `y_k` and `B'` contains the box of `y_{k+1}, \ldots,
+    y_{n-1}`. Interval arithmetic proves that `\partial f^A / \partial y_k`
+    (``dir_der``, written in the coordinates `x`) does not vanish on the slab
+    and that `f` has opposite signs on its two faces `y_k = l` and `y_k = h`.
+    Then every line parallel to the `y_k` axis through `B'` meets `V(f)`
+    exactly once in the slab, and the two halves of the slab are connected
+    subsets of `\{f \neq 0\}` whose closures contain the critical point.
+
+    INPUT:
+
+    - ``f`` -- polynomial; the relabelled polynomial
+
+    - ``dir_der`` -- polynomial; `\sum_i A_{i,k} \partial f / \partial x_i`
+
+    - ``list_of_matrices``, ``sigma``, ``k`` -- as in :func:`_critical_points`
+
+    - ``ybox`` -- list of intervals; box of `y_k, \ldots, y_{n-1}`
+      (output of :func:`_fibre_box`)
+
+    - ``precision`` -- integer; current precision (msolve's boxes have
+      about ``2*precision`` bits)
+
+    OUTPUT:
+
+    - ``l``, ``h`` -- rational numbers; the two faces
+
+    - ``yprime`` -- list of rational numbers; a point of `B'`
+
+    - ``sl``, ``sh`` -- 1 or -1; the (opposite) signs of `f` on the faces
+      `y_k = l` and `y_k = h`
+
+    Raises ``_PrecisionError`` if the certificate fails.
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _slab_certificate
+        sage: R.<x,y> = QQ[]
+        sage: f = x^2 + y^2 - 1
+        sage: I = matrix.identity(QQ, 2)
+        sage: L = [I, I, matrix.identity(QQ, 1)]
+        sage: box = [[-1, -1], [0, 0]]       # the critical point (-1, 0)
+        sage: l, h, yp, sl, sh = _slab_certificate(f, f.derivative(x), L, [], 0, box, 32)
+        sage: l < -1 < h, yp, sl, sh
+        (True, [0], 1, -1)
+    """
+    A = list_of_matrices[0]
+    lo, hi = ybox[0]
+    scale = max(QQ(1), abs(lo), abs(hi))
+    fixed = [[s, s] for s in sigma[:k]]
+    # [l, h] extends the box of y_k by about delta on each side; B' widens
+    # the box of the other coordinates by a margin much smaller than delta,
+    # so that the faces, where |f| is about delta |df^A/dy_k|, stay far from
+    # the interval overestimation, while the chosen rational points have
+    # smaller heights than msolve's boxes
+    for e in (precision // 2, precision, (3 * precision) // 2):
+        delta = scale / QQ(2) ** e
+        l = _simplest_rational(lo - 2 * delta, lo - delta, True)
+        h = _simplest_rational(hi + delta, hi + 2 * delta, True)
+        Bp = []
+        for a, b in ybox[1:]:
+            w = max(QQ(1), abs(a), abs(b)) / QQ(2) ** (e + precision // 2)
+            Bp.append([a - w, b + w])
+        slab = _interval_affine(A, fixed + [[l, h]] + Bp)
+        low, up = _rough_eval(slab, dir_der, precision)
+        if low <= 0 <= up:
+            continue
+        signs = []
+        for face in (l, h):
+            low, up = _rough_eval(_interval_affine(A, fixed + [[face, face]] + Bp), f, precision)
+            signs.append(1 if low > 0 else (-1 if up < 0 else 0))
+        if 0 not in signs and signs[0] != signs[1]:
+            yprime = [_simplest_rational(a, b) for a, b in Bp]
+            return l, h, yprime, signs[0], signs[1]
+    raise _PrecisionError("slab certificate failed")
+
+
+def _transverse_intersection(f, list_of_matrices, sigma, k, ybox, l, h, yprime, threads, precision):
+    r"""
+    Internal Function
+
+    The paper's two points `\xi' \pm \lambda a` around a critical point of
+    step `k`, where `a = A e_k` is the `k`-th column of `A`, `\xi'` a rational
+    point of the certified slab of :func:`_slab_certificate` on the fibre,
+    and `0 < \lambda < 1`. The polynomial `u \mapsto f(\xi' + u a)` has exactly
+    one real root in the slab; `\lambda` is larger than the absolute value of
+    this root, and smaller than those of all the other real roots.
+
+    The real roots are isolated by msolve, with one or a few univariate calls.
+    These calls are always run without messages, which would drown those of the
+    computation of the critical points.
+
+    INPUT:
+
+    - ``f`` -- polynomial; the relabelled polynomial
+
+    - ``list_of_matrices``, ``sigma``, ``k`` -- as in :func:`_critical_points`
+
+    - ``ybox`` -- list of intervals; box of `y_k, \ldots, y_{n-1}`
+      (output of :func:`_fibre_box`)
+
+    - ``l``, ``h``, ``yprime`` -- the two faces of the slab and the point of
+      `B'`; first outputs of :func:`_slab_certificate`
+
+    - ``threads`` -- integer; number of threads to be used by msolve in
+      computation
+
+    - ``precision`` -- integer; current precision (the roots are isolated with
+      ``2*precision`` bits, or more if needed)
+
+    OUTPUT:
+
+    - two lists of rational numbers; the points `\xi' - \lambda a` and
+      `\xi' + \lambda a`, in the relabelled variables. They lie in the same
+      connected components of `\{f \neq 0\}` as the halves of the slab
+      containing the faces `y_k = l` and `y_k = h` respectively.
+
+    Raises ``_PrecisionError`` if the precision is not sufficient.
 
     EXAMPLES::
 
         sage: from sage.rings.polynomial.msolve import _transverse_intersection
         sage: R.<x,y> = QQ[]
-        sage: f = 2*x^2 - 7*x*y + 5*y^2 - 3*x + y - 2
-        sage: point = [[-1347862638603866387463337666665404373823/340282366920938463463374607431768211456, -336965659650966596865834416666351093455/85070591730234615865843651857942052864], [-977532083714800317570673827408959882821/340282366920938463463374607431768211456, -1955064167429600635141347654817919765641/680564733841876926926749214863536422912]]
-        sage: low_prec = [-4253104565/1073741824, -17012418259/4294967296]
-        sage: _transverse_intersection(f,(x,y),point,low_prec, 1,0,32) # optional - msolve
-        ([-81327242789970644619/18230669955817908734, -151863759432751750973/52864310410056725586], [-63096572834152735885/18230669955817908734, -151863759432751750973/52864310410056725586])
+        sage: f = x^2 + y^2 - 1
+        sage: I = matrix.identity(QQ, 2)
+        sage: L = [I, I, matrix.identity(QQ, 1)]
+        sage: box = [[-1, -1], [0, 0]]
+        sage: _transverse_intersection(f, L, [], 0, box, -9/8, -7/8, [0], 1, 32) # optional - msolve
+        ([-3/2, 0], [-1/2, 0])
     """
-
+    A = list_of_matrices[0]
+    n = A.nrows()
+    lo, hi = ybox[0]
+    yk = _simplest_rational(lo, hi)
+    xa = list(A * vector(QQ, list(sigma[:k]) + [yk] + list(yprime)))
+    a = [A[i, k] for i in range(n)]
     UnivarRing = PolynomialRing(QQ, "ttttt")
     MultivarRing = PolynomialRing(QQ, 1, UnivarRing.variable_name())
-    approx = [RealIntervalField(prec=5*precision)(item).simplest_rational(False, False) for item in point]
-    list_to_sub = [UnivarRing("ttttt") + approx[0]]
-    if len(approx) != 1:
-        list_to_sub += approx[1:]
-    # Changing base ring to a multivariate one because _run_msolve does not work
-    # on univariate parents.
-    transverse_poly = MultivarRing(poly.subs({vars[i] : list_to_sub[i] for i in range(len(vars))}))
-
-    ms_out = sage.rings.polynomial.msolve._run_msolve(MultivarRing.ideal(transverse_poly), ['-P','0','-v',f"{msolve_verbose}",'-t',f"{threads}",'-p',f"{precision}"])
-    inter = _format_output_msolve_intervals(ms_out)
-
-    inter_lambda_values = inter[1][1]
-
-    if inter_lambda_values == []:
-        raise ValueError("Coordinates not precise enough to compute a good intersection line. Consider increasing the precision")
-
-    allowed_lambda_interval = [low_prec[0] - approx[0], low_prec[1] - approx[0]]
-    endpoints = list(itertools.chain.from_iterable(list(itertools.chain.from_iterable(inter_lambda_values))))
-    if not endpoints:
-        raise ValueError("Coordinates not precise enough to compute a good intersection line. Consider increasing the precision")
-
-    in_critical  = [ep for ep in endpoints if allowed_lambda_interval[0] <= ep <= allowed_lambda_interval[1]]
-    out_critical = [ep for ep in endpoints if not (allowed_lambda_interval[0] <= ep <= allowed_lambda_interval[1])]
-
-    if not in_critical:
-        raise ValueError("Coordinates not precise enough to compute a good intersection line. Consider increasing the precision")
-
-    critical_upper = max(abs(ep) for ep in in_critical)
-    if not out_critical:
-        lambd = ceil(critical_upper) + 1
+    t = UnivarRing.gen()
+    variables = f.parent().gens()
+    transverse_poly = MultivarRing(f.subs({variables[i]: xa[i] + a[i] * t for i in range(n)}))
+    if transverse_poly.degree() <= 0:
+        raise _PrecisionError("constant polynomial on the transverse line")
+    uL, uH = l - yk, h - yk          # the slab, in the parameter of the line
+    prec = 2 * precision
+    for _ in range(4):
+        ms_out = _run_msolve(MultivarRing.ideal(transverse_poly), ['-P', '0', '-v', '0', '-t', f"{threads}", '-p', f"{prec}"])
+        inter = _format_output_msolve_intervals(ms_out)
+        roots = [] if inter[0] == -1 else [r[0] for r in inter[1][1]]
+        inside = [r for r in roots if uL < r[0] and r[1] < uH]
+        outside = [r for r in roots if r[1] < uL or r[0] > uH]
+        if len(inside) + len(outside) == len(roots):
+            break
+        prec *= 2
     else:
-        other_lower = min(abs(ep) for ep in out_critical)
-        if other_lower <= critical_upper:
-            raise ValueError("Isolation box not precise enough to guarantee a single intersection point of the transverse line inside it. Consider increasing the precision")
-        if critical_upper == 0:
-            # RIF(0, v).simplest_rational(True, True) returns 0 in Sage when the
-            # lower bound is exactly zero; compute the simplest rational in (0, v) directly.
-            lambd = QQ(1) if other_lower >= 1 else QQ(1, floor(QQ(1) / other_lower) + 1)
-        else:
-            lambd = RealIntervalField(prec=(poly.degree()+1)*precision)(critical_upper, other_lower).simplest_rational(True, True)
-
-    right_pt = [approx[0] + lambd]
-    left_pt = [approx[0] - lambd]
-    if len(approx) != 1:
-        right_pt += approx[1:]
-        left_pt += approx[1:]
+        raise _PrecisionError("roots on the transverse line straddle the slab")
+    if len(inside) != 1:
+        raise _PrecisionError("%d roots in the slab" % len(inside))
+    r_in = max(abs(inside[0][0]), abs(inside[0][1]))
+    r_out = min([min(abs(r[0]), abs(r[1])) for r in outside] + [QQ(1)])
+    if r_out <= r_in:
+        raise _PrecisionError("no room for the translation")
+    lambd = _simplest_rational(r_in, r_out, True)
+    left_pt = [xa[i] - lambd * a[i] for i in range(n)]
+    right_pt = [xa[i] + lambd * a[i] for i in range(n)]
     return left_pt, right_pt
 
-def _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequation, isempty, changevar=True, _retry=0):
+
+def _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequation, isempty, changevar=True, _retry=0, translation="line", max_precision=None):
     r"""
     Internal Function
 
-    Main function computing the points per connected components.
+    Main function computing the points per connected components, when V(poly)
+    is smooth (this is not checked).
 
     INPUT:
 
-        - ``poly`` -- polynomial with rational coefficients
+    - ``poly`` -- polynomial with rational coefficients, in a multivariate
+      polynomial ring (possibly with a single variable)
 
-        - ``threads`` -- integer; number of threads to be used by msolve in
-        computation
+    - ``threads`` -- integer; number of threads to be used by msolve in
+      computation
 
-        - ``msolve_verbose`` -- 0, 1 or 2; msolve parameter for explicit
-        description of computations, ranging from 0 (no desc) to 2 (full desc)
+    - ``msolve_verbose`` -- 0, 1 or 2; msolve parameter for explicit
+      description of computations, ranging from 0 (no desc) to 2 (full desc)
 
-        - ``precision`` -- integer; number of bits of precision used by msolve
-        for real root approximation
+    - ``precision`` -- integer; initial precision (critical points are isolated
+      with ``2*precision`` bits); doubled when a certificate fails
 
-        - ``inequation`` -- boolean (default ``True``); computes points per
-        connected components of {x in R^n : f(x) =/= 0} if set to ``True``, and
-        of {x in R^n : f(x) > 0} if set to ``False``
+    - ``inequation`` -- boolean; computes points per
+      connected components of {x in R^n : f(x) =/= 0} if set to ``True``, and
+      of {x in R^n : f(x) > 0} if set to ``False``
 
-        - ``isempty`` -- boolean (default ``False``); if set to ``True``,
-        computation stops as soon as a point in the set is computed
+    - ``isempty`` -- boolean; if set to ``True``,
+      computation stops as soon as a point in the set is computed
 
-        - ``changevar`` -- boolean (default ``True``); uses A = Identity and
-        sigma = [1,...,1] if set to ``False``
+    - ``changevar`` -- boolean (default ``True``); uses A = Identity and
+      sigma = [1,...,1] if set to ``False``
 
-        - ``_retry`` -- integer (default 0); inner variable counting how many
-        attempts have been made at trying to obtain finitely many critical
-        points (main function gives up after 3 attempts)
+    - ``_retry`` -- integer (default 0); inner variable counting how many
+      attempts have been made at trying to obtain generic random choices
+      (main function gives up after 3 attempts)
+
+    - ``translation`` -- ``"line"`` (default) or ``"tube"``; see
+      :func:`points_per_components_single_inequality`
+
+    - ``max_precision`` -- integer (default ``4*precision``); maximal
+      precision reached when certificates fail, after which new random
+      choices are made
 
     OUTPUT:
 
-        - list of lists; each sublist corresponds to the coordinates of a
-        rational point
+    - list of lists; each sublist corresponds to the coordinates of a
+      rational point, in the variables of ``poly``. If ``isempty`` is ``True``,
+      the list contains at most one point.
+
+    Raises a ``RuntimeError`` if no generic choice is found after 3 attempts
+    or, if ``changevar`` is ``False``, if the identity is not generic.
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _smooth_points_per_component
+        sage: R.<x,y> = QQ[]
+        sage: f = x^2 + y^2 - 1
+        sage: pts = _smooth_points_per_component(f, 1, 0, 64, True, False) # optional - msolve
+        sage: sorted(set(sign(f(*p)) for p in pts)) # optional - msolve
+        [-1, 1]
+
+    The line x = 1 is tangent to the circle::
+
+        sage: _smooth_points_per_component(f, 1, 0, 64, True, False, changevar=False) # optional - msolve
+        Traceback (most recent call last):
+        ...
+        RuntimeError: The identity change of variables (changevar=False) is not generic for this polynomial: ...
     """
 
     if _retry > 2:
         raise RuntimeError("Failed to find a valid change of variables after 3 attempts.")
+    if max_precision is None:
+        max_precision = 4 * precision
     # Setting up correct parent rings and variables
     R = poly.parent()
     variables = list(R.gens())
@@ -996,11 +1736,11 @@ def _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequ
 
     # Re-naming variables to have the increasing partial derivatives degree
     original_poly = poly
-    inv_permutation, poly = _derivative_order(poly)
-    f = R(poly)
+    order, f = _derivative_order(poly)
 
     # Generating the change of variable matrix A, with its partial inverses
     list_of_matrices = _grp_random_matrix(n,changevar)
+    A = list_of_matrices[0]
 
     # Generating the specialisation point sigma
     if changevar:
@@ -1011,190 +1751,185 @@ def _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequ
     # Pre-computing partial derivatives of f to avoid unnecessary computations
     der_list = [f.derivative(variables[i]) for i in range(n)]
 
-    # Initialising final solutions list and number of solutions
-    Sols = []
+    # Note that f^A = f(A x), which is dense in general, is never computed.
 
-    # Computing f^A
-    fA = f.subs({variables[i] : (list_of_matrices[0]*vector(variables))[i] for i in range(n)})
+    # Restart with new random choices when they are not generic.
+    def restart(reason):
+        if not changevar:
+            raise RuntimeError("The identity change of variables (changevar=False) "
+                               "is not generic for this polynomial: " + reason)
+        return _smooth_points_per_component(original_poly, threads, msolve_verbose, precision, inequation, isempty, changevar, _retry+1, translation, max_precision)
+
+    # Initialising final solutions list
+    Sols = []
 
     # Main for loop
     for k in range(n):
-        # print(f"k = {k}\n")
-
+        # df^A/dy_k, written in the coordinates x
+        dir_der = sum(A[i, k] * der_list[i] for i in range(n))
+        prec = precision
         # Obtaining approximations to critical points
-        substitution, crit = _critical_points(f, threads, msolve_verbose,2*precision,k, n, list_of_matrices, sigma, variables, der_list)
-        Solsk = []
+        crit = _critical_points(f, threads, msolve_verbose, 2*prec, k, n, list_of_matrices, sigma, variables, der_list)
 
         # In case we have infinitely many of them
-        if crit[0] > 0:
-            return _smooth_points_per_component(original_poly, threads, msolve_verbose, precision, inequation, isempty, changevar,_retry+1)
+        if crit.status > 0:
+            return restart("infinitely many critical points at step %d" % k)
 
-        # In case we have finitely many of them, and at least one
-        if crit[0] != -1 and len(crit) < 3 and crit[1][1] != []:
-
-            # Substituting the first variables & fixing parent ring issues
-            f_sub = f.subs({variables[i] : substitution[i] for i in range(k)})
-            fA_sub = fA.subs({variables[i] : sigma[i] for i in range(k)})
-
-            if k == n-1:
-                f_sub = f_sub.univariate_polynomial()
-                fA_sub = fA_sub.univariate_polynomial()
-                substitution = [item.univariate_polynomial() for item in substitution]
-            else:
-                f_sub = _remove_absent_variable(f_sub, variables[:k])
-                fA_sub = _remove_absent_variable(fA_sub, variables[:k])
-                substitution = [_remove_absent_variable(item, variables[:k]) for item in substitution]
-            variabless = f_sub.parent().gens()
-
-            # Looping over each computed point to obtain A^-1 * point
-            if changevar:
-                A_inv_list = []
-
-                for point in crit[1][1]:
-
-                    # Checking whether the sign of each coordinate is known
-                    for coord in point:
-                        if sign(coord[0]) != sign(coord[1]):
-                            raise ValueError("Msolve not precise enough to determine coordinate sign. Consider increasing the precision.")
-
-                    # Computing approximation box of original (no A) critical point
-                    A_inv_point = _matrix_box(n,point,list_of_matrices[1],substitution,precision)
-
-                    # Checking whether the sign of each coordinate is still known
-                    for coord in A_inv_point:
-                        if sign(coord[0]) != sign(coord[1]):
-                            raise ValueError("Msolve not precise enough to determine coordinate sign. Consider increasing the precision.")
-
-                    A_inv_list.append(A_inv_point)
-
-                    # Checking whether the new approximation boxes intersect
-                    if _do_boxes_intersect(A_inv_list):
-                        raise ValueError("Msolve not precise enough to isolate critical points. Consider increasing the precision.")
-
-            else:
-                A_inv_list = crit[1][1]
-
-            dfAdxk = fA_sub.derivative(variabless[0])
-            for point in A_inv_list:
-                # Checking whether we do not have an exact point. If we actually
-                # do, we can skip verification steps.
-                if [item[0] for item in point] != [item[1] for item in point]:
-
-                    # Checking if df^A/dx_k = 0 in the msolve approximation box
-                    dfA_interval = _rough_eval(point, dfAdxk, precision)
-
-                    # Checking whether 0 is in the interval
-                    if (dfA_interval[0] == 0 or dfA_interval[1] == 0 or sign(dfA_interval[0]) != sign(dfA_interval[1])):
-                        raise ValueError("Msolve not precise enough to guarantee non-zero derivative. Consider increasing the precision.")
-
-                    # Computing rougher approximation of that point in the x_k coordinate only
-                    coord_low_prec = [floor(2**(precision)*point[0][0])/2**(precision), ceil(2**(precision)*point[0][1])/2**(precision)]
-
-                    # Checking whether f vanishes on the low and high x_k
-                    low_f = fA_sub.subs({variabless[0] : coord_low_prec[0]})
-                    high_f = fA_sub.subs({variabless[0] : coord_low_prec[1]})
-                    if k == n-1:
-                        low_inter = [QQ(low_f), QQ(low_f)]
-                        high_inter = [QQ(high_f), QQ(high_f)]
-                    elif k == n-2:
-                        low_f = low_f.univariate_polynomial()
-                        high_f = high_f.univariate_polynomial()
-                        low_inter = _rough_eval(point[1:], low_f, precision)
-                        high_inter = _rough_eval(point[1:], high_f, precision)
+        boxes = crit.boxes
+        while True:
+            # When a certificate fails, the step is redone with more precision.
+            try:
+                Solsk = []
+                for point in boxes:
+                    ybox = _fibre_box(point, k, list_of_matrices, sigma)
+                    l, h, yprime, sl, sh = _slab_certificate(f, dir_der, list_of_matrices, sigma, k, ybox, prec)
+                    if translation == "line":
+                        left, right = _transverse_intersection(f, list_of_matrices, sigma, k, ybox, l, h, yprime, threads, prec)
                     else:
-                        low_f = _remove_absent_variable(low_f, variabless[0])
-                        high_f = _remove_absent_variable(high_f, variabless[0])
-                        # print(point[1:])
-                        # print(low_f)
-                        # print(high_f)
-                        low_inter = _rough_eval(point[1:], low_f, precision)
-                        high_inter = _rough_eval(point[1:], high_f, precision)
-                        # print(low_inter)
-                        # print(high_inter)
+                        left = list(A * vector(QQ, list(sigma[:k]) + [l] + yprime))
+                        right = list(A * vector(QQ, list(sigma[:k]) + [h] + yprime))
+                    # exact check of the signs
+                    for pt, s in ((left, sl), (right, sh)):
+                        value = f(*pt)
+                        if value == 0 or (value > 0) != (s > 0):
+                            raise _PrecisionError("exact sign check failed")
+                        Solsk.append((pt, s))
+                break
+            except _PrecisionError as err:
+                if 2 * prec > max_precision:
+                    return restart("%s at step %d with precision %d" % (err, k, prec))
+                prec *= 2
+                # the boxes are refined from the parametrization (no new
+                # Groebner basis); msolve is called again only if the
+                # parametrization cannot be used
+                try:
+                    boxes = _refine_boxes(crit, 2 * prec)
+                except _NoParametrization:
+                    crit = _critical_points(f, threads, msolve_verbose, 2*prec, k, n, list_of_matrices, sigma, variables, der_list)
+                    if crit.status > 0:
+                        return restart("infinitely many critical points at step %d" % k)
+                    boxes = crit.boxes
 
-                    # Checking whether 0 is in any interval
-                    if (low_inter[0] == 0 or low_inter[1] == 0 or sign(low_inter[0]) != sign(low_inter[1])) \
-                    or (high_inter[0] == 0 or high_inter[1] == 0 or sign(high_inter[0]) != sign(high_inter[1])):
-                        raise ValueError("Approximation is not sufficiently precise. Consider increasing the precision.")
-                else:
-                    coord_low_prec = [point[0][0], point[0][1]]
-                # Computing the points lying on the transverse line in the
-                # corresponding connected components
-                left, right = _transverse_intersection(fA_sub, variabless, point, coord_low_prec, threads, msolve_verbose, precision)
-                left = list_of_matrices[0]*vector(sigma[:k] + left)
-                right = list_of_matrices[0]*vector(sigma[:k] + right)
+        # Back to the original variables
+        for pt, s in Solsk:
+            if inequation or s > 0:
+                pt = _undo_derivative_order(pt, order)
+                if isempty:
+                    return [pt]
+                Sols.append(pt)
 
-                # Sanity check for the whole procedure
-                if sign(f.subs({variables[i]: left[i] for i in range(n)})) == sign(f.subs({variables[i]: right[i] for i in range(n)})):
-                    raise ValueError("Sanity check failed. Either the change of variables or the specialisation point was not generic.")
-
-                # Reverting to original coordinates
-                left = inv_permutation(list(left))
-                right = inv_permutation(list(right))
-
-                if inequation or f.subs({variables[i] : left[i] for i in range(n)}) > 0:
-                    if isempty:
-                        return [left]
-                    Solsk.append(left)
-                if inequation or f.subs({variables[i] : right[i] for i in range(n)}) > 0:
-                    if isempty:
-                        return [right]
-                    Solsk.append(right)
-
-        Sols += [Solsk]
-
-    final_point = list(list_of_matrices[0]*vector(sigma + [0]))
-    if inequation or f.subs({variables[i] : final_point[i] for i in range(n)}) > 0:
+    # The final point is dropped if it lies on V(f): the points of the last
+    # step then cover its line.
+    final_point = list(list_of_matrices[0]*vector(QQ, sigma + [0]))
+    value = f(*final_point)
+    if value != 0 and (inequation or value > 0):
+        final_point = _undo_derivative_order(final_point, order)
         if isempty:
             return [final_point]
-        Sols += [[final_point]]
-    Sols = [x for xs in Sols for x in xs]
+        Sols.append(final_point)
     return Sols
 
-def points_per_components_single_inequality(poly, threads, msolve_verbose, precision=128, inequation=True, isempty=False, changevar=True, proof=False):
+
+def points_per_components_single_inequality(poly, threads, msolve_verbose, precision=128, inequation=True, isempty=False, changevar=True, proof=False, translation="line", max_precision=None):
     r"""
     Function computing points per connected component of a semi-algebraic set
-    defined by a single polynomial inequation.
+    defined by a single polynomial inequation or inequality.
 
     INPUT:
 
-        - ``poly`` -- polynomial with rational coefficients
+    - ``poly`` -- univariate or multivariate polynomial with rational
+      coefficients, defining a smooth hypersurface
 
-        - ``threads`` -- integer; number of threads to be used by msolve in
-        computation
+    - ``threads`` -- integer; number of threads to be used by msolve in
+      computation
 
-        - ``msolve_verbose`` -- 0, 1 or 2; msolve parameter for explicit
-        description of computations, ranging from 0 (no desc) to 2 (full desc)
+    - ``msolve_verbose`` -- 0, 1 or 2; msolve parameter for explicit
+      description of computations, ranging from 0 (no desc) to 2 (full desc);
+      msolve's messages are printed
 
-        - ``precision`` -- integer; number of bits of precision used by msolve
-        for real root approximation
+    - ``precision`` -- integer; number of bits of precision used by msolve
+      for real root approximation (critical points are isolated with
+      ``2*precision`` bits); doubled automatically when a certificate fails
 
-        - ``inequation`` -- boolean (default ``True``); computes points per
-        connected components of {x in R^n : f(x) =/= 0} if set to ``True``, and
-        of {x in R^n : f(x) > 0} if set to ``False``
+    - ``inequation`` -- boolean (default ``True``); computes points per
+      connected components of {x in R^n : f(x) =/= 0} if set to ``True``, and
+      of {x in R^n : f(x) > 0} if set to ``False``
 
-        - ``isempty`` -- boolean (default ``False``); if set to ``True``,
-        computation stops as soon as a point in the set is computed
+    - ``isempty`` -- boolean (default ``False``); if set to ``True``,
+      computation stops as soon as a point in the set is computed
 
-        - ``changevar`` -- boolean (default ``True``); uses A = Identity and
-        sigma = [1,...,1] if set to ``False``
+    - ``changevar`` -- boolean (default ``True``); uses A = Identity and
+      sigma = [1,...,1] if set to ``False``. These choices may not be generic,
+      in which case an error is raised.
 
-        - ``proof`` -- boolean (default ``False``); inner sagemath variable to
-        recall that the algorithm is based on msolve, which relies on
-        heuristics. Returns an appropriate error message if set to ``True``
+    - ``proof`` -- boolean (default ``False``); inner sagemath variable to
+      recall that the algorithm is based on msolve, which relies on
+      heuristics. Raises an appropriate error if set to ``True``
+
+    - ``translation`` -- ``"line"`` (default) or ``"tube"``; how the two
+      points around each critical point are chosen: ``"line"``, as in
+      [BGS2026]_, on a line through (a rational approximation of) the critical
+      point, along a column of the change of variables matrix (one or a few
+      univariate msolve calls per critical point); ``"tube"``, on the two faces
+      of the certified slab around the critical point (no msolve call). Both
+      give points in the same connected components.
+
+    - ``max_precision`` -- integer (default ``4*precision``); maximal
+      precision reached when certificates fail, after which new random
+      choices are made
 
     OUTPUT:
 
-        - list of lists; each sublist corresponds to the coordinates of a
-        rational point
+    - list of lists; each sublist corresponds to the coordinates of a
+      rational point. There is at least one point in each connected component,
+      possibly several. If ``isempty`` is ``True``, the list contains a single
+      point, or is empty if the set is empty.
 
     EXAMPLES::
 
         sage: from sage.rings.polynomial.msolve import points_per_components_single_inequality
         sage: R.<x,y> = QQ[]
         sage: f = 2*x^2 - 7*x*y + 5*y^2 - 3*x + y - 2
-        sage: points_per_components_single_inequality(f, 1, 0, 32, True, False, False) # optional - msolve
-        [[-81327242789970644619/18230669955817908734, -151863759432751750973/52864310410056725586], [-63096572834152735885/18230669955817908734, -151863759432751750973/52864310410056725586], [-31255250995381558863/18941441967027853418, -2031568568823642965792129/2244655580804164026831606], [-12313809028353705445/18941441967027853418, -2031568568823642965792129/2244655580804164026831606], [1, -90794324783669909401/65802721238427014701], [1, 40811117693184120001/65802721238427014701], [1, 9172089397301669399/15819514147941225301], [1, 40811117693184120001/15819514147941225301], [1, 0]]
+        sage: pts = points_per_components_single_inequality(f, 1, 0, 32, True, False, False) # optional - msolve
+        sage: len(pts) # optional - msolve
+        9
+        sage: sorted(set((sign(f(*p)), f(*p) < 0 and p[0] - p[1] + 2/3 > 0) for p in pts)) # optional - msolve
+        [(-1, False), (-1, True), (1, False)]
+
+    The three connected components of the complement of this hyperbola are
+    reached: the region `f > 0` between its branches (it contains the centre
+    `(-23/9, -17/9)`, where `f = 8/9`), and the two regions `f < 0` inside the
+    branches, separated by the asymptote `x - y + 2/3 = 0`.
+
+    With a random change of variables, and a relabelling of the variables by
+    a 3-cycle::
+
+        sage: R.<x,y,z> = QQ[]
+        sage: f = x^3 + y + z^2 - 2
+        sage: set_random_seed(1)
+        sage: pts = points_per_components_single_inequality(f, 1, 0) # optional - msolve
+        sage: sorted(set(sign(f(*p)) for p in pts)) # optional - msolve
+        [-1, 1]
+        sage: set_random_seed(1)
+        sage: pts = points_per_components_single_inequality(f, 1, 0, translation="tube") # optional - msolve
+        sage: sorted(set(sign(f(*p)) for p in pts)) # optional - msolve
+        [-1, 1]
+
+    Points with `f > 0` only, and a single point::
+
+        sage: pts = points_per_components_single_inequality(f, 1, 0, inequation=False) # optional - msolve
+        sage: all(f(*p) > 0 for p in pts) # optional - msolve
+        True
+        sage: len(points_per_components_single_inequality(f, 1, 0, isempty=True)) # optional - msolve
+        1
+
+    Two concentric spheres (three connected components)::
+
+        sage: r2 = x^2 + y^2 + z^2
+        sage: f = (r2 - 1) * (r2 - 4)
+        sage: pts = points_per_components_single_inequality(f, 1, 0) # optional - msolve
+        sage: sorted(set((r2(*p) > 1) + (r2(*p) > 4) for p in pts)) # optional - msolve
+        [0, 1, 2]
 
     ::
 
@@ -1210,7 +1945,14 @@ def points_per_components_single_inequality(poly, threads, msolve_verbose, preci
     if sage.structure.proof.proof.get_flag(proof, "polynomial"):
         raise ValueError("msolve relies on heuristics; please use proof=False.")
 
-    if _is_smooth(poly, threads, msolve_verbose):
-        return _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequation, isempty, changevar, 0)
-    else:
+    R = poly.parent()
+    if R.base_ring() is not QQ:
+        raise NotImplementedError(f"unsupported base ring: {R.base_ring()}")
+    if not isinstance(R, MPolynomialRing_base):
+        poly = PolynomialRing(QQ, 1, R.variable_name())(poly)
+    if translation not in ("line", "tube"):
+        raise ValueError("translation must be 'line' or 'tube'")
+
+    if not _is_smooth(poly, threads, msolve_verbose):
         raise ValueError("Input polynomial does not define a smooth hypersurface, this case is not yet implemented.")
+    return _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequation, isempty, changevar, 0, translation, max_precision)
