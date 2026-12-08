@@ -23,10 +23,13 @@ AUTHORS:
 
 - Lorenz Panny (2026): :meth:`QuaternionOrder.random_ideal`,
   :meth:`QuaternionFractionalIdeal_rational.reduce_equiv`,
-  :meth:`QuaternionFractionalIdeal_rational.gens_two`
+  :meth:`QuaternionFractionalIdeal_rational.gens_two`,
+  :meth:`QuaternionOrder.represent_integer`
 
 - Lorenz Panny (2026): :meth:`QuaternionOrder.commutator_ideal`,
   :meth:`QuaternionOrder.two_sided_prime_ideals`
+
+- Lorenz Panny (2026): :meth:`QuaternionFractionalIdeal_rational.minkowski_basis`
 
 TESTS:
 
@@ -373,9 +376,9 @@ class QuaternionAlgebraFactory(UniqueFactory):
             # Check that the finite ramification is given by prime ideals
             try:
                 if isinstance(K, RationalField):
-                    primes = set(ZZ.ideal(p) for p in arg1)
+                    primes = {ZZ.ideal(p) for p in arg1}
                 else:
-                    primes = set(K.ideal(p) for p in arg1)
+                    primes = {K.ideal(p) for p in arg1}
                 assert all(p.is_prime() for p in primes)
             except (AssertionError, TypeError, NameError):
                 raise ValueError("quaternion algebra constructor requires a list of primes specifying the ramification")
@@ -1503,10 +1506,14 @@ class QuaternionAlgebra_ab(QuaternionAlgebra_abstract):
         # For efficiency (and to not convert QQ into a number field manually),
         # we handle the case F = QQ first
         if isinstance(F, RationalField):
-            ram_fin = sorted([p for p in set([2]).union(
-                    prime_divisors(a.numerator()), prime_divisors(a.denominator()),
-                    prime_divisors(b.numerator()), prime_divisors(b.denominator()))
-                    if hilbert_symbol(a, b, p) == -1])
+            ram_fin = sorted([p
+                              for p in {2}.union(
+                                  prime_divisors(a.numerator()),
+                                  prime_divisors(a.denominator()),
+                                  prime_divisors(b.numerator()),
+                                  prime_divisors(b.denominator())
+                              )
+                              if hilbert_symbol(a, b, p) == -1])
 
             if not inf:
                 return ram_fin
@@ -2611,8 +2618,7 @@ class QuaternionOrder(Parent):
     def two_sided_prime_ideals(self):
         r"""
         Return a list containing all the two-sided prime ideals
-        of this order. If ``norm`` is given, return only a single
-        ideal of the given norm.
+        of this order.
 
         EXAMPLES::
 
@@ -2763,7 +2769,7 @@ class QuaternionOrder(Parent):
           discriminant.
 
         - ``reduce`` -- boolean or (default) ``None``; whether to reduce
-          the ideal using :meth:`reduce_equiv` prior to returning it or not.
+          the ideal using :meth:`~sage.algebras.quatalg.quaternion_algebra.QuaternionFractionalIdeal_rational.reduce_equiv` prior to returning it or not.
           Note that the norm of the ideal is only preserved when this is
           ``False``; thus, the default is ``False`` when ``norm`` is explicitly
           given and ``True`` otherwise.
@@ -3295,6 +3301,168 @@ class QuaternionOrder(Parent):
         # Otherwise, there might be other unknown alpha's giving isomorphism. If so we can't find them.
         raise NotImplementedError("isomorphism_to was not able to recognize the given orders as isomorphic")
 
+    def represent_integer(self, n, smooth_bound=None, *, full=True):
+        r"""
+        Given a positive integer `n`, compute a quaternion in this order whose
+        (reduced) norm equals `n`. If no such element exists, ``None`` is returned.
+
+        INPUT:
+
+        - ``n`` -- positive integer
+
+        - ``smooth_bound`` -- positive integer or (default) ``None``;
+          specifies an upper bound on the prime factors this method attempts
+          to extract prior to representing integers by binary quadratic forms
+
+        - ``full`` -- boolean (default: ``True``); specifies whether to search
+          for solutions in the entire order or merely in a convenient suborder.
+
+        .. WARNING::
+
+            If ``full`` is set to ``False`` or ``smooth_bound`` is given, this
+            method may fail to find a solution even if one exists.
+
+        .. NOTE::
+
+            This method heuristically runs in polynomial time (in the bit length
+            of the input) if all of the following constraints hold:
+
+            - The shortest trace-zero element of this quaternion order has small norm;
+            - ``smooth_bound`` is small;
+            - ``full`` is ``False`` or there exists a basis of the order that is close to orthogonal
+
+            (Here, "small" means polynomial in the bit length of the discriminant
+            of this order.)
+
+        EXAMPLES::
+
+            sage: B.<i,j,k> = QuaternionAlgebra(-1, -419)
+            sage: O = B.maximal_order(); O
+            Order of Quaternion Algebra (-1, -419) with base ring Rational Field with basis (1/2 + 1/2*j, 1/2*i + 1/2*k, j, k)
+            sage: O.represent_integer(5)
+            2 - i
+            sage: O.represent_integer(1019)
+            -8 - 7/2*i - 3/2*k
+            sage: O.represent_integer(1019, full=False)  # random
+            10 + 9*i + j + k
+
+        ::
+
+            sage: B.<i,j,k> = QuaternionAlgebra(-3, -419)
+            sage: O = B.quaternion_order([1,
+            ....:                         1/2 - 11911/23944*i - 33/11972*j + 45/23944*k,
+            ....:                         15503/23944*i + 3487/11972*j + 13203/23944*k,
+            ....:                         -12989/23944*i + 11639/11972*j + 3175/23944*k])
+            sage: O.represent_integer(7)
+            5/2 + 11911/23944*i + 33/11972*j - 45/23944*k
+
+        ::
+
+            sage: p = 2^127 - 1
+            sage: B.<i,j,k> = QuaternionAlgebra(-1, -p)
+            sage: O = B.quaternion_order([1, i, (i+j)/2, (1+k)/2])
+            sage: print(O.represent_integer(2^127 + 100))
+            10 + i + k
+            sage: print(O.represent_integer(2^127 + 101))
+            9247344907038065505 + 9199336695150709798*i
+            sage: print(O.represent_integer(2^127 + 102))
+            None
+            sage: print(O.represent_integer(2^127 + 103))
+            18007179761979493019/2 - 6822115276825140697*i + 1/2*k
+            sage: print(O.represent_integer(2^127 + 103, full=False))
+            -10 - 2*i + k
+            sage: print(O.represent_integer(2^127 + 103, smooth_bound=1))
+            None
+            sage: print(O.represent_integer(2^127 + 103, smooth_bound=100))
+            -10 - 2*i + k
+            sage: print(O.represent_integer(2^127 + 303))
+            17652745271232707461/2 + 7049896005799996563*i + 1/2*k
+            sage: print(O.represent_integer(2^127 + 303, full=False))
+            None
+
+        ALGORITHM: Generalized variant of [KLPT2014]_, §3.2, with ideas taken
+        from the ``FullRepresentInteger`` algorithm of [DFLLW2023]_.
+        """
+        n = ZZ(n)
+        if n < 0:
+            raise ValueError('target norm must be non-negative')
+        if not n:
+            return self.zero()
+        if n.is_one():
+            return self.one()
+
+        basis = self.unit_ideal().reduced_basis()
+        _, ii, jj, __ = basis
+        assert _ in (self.one(), -self.one()), 'reduced basis of unit ideal does not start with 1; this is a bug'
+
+        # find orthogonal elements ii, jj with norm(ii) minimal
+        # these do not necessarily generate the full order!
+        ii -= ii.reduced_trace() / 2
+        ii *= self.basis_matrix().solve_left(vector(ii)).denominator()
+        jj -= jj.reduced_trace() / 2
+        jj -= jj.pair(ii) / 2 * ii
+        jj *= self.basis_matrix().solve_left(vector(jj)).denominator()
+        kk = ii * jj
+        assert ii in self and jj in self and kk in self, 'orthogonal basis of sublattice not contained in this order; this is a bug'
+
+        from sage.quadratic_forms.binary_qf import BinaryQF
+        q, p = (-ZZ(g**2) for g in (ii, jj))
+        assert q >= 1 and p >= 1, 'one of -i^2 or -j^2 is not positive; this is a bug'
+        nf = BinaryQF(1, 0, q)
+
+        nn = n
+        if full:
+            O = self.quaternion_algebra().fractional_ideal([1, ii, jj, ii*jj])
+            f = O.basis_matrix().solve_left(self.basis_matrix()).denominator()
+            nn *= f**2
+
+        from sage.misc.functional import isqrt
+
+        def _abcd():
+            cbnd = isqrt(nn / p)
+            for c in range(cbnd + 1):
+                n0 = nn - p * nf(c,0)
+                assert n0 >= 0, 'incorrect bound on c; this is a bug'
+
+                dbnd = isqrt(n0 / p / q)
+                for d in range(dbnd + 1):
+                    n1 = nn - p * nf(c,d)
+                    assert n1 >= 0, 'incorrect bound on d; this is a bug'
+
+                    if n1 <= 1:
+                        yield n1, 0, c, d
+                        continue
+
+                    if smooth_bound == 1:
+                        fac = (n1, 1),
+                    else:
+                        fac = n1.factor(limit=smooth_bound)
+
+                    if not fac[-1][0].is_pseudoprime():
+                        continue
+
+                    algo = 'cornacchia' if len(fac) == 1 and fac[0][1] == 1 else 'general'
+                    sol = nf.solve_integer(n1, algorithm=algo)
+                    if sol is None:
+                        continue
+                    a, b = sol
+
+                    yield a, b, c, d
+
+        for a, b, c, d in _abcd():
+            elt = a * self.one() + b * ii + c * jj + d * kk
+            if full:
+                elt /= f
+                if elt not in self:
+                    continue
+            break
+        else:
+            return
+
+        assert elt in self, 'constructed element does not lie in this order; this is a bug'
+        assert elt.reduced_norm() == n, 'constructed element has incorrect norm; this is a bug'
+        return elt
+
 
 class QuaternionFractionalIdeal(Ideal_fractional):
     pass
@@ -3792,9 +3960,9 @@ class QuaternionFractionalIdeal_rational(QuaternionFractionalIdeal):
     def reduced_basis(self):
         r"""
         Let `I` = ``self`` be a fractional ideal in a (rational) definite
-        quaternion algebra. This function returns an LLL reduced basis of `I`.
+        quaternion algebra. This function returns an LLL-reduced basis of `I`.
 
-        OUTPUT: a tuple of four elements in `I` forming an LLL reduced basis of
+        OUTPUT: a tuple of four elements in `I` forming an LLL-reduced basis of
         `I` as a lattice
 
         EXAMPLES::
@@ -3819,6 +3987,75 @@ class QuaternionFractionalIdeal_rational(QuaternionFractionalIdeal):
 
         U = self.gram_matrix().LLL_gram().transpose()
         return tuple(sum(c * g for c, g in zip(row, self.basis())) for row in U)
+
+    @cached_method
+    def minkowski_basis(self):
+        r"""
+        Let `I` = ``self`` be a fractional ideal in a (rational) definite
+        quaternion algebra. This function returns a Minkowski-reduced basis
+        of `I`. In particular, the norms of the four basis elements achieve
+        the successive minima of `I`.
+
+        OUTPUT: a tuple of four elements in `I` forming a Minkowski-reduced
+        basis of `I` as a lattice
+
+        EXAMPLES::
+
+            sage: B.<i,j,k> = QuaternionAlgebra(-1, -419)
+            sage: O = B.quaternion_order([1, 111+i, 222-333*i-j, 444-555*i-666*j+k])
+            sage: O.unit_ideal().minkowski_basis()
+            (1, i, -j, k)
+            sage: I = O.left_ideal([7, 7*i, 6+j, 6*i+k])
+            sage: I.minkowski_basis()
+            (7, 7*i, -1 + j, -i + k)
+
+        Sometimes a Minkowski basis is more strongly reduced than
+        the LLL basis computed by :meth:`reduced_basis`::
+
+            sage: B.<i,j,k> = QuaternionAlgebra(-1, -419)
+            sage: I = B.fractional_ideal([7, 21*i, 3 + 16/3*i + 1/3*j, 2 + 12*i + k])
+            sage: Bl = I.reduced_basis(); Bl
+            (7, -3 - 16/3*i - 1/3*j, 3 - 47/3*i + 1/3*j, 2 + 11/3*i - 1/3*j - k)
+            sage: [elt.reduced_norm() for elt in Bl]
+            [49, 84, 301, 483]
+            sage: Bm = I.minkowski_basis(); Bm
+            (7, -3 - 16/3*i - 1/3*j, -1 - 31/3*i + 2/3*j, 2 + 11/3*i - 1/3*j - k)
+            sage: [elt.reduced_norm() for elt in Bm]
+            [49, 84, 294, 483]
+
+        TESTS:
+
+        We verify for a random quaternion ideal connecting two maximal orders
+        that the computed basis is indeed Minkowski-reduced. In dimension `\leq 4`,
+        it suffices to check that no shorter vectors can arise from linear
+        combinations with coefficients in `{+1,0,-1}`; see [NS2009]_, Theorem 2.2.2::
+
+            sage: import itertools
+            sage: p = random_prime(2**99)
+            sage: Quat = QuaternionAlgebra(p)
+            sage: O = Quat.maximal_order()
+            sage: O = O.random_ideal().right_order()
+            sage: I = O.random_ideal()
+            sage: B = I.minkowski_basis()
+            sage: Quat.fractional_ideal(B) == I
+            True
+            sage: for i in range(4):
+            ....:     for v in itertools.product((-1,0,+1), repeat=4):
+            ....:         if not any(v[i:]):
+            ....:             continue
+            ....:         rhs = sum(c * g for c, g in zip(v, B))
+            ....:         assert B[i].reduced_norm() <= rhs.reduced_norm()
+
+        Check that the shortest found vector matches :meth:`minimal_element`::
+
+            sage: B[0].reduced_norm() == I.minimal_element().reduced_norm()
+            True
+        """
+        if not self.quaternion_algebra().is_definite():
+            raise TypeError("The quaternion algebra must be definite")
+        G = self.gram_matrix()
+        B = minkowski_basis_gram(G)
+        return tuple(sum(c * b for c, b in zip(v, self.gens())) for v in B)
 
     def theta_series_vector(self, B):
         r"""
@@ -3997,11 +4234,11 @@ class QuaternionFractionalIdeal_rational(QuaternionFractionalIdeal):
 
             sage: # optional - magma
             sage: a, b = M.quaternion_algebra().invariants()
-            sage: magma.eval(f'A<i,j,k> := QuaternionAlgebra<Rationals() | {a}, {b}>'
+            sage: magma.eval(f'A<i,j,k> := QuaternionAlgebra<Rationals() | {a}, {b}>')
             ''
-            sage: magma.eval(f'O := QuaternionOrder({list(C[0].right_order().basis())})'')
+            sage: magma.eval(f'O := QuaternionOrder({list(C[0].right_order().basis())})')
             ''
-            sage: [ magma(f'rideal<O | {list(I.basis())}>' for I in C]
+            sage: [ magma(f'rideal<O | {list(I.basis())}>').Norm() for I in C]
             [16, 32, 32]
 
             sage: A.<i,j,k> = QuaternionAlgebra(-1,-1)
@@ -5164,3 +5401,141 @@ def maxord_solve_aux_eq(a, b, p):
            (R(3), R(3)): (1, 1, 1)}
 
     return lut[(R(a), R(b))]
+
+
+def minkowski_basis_gram(G):
+    r"""
+    Return a Minkowski-reduced basis for the lattice `\ZZ^d`
+    with inner product given by the Gram matrix `G`.
+
+    Only implemented for `d \leq 4`.
+
+    EXAMPLES:
+
+    Dimension 1::
+
+        sage: from sage.algebras.quatalg.quaternion_algebra import minkowski_basis_gram
+        sage: L = matrix(ZZ, [[42]])
+        sage: G = L * L.transpose()  # Gram matrix
+        sage: B = minkowski_basis_gram(G); B
+        [(1)]
+        sage: [b * G * b for b in B]
+        [1764]
+
+    Dimension 2::
+
+        sage: from sage.algebras.quatalg.quaternion_algebra import minkowski_basis_gram
+        sage: L = matrix(ZZ, [[2, 5], [-9, -1]])
+        sage: G = L * L.transpose()  # Gram matrix
+        sage: B = minkowski_basis_gram(G); B
+        [(1, 0), (1, 1)]
+        sage: [b * G * b for b in B]
+        [29, 65]
+
+    Dimension 3::
+
+        sage: from sage.algebras.quatalg.quaternion_algebra import minkowski_basis_gram
+        sage: L = matrix(ZZ, [[-5, -6, -1], [2, -5, 2], [5, 15, 5]])
+        sage: G = L * L.transpose()  # Gram matrix
+        sage: Bl = G.LLL_gram().columns(); Bl
+        [(0, 1, 0), (2, 1, 1), (1, -1, 0)]
+        sage: [b * G * b for b in Bl]
+        [33, 38, 59]
+        sage: Bm = minkowski_basis_gram(G); Bm
+        [(0, 1, 0), (2, 1, 1), (-1, -1, -1)]
+        sage: [b * G * b for b in Bm]
+        [33, 38, 56]
+
+    Dimension 4::
+
+        sage: from sage.algebras.quatalg.quaternion_algebra import minkowski_basis_gram
+        sage: L = matrix(ZZ, [[-1,-4, 0,-5], [-1, 1, 1, 2], [ 0, 2,-3,-6], [-5, 1, 0,-1]])
+        sage: G = L * L.transpose()  # Gram matrix
+        sage: Bl = G.LLL_gram().columns(); Bl
+        [(-1, -4, -1, 1), (0, 1, 0, 0), (-1, -3, 0, 1), (-1, -2, 0, 0)]
+        sage: [b * G * b for b in Bl]
+        [6, 7, 18, 18]
+        sage: Bm = minkowski_basis_gram(G); Bm
+        [(-1, -4, -1, 1), (0, 1, 0, 0), (-1, -2, 0, 1), (-1, -2, 0, 0)]
+        sage: [b * G * b for b in Bm]
+        [6, 7, 17, 18]
+
+    Dimension 5 and up::
+
+        sage: from sage.algebras.quatalg.quaternion_algebra import minkowski_basis_gram
+        sage: L = matrix(ZZ, 5, 5, [i**5 for i in range(25)])
+        sage: G = L * L.transpose()  # Gram matrix
+        sage: minkowski_basis_gram(G)
+        Traceback (most recent call last):
+        ...
+        NotImplementedError: only implemented up to dimension 4
+
+    ALGORITHM: [NS2009]_, §4–§5.
+    """
+    if G.nrows() != G.ncols():
+        raise ValueError("Gram matrix must be square")
+    if not G.is_symmetric():
+        raise ValueError("Gram matrix must be symmetric")
+    if not G.is_positive_definite():
+        raise ValueError("Gram matrix must be positive definite")
+    d = G.nrows()
+    if d > 4:
+        raise NotImplementedError("only implemented up to dimension 4")
+
+    norm = lambda v: v * G * v
+
+    U = G.LLL_gram()
+
+    def closest_vector_coeffs(B, t):
+        if not (k := B.ncols()):
+            return vector(ZZ, [])
+
+        S = B.transpose() * G
+        y = (S * B).solve_right(S * t)
+
+        # bounds from [NS2009]_, Theorem 2.3.2
+        if k == 1:
+            bounds = [QQ((1,2))]
+        elif k == 2:
+            bounds = [QQ((3,4)), QQ((2,3))]
+        elif k == 3:
+            bounds = [QQ((3,2)), QQ((4,3)), QQ.one()]
+        else:
+            assert False
+
+        ranges = []
+        for c, bnd in zip(y, bounds):
+            lo = (c - bnd).ceil()
+            hi = (c + bnd).floor()
+            ranges.append(range(lo, hi+1))
+
+        best = None
+        from itertools import product
+        for xx in product(*ranges):
+            x = vector(ZZ, xx)
+            v = t - B * x
+            n = v * G * v
+            if best is None or n < best[0]:
+                best = n, x
+        assert best is not None
+        return best[1]
+
+    k = 1
+    while k < d:
+        B = U[:, :k]
+        t = U.column(k)
+        x = closest_vector_coeffs(B, t)
+        U[:, k] = t - B * x
+
+        if norm(U.column(k)) >= norm(U.column(k-1)):
+            k += 1
+        else:
+            k_ = k
+            while k_ > 0 and norm(U.column(k_)) < norm(U.column(k_-1)):
+                U.swap_columns(k_-1, k_)
+                k_ -= 1
+            k = k_ + 1
+
+    assert U.base_ring() is ZZ
+    assert U.det() in (+1, -1)
+    return U.columns()
