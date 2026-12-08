@@ -1689,15 +1689,15 @@ cdef class Expression(Expression_abc):
             floor(log_integral(-1))
         """
         # Errors raised by numerical evaluation functions called from
-        # Pynac reach us as RuntimeError, and interval methods raise
-        # ValueError outside of the domain of the function
+        # Pynac reach us as RuntimeError, as do NotImplementedError from
+        # the methods of intervals
         try:
             return self._eval_self(R)
         except (TypeError, ValueError, RuntimeError):
             pass
-        # Ball arithmetic is still needed for functions which have methods
-        # for balls but not for intervals, e.g. the Bessel and
-        # hypergeometric functions
+        # Ball arithmetic is needed for functions which have methods for
+        # balls but not for intervals, e.g. the exponential integrals and
+        # the Bessel and hypergeometric functions
         try:
             from sage.rings.real_arb import RealBallField
             b = self._arb_(RealBallField(R.prec()))
@@ -1730,16 +1730,35 @@ cdef class Expression(Expression_abc):
             Traceback (most recent call last):
             ...
             TypeError: unable to simplify to a complex interval approximation
+
+        TESTS:
+
+        Functions which complex intervals do not implement used to be
+        evaluated in double precision and returned as zero-width intervals,
+        which did not contain the true value::
+
+            sage: v = ComplexIntervalField(100)(arctan(1/3)); v
+            0.321750554396642193401404614358?
+            sage: v.overlaps(ComplexIntervalField(300)(arctan(1/3)))
+            True
+            sage: CIF(arctan2(1/3, 2)).diameter() > 0
+            True
+            sage: CIF(cot(sqrt(2))).diameter() > 0
+            True
+            sage: CIF(factorial(1/3)).diameter() > 0
+            True
         """
         # Errors raised by numerical evaluation functions called from
-        # Pynac reach us as RuntimeError
+        # Pynac reach us as RuntimeError, as do NotImplementedError from
+        # the methods of intervals
         try:
             return self._eval_self(R)
         except (TypeError, ValueError, RuntimeError):
             pass
-        # Ball arithmetic is still needed for functions which have methods
-        # for complex balls but not for complex intervals, e.g. the
-        # exponential integrals and the Bessel functions
+        # Ball arithmetic is needed for functions which have methods for
+        # complex balls but not for complex intervals, e.g. the inverse
+        # trigonometric functions, the Gamma function, the exponential
+        # integrals and the Bessel functions
         try:
             from sage.rings.complex_arb import ComplexBallField
             b = self._arb_(ComplexBallField(R.prec()))

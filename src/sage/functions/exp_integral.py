@@ -74,18 +74,18 @@ def _evalf_method_or_mpmath(name, z, function, parent, **kwds):
     Return ``z.name()`` if ``z`` has such a method, and otherwise evaluate
     the mpmath ``function`` at ``z``.
 
-    Real and complex balls, as well as real intervals, implement the
-    exponential integrals with rigorous error bounds, which mpmath does
-    not provide. The method is called on ``z`` converted to ``parent``, so
-    that the result has the requested precision.
+    Real and complex balls implement the exponential integrals with
+    rigorous error bounds, which mpmath does not provide. The method is
+    called on ``z`` converted to ``parent``, so that the result has the
+    requested precision.
 
     EXAMPLES::
 
         sage: # needs mpmath sage.libs.flint
         sage: from sage.functions.exp_integral import _evalf_method_or_mpmath
         sage: from mpmath import ei, li
-        sage: _evalf_method_or_mpmath('log_integral', RIF(3), li, RIF)
-        2.16358859466720?
+        sage: _evalf_method_or_mpmath('log_integral', RBF(3), li, RBF)
+        [2.16358859466719 +/- 2.50e-15]
         sage: _evalf_method_or_mpmath('log_integral', RR(3), li, RR)
         2.16358859466719
         sage: _evalf_method_or_mpmath('Ei', RBF(1), ei, RealBallField(100))
@@ -1433,29 +1433,20 @@ class Function_exp_integral(BuiltinFunction):
 
         TESTS:
 
-        Evaluation in real intervals is rigorous. Since `\operatorname{li}(3)
+        Evaluation in balls is rigorous, and so is the conversion of
+        symbolic expressions to real intervals. Since `\operatorname{li}(3)
         = \operatorname{Ei}(\log(3))`, the enclosures of both sides overlap::
 
             sage: # needs sage.libs.flint sage.symbolic
+            sage: Ei(RBF(3).log())
+            [2.16358859466719 +/- 2.50e-15]
             sage: a = RIF(Ei(log(3))); a
-            2.16358859466719?
+            2.16358859466720?
             sage: a.diameter() > 0
             True
             sage: a.overlaps(RIF(log_integral(3)))
             True
             sage: RealIntervalField(200)(Ei(1)).diameter() < 1e-55
-            True
-
-        The uncertainty of an interval argument is kept in the result::
-
-            sage: # needs sage.libs.flint
-            sage: y = Ei(RIF(1, 2))
-            sage: y.parent() is RIF
-            True
-            sage: RIF(1).Ei() in y and RIF(2).Ei() in y
-            True
-            sage: y = log_integral(RIF(2, 3))
-            sage: RIF(2).log_integral() in y and RIF(3).log_integral() in y
             True
         """
         return _evalf_method_or_mpmath('Ei', x, _mpmath_ei, parent)

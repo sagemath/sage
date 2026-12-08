@@ -5146,124 +5146,122 @@ cdef class RealIntervalFieldElement(RingElement):
         return RealBallField(self.precision())(self).zeta(a).\
             _real_mpfi_(self._parent)
 
-    # The following functions are computed using ball arithmetic, so that
-    # symbolic expressions involving them can be evaluated rigorously.
+    # The following functions are not implemented for real intervals. The
+    # methods exist so that the symbolic functions, which call the method of
+    # the same name of their argument, raise an error instead of evaluating
+    # the function in floating point, which does not give an enclosure.
 
     def Ei(self):
         """
         Return the exponential integral of this interval.
 
+        This is not implemented.
+
         EXAMPLES::
 
-            sage: RIF(1).Ei()
-            1.895117816355937?
-            sage: RIF(3).log().Ei().overlaps(RIF(3).log_integral())
-            True
-            sage: y = RIF(-2, -1).Ei()
-            sage: RIF(-2).Ei() in y and RIF(-1).Ei() in y
-            True
-            sage: RIF(0).Ei()
+            sage: RIF(3).Ei()
             Traceback (most recent call last):
             ...
-            ValueError: cannot enclose Ei(0) in a real interval
-            sage: RIF(-1, 1).Ei()
+            NotImplementedError: Ei is not implemented for real intervals
+
+        TESTS::
+
+            sage: Ei(RIF(1, 2))                                                         # needs sage.symbolic
             Traceback (most recent call last):
             ...
-            ValueError: cannot enclose Ei(0.?) in a real interval
+            NotImplementedError: Ei is not implemented for real intervals
         """
-        return _ball_eval(self, "Ei")
+        raise NotImplementedError("Ei is not implemented for real intervals")
 
     def log_integral(self):
         """
         Return the logarithmic integral of this interval.
 
+        This is not implemented.
+
         EXAMPLES::
 
             sage: RIF(3).log_integral()
-            2.16358859466720?
-            sage: RIF(1/2).log_integral()
-            -0.378671043061088?
-            sage: RIF(0).log_integral()
-            0
-            sage: RIF(-1).log_integral()
             Traceback (most recent call last):
             ...
-            ValueError: cannot enclose log_integral(-1) in a real interval
-            sage: RIF(1/2, 3/2).log_integral()
-            Traceback (most recent call last):
-            ...
-            ValueError: cannot enclose log_integral(1.?) in a real interval
+            NotImplementedError: log_integral is not implemented for real intervals
         """
-        return _ball_eval(self, "log_integral")
+        raise NotImplementedError("log_integral is not implemented for real intervals")
 
     def log_integral_offset(self):
         """
         Return the offset logarithmic integral of this interval.
 
+        This is not implemented.
+
         EXAMPLES::
 
             sage: RIF(3).log_integral_offset()
-            1.118424814549...?
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: log_integral_offset is not implemented for real intervals
         """
-        return _ball_eval(self, "log_integral_offset")
+        raise NotImplementedError("log_integral_offset is not implemented for real intervals")
 
     def sin_integral(self):
         """
         Return the sine integral of this interval.
 
+        This is not implemented.
+
         EXAMPLES::
 
-            sage: RIF(1).sin_integral()
-            0.946083070367183?
-            sage: RIF(-1, 3).sin_integral()
-            0.?e1
+            sage: RIF(3).sin_integral()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: sin_integral is not implemented for real intervals
         """
-        return _ball_eval(self, "sin_integral")
+        raise NotImplementedError("sin_integral is not implemented for real intervals")
 
     def cos_integral(self):
         """
         Return the cosine integral of this interval.
 
+        This is not implemented.
+
         EXAMPLES::
 
-            sage: RIF(1).cos_integral()
-            0.337403922900968?
+            sage: RIF(3).cos_integral()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: cos_integral is not implemented for real intervals
         """
-        return _ball_eval(self, "cos_integral")
+        raise NotImplementedError("cos_integral is not implemented for real intervals")
 
     def sinh_integral(self):
         """
         Return the hyperbolic sine integral of this interval.
 
+        This is not implemented.
+
         EXAMPLES::
 
-            sage: RIF(1).sinh_integral()
-            1.057250875375728?
+            sage: RIF(3).sinh_integral()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: sinh_integral is not implemented for real intervals
         """
-        return _ball_eval(self, "sinh_integral")
+        raise NotImplementedError("sinh_integral is not implemented for real intervals")
 
     def cosh_integral(self):
         """
         Return the hyperbolic cosine integral of this interval.
 
+        This is not implemented.
+
         EXAMPLES::
 
-            sage: RIF(1).cosh_integral()
-            0.837866940980208?
+            sage: RIF(3).cosh_integral()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: cosh_integral is not implemented for real intervals
         """
-        return _ball_eval(self, "cosh_integral")
-
-
-cdef _ball_eval(RealIntervalFieldElement x, str name):
-    """
-    Return an enclosure of the image of ``x`` by the function computed by
-    the method ``name`` of real balls.
-    """
-    from sage.rings.real_arb import RealBallField
-    b = getattr(RealBallField(x.precision())(x), name)()
-    if not b.is_finite():
-        raise ValueError(f"cannot enclose {name}({x}) in a real interval")
-    return b._real_mpfi_(x._parent)
+        raise NotImplementedError("cosh_integral is not implemented for real intervals")
 
 
 def _simplest_rational_test_helper(low, high, low_open=False, high_open=False):
