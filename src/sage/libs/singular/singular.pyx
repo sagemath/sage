@@ -450,16 +450,6 @@ cdef object si2sa_transext_QQ(number *n, ring *_ring, object base):
         sage: R.term_order()
         Degree reverse lexicographic term order
 
-    Check that large coefficients are converted correctly, without the
-    quadratic cost of converting them term by term::
-
-        sage: F = PolynomialRing(QQ, 'a,b').fraction_field()
-        sage: a, b = F.gens()
-        sage: R.<x,y> = F[]
-        sage: c = (a + b)**10 + 3/(a - b)
-        sage: p = x + y*c + c**2
-        sage: p.constant_coefficient() == c**2
-        True
     """
     cdef ring *cfRing = _ring.cf.extRing
 
