@@ -107,14 +107,15 @@ dependency section of ``pixi.toml``:
 
 .. code-block:: console
 
-    $ pixi run python tools/update-pixi.py
+    $ pixi run python tools/update_pixi.py
     $ pixi lock
 
-The generator shares the package-name mappings and platform exclusions used by
-the Conda environment generator. Keep the generated dependency sections and
-``pixi.lock`` in the same commit as the dependency changes. To verify that
-the generated sections are current without modifying them, use
-``pixi run python tools/update-pixi.py --check``.
+The generator keeps Pixi and Conda in sync with Sage's dependency declarations
+by sharing package-name mappings and platform rules. ``pixi lock`` resolves the
+resulting requirements to concrete package versions and builds. Keep the
+generated dependency sections and ``pixi.lock`` in the same commit as the
+dependency changes. To check the generated sections without modifying them, use
+``pixi run python tools/update_pixi.py --check``.
 
 Use ``pixi update PACKAGE`` to update a selected dependency within the existing
 constraints. Review the lockfile changes and rebuild and test Sage before

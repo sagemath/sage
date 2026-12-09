@@ -9,7 +9,7 @@ import pytest
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
-spec = importlib.util.spec_from_file_location("update_pixi", TOOLS / "update-pixi.py")
+spec = importlib.util.spec_from_file_location("update_pixi", TOOLS / "update_pixi.py")
 pixi = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pixi)
 

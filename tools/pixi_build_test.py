@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-spec = importlib.util.spec_from_file_location("pixi_build", Path(__file__).with_name("pixi-build.py"))
+spec = importlib.util.spec_from_file_location("pixi_build", Path(__file__).with_name("pixi_build.py"))
 pixi_build = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pixi_build)
 
@@ -22,7 +22,7 @@ def environment(tmp_path, monkeypatch):
     record = records / "native-library.json"
     record.write_text(json.dumps({"name": "native-library", "version": "1.0", "build": "0"}))
     monkeypatch.setattr(pixi_build.sys, "prefix", str(prefix))
-    monkeypatch.setattr(pixi_build.sys, "argv", ["pixi-build.py"])
+    monkeypatch.setattr(pixi_build.sys, "argv", ["pixi_build.py"])
     monkeypatch.setenv("CONDA_PREFIX", str(prefix))
     monkeypatch.setenv("PIXI_ENVIRONMENT_NAME", "test")
     cmake = pixi_build.cmake_executable(prefix)
@@ -112,7 +112,7 @@ def test_clean_only_removes_the_owned_build_directory(environment, monkeypatch):
     state.write_text(pixi_build.environment_fingerprint(prefix) + "\n")
     neighbour = prefix / "keep-this-file"
     neighbour.touch()
-    monkeypatch.setattr(pixi_build.sys, "argv", ["pixi-build.py", "--clean", "--wheel", "--verbose"])
+    monkeypatch.setattr(pixi_build.sys, "argv", ["pixi_build.py", "--clean", "--wheel", "--verbose"])
 
     def install(command, **kwargs):
         assert not build.exists()

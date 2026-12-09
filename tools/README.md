@@ -4,13 +4,17 @@ This folder contains various command-line tools that are used to facilitate diff
 
 ## Update Pixi Development Dependencies
 
-The development workspace uses `pixi.toml` and a committed `pixi.lock`. Its
-dependency tables are generated from `pyproject.toml`, sharing package-name
-mappings and platform exclusions with the Conda environment generator.
+Sage declares its dependencies in `pyproject.toml`. `update_pixi.py` uses the
+same Conda package-name mappings and platform rules as `update-conda.py` to
+translate those requirements into Pixi dependency tables. This keeps both
+environment definitions in sync when Sage adds, removes, or changes a dependency.
+`pixi lock` then resolves the constraints in `pixi.toml` to concrete package
+versions and builds.
+
 After changing dependency metadata, run:
 
 ```bash
-pixi run python tools/update-pixi.py
+pixi run python tools/update_pixi.py
 pixi lock
 ```
 
@@ -19,7 +23,7 @@ preserves the workspace settings and tasks above the generated dependency
 section. Check that the dependency tables are current without writing files with:
 
 ```bash
-pixi run python tools/update-pixi.py --check
+pixi run python tools/update_pixi.py --check
 ```
 
 Use `pixi update PACKAGE` when updating a selected locked package within the
@@ -27,10 +31,10 @@ existing constraints. Rebuild and test Sage after updating dependencies.
 
 The `default`, `py313`, and `py314` environments include the generated `full`
 feature. The Linux `minimal-py314` CI environment omits it so that `bliss`,
-`libbraiding`, `libhomfly`, `rw`, and `sirocco` are absent. It shares a solve group
-with `py314` to keep common package versions identical. Minimal CI also checks
-the installed package records, catching any transitive dependency that would
-reintroduce an excluded library.
+`eclib`, `libbraiding`, `libhomfly`, `rw`, and `sirocco` are absent. It shares a
+solve group with `py314` to keep common package versions identical. Minimal CI
+also checks the installed package records, catching any transitive dependency
+that would reintroduce an excluded library.
 
 ## Update Conda Environment Files
 
