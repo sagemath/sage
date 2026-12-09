@@ -55,6 +55,8 @@ def berlekamp_massey(a):
         sage: from sage.matrix.berlekamp_massey import berlekamp_massey
         sage: berlekamp_massey([1,2,1,2,1,2])
         x^2 - 1
+        sage: berlekamp_massey([1,0,0,0])
+        x
         sage: berlekamp_massey([GF(7)(1), 19, 1, 19])
         x^2 + 6
         sage: berlekamp_massey([2,2,1,2,1,191,393,132])
@@ -86,9 +88,11 @@ def berlekamp_massey(a):
         K = sage.rings.rational_field.RationalField()
 
     R, x = K['x'].objgen()
-    f0, f1 = R(a), x**(2 * M)
+    # Reversing the sequence makes the Bezout coefficient the minimal
+    # polynomial directly, including when it has zero constant term.
+    f0, f1 = R(a[::-1]), x**(2 * M)
     s0, s1 = 1, 0
     while f1.degree() >= M:
         f0, (q, f1) = f1, f0.quo_rem(f1)
         s0, s1 = s1, s0 - q * s1
-    return s1.reverse().monic()
+    return s1.monic()
