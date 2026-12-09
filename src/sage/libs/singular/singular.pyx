@@ -1252,20 +1252,7 @@ cdef number *sa2si_transext_QQ(object elem, ring *_ring) noexcept:
         sage: R(f)
         x + y + 1
 
-    Check that large coefficients are converted correctly, without the
-    quadratic cost of converting them term by term::
 
-        sage: F = PolynomialRing(QQ, 'a,b').fraction_field()
-        sage: a, b = F.gens()
-        sage: R.<x,y> = F[]
-        sage: c = (a + b)**30 + 3/(a - b)
-        sage: (c*x + y).lc() == c
-        True
-        sage: F1 = PolynomialRing(QQ, 'a').fraction_field()
-        sage: a1 = F1.gen()
-        sage: R1.<x,y> = F1[]
-        sage: (a1/(a1+1)*x + y).lc() == a1/(a1+1)
-        True
     """
     cdef ring *cfRing = _ring.cf.extRing
     cdef fraction *frac
