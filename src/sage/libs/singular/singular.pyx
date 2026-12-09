@@ -341,6 +341,49 @@ cdef object si2sa_transext_poly(poly *p, ring *cfRing, object R, bint prime_fiel
 
     If ``prime_field`` is true, the coefficients are elements of a
     prime field, and rational numbers otherwise.
+
+    EXAMPLES:
+
+    Extracting the coefficients of a polynomial whose coefficients lie
+    in a rational function field converts the numerator and the
+    denominator of each coefficient back through this function, in the
+    canonical form with integer coefficients in the numerator and the
+    content in the denominator::
+
+        sage: F = PolynomialRing(QQ, 'a,b').fraction_field()
+        sage: a, b = F.gens()
+        sage: R.<x,y> = F[]
+        sage: x + (a + 2*b)/3*y
+        x + (a + 2*b)/3*y
+
+    Over a univariate rational function field, the numerator and the
+    denominator are univariate polynomials::
+
+        sage: G = PolynomialRing(QQ, 'a').fraction_field()
+        sage: t = G.gen()
+        sage: S.<x,y> = G[]
+        sage: x + (t + 2)/3*y
+        x + (a + 2)/3*y
+
+    The same over a prime field::
+
+        sage: H = PolynomialRing(GF(5), 'a').fraction_field()
+        sage: u = H.gen()
+        sage: T.<x,y> = H[]
+        sage: x + (u + 2)/3*y
+        x + (2*a - 1)*y
+
+    A coefficient with thousands of terms is converted in linear, not
+    quadratic, time; here this takes a fraction of a second, while
+    converting the polynomials term by term took about 19 seconds::
+
+        sage: F = PolynomialRing(QQ, 'a,b').fraction_field()
+        sage: a, b = F.gens()
+        sage: R.<x,y> = F[]
+        sage: c = (a + b)^8000 + 3/(a - b)
+        sage: p = x + y*c
+        sage: p.coefficients() == [F.one(), c]
+        True
     """
     cdef number *c
     if isinstance(R, PolynomialRing_field):
