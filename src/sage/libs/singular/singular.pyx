@@ -1104,6 +1104,40 @@ cdef poly *_sa2si_transext_poly(object p, ring *cfRing, bint prime_field) noexce
     """
     Convert the sage polynomial ``p`` over QQ or a prime field into a
     singular polynomial of the ring ``cfRing``.
+
+    EXAMPLES:
+
+    Constructing a polynomial whose coefficients lie in a rational
+    function field converts each coefficient into a singular number,
+    converting its numerator and its denominator through this function.
+    Extracting the coefficients converts them back::
+
+        sage: F = PolynomialRing(QQ, 'a,b').fraction_field()
+        sage: a, b = F.gens()
+        sage: R.<x,y> = F[]
+        sage: c = (a + b)^2 + 3/(a - b)
+        sage: p = x + y*c
+        sage: p.coefficients() == [F.one(), c]
+        True
+
+    Over a univariate rational function field, the numerator and the
+    denominator are univariate polynomials::
+
+        sage: F1 = PolynomialRing(QQ, 'a').fraction_field()
+        sage: t = F1.gen()
+        sage: c1 = (t + 1)^2 + 3/(t - 1)
+        sage: S.<x,y> = F1[]
+        sage: (x + y*c1).coefficients() == [F1.one(), c1]
+        True
+
+    The same over a prime field::
+
+        sage: G = PolynomialRing(GF(5), 'a').fraction_field()
+        sage: u = G.gen()
+        sage: c2 = (u + 1)^2 + 3/(u - 1)
+        sage: T.<x,y> = G[]
+        sage: (x + y*c2).coefficients() == [G.one(), c2]
+        True
     """
     cdef poly *mon
     cdef poly *res = NULL
