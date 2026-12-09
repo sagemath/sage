@@ -1100,7 +1100,7 @@ cdef number *sa2si_GFq_generic(object elem, ring *_ring) noexcept:
 
     return n1
 
-cdef poly *_sa2si_transext_poly(object p, ring *cfRing, bint prime_field) noexcept:
+cdef poly *sa2si_transext_poly(object p, ring *cfRing, bint prime_field) noexcept:
     """
     Convert the sage polynomial ``p`` over QQ or a prime field into a
     singular polynomial of the ring ``cfRing``.
@@ -1261,14 +1261,14 @@ cdef number *sa2si_transext_QQ(object elem, ring *_ring) noexcept:
         num = num * L
         den = den * L
 
-    numer = _sa2si_transext_poly(num, cfRing, False)
+    numer = sa2si_transext_poly(num, cfRing, False)
     if numer == NULL:
         # elem is zero
         return NULL
     frac = <fraction*>omAlloc0(sizeof(fraction))
     frac.numerator = numer
     if den != 1:
-        frac.denominator = _sa2si_transext_poly(den, cfRing, False)
+        frac.denominator = sa2si_transext_poly(den, cfRing, False)
     return <number*>frac
 
 cdef number *sa2si_transext_FF(object elem, ring *_ring) noexcept:
@@ -1300,14 +1300,14 @@ cdef number *sa2si_transext_FF(object elem, ring *_ring) noexcept:
     cdef fraction *frac
     cdef poly *numer
 
-    numer = _sa2si_transext_poly(elem.numerator(), cfRing, True)
+    numer = sa2si_transext_poly(elem.numerator(), cfRing, True)
     if numer == NULL:
         # elem is zero
         return NULL
     frac = <fraction*>omAlloc0(sizeof(fraction))
     frac.numerator = numer
     if elem.denominator() != 1:
-        frac.denominator = _sa2si_transext_poly(elem.denominator(), cfRing, True)
+        frac.denominator = sa2si_transext_poly(elem.denominator(), cfRing, True)
     return <number*>frac
 
 
