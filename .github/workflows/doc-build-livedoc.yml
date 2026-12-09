@@ -8,7 +8,6 @@ permissions:
 
 env:
   PIXI_ENVIRONMENT: py313
-  PIXI_CACHE_DIR: ${{ github.workspace }}/.pixi/cache
   SAGE_USE_CDNS: "yes"
   SAGE_LIVE_DOC: "yes"
   SAGE_JUPYTER_SERVER: "binder:sagemath/sage-binder-env/dev"
@@ -27,12 +26,6 @@ jobs:
           # We only keep the basic essentials (like compilers, etc.)
           preinstalled-runtimes: true
 
-      - name: Cache dependency downloads
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.PIXI_CACHE_DIR }}
-          key: ${{ runner.os }}-${{ runner.arch }}-pixi-${{ env.PIXI_ENVIRONMENT }}-${{ hashFiles('pixi.lock') }}
-
       - name: Compiler cache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
@@ -43,35 +36,32 @@ jobs:
         with:
           pixi-version: v0.84.1
           environments: ${{ env.PIXI_ENVIRONMENT }}
-          activate-environment: false
           locked: true
-          # Cache only downloads above, not the patched jupyter-sphinx installation.
-          cache: false
 
       - name: Patch jupyter-sphinx for live doc
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
-          JUPYTER_SPHINX_DIR=$(pixi run --locked -e "$PIXI_ENVIRONMENT" -- python -c "import jupyter_sphinx; print(jupyter_sphinx.__path__[0])")
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- patch -p2 -d "$JUPYTER_SPHINX_DIR" < build/pkgs/jupyter_sphinx/patches/0001-Patch-for-sage-live-doc.patch
+          JUPYTER_SPHINX_DIR=$(python -c "import jupyter_sphinx; print(jupyter_sphinx.__path__[0])")
+          patch -p2 -d "$JUPYTER_SPHINX_DIR" < build/pkgs/jupyter_sphinx/patches/0001-Patch-for-sage-live-doc.patch
 
       - name: Build Sage
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
           # Let Meson discover the compiler through the ccache wrappers.
           export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- build --wheel --verbose
+          python tools/pixi_build.py --wheel --verbose
 
       - name: Build live doc
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- meson compile -C ".pixi/envs/$PIXI_ENVIRONMENT/sage-build" doc-html -j2
+          meson compile -C ".pixi/envs/$PIXI_ENVIRONMENT/sage-build" doc-html -j2
 
       - name: Build pdf doc
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
           sudo DEBIAN_FRONTEND=noninteractive sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install $(build/bin/sage-get-system-packages debian texlive texlive_luatex free_fonts xindy)
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- meson compile -C ".pixi/envs/$PIXI_ENVIRONMENT/sage-build" doc-pdf
+          meson compile -C ".pixi/envs/$PIXI_ENVIRONMENT/sage-build" doc-pdf
 
       - name: Copy doc
         id: copy

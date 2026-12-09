@@ -13,7 +13,6 @@ jobs:
     env:
       SEPARATELY_TESTED_FLAKY_FILES: "src/sage/libs/singular/function.pyx src/sage/rings/polynomial/plural.pyx"
       PIXI_ENVIRONMENT: ${{ matrix.python == '3.13' && 'py313' || 'py314' }}
-      PIXI_CACHE_DIR: ${{ github.workspace }}/.pixi/cache
 
     strategy:
       fail-fast: false
@@ -54,12 +53,6 @@ jobs:
           # Show uncommitted changes
           git status
 
-      - name: Cache dependency downloads
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.PIXI_CACHE_DIR }}
-          key: ${{ runner.os }}-${{ runner.arch }}-pixi-${{ env.PIXI_ENVIRONMENT }}-${{ hashFiles('pixi.lock') }}
-
       - name: Setup MSVC environment
         if: runner.os == 'windows'
         uses: ilammy/msvc-dev-cmd@v1
@@ -81,27 +74,15 @@ jobs:
         with:
           pixi-version: v0.84.1
           environments: ${{ env.PIXI_ENVIRONMENT }}
-          # Run commands through Pixi so Windows activation can replace PATH.
-          activate-environment: false
           locked: true
-          # Cache only downloads above; keep the local Sage build out of the cache.
-          cache: false
-
-      - name: Print Pixi environment
-        shell: bash
-        run: |
-          pixi info
-          pixi list --locked -e "$PIXI_ENVIRONMENT"
 
       - name: Check generated dependencies
-        shell: bash
-        run: |
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- check-dependencies
-          # These tooling tests run before Sage is built and need no Sage conftest.
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- python -m pytest --noconftest -q tools/pixi_dependencies_test.py tools/pixi_build_test.py
+        if: runner.os == 'Linux' && matrix.python == '3.14' && matrix.tests == 'all' && !matrix.editable
+        shell: bash .github/workflows/pixi-shell.sh {0}
+        run: python tools/update_pixi.py --check
 
       - name: Build
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
           if [[ "$RUNNER_OS" != "Windows" ]]; then
             # Let Meson discover the compiler through the ccache wrappers.
@@ -109,15 +90,15 @@ jobs:
           fi
 
           # The build task uses --no-deps; pip check below verifies the locked dependencies.
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- build --verbose ${{ !matrix.editable && '--wheel' || '' }}
+          python tools/pixi_build.py --verbose ${{ !matrix.editable && '--wheel' || '' }}
 
       - name: Check update-meson
         # this step must be after build, because meson.build creates a number of __init__.py files
         # that is needed to make tools/update-meson.py run correctly
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         if: matrix.tests == 'all' && matrix.python == '3.14'
         run: |
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- python tools/update-meson.py
+          python tools/update-meson.py
           if ! ./tools/test-git-no-uncommitted-changes; then
             git add --intent-to-add .  # also show newly created files in git diff
             git status
@@ -126,11 +107,11 @@ jobs:
           fi
 
       - name: Verify dependencies
-        shell: bash
-        run: pixi run --locked -e "$PIXI_ENVIRONMENT" -- python -m pip check
+        shell: bash .github/workflows/pixi-shell.sh {0}
+        run: python -m pip check
 
       - name: Test
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
           # We don't install sage_setup, so don't try to test it
           # If editable then deleting the directory will cause sage to detect rebuild, which will cause ninja to fail
@@ -138,15 +119,15 @@ jobs:
           ${{ matrix.editable && 'true' || 'rm -R ./src/sage_setup/' }}
           if [[ "$RUNNER_OS" == "Windows" ]]; then
             # Ignore errors on Windows, for now
-            pixi run --locked -e "$PIXI_ENVIRONMENT" -- python -m pytest -n 4 --doctest-ignore-import-errors --doctest -rfEs -s src || true
+            python -m pytest -n 4 --doctest-ignore-import-errors --doctest -rfEs -s src || true
           else
-            pixi run --locked -e "$PIXI_ENVIRONMENT" -- python -m pytest -n 4 -rfEs -s src
+            python -m pytest -n 4 -rfEs -s src
             if [[ "${{ matrix.tests }}" == "new" ]]; then
               # Keep the PR's docbuild sources for pytest above. Only exclude
               # this uninstalled package when selecting changed-file doctests.
               git restore --source=origin/develop --staged --worktree -- src/sage_docbuild
             fi
-            pixi run --locked -e "$PIXI_ENVIRONMENT" -- ./sage -t ${{
+            ./sage -t ${{
               matrix.tests == 'all' &&
               '--all-except="$SEPARATELY_TESTED_FLAKY_FILES"' ||
               '--new --long' }} -p4 --format github
@@ -156,14 +137,14 @@ jobs:
         # unknown issues with plural.pyx causes sporadic failure: https://github.com/sagemath/sage/issues/29528
         # we rerun a few times, this step succeeds if any of the 5 runs succeed
         if: runner.os != 'windows' && matrix.tests == 'all'
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
           for i in {1..5}; do
-            pixi run --locked -e "$PIXI_ENVIRONMENT" -- ./sage -t -p4 --format github $SEPARATELY_TESTED_FLAKY_FILES && break
+            ./sage -t -p4 --format github $SEPARATELY_TESTED_FLAKY_FILES && break
           done
 
       - name: Check that all modules can be imported
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
           # Increase the length of the lines in the "short summary"
           export COLUMNS=120
@@ -171,15 +152,15 @@ jobs:
           # The output also includes a long list of modules together with the number of tests in each module.
           # This can be ignored.
           if [[ "${{ matrix.os }}" == "windows" ]]; then
-            pixi run --locked -e "$PIXI_ENVIRONMENT" -- python -m pytest -n 4 -qq --doctest --collect-only || true
+            python -m pytest -n 4 -qq --doctest --collect-only || true
           else
-            pixi run --locked -e "$PIXI_ENVIRONMENT" -- python -m pytest -n 4 -qq --doctest --collect-only
+            python -m pytest -n 4 -qq --doctest --collect-only
           fi
 
       - name: Check for cyclic imports
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- python tools/find_cyclic_imports.py --check --verbose
+          python tools/find_cyclic_imports.py --check --verbose
 
       - name: Upload log
         uses: actions/upload-artifact@v7

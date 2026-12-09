@@ -1,4 +1,4 @@
-"""Dependency mappings shared by the Conda and Pixi development environments."""
+"""Translate Sage's project requirements into conda-forge dependencies."""
 
 from __future__ import annotations
 
@@ -14,13 +14,7 @@ from packaging.requirements import Requirement
 if TYPE_CHECKING:
     from pathlib import Path
 
-PLATFORMS = {
-    "linux-64": "linux",
-    "linux-aarch64": "linux-aarch64",
-    "osx-64": "macos-x86_64",
-    "osx-arm64": "macos",
-    "win-64": "win",
-}
+PLATFORMS = ("linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64")
 
 PYTHONS = ["3.13", "3.14"]
 

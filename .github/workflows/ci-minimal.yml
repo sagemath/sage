@@ -17,7 +17,6 @@ jobs:
     runs-on: ${{ matrix.os }}-latest
     env:
       PIXI_ENVIRONMENT: minimal-py314
-      PIXI_CACHE_DIR: ${{ github.workspace }}/.pixi/cache
 
     strategy:
       fail-fast: false
@@ -34,12 +33,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Cache dependency downloads
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.PIXI_CACHE_DIR }}
-          key: ${{ runner.os }}-${{ runner.arch }}-pixi-${{ env.PIXI_ENVIRONMENT }}-${{ hashFiles('pixi.lock') }}
-
       - name: Compiler cache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
@@ -50,9 +43,7 @@ jobs:
         with:
           pixi-version: v0.84.1
           environments: ${{ env.PIXI_ENVIRONMENT }}
-          activate-environment: false
           locked: true
-          cache: false
 
       # Build without the packages whose support we are disabling, to
       # be on the safe side. The -Dfoo=disabled option is an off switch
@@ -61,10 +52,9 @@ jobs:
       # to detect an optional package with an import statement. We want
       # those to fail as well.
       - name: Check minimal environment
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- check-dependencies
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- python - <<'PY'
+          python - <<'PY'
           import json
           import sys
           from pathlib import Path
@@ -78,23 +68,17 @@ jobs:
           assert not installed & excluded, f"Minimal environment contains {installed & excluded}"
           PY
 
-      - name: Print Pixi environment
-        shell: bash
-        run: |
-          pixi info
-          pixi list --locked -e "$PIXI_ENVIRONMENT"
-
       - name: Build
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
           # Let Meson discover the compiler through the ccache wrappers.
           export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
 
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- meson setup --buildtype=release --python.install-env=prefix --prefix="$GITHUB_WORKSPACE/.pixi/envs/$PIXI_ENVIRONMENT" --wrap-mode=nodownload -Dbuild-docs=false -Dbliss=disabled -Dcoxeter3=disabled -Declib=disabled -Dlibbraiding=disabled -Dlibhomfly=disabled -Dmcqd=disabled -Dmeataxe=disabled -Drankwidth=disabled -Dsirocco=disabled -Dtdlib=disabled ".pixi/envs/$PIXI_ENVIRONMENT/sage-build"
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- meson install -C ".pixi/envs/$PIXI_ENVIRONMENT/sage-build"
+          meson setup --buildtype=release --python.install-env=prefix --prefix="$GITHUB_WORKSPACE/.pixi/envs/$PIXI_ENVIRONMENT" --wrap-mode=nodownload -Dbuild-docs=false -Dbliss=disabled -Dcoxeter3=disabled -Declib=disabled -Dlibbraiding=disabled -Dlibhomfly=disabled -Dmcqd=disabled -Dmeataxe=disabled -Drankwidth=disabled -Dsirocco=disabled -Dtdlib=disabled ".pixi/envs/$PIXI_ENVIRONMENT/sage-build"
+          meson install -C ".pixi/envs/$PIXI_ENVIRONMENT/sage-build"
 
       - name: Check that all modules can be imported
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
           # We want pytest to ignore sage_setup and sage_docbuild when
           # they are not installed (not able to be imported). We also
@@ -111,12 +95,12 @@ jobs:
           # We do this before the "Test" step because we delete two
           # modules with flaky tests in that step, but we'd still like
           # to make sure that pytest can import them.
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- python -m pytest -n 4 -qq --doctest --collect-only
+          python -m pytest -n 4 -qq --doctest --collect-only
 
       - name: Test
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- python -m pytest -n 4 -rfEs -s src
+          python -m pytest -n 4 -rfEs -s src
 
           # These modules have flaky tests, and don't use any optional
           # features in any case.
@@ -135,7 +119,7 @@ jobs:
           # Hides a spurious warning that breaks a doctest
           export PYDEVD_DISABLE_FILE_VALIDATION=1
 
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- python -m sage.doctest -p4 --format github src
+          python -m sage.doctest -p4 --format github src
 
       - name: Upload log
         uses: actions/upload-artifact@v7

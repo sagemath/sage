@@ -42,8 +42,9 @@ Pixi selects the appropriate packages for your platform. The ``--locked``
 option checks that ``pixi.lock`` matches ``pixi.toml`` and does not change the
 lockfile.
 
-The build task installs your checkout in editable mode using the environment's
-build dependencies. It does not download a separate Sage binary package.
+The build task prepares a persistent Meson build directory and installs your
+checkout in editable mode using the environment's compilers and libraries.
+Dependency installation with Pixi can finish before Sage is compiled.
 Start Sage or test a source file with:
 
 .. code-block:: console
@@ -110,11 +111,11 @@ dependency section of ``pixi.toml``:
     $ pixi run python tools/update_pixi.py
     $ pixi lock
 
-The generator keeps Pixi and Conda in sync with Sage's dependency declarations
-by sharing package-name mappings and platform rules. ``pixi lock`` resolves the
-resulting requirements to concrete package versions and builds. Keep the
-generated dependency sections and ``pixi.lock`` in the same commit as the
-dependency changes. To check the generated sections without modifying them, use
+The generator translates Sage's Python and external dependency declarations
+into conda-forge requirements, including platform-specific compiler and BLAS
+choices. ``pixi lock`` resolves those requirements to concrete package versions
+and builds. Commit the generated tables and ``pixi.lock`` with the dependency
+changes. To check the generated sections without modifying them, use
 ``pixi run python tools/update_pixi.py --check``.
 
 Use ``pixi update PACKAGE`` to update a selected dependency within the existing

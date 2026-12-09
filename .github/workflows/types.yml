@@ -9,7 +9,6 @@ jobs:
     runs-on: ubuntu-26.04
     env:
       PIXI_ENVIRONMENT: py314
-      PIXI_CACHE_DIR: ${{ github.workspace }}/.pixi/cache
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -20,26 +19,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Cache dependency downloads
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.PIXI_CACHE_DIR }}
-          key: ${{ runner.os }}-${{ runner.arch }}-pixi-${{ env.PIXI_ENVIRONMENT }}-${{ hashFiles('pixi.lock') }}
-
       - name: Setup Pixi environment
         uses: prefix-dev/setup-pixi@v0.11.3
         with:
           pixi-version: v0.84.1
           environments: ${{ env.PIXI_ENVIRONMENT }}
-          activate-environment: false
           locked: true
-          cache: false
 
         # No need to build sagelib; pyright only needs the libraries from which sagelib imports
 
       - name: Static code check with ty
-        shell: bash
-        run: pixi run --locked -e "$PIXI_ENVIRONMENT" -- ty check --output-format=github
+        shell: bash .github/workflows/pixi-shell.sh {0}
+        run: ty check --output-format=github
 
       - name: Static code check with pyright
         uses: jakebailey/pyright-action@v3.0.2

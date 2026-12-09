@@ -4,12 +4,10 @@ This folder contains various command-line tools that are used to facilitate diff
 
 ## Update Pixi Development Dependencies
 
-Sage declares its dependencies in `pyproject.toml`. `update_pixi.py` uses the
-same Conda package-name mappings and platform rules as `update-conda.py` to
-translate those requirements into Pixi dependency tables. This keeps both
-environment definitions in sync when Sage adds, removes, or changes a dependency.
-`pixi lock` then resolves the constraints in `pixi.toml` to concrete package
-versions and builds.
+Sage declares its dependencies in `pyproject.toml`. `update_pixi.py` translates
+those requirements into conda-forge package names and constraints and applies
+platform rules for compilers, BLAS, and optional libraries. `pixi lock` then
+resolves the constraints in `pixi.toml` to concrete package versions and builds.
 
 After changing dependency metadata, run:
 
@@ -35,26 +33,6 @@ feature. The Linux `minimal-py314` CI environment omits it so that `bliss`,
 solve group with `py314` to keep common package versions identical. Minimal CI
 also checks the installed package records, catching any transitive dependency
 that would reintroduce an excluded library.
-
-## Update Conda Environment Files
-
-This command is used to update the Conda environment files in the project. It automatically adds new dependencies to the Conda files, removes deleted dependencies, and updates the version of existing dependencies. The source of the dependencies is the `pyproject.toml` file, which specifies the following dependencies:
-
-- `build-system.requires`: Python dependencies required for building
-- `project.dependencies`: Python dependencies required for running
-- `external.build-requires`: External dependencies required for building
-- `external.host-requires`: External dependencies required for running
-
-
-Within an active virtual environment where `grayskull` and `uv` are installed, run the following command:
-
-```bash
-tools/update-conda.py
-```
-
-The script runs `conda-lock` using `uv tool run` in an isolated tool environment.
-This keeps its `virtualenv <21` requirement separate from Sage's development
-environment, which uses virtualenv 21.
 
 ## Update Meson Build Files
 

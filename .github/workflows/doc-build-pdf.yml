@@ -5,7 +5,6 @@ on:
 
 env:
   PIXI_ENVIRONMENT: py313
-  PIXI_CACHE_DIR: ${{ github.workspace }}/.pixi/cache
 
 jobs:
   doc-pdf:
@@ -27,12 +26,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Cache dependency downloads
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.PIXI_CACHE_DIR }}
-          key: ${{ runner.os }}-${{ runner.arch }}-pixi-${{ env.PIXI_ENVIRONMENT }}-${{ hashFiles('pixi.lock') }}
-
       - name: Compiler cache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
@@ -43,33 +36,30 @@ jobs:
         with:
           pixi-version: v0.84.1
           environments: ${{ env.PIXI_ENVIRONMENT }}
-          activate-environment: false
           locked: true
-          # Cache only downloads above, not the Sage build or installed environment.
-          cache: false
 
       - name: Build Sage
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
           # Let Meson discover the compiler through the ccache wrappers.
           export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- build --wheel --verbose
+          python tools/pixi_build.py --wheel --verbose
 
       - name: Check that doc-pdf only schedules inventory and PDF builds
-        shell: bash -el {0}
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
-          ninja -C builddir -t inputs doc-pdf > "$RUNNER_TEMP/doc-pdf-inputs"
+          ninja -C ".pixi/envs/$PIXI_ENVIRONMENT/sage-build" -t inputs doc-pdf > "$RUNNER_TEMP/doc-pdf-inputs"
           if grep -E '^src/doc/html[^/]+$' "$RUNNER_TEMP/doc-pdf-inputs"; then
             echo "::error::HTML and PDF targets in this build would share Sphinx doctrees."
             exit 1
           fi
 
       - name: Build documentation
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
           sudo DEBIAN_FRONTEND=noninteractive sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install $(build/bin/sage-get-system-packages debian texlive texlive_luatex free_fonts xindy)
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- meson compile -C ".pixi/envs/$PIXI_ENVIRONMENT/sage-build" doc-pdf
+          meson compile -C ".pixi/envs/$PIXI_ENVIRONMENT/sage-build" doc-pdf
         env:
           SAGE_DOCBUILD_OPTS: "--include-tests-blocks"
 

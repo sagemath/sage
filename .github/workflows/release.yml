@@ -251,29 +251,20 @@ jobs:
       id-token: write
     env:
       PIXI_ENVIRONMENT: py313
-      PIXI_CACHE_DIR: ${{ github.workspace }}/.pixi/cache
     steps:
       - uses: actions/checkout@v7
-
-      - name: Cache dependency downloads
-        uses: actions/cache@v6
-        with:
-          path: ${{ env.PIXI_CACHE_DIR }}
-          key: ${{ runner.os }}-${{ runner.arch }}-pixi-${{ env.PIXI_ENVIRONMENT }}-${{ hashFiles('pixi.lock') }}
 
       - name: Setup Pixi environment
         uses: prefix-dev/setup-pixi@v0.11.3
         with:
           pixi-version: v0.84.1
           environments: ${{ env.PIXI_ENVIRONMENT }}
-          activate-environment: false
           locked: true
-          cache: false
 
       - name: Create source distribution
-        shell: bash
+        shell: bash .github/workflows/pixi-shell.sh {0}
         run: |
-          pixi run --locked -e "$PIXI_ENVIRONMENT" -- python -m build --sdist --no-isolation --outdir dist .
+          python -m build --sdist --no-isolation --outdir dist .
           ls -l dist
 
       - uses: actions/upload-artifact@v7

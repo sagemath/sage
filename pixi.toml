@@ -1,3 +1,7 @@
+# A standalone manifest keeps the development environment on conda-forge.
+# Using pyproject.toml as the manifest also imports [project.dependencies] as
+# PyPI requirements. The generated tables below translate those requirements
+# to conda-forge package names and platform constraints instead.
 [workspace]
 channels = ["conda-forge"]
 description = "SageMath development environment"
@@ -33,7 +37,6 @@ py314 = { features = ["full", "py314"], solve-group = "py314" }
 
 [tasks]
 build = { cmd = "python tools/pixi_build.py", description = "Build and install this checkout for development" }
-check-dependencies = { cmd = "python tools/update_pixi.py --check", description = "Check generated dependency requirements" }
 sage = { cmd = "sage", description = "Run Sage from this environment" }
 test = { cmd = "python -m sage.doctest", description = "Run Sage doctests (append files and test options)" }
 
