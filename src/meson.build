@@ -295,7 +295,9 @@ if ec.found() and ec.version().version_compare('>=20261021')
     )
   endif
   if not eclib_flint_compatible
-    error('eclib and FLINT cannot share matrix data. Install compatible system packages, use the legacy eclib fallback, or disable eclib.')
+    error(
+      'eclib and FLINT cannot share matrix data. Install compatible system packages, use the legacy eclib fallback, or disable eclib.',
+    )
   endif
   if host_machine.system() == 'linux'
     # Don't build against a second FLINT when using the system Singular.
