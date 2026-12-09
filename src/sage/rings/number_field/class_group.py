@@ -19,7 +19,8 @@ Computations with the class group of a quadratic field::
     sage: x = polygen(ZZ, 'x')
     sage: K.<a> = NumberField(x^2 + 23)
     sage: H = K.class_group(); H
-    Class group of order 3 with structure C3 of Number Field in a with defining polynomial x^2 + 23
+    Class group of order 3 with structure C3 of Number Field in a
+    with defining polynomial x^2 + 23
     sage: I = H.gen(); I
     Fractional ideal class (2, 1/2*a - 1/2)
     sage: I.ideal()
@@ -52,7 +53,8 @@ Computations with an `S`-class group of a quadratic field::
 
     sage: K.<a> = QuadraticField(40)
     sage: CS = K.S_class_group(K.primes_above(31)); CS
-    S-class group of order 2 with structure C2 of Number Field in a with defining polynomial x^2 - 40 with a = 6.324555320336759?
+    S-class group of order 2 with structure C2 of Number Field in a
+    with defining polynomial x^2 - 40 with a = 6.324555320336759?
     sage: CS.gens()   # random gens (platform dependent)
     (Fractional S-ideal class (3, 1/2*a + 2),)
     sage: CS(2)
@@ -72,7 +74,9 @@ Computations with a ray class group of a quadratic field::
     sage: m = F.ideal(3).modulus([0, 1]); m
     (Fractional ideal (3)) * ∞_0 * ∞_1
     sage: R = F.ray_class_group(m); R
-    Ray class group of order 8 with structure C4 x C2 of Number Field in a with defining polynomial x^2 - 40 with a = 6.324555320336759? of modulus (Fractional ideal (3)) * ∞_0 * ∞_1
+    Ray class group of order 8 with structure C4 x C2 of Number Field in a
+    with defining polynomial x^2 - 40 with a = 6.324555320336759?
+    of modulus (Fractional ideal (3)) * ∞_0 * ∞_1
 
 Unlike for class groups and `S`-class groups, ray class group elements
 do not carry around a representative ideal (for reasons of efficiency).
@@ -103,7 +107,8 @@ Narrow class groups are implemented via ray class groups::
     Class group of order 1 of Number Field in a with defining polynomial x^2 - 3
     with a = 1.732050807568878?
     sage: Hn = F.narrow_class_group(); Hn
-    Narrow class group of order 2 with structure C2 of Number Field in a with defining polynomial x^2 - 3 with a = 1.732050807568878?
+    Narrow class group of order 2 with structure C2 of Number Field in a
+    with defining polynomial x^2 - 3 with a = 1.732050807568878?
     sage: Hn.gens()
     (c,)
     sage: Hn.gens_ideals()
@@ -113,7 +118,8 @@ from cypari2.handle_error import PariError
 
 from sage.groups.abelian_gps.abelian_group import AbelianGroup_class
 from sage.groups.abelian_gps.abelian_group_element import AbelianGroupElement
-from sage.groups.abelian_gps.values import AbelianGroupWithValues_class, AbelianGroupWithValuesElement
+from sage.groups.abelian_gps.values import (AbelianGroupWithValues_class,
+                                            AbelianGroupWithValuesElement)
 from sage.libs.pari.all import pari
 from sage.misc.cachefunc import cached_method
 from sage.misc.verbose import verbose
@@ -202,11 +208,14 @@ class Modulus(SageObject):
         if check:
             # insert various checks here
             if self._finite == 0:
-                raise ValueError("Finite component of a modulus must be non-zero")
+                raise ValueError("finite component of "
+                                 "a modulus must be non-zero")
             sgn = K.signature()[0]
             for i in self._infinite:
                 if i < 0 or i >= sgn:
-                    raise ValueError("Infinite component of a modulus must be a list non-negative integers less than the number of real places of K")
+                    raise ValueError("infinite component of a modulus "
+                                     "must be a list non-negative integers "
+                                     "less than the number of real places of K")
 
     def _repr_(self) -> str:
         r"""
@@ -227,7 +236,9 @@ class Modulus(SageObject):
         """
         Test for equality between moduli.
         """
-        return self._number_field == other._number_field and self._finite == other._finite and self._infinite == other._infinite
+        return (self._number_field == other._number_field and
+                self._finite == other._finite and
+                self._infinite == other._infinite)
 
     def __ne__(self, other) -> bool:
         """
@@ -239,8 +250,8 @@ class Modulus(SageObject):
         r"""
         Multiply two moduli.
 
-        This multiplies the two finite parts and performs an exclusive or
-        on the real places.
+        This multiplies the two finite parts and performs an exclusive
+        or on the real places.
 
         EXAMPLES::
 
@@ -260,12 +271,13 @@ class Modulus(SageObject):
             sage: _ == m2 * m1
             True
         """
-        inf = set(self.infinite_part()).symmetric_difference(other.infinite_part())
+        inf = set(self.infinite_part()).symmetric_difference(
+            other.infinite_part())
         return Modulus(self.finite_part() * other.finite_part(),
                        tuple(inf),
                        check=False)
 
-    def lcm(self, other) -> "Modulus":
+    def lcm(self, other) -> Modulus:
         """
         missing documentation
         """
@@ -329,13 +341,16 @@ class Modulus(SageObject):
 
     def equivalent_coprime_ideal_multiplier(self, I, other):
         r"""
-        Given ``I`` coprime to this modulus `m`, return a number field element `\beta`
-        such that `\beta I` is coprime to the modulus ``other`` and equivalent to
-        ``I`` `\mathrm{mod}^\ast m`; in particular, `\beta` will be `1 \mathrm{mod}^\ast m`.
+        Given ``I`` coprime to this modulus `m`, return a number field
+        element `\beta` such that `\beta I` is coprime to the modulus
+        ``other`` and equivalent to ``I`` `\mathrm{mod}^\ast m`.
+
+        In particular, `\beta` will be `1 \mathrm{mod}^\ast m`.
 
         EXAMPLES:
 
-        An example with two prime factors difference between this modulus and ``other``.
+        An example with two prime factors difference
+        between this modulus and ``other``.
 
         ::
 
@@ -368,13 +383,15 @@ class Modulus(SageObject):
         if self.number_is_one_mod_star(beta):
             return beta
         from sage.misc.misc_c import prod
-        beta_fixed = F.modulus(self._finite * prod(other_Ps), self._infinite).fix_signs(beta)  # should be able to do this more efficiently
+        beta_fixed = F.modulus(self._finite * prod(other_Ps),
+                               self._infinite).fix_signs(beta)  # should be able to do this more efficiently
         return beta_fixed
 
     def equivalent_ideal_coprime_to_other(self, I, other):
         r"""
-        Given ``I`` coprime to this modulus `m`, return an ideal `J` such that `J` is coprime
-        to the modulus ``other`` and equivalent to ``I`` `\mathrm{mod}^\ast m`.
+        Given ``I`` coprime to this modulus `m`, return an ideal `J`
+        such that `J` is coprime to the modulus ``other`` and
+        equivalent to ``I`` `\mathrm{mod}^\ast m`.
 
         This is useful for lowering the level of a non-primitive
         Hecke character.
@@ -408,8 +425,11 @@ class Modulus(SageObject):
 
     def fix_signs(self, a):
         r"""
-        Given ``a`` in ``self.number_field()``, find `b` congruent to ``a`` `mod^\ast` ``self.finite_part()``
+        Given ``a`` in ``self.number_field()``, find `b` congruent
+        to ``a`` `mod^\ast` ``self.finite_part()``
         such that `b` is positive at the infinite places dividing ``self``.
+
+        missing documentation
         """
         if self.is_finite() or a == 0:
             return a
@@ -481,9 +501,10 @@ class Modulus(SageObject):
 
     def _signs(self, b):
         if b == 0:
-            raise ValueError("Non-zero input required.")
+            raise ValueError("non-zero input required")
         sigmas = self._number_field.real_places()
-        return [ZZ.one() if sigmas[i](b).sign() == -1 else ZZ.zero() for i in self.infinite_part()]
+        return [ZZ.one() if sigmas[i](b).sign() == -1 else ZZ.zero()
+                for i in self.infinite_part()]
 
     def is_finite(self) -> bool:
         return len(self._infinite) == 0
@@ -781,7 +802,7 @@ class FractionalIdealClass(AbelianGroupWithValuesElement):
         for P in K.primes_of_bounded_norm_iter(RR(norm_bound)):
             if Cl(P) == c:
                 return P
-        raise RuntimeError("No prime of norm less than %s found in class %s" % (norm_bound, c))
+        raise RuntimeError(f"no prime of norm less than {norm_bound} found in class {c}")
 
     def gens(self) -> tuple:
         r"""
@@ -806,15 +827,17 @@ class RayClassGroupElement(AbelianGroupElement):
     # @@def __init__(self, parent, element, ideal=None):
     # @@if element is None:
     # @@    if not parent.modulus().finite_part().is_coprime(ideal):
-    # @@       raise ValueError("Ideal is not coprime to the modulus.")
+    # @@       raise ValueError("Ideal is not coprime to the modulus")
     # @@    element = parent._ideal_log(ideal)
-    # Should treat the else case for coprime-ness as well since the code can coerce from different moduli
-    # @@FractionalIdealClass.__init__(self, parent, element, ideal)
+    # Should treat the else case for coprime-ness as well since the
+    # code can coerce from
+    # different moduli@@FractionalIdealClass.__init__(self, parent, element, ideal)
 
     # def _repr_(self):
     #    return AbelianGroupWithValuesElement._repr_(self)
 
-    # Should be able to get rid of the operations if make the reduce function a method of the parent
+    # Should be able to get rid of the operations if make the reduce
+    # function a method of the parent
     # def _mul_(self, other):
     #    m = AbelianGroupElement._mul_(self, other)
     #    nf = self.parent()._number_field.pari_nf()
@@ -984,9 +1007,10 @@ class SFractionalIdealClass(FractionalIdealClass):
         2
     """
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
-        Return a string representation of the `S`-ideal class of this fractional ideal.
+        Return a string representation of the `S`-ideal class
+        of this fractional ideal.
 
         EXAMPLES::
 
@@ -1002,7 +1026,7 @@ class SFractionalIdealClass(FractionalIdealClass):
         """
         if self.is_trivial():
             return 'Trivial S-ideal class'
-        return 'Fractional S-ideal class %s' % self._value._repr_short()
+        return f'Fractional S-ideal class {self._value._repr_short()}'
 
 
 class ClassGroup(AbelianGroupWithValues_class):
@@ -1048,8 +1072,10 @@ class ClassGroup(AbelianGroupWithValues_class):
             sage: G = K.class_group()
             sage: TestSuite(G).run()
         """
-        AbelianGroupWithValues_class.__init__(self, gens_orders, names, gens,
-                                              values_group=number_field.ideal_monoid())
+        AbelianGroupWithValues_class.__init__(
+            self, gens_orders, names, gens,
+            values_group=number_field.ideal_monoid()
+        )
         self._proof_flag = proof
         self._number_field = number_field
 
@@ -1081,10 +1107,11 @@ class ClassGroup(AbelianGroupWithValues_class):
             [(0,), (2,), (4,)]
         """
         if isinstance(args[0], FractionalIdealClass):
-            return self.element_class(self, None, self._number_field.ideal(args[0].ideal()))
+            return self.element_class(self, None,
+                                      self._number_field.ideal(args[0].ideal()))
         I = self._number_field.ideal(*args, **kwds)
         if I.is_zero():
-            raise TypeError("The zero ideal is not a fractional ideal")
+            raise TypeError("the zero ideal is not a fractional ideal")
         return self.element_class(self, None, I)
 
     def _ideal_log(self, ideal):
@@ -1104,13 +1131,15 @@ class ClassGroup(AbelianGroupWithValues_class):
             sage: g.exponents()
             (1,)
         """
-        return tuple(ZZ(order) for order in ideal.ideal_class_log(proof=self._proof_flag))
+        return tuple(ZZ(order)
+                     for order in ideal.ideal_class_log(proof=self._proof_flag))
 
     def gens_ideals(self):
         r"""
         Return generating ideals for the (`S`-)class group.
 
-        This is an alias for :meth:`~sage.groups.abelian_gps.values.AbelianGroupWithValues_class.gens_values`.
+        This is an alias for
+        :meth:`~sage.groups.abelian_gps.values.AbelianGroupWithValues_class.gens_values`.
 
         OUTPUT: a tuple of ideals, one for each abstract Abelian group generator
 
@@ -1125,7 +1154,8 @@ class ClassGroup(AbelianGroupWithValues_class):
             Class group of order 68 with structure C34 x C2 of Number Field
             in a with defining polynomial x^2 + x + 23899
             sage: C.gens()  # random - depends on pari version
-            (Fractional ideal class (83, a + 21), Fractional ideal class (15, a + 8))
+            (Fractional ideal class (83, a + 21),
+             Fractional ideal class (15, a + 8))
             sage: C.gens() == C.gens_ideals()
             True
         """
@@ -1157,7 +1187,8 @@ class ClassGroup(AbelianGroupWithValues_class):
             sage: K.<a> = NumberField(x^2 + 1)
             sage: G = K.class_group()
             sage: G
-            Class group of order 1 of Number Field in a with defining polynomial x^2 + 1
+            Class group of order 1 of Number Field in a
+            with defining polynomial x^2 + 1
             sage: list(G)
             [Trivial principal fractional ideal class]
             sage: G.list()
@@ -1201,7 +1232,8 @@ class ClassGroup(AbelianGroupWithValues_class):
             sage: x = polygen(ZZ, 'x')
             sage: C = NumberField(x^2 + 23, 'a').class_group()
             sage: C._repr_()
-            'Class group of order 3 with structure C3 of Number Field in a with defining polynomial x^2 + 23'
+            'Class group of order 3 with structure C3 of Number Field in a
+            with defining polynomial x^2 + 23'
         """
         s = 'Class group of order %s ' % self.order()
         if self.order() > 1:
@@ -1225,7 +1257,8 @@ class ClassGroup(AbelianGroupWithValues_class):
             sage: K.<a> = QuadraticField(-14)
             sage: CS = K.S_class_group(K.primes_above(2))
             sage: CS.number_field()
-            Number Field in a with defining polynomial x^2 + 14 with a = 3.741657386773942?*I
+            Number Field in a with defining polynomial x^2 + 14 with
+            a = 3.741657386773942?*I
         """
         return self._number_field
 
@@ -1239,7 +1272,7 @@ class RayClassGroup(AbelianGroup_class):
         ``gens`` -- a tuple of pari extended ideals
         """
         # AbelianGroupWithValues_class.__init__(self, gens_orders, names, gens,
-        #                                       values_group=modulus.number_field().ideal_monoid())
+        #                    values_group=modulus.number_field().ideal_monoid())
         AbelianGroup_class.__init__(self, gens_orders, names)
         self._gens = gens
         self._proof_flag = proof  # TODO: use this, in _ideal_log?
@@ -1279,27 +1312,29 @@ class RayClassGroup(AbelianGroup_class):
                 i += 1
                 if e != 0:
                     I = nf.idealmul(I, nf.idealpow(g, e, flag=1), flag=1)
-            exps = tuple(ZZ(c) for c in bnr.bnrisprincipal(nf.idealmul(I[0], nf.nffactorback(I[1])), flag=0))
+            exps = tuple(ZZ(c)
+                         for c in bnr.bnrisprincipal(nf.idealmul(I[0], nf.nffactorback(I[1])),
+                                                     flag=0))
             return self.element_class(self, exps)
-        else:
-            I = self._number_field.ideal(*args, **kwds)
-            if I.is_zero():
-                raise TypeError("The zero ideal is not a fractional ideal")
-            exps = self._ideal_log(I)
-            return self.element_class(self, exps)
+
+        I = self._number_field.ideal(*args, **kwds)
+        if I.is_zero():
+            raise TypeError("the zero ideal is not a fractional ideal")
+        exps = self._ideal_log(I)
+        return self.element_class(self, exps)
 
     def _repr_(self) -> str:
         if self._is_narrow:
             s0 = 'Narrow '
         else:
             s0 = 'Ray '
-        s = 'class group of order %s ' % self.order()
+        s = f'class group of order {self.order()} '
         if self.order() > 1:
-            s += 'with structure %s ' % self._group_notation(self.gens_orders())
-        s += 'of %s' % (self._number_field)
+            s += f'with structure {self._group_notation(self.gens_orders())} '
+        s += f'of {self._number_field}'
         if self._is_narrow:
             return s0 + s
-        s += ' of modulus %s' % (self._modulus)
+        s += f' of modulus {self._modulus}'
         return s0 + s
 
     def ray_class_field(self, subgroup=None, names=None, algorithm='stark'):
@@ -1338,14 +1373,17 @@ class RayClassGroup(AbelianGroup_class):
             Number Field in b with defining polynomial x^6 + a*x^5 - 4*x^4 - 4*a*x^3 + 2*x^2 + 2*a*x - 1 over its base field
             sage: S = R.subgroup([R.gen()^2])
             sage: R.ray_class_field(S, names='b')
-            Number Field in b with defining polynomial x^2 - a*x - 1 over its base field
+            Number Field in b with defining polynomial x^2 - a*x - 1
+            over its base field
             sage: m = F.modulus(20)
             sage: R = F.ray_class_group(m)
             sage: S = R.subgroup([R.gens()[0]^2, R.gens()[1]])
             sage: R.ray_class_field(S, names='b')
-            Number Field in b with defining polynomial x^2 + (a - 1)*x + 2*a - 4 over its base field
+            Number Field in b with defining polynomial x^2 + (a - 1)*x + 2*a - 4
+            over its base field
 
-        An example where :pari:`bnrstark` fails, but :pari:`bnrclassfield` saves the day::
+        An example where :pari:`bnrstark` fails,
+        but :pari:`bnrclassfield` saves the day::
 
             sage: F.<a> = NumberField(x^8 - 12*x^6 + 36*x^4 - 36*x^2 + 9)
             sage: m = F.ideal(2).modulus()
@@ -1353,7 +1391,8 @@ class RayClassGroup(AbelianGroup_class):
             sage: set_verbose(1)
             sage: K = R.ray_class_field(names='b'); K
             verbose 1 (...: class_group.py, ray_class_field) bnrstark failed; trying bnrclassfield.
-            Number Field in b with defining polynomial x^2 + (1/3*a^6 - 10/3*a^4 + 5*a^2)*x + 1/3*a^6 - 1/3*a^5 - 11/3*a^4 + 3*a^3 + 8*a^2 - 4*a - 5 over its base field
+            Number Field in b with defining polynomial x^2 + (1/3*a^6 - 10/3*a^4 + 5*a^2)*x + 1/3*a^6 - 1/3*a^5 - 11/3*a^4 + 3*a^3 + 8*a^2 - 4*a - 5
+            over its base field
             sage: set_verbose(0)
         """
         if subgroup is not None:
@@ -1363,7 +1402,8 @@ class RayClassGroup(AbelianGroup_class):
                 subgroup = self.subgroup(subgroup)
                 test_subgrp = (subgroup.ambient_group() is self)
             if not test_subgrp:
-                raise ValueError("subgroup does not define a subgroup of this ray class group.")
+                raise ValueError("subgroup does not define "
+                                 "a subgroup of this ray class group")
             gens_coords = [h.exponents() for h in subgroup.gens()]
             if not gens_coords:
                 subgroup = None
@@ -1377,11 +1417,13 @@ class RayClassGroup(AbelianGroup_class):
         bnr = self._bnr
         if algorithm == 'stark_only':
             if len(self._modulus.infinite_part()) > 0 or not self._number_field.is_totally_real():
-                raise NotImplementedError("Stark's conjecture algorithm only implemented for totally real extensions of a totally real base field")
+                raise NotImplementedError("Stark's conjecture algorithm"
+                                          " only implemented for totally real extensions of a totally real base field")
             f = bnr.bnrstark(subgroup=subgroup_mat)
         elif algorithm == 'kummer_only':
             if (subgroup is None and not self.order().is_prime()) or (subgroup is not None and not self.order().divide_knowing_divisible_by(subgroup.order()).is_prime()):
-                raise NotImplementedError("Kummer theory algorithm only implemented extensions of prime degree")
+                raise NotImplementedError("Kummer theory algorithm only "
+                                          "implemented extensions of prime degree")
             f = bnr.bnrclassfield(subgp=subgroup_mat)
         elif algorithm == 'stark':
             if len(self._modulus.infinite_part()) > 0 or not self._number_field.is_totally_real():
@@ -1403,9 +1445,11 @@ class RayClassGroup(AbelianGroup_class):
             else:
                 f = bnr.bnrstark(subgroup=subgroup_mat)
         else:
-            raise ValueError("Value of algorithm must be one of \'stark\', \'stark_only\', \'kummer\', or \'kummer_only\'")
+            raise ValueError("Value of algorithm must be one of "
+                             "\'stark\', \'stark_only\', \'kummer\', or \'kummer_only\'")
         if f.type() == 't_VEC':
-            raise NotImplementedError("bnrstark returned a list of polynomials. Dealing with this has not been implemented")
+            raise NotImplementedError("bnrstark returned a list of polynomials. "
+                                      "Dealing with this has not been implemented")
         F = self._number_field
         nf = F.pari_nf()
         f = nf.rnfpolredbest(f)
@@ -1436,7 +1480,8 @@ class RayClassGroup(AbelianGroup_class):
             pari_ideal = self._bnr.idealmoddivisor(ideal)
         except PariError as err:
             if err.errtext().find('not coprime') != -1:
-                raise ValueError('Ideal in ideal_reduce is not coprime to the modulus of this ray class group.')
+                raise ValueError('ideal in ideal_reduce is not coprime'
+                                 'to the modulus of this ray class group')
             else:
                 raise err
         return self._number_field.ideal(pari_ideal)
@@ -1446,7 +1491,8 @@ class RayClassGroup(AbelianGroup_class):
 
     @cached_method
     def gens_ideals(self):
-        return tuple(self._number_field._pari_extended_ideal_to_sage(v) for v in self.gens_values())
+        return tuple(self._number_field._pari_extended_ideal_to_sage(v)
+                     for v in self.gens_values())
 
     def modulus(self):
         return self._modulus
@@ -1475,7 +1521,8 @@ class SClassGroup(ClassGroup):
         sage: K.<a> = QuadraticField(-974)
         sage: CS = K.S_class_group(K.primes_above(2)); CS
         S-class group of order 18 with structure C6 x C3 of
-         Number Field in a with defining polynomial x^2 + 974 with a = 31.20897306865447?*I
+         Number Field in a with defining polynomial x^2 + 974
+        with a = 31.20897306865447?*I
         sage: CS.gen(0) # random
         Fractional S-ideal class (3, a + 2)
         sage: CS.gen(1) # random
@@ -1493,20 +1540,24 @@ class SClassGroup(ClassGroup):
             sage: I = K.ideal(2,a)
             sage: S = (I,)
             sage: K.S_class_group(S)
-            S-class group of order 2 with structure C2 of Number Field in a with defining polynomial x^2 + 14 with a = 3.741657386773942?*I
+            S-class group of order 2 with structure C2 of Number Field in a
+            with defining polynomial x^2 + 14 with a = 3.741657386773942?*I
             sage: K.<a> = QuadraticField(-105)
             sage: K.S_class_group([K.ideal(13, a + 8)])
-            S-class group of order 4 with structure C2 x C2 of Number Field in a with defining polynomial x^2 + 105 with a = 10.24695076595960?*I
+            S-class group of order 4 with structure C2 x C2 of Number Field in a
+            with defining polynomial x^2 + 105 with a = 10.24695076595960?*I
         """
-        AbelianGroupWithValues_class.__init__(self, gens_orders, names, gens,
-                                              values_group=number_field.ideal_monoid())
+        AbelianGroupWithValues_class.__init__(
+            self, gens_orders, names, gens,
+            values_group=number_field.ideal_monoid()
+        )
         self._proof_flag = proof
         self._number_field = number_field
         self._S = S
 
     def S(self):
         r"""
-        Return the set (or rather tuple) of primes used to define this class group.
+        Return the tuple of primes used to define this class group.
 
         EXAMPLES::
 
@@ -1515,11 +1566,13 @@ class SClassGroup(ClassGroup):
             sage: S = (I,)
             sage: CS = K.S_class_group(S);CS
             S-class group of order 2 with structure C2 of
-             Number Field in a with defining polynomial x^2 + 14 with a = 3.741657386773942?*I
+             Number Field in a with defining polynomial x^2 + 14
+            with a = 3.741657386773942?*I
             sage: T = tuple()
             sage: CT = K.S_class_group(T);CT
             S-class group of order 4 with structure C4 of
-             Number Field in a with defining polynomial x^2 + 14 with a = 3.741657386773942?*I
+             Number Field in a with defining polynomial x^2 + 14
+            with a = 3.741657386773942?*I
             sage: CS.S()
             (Fractional ideal (2, a),)
             sage: CT.S()
@@ -1570,7 +1623,7 @@ class SClassGroup(ClassGroup):
             return self.element_class(self, None, args[0].ideal())
         I = self.number_field().ideal(*args, **kwds)
         if I.is_zero():
-            raise TypeError("The zero ideal is not a fractional ideal")
+            raise TypeError("the zero ideal is not a fractional ideal")
         return self.element_class(self, None, I)
 
     def _repr_(self) -> str:
@@ -1582,10 +1635,11 @@ class SClassGroup(ClassGroup):
             sage: K.<a> = QuadraticField(-14)
             sage: CS = K.S_class_group(K.primes_above(2))
             sage: CS._repr_()
-            'S-class group of order 2 with structure C2 of Number Field in a with defining polynomial x^2 + 14 with a = 3.741657386773942?*I'
+            'S-class group of order 2 with structure C2 of Number Field in a
+            with defining polynomial x^2 + 14 with a = 3.741657386773942?*I'
         """
-        s = 'S-class group of order %s ' % self.order()
+        s = f'S-class group of order {self.order()} '
         if self.order() > 1:
-            s += 'with structure %s ' % self._group_notation(self.gens_orders())
-        s += 'of %s' % self.number_field()
+            s += f'with structure {self._group_notation(self.gens_orders())} '
+        s += f'of {self.number_field()}'
         return s
