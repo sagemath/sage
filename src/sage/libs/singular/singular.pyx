@@ -449,7 +449,6 @@ cdef object si2sa_transext_QQ(number *n, ring *_ring, object base):
         [x^3 + (3*a - 3*b)/(a + b)*x*y, y^2 + a/b*x]
         sage: R.term_order()
         Degree reverse lexicographic term order
-
     """
     cdef ring *cfRing = _ring.cf.extRing
 
