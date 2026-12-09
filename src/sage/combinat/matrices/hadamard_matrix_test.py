@@ -111,6 +111,26 @@ def test_hadamard_alpoge_decoder_conventions(n, digest):
     assert fingerprint.hexdigest() == digest
 
 
+@pytest.mark.longlong
+def test_hadamard_matrix_6876():
+    """Reconstruct the exact published order-6876 matrix."""
+    from hashlib import sha256
+
+    from sage.combinat.matrices.hadamard_matrix import (
+        hadamard_matrix_bordered_goethals_seidel,
+    )
+
+    H = hadamard_matrix_bordered_goethals_seidel(6876, check=False)
+    assert H.dimensions() == (6876, 6876)
+    fingerprint = sha256()
+    signs = {-1: '-', 1: '+'}
+    for row in H:
+        fingerprint.update((''.join(signs[c] for c in row) + '\n').encode('ascii'))
+    assert fingerprint.hexdigest() == (
+        'a9f67047a301ba31ee78ad3d420bdf3a8e23a536dc9914403a182d30119d9708'
+    )
+
+
 @pytest.mark.parametrize("n", [0, -4, 10, 668, 1389])
 def test_hadamard_bordered_unavailable(n):
     """Availability queries and construction agree for unsupported orders."""
