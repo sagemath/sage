@@ -6638,6 +6638,16 @@ def smooth_part(x, base):
         11^2 * 23 * 463
         sage: smooth_part(10^99+1, tree)
         7 * 11^2 * 13 * 19 * 23
+        sage: base = [2, 3, 2, 5]
+        sage: tree = ProductTree(base)
+        sage: smooth_part(44, base)
+        2^2
+        sage: smooth_part(44, tree)
+        2^2
+        sage: coprime_part(44, base)
+        11
+        sage: coprime_part(44, tree)
+        11
     """
     from sage.rings.generic import ProductTree
     if isinstance(base, ProductTree):
@@ -6646,17 +6656,19 @@ def smooth_part(x, base):
         tree = ProductTree(base)
     fs = []
     rems = tree.remainders(x)
-    for j, pr in enumerate(zip(tree, rems)):
-        p, r = pr
-        if not r:
-            x //= p
-            v = 1
-            while True:
-                y, r = divmod(x, p)
-                if r:
-                    break
-                x = y
-                v += 1
+    for p, r in zip(tree, rems):
+        if r:
+            continue
+        # Remainders are computed from the original x; test each division
+        # against the current x in case the factor base contains duplicates.
+        v = 0
+        while True:
+            y, r = divmod(x, p)
+            if r:
+                break
+            x = y
+            v += 1
+        if v:
             fs.append((p, v))
     from sage.structure.factorization import Factorization
     return Factorization(fs)
