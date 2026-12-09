@@ -129,6 +129,8 @@ Comprehensive module list
     sage/combinat/t_sequences
     sage/combinat/tableau_tuple
     sage/combinat/tableau
+    sage/combinat/quasi_ribbon_tableau
+    sage/combinat/tamari_blossoming_tree
     sage/combinat/interval_posets
     sage/combinat/hillman_grassl
     sage/combinat/tiling
@@ -264,6 +266,7 @@ Comprehensive module list
     sage/combinat/matrices/dancing_links
     sage/combinat/matrices/dlxcpp
     sage/combinat/matrices/hadamard_matrix
+    sage/combinat/matrices/hadamard_matrix_data
     sage/combinat/matrices/latin
 
 ``sage.combinat.ncsf_qsym``
@@ -481,6 +484,18 @@ Comprehensive module list
     sage/combinat/species/structure
     sage/combinat/species/subset_species
     sage/combinat/species/sum_species
+
+``sage.combinat.super_sf``
+--------------------------
+
+.. toctree::
+    :maxdepth: 1
+
+    sage/combinat/super_sf/super_sf
+    sage/combinat/super_sf/super_sfa
+    sage/combinat/super_sf/powersum
+    sage/combinat/super_sf/hom_el
+    sage/combinat/super_sf/all
 
 ``sage.combinat.words``
 -----------------------

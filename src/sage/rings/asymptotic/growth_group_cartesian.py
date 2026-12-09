@@ -479,7 +479,7 @@ class GenericProduct(CartesianProductPoset, GenericGrowthGroup):
         if data == 1:
             return self.one()
 
-        elif data is None:
+        if data is None:
             raise ValueError('%s cannot be converted.' % (data,))
 
         elif type(data) is self.element_class and data.parent() == self:
@@ -495,7 +495,7 @@ class GenericProduct(CartesianProductPoset, GenericGrowthGroup):
             if P is self:
                 return data
 
-            elif P is SR:
+            if P is SR:
                 from sage.symbolic.operators import mul_vararg
                 if data.operator() == mul_vararg:
                     return convert_factors(data.operands(), data)
@@ -513,7 +513,7 @@ class GenericProduct(CartesianProductPoset, GenericGrowthGroup):
 
     _repr_ = GenericGrowthGroup._repr_
 
-    def _repr_short_(self):
+    def _repr_short_(self) -> str:
         r"""
         A short (shorter than :meth:`._repr_`) representation string
         for this Cartesian product of growth groups.
@@ -642,7 +642,7 @@ class GenericProduct(CartesianProductPoset, GenericGrowthGroup):
         if CartesianProductPoset.has_coerce_map_from(self, S):
             return True
 
-        elif isinstance(S, GenericProduct):
+        if isinstance(S, GenericProduct):
             factors = S.cartesian_factors()
         else:
             factors = (S,)
@@ -888,7 +888,7 @@ class GenericProduct(CartesianProductPoset, GenericGrowthGroup):
         from .growth_group import _is_lt_one_
         is_lt_one = _is_lt_one_
 
-        def _repr_(self, latex=False):
+        def _repr_(self, latex=False) -> str:
             r"""
             A representation string for this Cartesian product element.
 
@@ -915,11 +915,9 @@ class GenericProduct(CartesianProductPoset, GenericGrowthGroup):
 
             mul = ' ' if latex else '*'
             s = mul.join(f(v) for v in self.value if not v.is_one())
-            if s == '':
-                return '1'
-            return s
+            return s if s else '1'
 
-        def _latex_(self):
+        def _latex_(self) -> str:
             r"""
             A representation string for this Cartesian product element.
 
@@ -1025,7 +1023,7 @@ class GenericProduct(CartesianProductPoset, GenericGrowthGroup):
               values:
 
               - ``'log'`` -- value: a function; if not used, then the usual
-                :class:`log <sage.functions.log.Function_log>` is taken
+                :class:`log <sage.functions.log.Function_log1>` is taken
 
             OUTPUT:
 
@@ -1295,9 +1293,8 @@ class GenericProduct(CartesianProductPoset, GenericGrowthGroup):
                         var=var, zeta=zeta, alpha=a.exponent,
                         beta=ZZ(b.exponent), delta=0,
                         precision=precision, normalized=False)
-                else:
-                    raise NotImplementedError(
-                        'singularity analysis of {} not implemented'.format(self))
+                raise NotImplementedError(
+                    'singularity analysis of {} not implemented'.format(self))
             else:
                 raise NotImplementedError(
                     'singularity analysis of {} not yet implemented '

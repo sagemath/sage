@@ -82,7 +82,9 @@ class Posets(Category):
         sage: y >= x
         True
 
-    .. SEEALSO:: :func:`Poset`, :class:`FinitePosets`, :class:`LatticePosets`
+    .. SEEALSO:: :func:`~sage.combinat.posets.posets.Poset`,
+        :class:`~sage.categories.finite_posets.FinitePosets`,
+        :class:`~sage.categories.lattice_posets.LatticePosets`
 
     TESTS::
 
@@ -120,8 +122,7 @@ class Posets(Category):
         from sage.categories.examples.posets import FiniteSetsOrderedByInclusion, PositiveIntegersOrderedByDivisibilityFacade
         if choice == "facade":
             return PositiveIntegersOrderedByDivisibilityFacade()
-        else:
-            return FiniteSetsOrderedByInclusion()
+        return FiniteSetsOrderedByInclusion()
 
     def __iter__(self):
         r"""
@@ -448,7 +449,7 @@ class Posets(Category):
                 I = self.order_ideal_toggle(I, v)
             return I
 
-        def is_order_ideal(self, o):
+        def is_order_ideal(self, o) -> bool:
             """
             Return whether ``o`` is an order ideal of ``self``, assuming ``self``
             has no infinite descending path.
@@ -474,7 +475,7 @@ class Posets(Category):
             """
             return all((u in self and all(x in o for x in self.lower_covers(u))) for u in o)
 
-        def is_order_filter(self, o):
+        def is_order_filter(self, o) -> bool:
             """
             Return whether ``o`` is an order filter of ``self``, assuming ``self``
             has no infinite ascending path.
@@ -500,7 +501,7 @@ class Posets(Category):
             """
             return all((u in self and all(x in o for x in self.upper_covers(u))) for u in o)
 
-        def is_chain_of_poset(self, o, ordered=False):
+        def is_chain_of_poset(self, o, ordered=False) -> bool:
             """
             Return whether an iterable ``o`` is a chain of ``self``,
             including a check for ``o`` being ordered from smallest
@@ -615,14 +616,13 @@ class Posets(Category):
             list_o = list(o)
             if ordered:
                 return all(self.lt(a, b) for a, b in zip(list_o, list_o[1:]))
-            else:
-                for (i, x) in enumerate(list_o):
-                    for y in list_o[:i]:
-                        if (not self.le(x, y)) and (not self.gt(x, y)):
-                            return False
-                return True
+            for (i, x) in enumerate(list_o):
+                for y in list_o[:i]:
+                    if (not self.le(x, y)) and (not self.gt(x, y)):
+                        return False
+            return True
 
-        def is_antichain_of_poset(self, o):
+        def is_antichain_of_poset(self, o) -> bool:
             """
             Return whether an iterable ``o`` is an antichain of
             ``self``.
@@ -748,7 +748,7 @@ class Posets(Category):
             [Category of posets]
         """
         class ParentMethods:
-            def is_bounded(self):
+            def is_bounded(self) -> bool:
                 """
                 Return whether ``self`` is a bounded poset.
 

@@ -160,8 +160,7 @@ class SuperModules(SuperModulesCategory):
         base_ring = self.base_ring()
         if base_ring in Fields():
             return [Modules(base_ring)]
-        else:
-            return []
+        return []
 
     class ParentMethods:
         pass
@@ -175,7 +174,8 @@ class SuperModules(SuperModulesCategory):
             .. NOTE::
 
                 The default implementation assumes that the even/odd is
-                determined by the parity of :meth:`degree`.
+                determined by the parity of
+                :meth:`~sage.categories.filtered_modules_with_basis.FilteredModulesWithBasis.ElementMethods.degree`.
 
                 Overwrite this method if the even/odd behavior is desired
                 to be independent.
@@ -193,7 +193,7 @@ class SuperModules(SuperModulesCategory):
             """
             return self.degree() % 2
 
-        def is_even(self):
+        def is_even(self) -> bool:
             """
             Return if ``self`` is an even element.
 
@@ -210,7 +210,7 @@ class SuperModules(SuperModulesCategory):
             """
             return self.is_even_odd() == 0
 
-        def is_odd(self):
+        def is_odd(self) -> bool:
             """
             Return if ``self`` is an odd element.
 

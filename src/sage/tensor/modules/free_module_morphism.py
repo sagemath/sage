@@ -271,8 +271,7 @@ class FiniteRankFreeModuleMorphism(Morphism):
         """
         if self._latex_name is None:
             return r'\mbox{' + str(self) + r'}'
-        else:
-            return self._latex_name
+        return self._latex_name
 
     def __eq__(self, other):
         r"""
@@ -342,18 +341,16 @@ class FiniteRankFreeModuleMorphism(Morphism):
         if isinstance(other, (int, Integer)): # other should be 0
             if other == 0:
                 return self.is_zero()
-            else:
-                return False
-        elif not isinstance(other, FiniteRankFreeModuleMorphism):
             return False
-        elif self.parent() != other.parent():
+        if not isinstance(other, FiniteRankFreeModuleMorphism):
             return False
-        else:
-            bases = self._common_bases(other)
-            if bases is None:
-                raise ValueError("no common pair of bases has been found to " +
-                                 "compare {} and {}".format(self, other))
-            return bool( self.matrix(*bases) == other.matrix(*bases) )
+        if self.parent() != other.parent():
+            return False
+        bases = self._common_bases(other)
+        if bases is None:
+            raise ValueError("no common pair of bases has been found to " +
+                             "compare {} and {}".format(self, other))
+        return bool( self.matrix(*bases) == other.matrix(*bases) )
 
     def __ne__(self, other):
         r"""
@@ -783,7 +780,7 @@ class FiniteRankFreeModuleMorphism(Morphism):
         return codom(tresu, basis=basis_codom, name=resu_name,
                      latex_name=resu_latex_name)
 
-    def is_injective(self):
+    def is_injective(self) -> bool:
         r"""
         Determine whether ``self`` is injective.
 
@@ -832,7 +829,7 @@ class FiniteRankFreeModuleMorphism(Morphism):
         matrix_rep = next(iter(self._matrices.values()))
         return not matrix_rep.right_kernel().rank()
 
-    def is_surjective(self):
+    def is_surjective(self) -> bool:
         r"""
         Determine whether ``self`` is surjective.
 
@@ -871,7 +868,7 @@ class FiniteRankFreeModuleMorphism(Morphism):
     # Morphism methods
     #
 
-    def is_identity(self):
+    def is_identity(self) -> bool:
         r"""
         Check whether ``self`` is the identity morphism.
 
@@ -1246,7 +1243,8 @@ class FiniteRankFreeModuleMorphism(Morphism):
             e_2⎝-25  54 -25⎠
         """
         from sage.misc.latex import latex
-        from .format_utilities import is_atomic, FormattedExpansion
+
+        from .format_utilities import FormattedExpansion
         fmodule1, fmodule2, basis1, basis2 = self._modules_and_bases(basis1, basis2)
         matrix = self.matrix(basis1, basis2)
         if all(element._name for element in basis1):

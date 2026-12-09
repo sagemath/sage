@@ -786,12 +786,11 @@ class WordMorphism(SageObject):
             parent = parent.shift()
             return parent(iterator)
 
-        elif order is Infinity:
+        if order is Infinity:
             if isinstance(w, (tuple, str, list, FiniteWord_class)):
                 if len(w) == 0:
                     return self.codomain()()
-                else:
-                    letter = w[0]
+                letter = w[0]
             elif isinstance(w, Iterable):
                 try:
                     letter = next(w)
@@ -803,14 +802,13 @@ class WordMorphism(SageObject):
                 raise TypeError("do not know how to handle an input (=%s) that is not iterable or not in the domain alphabet" % w)
             return self.fixed_point(letter=letter)
 
-        elif isinstance(order, (int, Integer)) and order > 1:
+        if isinstance(order, (int, Integer)) and order > 1:
             return self(self(w, order - 1))
 
-        elif order == 0:
+        if order == 0:
             return self._domain(w)
 
-        else:
-            raise TypeError("order (%s) must be a nonnegative integer or plus Infinity" % order)
+        raise TypeError("order (%s) must be a nonnegative integer or plus Infinity" % order)
 
     def latex_layout(self, layout=None):
         r"""
@@ -840,9 +838,8 @@ class WordMorphism(SageObject):
             if not hasattr(self, '_latex_layout'):
                 self._latex_layout = 'array'
             return self._latex_layout
-        else:
-            # change the layout
-            self._latex_layout = layout
+        # change the layout
+        self._latex_layout = layout
 
     def _latex_(self):
         r"""
@@ -940,10 +937,22 @@ class WordMorphism(SageObject):
             sage: WordMorphism('')*m
             Traceback (most recent call last):
             ...
-            KeyError: 'b'
+            ValueError: codomain alphabet not in domain (same order required)
             sage: m * WordMorphism('')
             WordMorphism:
+            sage: s = WordMorphism('a->ba,b->a', domain=Words('ab'),
+            ....:                 codomain=Words('ba'))
+            sage: s * s
+            Traceback (most recent call last):
+            ...
+            ValueError: codomain alphabet not in domain (same order required)
         """
+        # Check that other's codomain alphabet is included in self's domain
+        # alphabet with the correct ordering.
+        if not self._is_alphabet_included_with_order(
+                other.codomain().alphabet(), self.domain().alphabet()):
+            raise ValueError(
+                "codomain alphabet not in domain (same order required)")
         return WordMorphism({key: self(w) for key, w in other._morph.items()},
                             codomain=self.codomain())
 
@@ -982,7 +991,7 @@ class WordMorphism(SageObject):
             sage: n^2
             Traceback (most recent call last):
             ...
-            KeyError: 'c'
+            ValueError: codomain alphabet not in domain (same order required)
         """
         # If exp is not an integer
         if not isinstance(exp, (int, Integer)):
@@ -1111,8 +1120,7 @@ class WordMorphism(SageObject):
         """
         if R is None:
             return self.incidence_matrix()
-        else:
-            return self.incidence_matrix().change_ring(R)
+        return self.incidence_matrix().change_ring(R)
 
     def incidence_matrix(self):
         r"""
@@ -1175,7 +1183,7 @@ class WordMorphism(SageObject):
         """
         return self._codomain
 
-    def is_endomorphism(self):
+    def is_endomorphism(self) -> bool:
         r"""
         Return whether ``self`` is an endomorphism, that is if the
         domain coincide with the codomain.
@@ -1203,9 +1211,84 @@ class WordMorphism(SageObject):
         """
         return self.codomain() == self.domain()
 
-    def is_self_composable(self):
+    def _is_alphabet_included_with_order(self, source_alphabet,
+                                         target_alphabet):
+        """Check if ``source_alphabet`` is included in ``target_alphabet``
+        with the correct ordering.
+
+        This is a helper function for checking composition validity.
+        For composition ``self * other`` to preserve the incidence matrix
+        property, we need ``other.codomain().alphabet()`` to be included
+        in ``self.domain().alphabet()`` with matching order.
+
+        INPUT:
+
+        - ``source_alphabet`` -- the alphabet to check for inclusion
+        - ``target_alphabet`` -- the alphabet to check inclusion into
+
+        OUTPUT:
+
+        ``True`` if all letters of ``source_alphabet`` appear in
+        ``target_alphabet`` in the same relative order, ``False`` otherwise.
+
+        EXAMPLES::
+
+            sage: m = WordMorphism('a->ab,b->a')
+            sage: m._is_alphabet_included_with_order(
+            ....:     Words('ab').alphabet(), Words('ab').alphabet())
+            True
+            sage: m._is_alphabet_included_with_order(
+            ....:     Words('ab').alphabet(), Words('abc').alphabet())
+            True
+            sage: m._is_alphabet_included_with_order(
+            ....:     Words('ba').alphabet(), Words('ab').alphabet())
+            False
+            sage: m._is_alphabet_included_with_order(
+            ....:     Words('ba').alphabet(), Words('abc').alphabet())
+            False
+            sage: m._is_alphabet_included_with_order(
+            ....:     Words('ac').alphabet(), Words('abc').alphabet())
+            True
+            sage: m._is_alphabet_included_with_order(
+            ....:     Words('abc').alphabet(), Words('abc').alphabet())
+            True
+            sage: m._is_alphabet_included_with_order(
+            ....:     Words('abc').alphabet(), Words('ab').alphabet())
+            False
+            sage: m._is_alphabet_included_with_order(
+            ....:     Words('').alphabet(), Words('ab').alphabet())
+            True
+        """
+        # Check if alphabets are equal first (fast path)
+        if source_alphabet == target_alphabet:
+            return True
+
+        # Check cardinality constraints
+        if target_alphabet.cardinality() < source_alphabet.cardinality():
+            return False
+
+        if target_alphabet.cardinality() == Infinity:
+            raise NotImplementedError(
+                "cannot check alphabet inclusion for infinite alphabets")
+
+        targets = list(target_alphabet)
+        n_targets = len(targets)
+        idx = 0
+        for a in source_alphabet:
+            while idx < n_targets and targets[idx] != a:
+                idx += 1
+            if idx == n_targets:
+                return False
+        return True
+
+    def is_self_composable(self) -> bool:
         r"""
-        Return whether the codomain of ``self`` is contained in the domain.
+        Return whether the codomain of ``self`` is contained in the domain
+        with the correct ordering.
+
+        For a morphism to be self-composable (i.e., ``self * self`` to be
+        valid), the codomain alphabet must be included in the domain alphabet
+        with the same relative ordering of letters.
 
         EXAMPLES::
 
@@ -1214,16 +1297,17 @@ class WordMorphism(SageObject):
             False
             sage: f.is_self_composable()
             True
+
+        Check that alphabet ordering matters::
+
+            sage: s = WordMorphism('a->ba,b->a', domain=Words('ab'),
+            ....:                 codomain=Words('ba'))
+            sage: s.is_self_composable()
+            False
         """
         Adom = self.domain().alphabet()
         Acodom = self.codomain().alphabet()
-        if Adom == Acodom:
-            return True
-        if Adom.cardinality() < Acodom.cardinality():
-            return False
-        if Adom.cardinality() == Infinity:
-            raise NotImplementedError
-        return all(a in Adom for a in Acodom)
+        return self._is_alphabet_included_with_order(Acodom, Adom)
 
     def image(self, letter):
         r"""
@@ -1294,7 +1378,7 @@ class WordMorphism(SageObject):
                              for key, w in self._morph.items()},
                             codomain=self._codomain)
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         r"""
         Return ``True`` if the cardinality of the domain is zero and
         ``False`` otherwise.
@@ -1308,7 +1392,7 @@ class WordMorphism(SageObject):
         """
         return len(self._morph) == 0
 
-    def is_erasing(self):
+    def is_erasing(self) -> bool:
         r"""
         Return ``True`` if ``self`` is an erasing morphism, i.e. the image of a
         letter is the empty word.
@@ -1326,7 +1410,7 @@ class WordMorphism(SageObject):
         """
         return any(image.is_empty() for image in self.images())
 
-    def is_identity(self):
+    def is_identity(self) -> bool:
         r"""
         Return ``True`` if ``self`` is the identity morphism.
 
@@ -1364,7 +1448,7 @@ class WordMorphism(SageObject):
             img = self.image(letter)
             if img.length() != 1:
                 return False
-            elif img[0] != letter:
+            if img[0] != letter:
                 return False
         return True
 
@@ -1428,7 +1512,7 @@ class WordMorphism(SageObject):
 
         return Set(A), Set(B), Set(C)
 
-    def is_involution(self):
+    def is_involution(self) -> bool:
         r"""
         Return ``True`` if ``self`` is an involution, i.e. its square
         is the identity.
@@ -1546,7 +1630,7 @@ class WordMorphism(SageObject):
 
         return all(dom_alphabet <= set(image) for image in self.images())
 
-    def is_primitive(self):
+    def is_primitive(self) -> bool:
         r"""
         Return ``True`` if ``self`` is primitive.
 
@@ -1616,7 +1700,7 @@ class WordMorphism(SageObject):
             raise TypeError("self (=%s) is not an endomorphism" % self)
         return self.incidence_matrix().is_primitive()
 
-    def is_prolongable(self, letter):
+    def is_prolongable(self, letter) -> bool:
         r"""
         Return ``True`` if ``self`` is prolongable on ``letter``.
 
@@ -1672,7 +1756,7 @@ class WordMorphism(SageObject):
         image = self.image(letter)
         return not image.is_empty() and letter == image[0]
 
-    def is_uniform(self, k=None):
+    def is_uniform(self, k=None) -> bool:
         r"""
         Return ``True`` if ``self`` is a `k`-uniform morphism.
 
@@ -1817,15 +1901,14 @@ class WordMorphism(SageObject):
             from sage.combinat.words.word import InfiniteWord_morphic
             return InfiniteWord_morphic(parent.shift(), self, letter,
                                         coding=None, length=Infinity)
-        else:
-            from sage.combinat.words.word import FiniteWord_morphic
-            w = FiniteWord_morphic(parent, self, letter,
-                                   coding=None, length='finite')
-            # since FiniteWord_morphic uses the method __getitem__
-            # from FiniteWord_callable, the length must be precomputed
-            # for __getitem__ to work properly
-            w.length()
-            return w
+        from sage.combinat.words.word import FiniteWord_morphic
+        w = FiniteWord_morphic(parent, self, letter,
+                               coding=None, length='finite')
+        # since FiniteWord_morphic uses the method __getitem__
+        # from FiniteWord_callable, the length must be precomputed
+        # for __getitem__ to work properly
+        w.length()
+        return w
 
     def fixed_points(self):
         r"""
@@ -1895,7 +1978,7 @@ class WordMorphism(SageObject):
                 w = self(w)
             return w
 
-        elif self.is_erasing():
+        if self.is_erasing():
             raise NotImplementedError("self should be non erasing")
 
         else:
@@ -2092,6 +2175,15 @@ class WordMorphism(SageObject):
              ...
              word: 1010010001,
              word: 1010010100]
+
+        A non-extendable D0L-language (Thue-Morse with cube axiom). We
+        check that factors from the axiom and early iterations are included::
+
+            sage: m = WordMorphism('0->01,1->10')
+            sage: Word('000') in m.language(3, Word('000'))
+            True
+            sage: Word('010101') in m.language(6, Word('000'))
+            True
         """
         W = self.domain()
         if self.codomain() != W:
@@ -2123,10 +2215,19 @@ class WordMorphism(SageObject):
         # of two letter words
         L2 = (w for w in self._language_naive(3, u) if len(w) == 2)
         L = set()
-        for u in L2:
-            v = im[u[0]] + im[u[1]]
+        for v in L2:
+            w = im[v[0]] + im[v[1]]
+            for k in range(len(w) - n + 1):
+                L.add(w[k:k + n])
+
+        # Also add factors from the axiom and early iterations
+        # to handle non-extendable elements in the D0L-language
+        v = u
+        for _ in range(p + 1):
             for k in range(len(v) - n + 1):
                 L.add(v[k:k + n])
+            v = self(v)
+
         return L
 
     def conjugate(self, pos):
@@ -2297,7 +2398,7 @@ class WordMorphism(SageObject):
                 d.append(m)
         return d
 
-    def is_in_classP(self, f=None):
+    def is_in_classP(self, f=None) -> bool:
         r"""
         Return ``True`` if ``self`` is in class `P` (or `f`-`P`).
 
@@ -2927,7 +3028,7 @@ class WordMorphism(SageObject):
             raise TypeError("type of option colormap (=%s) must be dict or str" % colormap)
 
         if opacity is None:
-            opacity = {a: 1 for a in alphabet}
+            opacity = dict.fromkeys(alphabet, 1)
 
         elif not isinstance(opacity, dict):
             raise TypeError("type of option opacity (=%s) must be dict" % opacity)
@@ -2990,7 +3091,7 @@ class WordMorphism(SageObject):
 
         return G
 
-    def is_growing(self, letter=None):
+    def is_growing(self, letter=None) -> bool:
         r"""
         Return ``True`` if ``letter`` is a growing letter.
 
@@ -3013,6 +3114,9 @@ class WordMorphism(SageObject):
             True
             sage: WordMorphism('0->01,1->1').is_growing('1')
             False
+            sage: m2 = WordMorphism({0:[0,1],1:[1]})
+            sage: m2.is_growing(0)
+            True
             sage: WordMorphism('0->01,1->10').is_growing()
             True
             sage: WordMorphism('0->1,1->2,2->01').is_growing()
@@ -3050,10 +3154,9 @@ class WordMorphism(SageObject):
             Combinatorics, automata and number theory, 163--247, Encyclopedia
             Math. Appl., 135, Cambridge Univ. Press, Cambridge, 2010.
         """
-        if not letter:
+        if letter is None:
             return self.domain().alphabet().cardinality() == len(self.growing_letters())
-        else:
-            return letter in self.growing_letters()
+        return letter in self.growing_letters()
 
     def growing_letters(self):
         r"""
@@ -3351,7 +3454,7 @@ class WordMorphism(SageObject):
 
         return M.column_ambient_module(base_ring=QQ).subspace(basis)
 
-    def is_injective(self):
+    def is_injective(self) -> bool:
         """
         Return whether this morphism is injective.
 
@@ -3397,7 +3500,7 @@ class WordMorphism(SageObject):
 
         return True
 
-    def is_pushy(self, w=None):
+    def is_pushy(self, w=None) -> bool:
         r"""
         Return whether the language `\{m^n(w) | n \ge 0\}` is pushy,
         where `m` is this morphism and `w` is a word inputted as a parameter.
@@ -3425,7 +3528,7 @@ class WordMorphism(SageObject):
         """
         return bool(self.infinite_repetitions_primitive_roots(w, False))
 
-    def is_unboundedly_repetitive(self, w=None):
+    def is_unboundedly_repetitive(self, w=None) -> bool:
         r"""
         Return whether the language `\{m^n(w) | n \ge 0\}` is unboundedly repetitive,
         where `m` is this morphism and `w` is a word inputted as a parameter.
@@ -3452,7 +3555,7 @@ class WordMorphism(SageObject):
         """
         return bool(self.infinite_repetitions_primitive_roots(w, True))
 
-    def is_repetitive(self, w=None):
+    def is_repetitive(self, w=None) -> bool:
         r"""
         Return whether the language `\{m^n(w) | n \ge 0\}` is repetitive,
         where `m` is this morphism and `w` is a word inputted as a parameter.

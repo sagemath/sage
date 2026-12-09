@@ -134,7 +134,7 @@ class FullyCommutativeElement(NormalizedClonableList):
         self._set_list(out_word)
 
     # Full commutativity test
-    def is_fully_commutative(self):
+    def is_fully_commutative(self) -> bool:
         r"""
         Check if ``self`` is the reduced word of an FC element.
 
@@ -231,8 +231,7 @@ class FullyCommutativeElement(NormalizedClonableList):
 
         if not display_labeling:
             return p
-        else:
-            return p.relabel(lambda i: (i, letter(i)))
+        return p.relabel(lambda i: (i, letter(i)))
 
     # Hasse diagrams of heaps help visualize FC elements:
     def plot_heap(self):

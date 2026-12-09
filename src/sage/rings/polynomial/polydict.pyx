@@ -126,7 +126,7 @@ cdef class PolyDict:
             sage: PolyDict({(2, 3): 0, (1, 2): 3, (2, 1): 4})
             PolyDict with representation {(1, 2): 3, (2, 1): 4, (2, 3): 0}
 
-            sage: PolyDict({(0, 0): RIF(-1,1)})                                         # needs sage.rings.real_interval_field
+            sage: PolyDict({(0, 0): RIF(-1,1)})
             PolyDict with representation {(0, 0): 0.?}
 
         TESTS::
@@ -340,15 +340,16 @@ cdef class PolyDict:
             sage: from sage.rings.polynomial.polydict import PolyDict
             sage: from sage.structure.richcmp import op_EQ, op_NE, op_LT
             sage: p = PolyDict({})
-            sage: ans = p.rich_compare(p, op_EQ)
-            doctest:warning
-            ...
-            DeprecationWarning: the argument "sortkey" will become mandatory in future sage versions
-            See https://github.com/sagemath/sage/issues/34000 for details.
-            sage: ans
+            sage: p.rich_compare(p, op_EQ)  # no sortkey needed for (in)equality
             True
+            sage: p.rich_compare(PolyDict({(0,): 1}), op_LT)  # but for ordering
+            Traceback (most recent call last):
+            ...
+            TypeError: ordering of PolyDicts requires a sortkey
         """
-        if sortkey is None:
+        if sortkey is None and op != Py_EQ and op != Py_NE:
+            # the sortkey is only needed for ordering; deprecating (in)equality
+            # calls without it would put the warning machinery on a hot path
             from sage.misc.superseded import deprecation
             deprecation(34000, 'the argument "sortkey" will become mandatory in future sage versions')
 
@@ -525,8 +526,7 @@ cdef class PolyDict:
             return -1
         if w is None:
             return max((<ETuple> e).unweighted_degree() for e in self.__repn)
-        else:
-            return max((<ETuple> e).weighted_degree(w) for e in self.__repn)
+        return max((<ETuple> e).weighted_degree(w) for e in self.__repn)
 
     def polynomial_coefficient(self, degrees):
         """
@@ -802,8 +802,8 @@ cdef class PolyDict:
 
         We make sure that intervals are correctly represented. ::
 
-            sage: f = PolyDict({(2, 3): RIF(1/2,3/2), (1, 2): RIF(-1,1)})               # needs sage.rings.real_interval_field
-            sage: f.poly_repr(['x', 'y'])                                               # needs sage.rings.real_interval_field
+            sage: f = PolyDict({(2, 3): RIF(1/2,3/2), (1, 2): RIF(-1,1)})
+            sage: f.poly_repr(['x', 'y'])
             '1.?*x^2*y^3 + 0.?*x*y^2'
 
         TESTS:
@@ -813,7 +813,6 @@ cdef class PolyDict:
             sage: PolyDict({(1, 0): GF(4)(1)}).poly_repr(['x', 'y'])                    # needs sage.rings.finite_rings
             'x'
 
-            sage: # needs sage.modules
             sage: P.<x,y> = LaurentPolynomialRing(GF(2), 2)
             sage: P.gens()
             (x, y)
@@ -1017,7 +1016,7 @@ cdef class PolyDict:
             sage: f = PolyDict({(2,3):2, (1, 2): 3, (2, 1): 4})
             sage: f.scalar_rmult(-2)
             PolyDict with representation {(1, 2): -6, (2, 1): -8, (2, 3): -4}
-            sage: f.scalar_rmult(RIF(-1,1))                                             # needs sage.rings.real_interval_field
+            sage: f.scalar_rmult(RIF(-1,1))
             PolyDict with representation {(1, 2): 0.?e1, (2, 1): 0.?e1, (2, 3): 0.?e1}
         """
         cdef dict v = {}
@@ -1041,7 +1040,7 @@ cdef class PolyDict:
             sage: f = PolyDict({(2,3):2, (1,2):3, (2,1):4})
             sage: f.scalar_lmult(-2)
             PolyDict with representation {(1, 2): -6, (2, 1): -8, (2, 3): -4}
-            sage: f.scalar_lmult(RIF(-1,1))                                             # needs sage.rings.real_interval_field
+            sage: f.scalar_lmult(RIF(-1,1))
             PolyDict with representation {(1, 2): 0.?e1, (2, 1): 0.?e1, (2, 3): 0.?e1}
         """
         cdef dict v = {}
@@ -1759,10 +1758,8 @@ cdef class ETuple:
         if self._length == 1:
             if self._nonzero:
                 return '(%d,)' % self._data[1]
-            else:
-                return '(0,)'
-        else:
-            return '(' + ', '.join(map(str, self)) + ')'
+            return '(0,)'
+        return '(' + ', '.join(map(str, self)) + ')'
 
     def __reduce__(self):
         """
@@ -1937,7 +1934,6 @@ cdef class ETuple:
 
         Verify that :issue:`6428` has been addressed::
 
-            sage: # needs sage.libs.singular
             sage: R.<y, z> = Frac(QQ['x'])[]
             sage: type(y)
             <class 'sage.rings.polynomial.multi_polynomial_libsingular.MPolynomial_libsingular'>
@@ -2528,8 +2524,7 @@ cdef class ETuple:
         res = set(self.nonzero_positions()).union(other.nonzero_positions())
         if sort:
             return sorted(res)
-        else:
-            return res
+        return res
 
     cpdef list nonzero_values(self, bint sort=True):
         """

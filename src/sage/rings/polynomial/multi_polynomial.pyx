@@ -1,7 +1,6 @@
 r"""
 Base class for elements of multivariate polynomial rings
 """
-
 # ********************************************************************
 #       Copyright (C) 2005 William Stein <wstein@gmail.com>
 #
@@ -18,8 +17,6 @@ from sage.rings.integer_ring import ZZ
 from sage.structure.coerce cimport coercion_model
 from sage.misc.derivative import multi_derivative
 from sage.misc.misc_c import prod
-from sage.misc.superseded import deprecated_function_alias
-
 
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.categories.map cimport Map
@@ -38,7 +35,6 @@ cdef class MPolynomial(CommutativePolynomial):
         r"""
         TESTS::
 
-            sage: # needs sage.rings.real_mpfr
             sage: ZZ(RR['x,y'](0))  # indirect doctest
             0
             sage: ZZ(RR['x,y'](0.5))
@@ -50,7 +46,6 @@ cdef class MPolynomial(CommutativePolynomial):
             ...
             TypeError: unable to convert non-constant polynomial x to Integer Ring
 
-            sage: # needs sage.rings.real_mpfr
             sage: RR(RR['x,y'](0))  # indirect doctest
             0.000000000000000
             sage: RR(ZZ['x,y'].gen(0))
@@ -58,7 +53,6 @@ cdef class MPolynomial(CommutativePolynomial):
             ...
             TypeError: unable to convert non-constant polynomial x to Real Field with 53 bits of precision
 
-            sage: # needs sage.rings.real_mpfr
             sage: CC(RR['x,y'](0))  # indirect doctest
             0.000000000000000
             sage: CC(ZZ['x,y'].gen(0))
@@ -66,7 +60,6 @@ cdef class MPolynomial(CommutativePolynomial):
             ...
             TypeError: unable to convert non-constant polynomial x to Complex Field with 53 bits of precision
 
-            sage: # needs sage.rings.real_mpfr
             sage: RDF(RR['x,y'](0))
             0.0
             sage: RDF(ZZ['x,y'].gen(0))
@@ -74,7 +67,6 @@ cdef class MPolynomial(CommutativePolynomial):
             ...
             TypeError: unable to convert non-constant polynomial x to Real Double Field
 
-            sage: # needs sage.rings.real_mpfr
             sage: CDF(RR['x,y'](0))  # indirect doctest
             0.0
             sage: CDF(ZZ['x,y'].gen(0))
@@ -82,7 +74,6 @@ cdef class MPolynomial(CommutativePolynomial):
             ...
             TypeError: unable to convert non-constant polynomial x to Complex Double Field
 
-            sage: # needs sage.libs.flint sage.rings.real_mpfr
             sage: a = RR['x,y'](1)
             sage: RBF(a)
             1.000000000000000
@@ -182,7 +173,6 @@ cdef class MPolynomial(CommutativePolynomial):
         r"""
         EXAMPLES::
 
-            sage: # needs sage.symbolic
             sage: R.<x,y> = QQ[]
             sage: f = x^3 + y
             sage: g = f._symbolic_(SR); g
@@ -197,9 +187,34 @@ cdef class MPolynomial(CommutativePolynomial):
         return self.subs(**d)
 
     def _polynomial_(self, R):
+        r"""
+        Convert ``self`` to an element of the univariate polynomial ring
+        ``R``.
+
+        If ``R``'s variable is one of my variables, ``self`` is viewed as a
+        univariate polynomial in it; otherwise a constant polynomial in
+        its own variables is converted via its constant coefficient, which
+        may still be interpretable in ``R``.
+
+        EXAMPLES::
+
+            sage: V.<c> = PolynomialRing(QQ)
+            sage: R.<c,d> = PolynomialRing(QQ)
+            sage: N.<a,b> = PolynomialRing(R)
+            sage: V(N(c))
+            c
+            sage: V(N(c*d))
+            Traceback (most recent call last):
+            ...
+            TypeError: d is not a constant polynomial
+        """
         var = R.variable_name()
         if var in self._parent.variable_names():
             return R(self.polynomial(self._parent(var)))
+        if self.is_constant():
+            # self does not involve its own variables; its constant
+            # coefficient may still be interpretable in R (see :issue:`21857`)
+            return R(self.constant_coefficient())
         return R([self])
 
     def leading_support(self, *args, **kwds):
@@ -357,13 +372,15 @@ cdef class MPolynomial(CommutativePolynomial):
         Multiple variables and iteration counts may be supplied; see
         documentation for the global function :func:`derivative` for more details.
 
-        .. SEEALSO:: :meth:`._derivative`
+        .. SEEALSO::
+
+            :meth:`~sage.rings.polynomial.multi_polynomial_element.MPolynomial_polydict._derivative`,
+            :meth:`~sage.rings.polynomial.multi_polynomial_libsingular.MPolynomial_libsingular._derivative`
 
         EXAMPLES:
 
         Polynomials implemented via Singular::
 
-            sage: # needs sage.libs.singular
             sage: R.<x, y> = PolynomialRing(FiniteField(5))
             sage: f = x^3*y^5 + x^7*y
             sage: type(f)
@@ -397,7 +414,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         Polynomials over the symbolic ring (just for fun....)::
 
-            sage: # needs sage.symbolic
             sage: x = var("x")
             sage: S.<u, v> = PolynomialRing(SR)
             sage: f = u*v*x
@@ -485,6 +501,12 @@ cdef class MPolynomial(CommutativePolynomial):
         Return a ``dict`` of coefficient entries suitable for construction
         of a ``MPolynomial_polydict`` with the given variables.
 
+        The variables of ``self`` that occur in ``vars`` are mapped to
+        their exponent positions; the remaining variables, and the
+        variables of the coefficients, are interpreted by name in
+        ``base_ring`` (recursively, with the names in ``vars`` still
+        available).
+
         EXAMPLES::
 
             sage: R = Integers(10)['x,y,z']['t,s']
@@ -493,9 +515,30 @@ cdef class MPolynomial(CommutativePolynomial):
             sage: (x+y+2*z*s+3*t)._mpoly_dict_recursive(('z','t','s'))
             {(0, 0, 0): x + y, (0, 1, 0): 3, (1, 0, 1): 2}
 
+        Conversions between polynomial rings stacked in different ways
+        (:issue:`23629`, :issue:`27255`, :issue:`36201`)::
+
+            sage: QQabc.<a,b,c> = PolynomialRing(QQ)
+            sage: QQxy.<x,y> = PolynomialRing(QQ)
+            sage: Pxy.<x,y> = PolynomialRing(QQabc)
+            sage: Pabc = PolynomialRing(QQxy, ['a', 'b', 'c'])
+            sage: Pabc(a * y)
+            y*a
+
+            sage: P.<a,b,n> = PolynomialRing(QQ)
+            sage: N.<n> = PolynomialRing(QQ)
+            sage: AB = PolynomialRing(N, ['a', 'b'])
+            sage: AB(a*n + a*n^2)
+            (n^2 + n)*a
+
+            sage: R.<x,y,z> = QQ[]
+            sage: p = (x^2 - y^2)*(x + y + z)
+            sage: S = QQ['z']['x,y']
+            sage: S(p)
+            x^3 + x^2*y - x*y^2 - y^3 + z*x^2 + (-z)*y^2
+
         TESTS::
 
-            sage: # needs sage.rings.padics
             sage: R = Qp(7)['x,y,z,t,p']; S = ZZ['x,z,t']['p']
             sage: R(S.0)
             p
@@ -511,7 +554,18 @@ cdef class MPolynomial(CommutativePolynomial):
             sage: R(S.0)
             p
 
-        See :issue:`2601`::
+        Converting a stacked ring into a flat one, where a coefficient
+        of the source involves a target variable name (:issue:`23629`,
+        converse direction)::
+
+            sage: Sb.<b> = PolynomialRing(QQ, implementation='generic')
+            sage: Stk.<a,c> = PolynomialRing(Sb, ['a', 'c'])
+            sage: p = a^2 + b*a + (b + 1)*c
+            sage: R.<a,b,c> = PolynomialRing(QQ, ['a', 'b', 'c'])
+            sage: R(p)
+            a^2 + a*b + b*c + c
+
+        Check that :issue:`2601` is fixed::
 
             sage: R.<a,b,c> = PolynomialRing(QQ, 3)
             sage: a._mpoly_dict_recursive(('c', 'b', 'a'))
@@ -528,55 +582,112 @@ cdef class MPolynomial(CommutativePolynomial):
         cdef tuple my_vars = self._parent.variable_names()
         if vars == my_vars:
             return <dict> self.monomial_coefficients()
-        elif my_vars[-1] not in vars:
-            x = base_ring(self) if base_ring is not None else self
-            const_ix = ETuple((0,)*len(vars))
-            return {const_ix: x}
-        elif not set(my_vars).issubset(set(vars)):
-            # we need to split it up
-            p = self.polynomial(self._parent.gen(len(my_vars)-1))
-            if not isinstance(p, MPolynomial):
-                # Not a multivariate polynomial, so it must be a univariate
-                return (<Polynomial> p)._mpoly_dict_recursive(vars, base_ring)
-            return (<MPolynomial> p)._mpoly_dict_recursive(vars, base_ring)
 
+        cdef Py_ssize_t i, k
         cdef dict D = {}
-        cdef list mapping = [vars.index(z) for z in my_vars]
+        cdef dict mpoly
         cdef list new_map
-        cdef Py_ssize_t m = min(mapping)
-        cdef tuple prev_vars = vars[:m]
+        cdef Py_ssize_t m
+        cdef tuple prev_vars
         cdef list tmp
         cdef ETuple postfix
-        cdef Py_ssize_t k
-        cdef dict mpoly
-        if prev_vars:
-            new_map = list(mapping)
-            for k in range(len(mapping)):
-                new_map[k] -= m
-            tmp = [0] * (len(vars) - m)
-            try:
-                for ix, a in self.monomial_coefficients().items():
-                    for k in range(len(my_vars)):
-                        tmp[new_map[k]] = ix[k]
-                    postfix = ETuple(tmp)
-                    mpoly = <dict> a._mpoly_dict_recursive(prev_vars, base_ring)
-                    for prefix, b in mpoly.items():
-                        D[prefix + postfix] = b
-                return D
+        cdef dict groups = {}
+        cdef list outer_exp, inner_exp
+        cdef dict terms
+        cdef ETuple outer, inner, key
+        cdef object v, mv, b
+        cdef dict gens = None
+        cdef list mapping = [vars.index(z) if z in vars else -1 for z in my_vars]
+        cdef bint all_outer = len(mapping) > 0
+        for k in range(len(mapping)):
+            if mapping[k] < 0:
+                all_outer = False
+                break
 
-            except AttributeError:
-                pass
+        if all_outer:
+            # All of my variables occur in vars: map them by name.  The
+            # coefficients are converted with the full context (vars,
+            # base_ring), so they may also involve the names in vars, e.g.
+            # when converting a stacked polynomial ring into a flat one
+            # (issue 23629 backwards).
+            if base_ring is self.base_ring():
+                base_ring = None
+            tmp = [0] * len(vars)
+            for ix, a in self.monomial_coefficients().items():
+                for k in range(len(my_vars)):
+                    tmp[mapping[k]] = ix[k]
+                outer = ETuple(tmp)
+                if isinstance(a, (Polynomial, MPolynomial)):
+                    if base_ring is not None and a.parent() is base_ring:
+                        # the value does not involve any name of vars
+                        term_list = ((outer, a),)
+                    else:
+                        mpoly = a._mpoly_dict_recursive(vars, base_ring)
+                        term_list = [(exp.eadd(outer), coeff)
+                                     for exp, coeff in mpoly.items()]
+                elif base_ring is None or a.parent() is base_ring:
+                    term_list = ((outer, a),)
+                else:
+                    term_list = ((outer, base_ring(a)),)
+                for key, b in term_list:
+                    prev = D.get(key)
+                    D[key] = b if prev is None else prev + b
+            return D
 
-        if base_ring is self.base_ring():
-            base_ring = None
-
-        tmp = [0] * len(vars)
+        # Some (possibly none) of my variables do not occur in vars.  They
+        # are interpreted, by name, in base_ring, together with the
+        # variables of the coefficients of self, which may also involve the
+        # names in vars.
         for ix, a in self.monomial_coefficients().items():
-            for k in range(len(my_vars)):
-                tmp[mapping[k]] = ix[k]
-            if base_ring is not None:
-                a = base_ring(a)
-            D[ETuple(tmp)] = a
+            outer_exp = [0] * len(vars)
+            inner_exp = list(ix)
+            for i in range(len(my_vars)):
+                if mapping[i] >= 0:
+                    outer_exp[mapping[i]] = ix[i]
+                    inner_exp[i] = 0
+            outer = ETuple(outer_exp)
+            inner = ETuple(inner_exp)
+            terms = <dict> groups.get(outer)
+            if terms is None:
+                groups[outer] = {inner: a}
+            else:
+                terms[inner] = a
+
+        for outer, terms in groups.items():
+            if base_ring is None:
+                # Values stay where they are: reconstruct in my own parent.
+                v = self._parent.zero()
+                for inner, a in terms.items():
+                    mv = self._parent.one()
+                    for i in range(len(my_vars)):
+                        if inner[i]:
+                            mv = mv * self._parent.gen(i)**inner[i]
+                    v = v + mv * a
+                D[outer] = v
+                continue
+            for inner, a in terms.items():
+                mv = base_ring.one()
+                for i in range(len(my_vars)):
+                    if inner[i]:
+                        if gens is None:
+                            try:
+                                gens = base_ring.gens_dict_recursive()
+                            except (AttributeError, TypeError, ValueError):
+                                raise TypeError("cannot interpret the variable "
+                                                "%r in %s" % (my_vars[i], base_ring))
+                        if my_vars[i] not in gens:
+                            raise TypeError("cannot interpret the variable "
+                                            "%r in %s" % (my_vars[i], base_ring))
+                        mv = mv * gens[my_vars[i]]**inner[i]
+                if isinstance(a, (Polynomial, MPolynomial)):
+                    mpoly = a._mpoly_dict_recursive(vars, base_ring)
+                    term_list = [(exp.eadd(outer), mv * coeff)
+                                 for exp, coeff in mpoly.items()]
+                else:
+                    term_list = ((outer, mv * base_ring(a)),)
+                for key, b in term_list:
+                    prev = D.get(key)
+                    D[key] = b if prev is None else prev + b
         return D
 
     cdef long _hash_c(self) except -1:
@@ -819,8 +930,7 @@ cdef class MPolynomial(CommutativePolynomial):
         for m in M:
             if m.degree() != d:
                 return False
-        else:
-            return True
+        return True
 
     def homogeneous_components(self):
         r"""
@@ -904,14 +1014,12 @@ cdef class MPolynomial(CommutativePolynomial):
 
         ::
 
-            sage: # needs sage.rings.finite_rings
             sage: R.<x,y> = GF(9,'a')[]
             sage: (x+2*y).change_ring(GF(3))
             x - y
 
         ::
 
-            sage: # needs sage.rings.finite_rings
             sage: F.<a> = GF(7^2)
             sage: R.<x,y> = F[]
             sage: f = x^2 + a^2*y^2 + a*x + a^3*y
@@ -922,7 +1030,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         ::
 
-            sage: # needs sage.rings.number_field
             sage: K.<z> = CyclotomicField(3)
             sage: R.<x,y> = K[]
             sage: f = x^2 + z*y
@@ -931,7 +1038,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         ::
 
-            sage: # needs sage.rings.number_field
             sage: K.<w> = CyclotomicField(5)
             sage: R.<x,y> = K[]
             sage: f = x^2 + w*y
@@ -942,7 +1048,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         Check that :issue:`25022` is fixed::
 
-            sage: # needs sage.rings.number_field sage.symbolic
             sage: K.<x,y> = ZZ[]
             sage: (x*y).change_ring(SR).monomials()
             [x*y]
@@ -970,7 +1075,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         EXAMPLES::
 
-            sage: # needs sage.groups
             sage: R.<x,y,z> = QQ[]
             sage: p = (x+y+z)**2 - 3 * (x+y)*(x+z)*(y+z)
             sage: p.is_symmetric()
@@ -1052,49 +1156,37 @@ cdef class MPolynomial(CommutativePolynomial):
 
         INPUT:
 
-        - ``gap`` -- a GAP or libgap instance
+        - ``gap`` -- a GAP instance
+
+        Note that ``libgap`` should rather be used.
 
         TESTS:
 
         Multivariate polynomial over integers::
 
-            sage: # needs sage.libs.gap
             sage: R.<x,y,z> = ZZ[]
             sage: gap(-x*y + 3*z)   # indirect doctest
             -x*y+3*z
             sage: gap(R.zero())     # indirect doctest
             0
-            sage: (x+y+z)._gap_(libgap)
-            x+y+z
-
-            sage: g = gap(x - y + 3*x*y*z)                                              # needs sage.libs.gap
-            sage: R(g)                                                                  # needs sage.libs.gap
+            sage: g = gap(x - y + 3*x*y*z)
+            sage: R(g)
             3*x*y*z + x - y
-
-            sage: g = libgap(5*x - y*z)                                                 # needs sage.libs.gap
-            sage: R(g)                                                                  # needs sage.libs.gap
-            -y*z + 5*x
 
         Multivariate polynomial over a cyclotomic field::
 
-            sage: # needs sage.libs.gap sage.rings.number_field
             sage: F.<zeta> = CyclotomicField(8)
             sage: P.<x,y> = F[]
             sage: p = zeta + zeta^2*x + zeta^3*y + (1+zeta)*x*y
             sage: gap(p)     # indirect doctest
             (1+E(8))*x*y+E(4)*x+E(8)^3*y+E(8)
-            sage: libgap(p)  # indirect doctest
-            (1+E(8))*x*y+E(4)*x+E(8)^3*y+E(8)
 
         Multivariate polynomial over a polynomial ring over a cyclotomic field::
 
-            sage: # needs sage.libs.gap sage.rings.number_field
             sage: S.<z> = F[]
             sage: P.<x,y> = S[]
             sage: p = zeta + zeta^2*x*z + zeta^3*y*z^2 + (1+zeta)*x*y*z
             sage: gap(p)     # indirect doctest
-            ((1+E(8))*z)*x*y+E(4)*z*x+E(8)^3*z^2*y+E(8)
-            sage: libgap(p)  # indirect doctest
             ((1+E(8))*z)*x*y+E(4)*z*x+E(8)^3*z^2*y+E(8)
         """
         R = gap(self.parent())
@@ -1103,25 +1195,51 @@ cdef class MPolynomial(CommutativePolynomial):
 
     def _libgap_(self):
         r"""
-        TESTS::
+
+        Return a representation of ``self`` in libgap.
+
+        EXAMPLES:
+
+        Multivariate polynomial over integers::
 
             sage: R.<x,y,z> = ZZ[]
-            sage: libgap(-x*y + 3*z)   # indirect doctest                               # needs sage.libs.gap
+            sage: libgap(-x*y + 3*z)   # indirect doctest
             -x*y+3*z
-            sage: libgap(R.zero())     # indirect doctest                               # needs sage.libs.gap
+            sage: libgap(R.zero())     # indirect doctest
             0
+            sage: g = libgap(5*x - y*z)
+            sage: R(g)
+            -y*z + 5*x
+
+        Multivariate polynomial over a cyclotomic field::
+
+            sage: F.<zeta> = CyclotomicField(8)
+            sage: P.<x,y> = F[]
+            sage: p = zeta + zeta^2*x + zeta^3*y + (1+zeta)*x*y
+            sage: libgap(p)  # indirect doctest
+            (1+E(8))*x*y+E(4)*x+E(8)^3*y+E(8)
+
+        Multivariate polynomial over a polynomial ring over a cyclotomic field::
+
+            sage: S.<z> = F[]
+            sage: P.<x,y> = S[]
+            sage: p = zeta + zeta^2*x*z + zeta^3*y*z^2 + (1+zeta)*x*y*z
+            sage: libgap(p)  # indirect doctest
+            ((1+E(8))*z)*x*y+E(4)*z*x+E(8)^3*z^2*y+E(8)
         """
         from sage.libs.gap.libgap import libgap
-        return self._gap_(libgap)
+        R = libgap(self.parent())
+        variables = R.IndeterminatesOfPolynomialRing()
+        return self(*variables)
 
-    def _magma_init_(self, magma):
+    def _magma_init_(self, magma) -> str:
         r"""
         Return a Magma string representation of ``self`` valid in the
         given magma session.
 
         EXAMPLES::
 
-            sage: # optional - magma, needs sage.rings.finite_rings
+            sage: # optional - magma
             sage: k.<b> = GF(25); R.<x,y> = k[]
             sage: f = y*x^2*b + x*(b+1) + 1
             sage: magma = Magma()                       # so var names same below
@@ -1152,7 +1270,7 @@ cdef class MPolynomial(CommutativePolynomial):
 
         return '%s!(%s)' % (R.name(), s)
 
-    def _giac_init_(self):
+    def _giac_init_(self) -> str:
         r"""
         Return a Giac string representation of this polynomial.
 
@@ -1174,7 +1292,34 @@ cdef class MPolynomial(CommutativePolynomial):
                      for c, m in self)
         return s if s else '0'
 
-    def gradient(self):
+    def _fricas_init_(self):
+        """
+        Return a FriCAS string representation of this polynomial.
+
+        EXAMPLES::
+
+            sage: # optional - fricas
+            sage: a, b = GF(13)['a,b'].gens()
+            sage: p = 4 * a + b^2
+            sage: fricas(p).typeOf()
+            MultivariatePolynomial([a, b],PrimeField(13))
+
+        TESTS::
+
+            sage: # optional - fricas
+            sage: a, b = GF(13)['a,b'].gens()
+            sage: p = a^3 + b^3
+            sage: fricas(p).factor()
+            (a + b)(a + 9 b)(a + 3 b)
+        """
+        P = self.parent()
+        v = ",".join(P.variable_names())
+        lm = f"List Record(c: {P.base_ring()._fricas_init_()}, d: List NonNegativeInteger)"
+        coeffs = ",".join(f"[{c._fricas_init_()}, [{e}]]"
+                          for e, c in self.dict().items())
+        return f"reduce(+, [monomial(m.c, [{v}], m.d)${P._fricas_init_()} for m in [{coeffs}]${lm}])"
+
+    def gradient(self) -> list:
         r"""
         Return a list of partial derivatives of this polynomial,
         ordered by the variables of ``self.parent()``.
@@ -1186,7 +1331,7 @@ cdef class MPolynomial(CommutativePolynomial):
            sage: f.gradient()
            [y, x, 0]
         """
-        return [ self.derivative(var) for var in self.parent().gens() ]
+        return [self.derivative(var) for var in self.parent().gens()]
 
     def jacobian_ideal(self):
         r"""
@@ -1254,7 +1399,8 @@ cdef class MPolynomial(CommutativePolynomial):
         INPUT:
 
         - ``as_ETuples`` -- boolean (default: ``True``); if ``True``, iterate over
-          pairs whose first element is an :class:`ETuple`, otherwise as a tuples
+          pairs whose first element is an
+          :class:`~sage.rings.polynomial.polydict.ETuple`, otherwise as a tuples
 
         EXAMPLES::
 
@@ -1326,7 +1472,7 @@ cdef class MPolynomial(CommutativePolynomial):
         """
         return self.base_ring().ideal(self.coefficients())
 
-    def is_gen(self):
+    def is_gen(self) -> bool:
         r"""
         Return ``True`` if this polynomial is a generator of its parent.
 
@@ -1346,19 +1492,8 @@ cdef class MPolynomial(CommutativePolynomial):
             True
             sage: (x*y).is_gen()
             False
-
-        TESTS::
-
-            sage: R.<x,y> = ZZ[]
-            sage: x.is_generator()
-            doctest:warning...:
-            DeprecationWarning: is_generator is deprecated. Please use is_gen instead.
-            See https://github.com/sagemath/sage/issues/38942 for details.
-            True
         """
         return self in self.parent().gens()
-
-    is_generator = deprecated_function_alias(38942, is_gen)
 
     def map_coefficients(self, f, new_base_ring=None):
         r"""
@@ -1385,7 +1520,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         Examples with different base ring::
 
-            sage: # needs sage.rings.finite_rings
             sage: R.<r> = GF(9); S.<s> = GF(81)
             sage: h = Hom(R,S)[0]; h
             Ring morphism:
@@ -1428,7 +1562,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         EXAMPLES::
 
-            sage: # needs sage.rings.finite_rings
             sage: k.<a> = GF(9)
             sage: R.<x,y> = PolynomialRing(k)
             sage: f = (x-a) * (y-a)
@@ -1502,7 +1635,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         Polynomials must be defined over compatible base rings::
 
-            sage: # needs sage.modules
             sage: K.<x, y> = QQ[]
             sage: f = x + y
             sage: L.<x, y> = ZZ[]
@@ -1531,7 +1663,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         Corner cases::
 
-            sage: # needs sage.modules
             sage: K.<x, y> = QQ[]
             sage: f = x^2 + 1
             sage: g = K(0)
@@ -1636,7 +1767,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         Test polynomials over QQbar (:issue:`25265`)::
 
-            sage: # needs sage.rings.number_field
             sage: R.<x,y> = QQbar[]
             sage: f = x^5*y + 3*x^2*y^2 - 2*x + y - 1
             sage: f.discriminant(y)                                                     # needs sage.libs.singular
@@ -1851,7 +1981,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         ::
 
-            sage: # needs sage.rings.number_field sage.symbolic
             sage: R.<x,y> = NumberField(symbolic_expression(x^2+3),'a')['x,y']
             sage: f = (1/17)*x^19 + (1/6)*y - (2/3)*x + 1/3; f
             1/17*x^19 - 2/3*x + 1/6*y + 1/3
@@ -1864,7 +1993,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         ::
 
-            sage: # needs sage.rings.real_mpfr
             sage: R.<a,b,c> = RR[]
             sage: f = a + b + RR('0.3'); f
             a + b + 0.300000000000000
@@ -1930,7 +2058,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         ::
 
-            sage: # needs sage.rings.number_field sage.symbolic
             sage: R.<x,y> = NumberField(symbolic_expression(x^2+3), 'a')['x,y']
             sage: f = (1/17)*y^19 - (2/3)*x + 1/3; f
             1/17*y^19 - 2/3*x + 1/3
@@ -1955,7 +2082,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         ::
 
-            sage: # needs sage.rings.number_field sage.symbolic
             sage: K = NumberField(symbolic_expression('x^3+2'), 'a')['x']['s,t']
             sage: f = K.random_element()
             sage: f.numerator() / f.denominator() == f
@@ -1978,7 +2104,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         EXAMPLES::
 
-            sage: # needs sage.rings.real_mpfr
             sage: A.<x,y> = PolynomialRing(CC, 2, order='degrevlex')
             sage: I = A.ideal([x^10 + x^9*y^2, y^8 - x^2*y^7 ])
             sage: f = x*y^13 + y^12
@@ -2044,7 +2169,9 @@ cdef class MPolynomial(CommutativePolynomial):
         multiplied with its respective weight in ``weights``.
 
         This method is given for convenience. It is faster to use polynomial
-        rings with weighted term orders and the standard ``degree`` function.
+        rings with weighted term orders and the standard
+        :meth:`degree <sage.rings.polynomial.multi_polynomial_libsingular.MPolynomial_libsingular.degree>`
+        method.
 
         INPUT:
 
@@ -2090,8 +2217,9 @@ cdef class MPolynomial(CommutativePolynomial):
             sage: p.weighted_degree(2/1, 1, 1)
             6
 
-        The :meth:`weighted_degree` coincides with the :meth:`degree` of a weighted
-        polynomial ring, but the latter is faster.
+        The :meth:`weighted_degree` method coincides with the
+        :meth:`degree <sage.rings.polynomial.multi_polynomial_libsingular.MPolynomial_libsingular.degree>`
+        method of a weighted polynomial ring, but the latter is faster.
 
         ::
 
@@ -2102,7 +2230,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         TESTS::
 
-            sage: # needs sage.modules
             sage: R = PolynomialRing(QQ, 'a', 5)
             sage: f = R.random_element(terms=20)
             sage: w = random_vector(ZZ,5)
@@ -2314,13 +2441,16 @@ cdef class MPolynomial(CommutativePolynomial):
 
         Given a family of polynomials defined over a polynomial ring. A specialization
         is a particular member of that family. The specialization can be specified either
-        by a dictionary or a :class:`SpecializationMorphism`.
+        by a dictionary or a
+        :class:`~sage.rings.polynomial.flatten.SpecializationMorphism`.
 
         INPUT:
 
         - ``D`` -- dictionary (optional)
 
-        - ``phi`` -- :class:`SpecializationMorphism` (optional)
+        - ``phi`` --
+          :class:`~sage.rings.polynomial.flatten.SpecializationMorphism`
+          (optional)
 
         OUTPUT: a new polynomial
 
@@ -2642,7 +2772,6 @@ cdef class MPolynomial(CommutativePolynomial):
 
         EXAMPLES::
 
-            sage: # needs sage.rings.number_field
             sage: R.<x,y> = QQbar[]
             sage: (x + y).is_unit()
             False
@@ -2819,7 +2948,6 @@ cdef class MPolynomial(CommutativePolynomial):
         is not a subring of the real numbers, as the notion is not defined in
         this case::
 
-            sage: # needs sage.rings.real_mpfr
             sage: Q.<z,w> = CC[]
             sage: q = z^2 + w^2
             sage: q.is_lorentzian()
@@ -3037,8 +3165,7 @@ cdef remove_from_tuple(e, int ind):
     del w[ind]
     if len(w) == 1:
         return w[0]
-    else:
-        return tuple(w)
+    return tuple(w)
 
 
 cdef class MPolynomial_libsingular(MPolynomial):

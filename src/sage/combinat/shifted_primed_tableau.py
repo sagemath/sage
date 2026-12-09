@@ -242,7 +242,7 @@ class ShiftedPrimedTableau(ClonableArray,
         if not self.parent()._contains_tableau(self):
             raise ValueError("{} is not an element of Shifted Primed Tableaux".format(self))
 
-    def is_standard(self):
+    def is_standard(self) -> bool:
         r"""
         Return ``True`` if the entries of ``self`` are in bijection with
         positive primed integers `1', 1, 2', \ldots, n`.
@@ -749,8 +749,7 @@ class ShiftedPrimedTableau(ClonableArray,
         """
         if self._skew is None:
             return Partition(self.restriction_outer_shape(n))
-        else:
-            return SkewPartition([self.restriction_outer_shape(n), self._skew])
+        return SkewPartition([self.restriction_outer_shape(n), self._skew])
 
     def to_chain(self):
         """
@@ -843,7 +842,7 @@ class ShiftedPrimedTableau(ClonableArray,
 
 class CrystalElementShiftedPrimedTableau(ShiftedPrimedTableau):
     """
-    Class for elements of ``crystals.ShiftedPrimedTableau``.
+    Class for elements of ``crystals.ShiftedPrimedTableaux``.
     """
 
     def _to_matrix(self):
@@ -1052,12 +1051,11 @@ class CrystalElementShiftedPrimedTableau(ShiftedPrimedTableau):
             if len(ones) == 0:
                 return None
             # otherwise, f_{-1} changes last 1 in first row to 2' (if off diagonal) or 2 (if on diagonal)
-            else:
-                r, c = ones[-1]
-                assert r == 0
-                T[r][c] = PrimedEntry('2p') if r != c else PrimedEntry(2)
-                T = [tuple(elmt for elmt in row if elmt is not None) for row in T]
-                return type(self)(self.parent(), T, check=False, preprocessed=True)
+            r, c = ones[-1]
+            assert r == 0
+            T[r][c] = PrimedEntry('2p') if r != c else PrimedEntry(2)
+            T = [tuple(elmt for elmt in row if elmt is not None) for row in T]
+            return type(self)(self.parent(), T, check=False, preprocessed=True)
 
         read_word = [num for num in self._reading_word_with_positions()
                      if num[1] == ind or num[1] == ind+1]
@@ -1224,8 +1222,7 @@ class CrystalElementShiftedPrimedTableau(ShiftedPrimedTableau):
                 if T[0][0] != PrimedEntry(2):
                     return None
                 # if tableau has no 2' but first diagonal entry is 2, then e_{-1} changes this to 1
-                else:
-                    T[0][0] = PrimedEntry(1)
+                T[0][0] = PrimedEntry(1)
             # if tableau has at least one 2', then e_{-1} changes the first 2' to 1
             else:
                 r, c = two_primes[0]
@@ -1291,7 +1288,7 @@ class CrystalElementShiftedPrimedTableau(ShiftedPrimedTableau):
         T = [tuple(elmt for elmt in row if elmt is not None) for row in T]
         return type(self)(self.parent(), T, check=False, preprocessed=True)
 
-    def is_highest_weight(self, index_set=None):
+    def is_highest_weight(self, index_set=None) -> bool:
         r"""
         Return whether ``self`` is a highest weight element of the crystal.
 
@@ -1312,7 +1309,7 @@ class CrystalElementShiftedPrimedTableau(ShiftedPrimedTableau):
         """
         read_w = self.reading_word()
         max_entry = max(read_w)
-        count = {i: 0 for i in range(max_entry+1)}
+        count = dict.fromkeys(range(max_entry + 1), 0)
         if index_set is None:
             index_set = self.parent().index_set()
         for l in reversed(read_w):
@@ -1432,8 +1429,7 @@ class PrimedEntry(SageObject):
         """
         if self.is_unprimed():
             return repr(self._entry // 2)
-        else:
-            return repr((self._entry+1) // 2) + "'"
+        return repr((self._entry+1) // 2) + "'"
 
     def integer(self):
         """
@@ -1531,7 +1527,7 @@ class PrimedEntry(SageObject):
         """
         return self._entry >= PrimedEntry(other)._entry
 
-    def is_unprimed(self):
+    def is_unprimed(self) -> bool:
         """
         Check if ``self`` is an unprimed element.
 
@@ -1542,9 +1538,9 @@ class PrimedEntry(SageObject):
             sage: a.is_unprimed()
             False
         """
-        return self._entry % 2 == 0
+        return not self._entry % 2
 
-    def is_primed(self):
+    def is_primed(self) -> bool:
         """
         Check if ``self`` is a primed element.
 
@@ -1555,7 +1551,7 @@ class PrimedEntry(SageObject):
             sage: a.is_primed()
             True
         """
-        return self._entry % 2 == 1
+        return bool(self._entry % 2)
 
     def unprimed(self):
         """
@@ -1570,8 +1566,7 @@ class PrimedEntry(SageObject):
         """
         if self.is_unprimed():
             return self
-        else:
-            return PrimedEntry(double=self._entry + 1)
+        return PrimedEntry(double=self._entry + 1)
 
     def primed(self):
         """
@@ -1586,8 +1581,7 @@ class PrimedEntry(SageObject):
         """
         if self.is_unprimed():
             return PrimedEntry(double=self._entry - 1)
-        else:
-            return self
+        return self
 
     def increase_half(self):
         """
@@ -1836,17 +1830,15 @@ class ShiftedPrimedTableaux(UniqueRepresentation, Parent):
                 if max_entry is not None:
                     raise ValueError("specify shape or weight argument")
                 return ShiftedPrimedTableaux_all(skew=skew, primed_diagonal=primed_diagonal)
-            else:
-                return ShiftedPrimedTableaux_weight(weight, skew=skew, primed_diagonal=primed_diagonal)
-        else:
-            if weight is None:
-                return ShiftedPrimedTableaux_shape(shape, max_entry=max_entry, skew=skew, primed_diagonal=primed_diagonal)
+            return ShiftedPrimedTableaux_weight(weight, skew=skew, primed_diagonal=primed_diagonal)
+        if weight is None:
+            return ShiftedPrimedTableaux_shape(shape, max_entry=max_entry, skew=skew, primed_diagonal=primed_diagonal)
 
-            if (skew is not None and sum(shape) - sum(skew) != sum(weight)
-                    or skew is None and sum(shape) != sum(weight)):
-                raise ValueError("weight and shape are incompatible")
+        if (skew is not None and sum(shape) - sum(skew) != sum(weight)
+                or skew is None and sum(shape) != sum(weight)):
+            raise ValueError("weight and shape are incompatible")
 
-            return ShiftedPrimedTableaux_weight_shape(weight, shape, skew=skew, primed_diagonal=primed_diagonal)
+        return ShiftedPrimedTableaux_weight_shape(weight, shape, skew=skew, primed_diagonal=primed_diagonal)
 
     def __init__(self, skew=None, primed_diagonal=False):
         """
