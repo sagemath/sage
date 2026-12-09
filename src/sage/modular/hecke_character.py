@@ -213,7 +213,8 @@ class HeckeCharacter(DualAbelianGroupElement):
             sage: chi0.conductor()
             (Fractional ideal (-1/2*a + 1/2)) * ∞_0
             sage: chi0.parent()
-            Group of finite order Hecke characters modulo (Fractional ideal (-1/2*a + 1/2)) * ∞_0
+            Group of finite order Hecke characters
+            modulo (Fractional ideal (-1/2*a + 1/2)) * ∞_0
         """
         cond = self.conductor()
         if cond == self.modulus():
@@ -247,18 +248,21 @@ class HeckeCharacter(DualAbelianGroupElement):
             sage: m_big = F.ideal(-1/2*a + 7/2).modulus([0, 1])
             sage: chi = H.gen().extend(m_big)
             sage: chi.parent()
-            Group of finite order Hecke characters modulo (Fractional ideal (-1/2*a + 7/2)) * ∞_0 * ∞_1
+            Group of finite order Hecke characters modulo
+            (Fractional ideal (-1/2*a + 7/2)) * ∞_0 * ∞_1
             sage: chi.exponents()
             (1,)
         """
         if isinstance(m, HeckeCharacterGroup):
             if check and not self.modulus().divides(m.modulus()):
-                raise ValueError("Hecke character can only be extended to "
-                                 "a modulus that is a multiple of its own modulus")
-            return m.element_from_values_on_gens([self(I) for I in m.ray_class_gens()])
+                raise ValueError("Hecke character can only be extended to a "
+                                 "multiple of its own modulus")
+            return m.element_from_values_on_gens(
+                [self(I) for I in m.ray_class_gens()]
+            )
         if check and not self.modulus().divides(m):
             raise ValueError("Hecke character can only be extended to "
-                             "a modulus that is a multiple of its own modulus")
+                             "a multiple of its own modulus")
         if self.modulus() == m:
             return self
         # if not isinstance(m, HeckeCharacterGroup):
@@ -318,16 +322,17 @@ class HeckeCharacter(DualAbelianGroupElement):
             sage: (H.gen()^2).root_number()
             1
         """
-        rn = self.parent().group().pari_bnr().bnrrootnumber(self._log_values_on_gens())
-        return rn.sage()
+        rn = self.parent().group().pari_bnr()
+        return rn.bnrrootnumber(self._log_values_on_gens()).sage()
 
     def _pari_init_(self):
         """
         Return this Hecke character as a Pari object.
 
-        cf https://pari.math.u-bordeaux.fr/Events/PARI2024/talks/gchar.pdf
-
-        and https://pari.math.u-bordeaux.fr/dochtml/html/General_number_fields.html
+        See
+        https://pari.math.u-bordeaux.fr/Events/PARI2024/talks/gchar.pdf
+        and
+        https://pari.math.u-bordeaux.fr/dochtml/html/General_number_fields.html
 
         EXAMPLES::
 
@@ -343,7 +348,8 @@ class HeckeCharacter(DualAbelianGroupElement):
             sage: H = HeckeCharacterGroup(K.modulus(p**2))
             sage: chi = [1,1,-1,0]
 
-        see https://pari.math.u-bordeaux.fr/dochtml/html/General_number_fields.html#se:bnrinit
+        See
+        https://pari.math.u-bordeaux.fr/dochtml/html/General_number_fields.html#se:bnrinit
         """
         return pari([self.parent(), self.exponents()])
 
@@ -415,7 +421,8 @@ class HeckeCharacterGroup(DualAbelianGroup_class, UniqueRepresentation):
         sage: F.<a> = NumberField(x^2 - 5)
         sage: mf = F.modulus(F.prime_above(5) * F.prime_above(29), [0,1])
         sage: H = HeckeCharacterGroup(mf); H
-        Group of finite order Hecke characters modulo (Fractional ideal (11/2*a + 5/2)) * ∞_0 * ∞_1
+        Group of finite order Hecke characters modulo
+        (Fractional ideal (11/2*a + 5/2)) * ∞_0 * ∞_1
         sage: [[chi(F.ideal(31)), chi(F.ideal(-12672))] for chi in H.gens()]
         [[zeta4, 1], [1, -1]]
 
@@ -438,7 +445,8 @@ class HeckeCharacterGroup(DualAbelianGroup_class, UniqueRepresentation):
             sage: F.<a> = NumberField(x^2 - 7)
             sage: mf = F.modulus(F.prime_above(7), [0,1])
             sage: H = HeckeCharacterGroup(mf); H  # indirect doctest
-            Group of finite order Hecke characters modulo (Fractional ideal (a)) * ∞_0 * ∞_1
+            Group of finite order Hecke characters modulo
+            (Fractional ideal (a)) * ∞_0 * ∞_1
         """
         ray_class_group = modulus.number_field().ray_class_group(modulus)
         if base_ring is None:
@@ -456,7 +464,8 @@ class HeckeCharacterGroup(DualAbelianGroup_class, UniqueRepresentation):
             sage: F.<a> = NumberField(x^2 - 61)
             sage: mf = F.modulus(F.prime_above(5), [0,1])
             sage: H = HeckeCharacterGroup(mf); H  # indirect doctest
-            Group of finite order Hecke characters modulo (Fractional ideal (1/2*a + 9/2)) * ∞_0 * ∞_1
+            Group of finite order Hecke characters modulo
+            (Fractional ideal (1/2*a + 9/2)) * ∞_0 * ∞_1
         """
         DualAbelianGroup_class.__init__(self, ray_class_group, names, base_ring)
 
@@ -541,7 +550,7 @@ class HeckeCharacterGroup(DualAbelianGroup_class, UniqueRepresentation):
         gens_orders = self.gens_orders()
         if len(vals) != len(gens_orders):
             raise ValueError("Incorrect number of values specified. %s specified, but needed %s" % (len(vals), len(gens_orders)))
-        exponents = [gens_orders[i].divide_knowing_divisible_by(vals[i].multiplicative_order())
-                     if vals[i] != 1 else ZZ.zero()
-                     for i in range(len(gens_orders))]
+        exponents = [oi.divide_knowing_divisible_by(vi.multiplicative_order())
+                     if vi != 1 else ZZ.zero()
+                     for vi, oi in zip(vals, gens_orders)]
         return self.element_class(self, exponents)

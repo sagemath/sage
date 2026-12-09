@@ -118,8 +118,10 @@ from cypari2.handle_error import PariError
 
 from sage.groups.abelian_gps.abelian_group import AbelianGroup_class
 from sage.groups.abelian_gps.abelian_group_element import AbelianGroupElement
-from sage.groups.abelian_gps.values import (AbelianGroupWithValues_class,
-                                            AbelianGroupWithValuesElement)
+from sage.groups.abelian_gps.values import (
+    AbelianGroupWithValues_class,
+    AbelianGroupWithValuesElement,
+)
 from sage.libs.pari.all import pari
 from sage.misc.cachefunc import cached_method
 from sage.misc.verbose import verbose
@@ -277,7 +279,7 @@ class Modulus(SageObject):
                        tuple(inf),
                        check=False)
 
-    def lcm(self, other) -> Modulus:
+    def lcm(self, other):
         """
         missing documentation
         """
