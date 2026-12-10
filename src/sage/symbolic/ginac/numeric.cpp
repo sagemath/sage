@@ -3393,6 +3393,11 @@ const numeric numeric::try_py_method(const std::string& s) const
                         const_cast<char*>(s.c_str()), NULL);
         Py_DECREF(obj);
         if (ret == nullptr) {
+                // Callers fall back to a floating-point evaluation on
+                // logic_error, which is wrong for intervals and balls,
+                // so do not hide that a method is not implemented
+                if (PyErr_ExceptionMatches(PyExc_NotImplementedError))
+                        py_error("method not implemented");
                 PyErr_Clear();
                 throw std::logic_error("");
         }

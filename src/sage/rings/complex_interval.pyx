@@ -2077,6 +2077,334 @@ cdef class ComplexIntervalFieldElement(FieldElement):
         """
         return self.sinh() / self.cosh()
 
+    # The following functions are not implemented for complex intervals.
+    # The methods exist so that the symbolic functions, which call the
+    # method of the same name of their argument, raise an error instead of
+    # evaluating the function in floating point, which does not give an
+    # enclosure.
+
+    def arcsin(self):
+        """
+        Return the arcsine of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).arcsin()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: arcsin is not implemented for complex intervals
+        """
+        raise NotImplementedError("arcsin is not implemented for complex intervals")
+
+    def arccos(self):
+        """
+        Return the arccosine of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).arccos()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: arccos is not implemented for complex intervals
+        """
+        raise NotImplementedError("arccos is not implemented for complex intervals")
+
+    def arctan(self):
+        """
+        Return the arctangent of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).arctan()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: arctan is not implemented for complex intervals
+
+        TESTS::
+
+            sage: arctan(CIF(1, 1))                                                     # needs sage.symbolic
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: arctan is not implemented for complex intervals
+        """
+        raise NotImplementedError("arctan is not implemented for complex intervals")
+
+    def arcsinh(self):
+        """
+        Return the inverse hyperbolic sine of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).arcsinh()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: arcsinh is not implemented for complex intervals
+        """
+        raise NotImplementedError("arcsinh is not implemented for complex intervals")
+
+    def arccosh(self):
+        """
+        Return the inverse hyperbolic cosine of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).arccosh()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: arccosh is not implemented for complex intervals
+        """
+        raise NotImplementedError("arccosh is not implemented for complex intervals")
+
+    def arctanh(self):
+        """
+        Return the inverse hyperbolic tangent of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).arctanh()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: arctanh is not implemented for complex intervals
+        """
+        raise NotImplementedError("arctanh is not implemented for complex intervals")
+
+    def cot(self):
+        """
+        Return the cotangent of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).cot()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: cot is not implemented for complex intervals
+        """
+        raise NotImplementedError("cot is not implemented for complex intervals")
+
+    def sec(self):
+        """
+        Return the secant of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).sec()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: sec is not implemented for complex intervals
+        """
+        raise NotImplementedError("sec is not implemented for complex intervals")
+
+    def csc(self):
+        """
+        Return the cosecant of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).csc()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: csc is not implemented for complex intervals
+        """
+        raise NotImplementedError("csc is not implemented for complex intervals")
+
+    def coth(self):
+        """
+        Return the hyperbolic cotangent of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).coth()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: coth is not implemented for complex intervals
+        """
+        raise NotImplementedError("coth is not implemented for complex intervals")
+
+    def sech(self):
+        """
+        Return the hyperbolic secant of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).sech()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: sech is not implemented for complex intervals
+        """
+        raise NotImplementedError("sech is not implemented for complex intervals")
+
+    def csch(self):
+        """
+        Return the hyperbolic cosecant of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).csch()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: csch is not implemented for complex intervals
+        """
+        raise NotImplementedError("csch is not implemented for complex intervals")
+
+    def arccot(self):
+        """
+        Return the inverse cotangent of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).arccot()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: arccot is not implemented for complex intervals
+        """
+        raise NotImplementedError("arccot is not implemented for complex intervals")
+
+    def arcsec(self):
+        """
+        Return the inverse secant of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).arcsec()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: arcsec is not implemented for complex intervals
+        """
+        raise NotImplementedError("arcsec is not implemented for complex intervals")
+
+    def arccsc(self):
+        """
+        Return the inverse cosecant of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).arccsc()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: arccsc is not implemented for complex intervals
+        """
+        raise NotImplementedError("arccsc is not implemented for complex intervals")
+
+    def arccoth(self):
+        """
+        Return the inverse hyperbolic cotangent of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).arccoth()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: arccoth is not implemented for complex intervals
+        """
+        raise NotImplementedError("arccoth is not implemented for complex intervals")
+
+    def arcsech(self):
+        """
+        Return the inverse hyperbolic secant of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).arcsech()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: arcsech is not implemented for complex intervals
+        """
+        raise NotImplementedError("arcsech is not implemented for complex intervals")
+
+    def arccsch(self):
+        """
+        Return the inverse hyperbolic cosecant of this complex interval.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).arccsch()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: arccsch is not implemented for complex intervals
+        """
+        raise NotImplementedError("arccsch is not implemented for complex intervals")
+
+    def gamma(self):
+        """
+        Return the image of this interval by the Gamma function.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).gamma()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: gamma is not implemented for complex intervals
+        """
+        raise NotImplementedError("gamma is not implemented for complex intervals")
+
+    def log_gamma(self):
+        """
+        Return the image of this interval by the logarithmic Gamma function.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).log_gamma()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: log_gamma is not implemented for complex intervals
+        """
+        raise NotImplementedError("log_gamma is not implemented for complex intervals")
+
+    def psi(self):
+        """
+        Return the image of this interval by the digamma function.
+
+        This is not implemented.
+
+        EXAMPLES::
+
+            sage: CIF(1, 1).psi()
+            Traceback (most recent call last):
+            ...
+            NotImplementedError: psi is not implemented for complex intervals
+        """
+        raise NotImplementedError("psi is not implemented for complex intervals")
+
     def zeta(self, a=None):
         """
         Return the image of this interval by the Hurwitz zeta function.
@@ -2095,6 +2423,7 @@ cdef class ComplexIntervalFieldElement(FieldElement):
         from sage.rings.complex_arb import ComplexBallField
         return ComplexBallField(self.prec())(self).zeta(a).\
             _complex_mpfi_(self._parent)
+
 
 cdef _negate_interval(mpfr_ptr xmin, mpfr_ptr xmax):
     """
