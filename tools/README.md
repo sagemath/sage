@@ -7,7 +7,8 @@ This folder contains various command-line tools that are used to facilitate diff
 Sage declares its dependencies in `pyproject.toml`. `update_pixi.py` translates
 those requirements into conda-forge package names and constraints and applies
 platform rules for compilers, BLAS, and optional libraries. `pixi lock` then
-resolves the constraints in `pixi.toml` to concrete package versions and builds.
+resolves the generated `[tool.pixi]` constraints in `pyproject.toml` to concrete
+package versions and builds.
 
 After changing dependency metadata, run:
 
@@ -17,8 +18,9 @@ pixi lock
 ```
 
 Commit the updated manifest and lockfile with the metadata change. The generator
-preserves the workspace settings and tasks above the generated dependency
-section. Check that the dependency tables are current without writing files with:
+preserves the project metadata, Pixi workspace settings and tasks above the
+generated dependency section. Check that the dependency tables are current
+without writing files with:
 
 ```bash
 pixi run python tools/update_pixi.py --check

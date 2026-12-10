@@ -39,12 +39,12 @@ Clone the repository and install the locked development environment:
     $ pixi run build
 
 Pixi selects the appropriate packages for your platform. The ``--locked``
-option checks that ``pixi.lock`` matches ``pixi.toml`` and does not change the
-lockfile.
+option checks ``pixi.lock`` against the Pixi configuration in
+``pyproject.toml``.
 
-The build task prepares a persistent Meson build directory and installs your
-checkout in editable mode using the environment's compilers and libraries.
-Dependency installation with Pixi can finish before Sage is compiled.
+The ``pixi run build`` task prepares a persistent Meson build directory and
+installs your checkout in editable mode using the environment's compilers and
+libraries. Pixi's ``pixi build`` subcommand is for producing Conda packages.
 Start Sage or test a source file with:
 
 .. code-block:: console
@@ -103,8 +103,8 @@ After pulling changes, install the updated lockfile and rebuild:
     $ pixi install --locked
     $ pixi run build
 
-When changing Sage's dependencies, edit ``pyproject.toml`` and regenerate the
-dependency section of ``pixi.toml``:
+When changing Sage's dependencies, edit their declarations in
+``pyproject.toml`` and regenerate the Pixi dependency tables in that file:
 
 .. code-block:: console
 

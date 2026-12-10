@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Build Sage using the dependencies installed in the active Pixi environment."""
+"""Install the Sage checkout in the active Pixi environment.
+
+This is the `pixi run build` task. Pixi's `build` subcommand produces Conda
+packages. This task uses the locked environment to install Sage in editable
+mode or to build and install a Python wheel in CI.
+"""
 
 import argparse
 import hashlib
