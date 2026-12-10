@@ -604,8 +604,15 @@ Static typing
 Python libraries are increasingly annotated with static typing information;
 see the `Python reference on typing <https://docs.python.org/3/library/typing.html>`_.
 
-For typechecking the Sage library, the project uses :ref:`pyright <section-tools-pyright>`;
-it automatically runs in the GitHub Actions CI and can also be run locally.
+CI checks the Sage library with ty and :ref:`Pyright <section-tools-pyright>`.
+To run ty locally, including when developing with Conda, use Sage's
+``uv.lock`` to install the checker and its dependencies. From the root of
+the source tree, run::
+
+    uv sync --locked --no-install-project
+    uv run --no-sync -- ty check --exit-zero-on-warning
+
+To check a single file, append its path to the second command.
 
 As of Sage 10.2, the Sage library only contains a minimal set of such type
 annotations. Pull requests that add more annotations are generally welcome.

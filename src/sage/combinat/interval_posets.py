@@ -2060,7 +2060,7 @@ class TamariIntervalPoset(Element,
         perm: list[int] = []
         for i in sorted(final_forest.sinks()):
             add(perm, i)
-        return Permutation(perm)  # type:ignore
+        return Permutation(perm)
 
     def max_linear_extension(self) -> Permutation:
         r"""
@@ -2110,7 +2110,7 @@ class TamariIntervalPoset(Element,
         perm: list[int] = []
         for i in sorted(initial_forest.sinks(), reverse=True):
             add(perm, i)
-        return Permutation(perm)  # type:ignore
+        return Permutation(perm)
 
     def linear_extensions(self) -> Iterator[Permutation]:
         r"""
@@ -2132,7 +2132,7 @@ class TamariIntervalPoset(Element,
             [[4, 1, 2, 3], [1, 2, 4, 3], [1, 4, 2, 3]]
         """
         for ext in self._poset.linear_extensions():
-            yield Permutation(ext)  # type:ignore
+            yield Permutation(ext)
 
     def lower_contained_intervals(self) -> Iterator[TIP]:
         r"""
@@ -2657,7 +2657,7 @@ class TamariIntervalPoset(Element,
         """
         n = self.size()
         if n == 0:
-            return LabelledBinaryTree(None)  # type:ignore
+            return LabelledBinaryTree(None)
         triplet = self.decomposition_to_triple()
         assert triplet is not None
         left, right, r = triplet
