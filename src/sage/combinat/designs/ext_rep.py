@@ -29,18 +29,16 @@ written by Peter Dobcsanyi [Do2009]_ peter@designtheory.org.
 #           2009 Carlo Hamalainen carlo.hamalainen@gmail.com
 # ***********************************************************************
 
+import bz2
+import gzip
+import os.path
+import re
 import sys
 import xml.parsers.expat
-import re
-import os.path
-import gzip
-import bz2
-
 from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, build_opener, urlopen
 
 from sage.misc.temporary_file import tmp_filename
-
 
 XML_NAMESPACE = 'http://designtheory.org/xml-namespace'
 DTRS_PROTOCOL = '2.0'
