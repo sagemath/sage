@@ -51,6 +51,7 @@ from sage.misc.converting_dict import KeyConvertingDict
 from sage.misc.sage_eval import sage_eval
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.rings.finite_rings.finite_field_base import FiniteField
+from sage.rings.infinity import Infinity
 from sage.rings.integer_ring import ZZ
 from sage.rings.rational_field import QQ
 from sage.rings.real_arb import RealBallField
@@ -572,12 +573,218 @@ def _is_smooth(poly, threads, msolve_verbose):
     return False
 
 
-def _grp_random_matrix(n, changevar=True):
+def _is_smooth_projective(phi, threads, msolve_verbose):
+    r"""
+    Internal Function
+
+    Function that checks whether a homogeneous polynomial defines a smooth
+    projective hypersurface, i.e. whether its partial derivatives have no
+    common complex zero other than the origin.
+
+    msolve computes the leading monomials of a degrevlex Gröbner basis of the
+    partial derivatives modulo a prime (flag ``-g 1``); the common zeros are
+    reduced to the origin if and only if this basis contains a pure power of
+    each variable. The answer ``True`` is certain: the resultant of the partial
+    derivatives is then non-zero modulo the prime, hence non-zero. The answer
+    ``False`` is wrong only if the prime is unlucky.
+
+    INPUT:
+
+    - ``phi`` -- non-zero homogeneous polynomial with rational coefficients,
+      in a multivariate polynomial ring with at least two variables
+
+    - ``threads`` -- integer; number of threads to be used by msolve in
+      computation
+
+    - ``msolve_verbose`` -- 0, 1 or 2; msolve parameter for explicit
+      description of computations, ranging from 0 (no desc) to 2 (full desc)
+
+    OUTPUT:
+
+    - boolean; answer to the question "Is the projective hypersurface V(phi)
+      smooth?"
+
+    EXAMPLES:
+
+    Three distinct points of the projective line, then a double point::
+
+        sage: from sage.rings.polynomial.msolve import _is_smooth_projective
+        sage: R.<y1,y2> = QQ[]
+        sage: _is_smooth_projective(y1^3 + y2^3, 1, 0) # optional - msolve
+        True
+        sage: _is_smooth_projective(y1^2*y2, 1, 0) # optional - msolve
+        False
+
+    A smooth conic, then a cone (singular at its vertex `(0:0:1)`)::
+
+        sage: R.<y1,y2,y3> = QQ[]
+        sage: _is_smooth_projective(y1^2 + y2^2 + y3^2, 1, 0) # optional - msolve
+        True
+        sage: _is_smooth_projective(y1^2 + y2^2, 1, 0)
+        False
+    """
+
+    if phi.degree() <= 1:
+        # a non-zero linear form: a hyperplane
+        return True
+    R = phi.parent()
+    derivatives = [phi.derivative(v) for v in R.gens()]
+    if any(p == 0 for p in derivatives):
+        # phi does not depend on some variable y_j: V(phi) is a cone, singular
+        # at its vertex (the point of the y_j-axis)
+        return False
+    ms_out = _run_msolve_logged(R.ideal(derivatives), ['-g', '1', '-v', f"{msolve_verbose}", '-t', f"{threads}"])
+    gb = _format_output_msolve_grobner(ms_out)
+    if gb == ['1']:
+        return True
+    leading = [sage_eval(m, locals=R.gens_dict()) for m in gb]
+    pure_powers = {m.variables()[0] for m in leading if len(m.variables()) == 1}
+    return len(pure_powers) == R.ngens()
+
+
+def _check_at_infinity(f, list_of_matrices, threads, msolve_verbose):
+    r"""
+    Internal Function
+
+    Sufficient condition for the change of variables `x = A y` to behave at
+    infinity as a proper projection, at every step; it is checked before any
+    computation of critical points.
+
+    With `f^A(y) = f(A y)`, the fibres of the projection on the `y_k`-axis at
+    step `k` are the hypersurfaces
+    `f^A(\sigma_0, \ldots, \sigma_{k-1}, c, y_{k+1}, \ldots, y_{n-1}) = 0`.
+    Their homogeneous component of top degree in `y_{k+1}, \ldots, y_{n-1}` is
+    `\varphi_{k+1}(y_{k+1}, \ldots, y_{n-1}) = f_d(A (0, \ldots, 0, y_{k+1},
+    \ldots, y_{n-1}))`, where `f_d` is the homogeneous component of top degree
+    of `f`: it depends neither on `\sigma` nor on `c`, unless it is zero. In
+    that case the degree drops on the fibres and their leading coefficient
+    depends on `c`: this is an asymptote, as for `f = (x - 1) y - 1` and the
+    identity, where the fibre `x = 1` misses the hyperbola.
+
+    The condition is: for `0 \leq k \leq n - 2`, `\varphi_{k+1}` is non-zero
+    and defines a smooth projective hypersurface (for `k = n - 2`, this is
+    `a y_{n-1}^d` with `a \neq 0`). Then the projective closures of all the
+    fibres of step `k` meet the hyperplane at infinity transversally, in the
+    same smooth set `V(\varphi_{k+1})`. By Thom's isotopy lemma, `V(f^A)` and
+    its complement are then trivially fibred by `y_k` near infinity, over every
+    value of `y_k`: no connected component of `\{f \neq 0\}` in the fibre of
+    step `k` can approach a finite value of `y_k` only at infinity.
+
+    The condition is sufficient, not necessary (it fails for the paraboloid
+    `z - x^2 - y^2` and the projection on the `x`-axis, which is harmless).
+    It only depends on `A` and on `f_d`. A random `A` meets it with high
+    probability when the projective hypersurface `V(f_d)` has at most isolated
+    singular points, and no `A` meets it otherwise (e.g. when `f_d` is a
+    power, as for `x^3 + y + z^2 - 2`).
+
+    Cost: no computation for `n \leq 2`; otherwise at most `n - 2` calls to
+    msolve (flag ``-g 1``, modulo a prime), on `m` homogeneous polynomials of
+    degree `d - 1` in `m` variables, `2 \leq m \leq n - 1`.
+
+    INPUT:
+
+    - ``f`` -- polynomial with rational coefficients, in a multivariate
+      polynomial ring (possibly with a single variable)
+
+    - ``list_of_matrices`` -- list of matrices; change of variables matrix A
+      and its B_k's, formatted as in the output of :func:`_grp_random_matrix`
+      (only A is used)
+
+    - ``threads`` -- integer; number of threads to be used by msolve in
+      computation
+
+    - ``msolve_verbose`` -- 0, 1 or 2; msolve parameter for explicit
+      description of computations, ranging from 0 (no desc) to 2 (full desc)
+
+    OUTPUT:
+
+    - ``None`` if the condition holds; otherwise a string, which says at which
+      step and why it fails
+
+    EXAMPLES:
+
+    The vertical asymptote `x = 1` of the hyperbola `(x - 1) y = 1`; it is
+    not vertical after the change of variables `x = y_0 + y_1`, `y = y_1`::
+
+        sage: from sage.rings.polynomial.msolve import _check_at_infinity, _grp_random_matrix
+        sage: R.<x,y> = QQ[]
+        sage: f = (x - 1)*y - 1
+        sage: _check_at_infinity(f, _grp_random_matrix(2, False), 1, 0)
+        'the fibres of step 0 have an asymptotic direction (the leading form of f vanishes on them)'
+        sage: A = matrix(QQ, [[1, 1], [0, 1]])
+        sage: _check_at_infinity(f, [A, A.inverse(), matrix(QQ, [[1]])], 1, 0) is None
+        True
+
+    In three variables, with the identity::
+
+        sage: R.<x,y,z> = QQ[]
+        sage: L = _grp_random_matrix(3, False)
+        sage: _check_at_infinity(x^2 + y^2 + z^2 - 1, L, 1, 0) is None # optional - msolve
+        True
+        sage: _check_at_infinity(x + y^2*z, L, 1, 0) # optional - msolve
+        'the fibres of step 0 are singular at infinity (the leading form of f on them defines a singular projective hypersurface)'
+    """
+
+    R = f.parent()
+    n = R.ngens()
+    d = f.degree()
+    if n < 2 or d <= 1:
+        return None
+    fd = f.homogeneous_components()[d]
+    A = list_of_matrices[0]
+    S = PolynomialRing(QQ, [f"y{j}" for j in range(1, n)], n - 1)
+    ys = S.gens()
+    # phi_1 = f_d(A (0, y_1, ..., y_{n-1}))
+    phi = fd(*[sum(A[i, j] * ys[j - 1] for j in range(1, n)) for i in range(n)])
+    for k in range(n - 1):
+        if k > 0:
+            # phi_{k+1} = phi_k with y_k = 0: the monomials without y_k
+            phi = S({e: c for e, c in phi.monomial_coefficients().items() if e[k - 1] == 0})
+        if phi == 0:
+            return ("the fibres of step %d have an asymptotic direction "
+                    "(the leading form of f vanishes on them)" % k)
+        if k < n - 2:
+            # phi_{k+1}, in the n - 1 - k >= 2 variables y_{k+1}, ..., y_{n-1}
+            phik = phi if k == 0 else _remove_absent_variable(phi, list(ys[:k]))
+            if not _is_smooth_projective(phik, threads, msolve_verbose):
+                return ("the fibres of step %d are singular at infinity (the leading "
+                        "form of f on them defines a singular projective hypersurface)" % k)
+    return None
+
+
+def _random_nonzero_integer(random_size):
+    r"""
+    Internal Function
+
+    Integer drawn uniformly among the non-zero integers of
+    `[-\mathrm{random\_size}, \mathrm{random\_size}]`.
+
+    INPUT:
+
+    - ``random_size`` -- positive integer
+
+    OUTPUT:
+
+    - integer
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _random_nonzero_integer
+        sage: L = [_random_nonzero_integer(2) for _ in range(200)]
+        sage: sorted(set(L))
+        [-2, -1, 1, 2]
+    """
+    a = ZZ.random_element(1, random_size + 1, "uniform")
+    return a if ZZ.random_element(0, 2, "uniform") else -a
+
+
+def _grp_random_matrix(n, changevar=True, random_size=32):
     r"""
     Internal Function
 
     Function that generates a random (n x n) change of variables matrix A, with
-    integer entries between 1 and 99, such that all partial inverses B_k exist,
+    entries drawn uniformly among the non-zero integers of
+    [-random_size, random_size], such that all partial inverses B_k exist,
     for 0 <= k < n, where B_k denotes the inverse of the bottom-right
     (n-k) x (n-k) block of A.
     In the notation of [BGS2026]_, the matrix satisfies hypothesis (A2).
@@ -588,6 +795,9 @@ def _grp_random_matrix(n, changevar=True):
 
     - ``changevar`` -- boolean (default ``True``); uses A = Identity if
       set to ``False``
+
+    - ``random_size`` -- positive integer (default 32); bound on the absolute
+      values of the entries of A
 
     OUTPUT:
 
@@ -605,12 +815,14 @@ def _grp_random_matrix(n, changevar=True):
 
         sage: len(_grp_random_matrix(3))
         4
+        sage: all(0 < abs(a) <= 2 for a in _grp_random_matrix(4, random_size=2)[0].list())
+        True
     """
 
     while True:
         try:
             if changevar:
-                A = matrix([[ZZ.random_element(1,100,"uniform") for j in range(n)] for i in range(n)])
+                A = matrix([[_random_nonzero_integer(random_size) for j in range(n)] for i in range(n)])
             else:
                 A = matrix.identity(n)
             list_of_matrices = [A] + [A[list(range(k,n)), list(range(k,n))].inverse() for k in range(n)]
@@ -773,6 +985,71 @@ def _remove_absent_variable(P, x):
     return Q
 
 
+def _critical_system(f, k, n, list_of_matrices, sigma, variables, der_list):
+    r"""
+    Internal Function
+
+    The polynomial system whose solutions are the critical points of step
+    `k`, for `0 \leq k < n` (see :func:`_critical_points`), in the variables
+    `x_k, \ldots, x_{n-1}`.
+
+    INPUT:
+
+    - ``f``, ``k``, ``n``, ``list_of_matrices``, ``sigma``, ``variables``,
+      ``der_list`` -- as in :func:`_critical_points`
+
+    OUTPUT:
+
+    - list of non-zero polynomials with rational coefficients, in a
+      polynomial ring in the variables `x_k, \ldots, x_{n-1}`
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _critical_system
+        sage: R.<x,y> = QQ[]
+        sage: f = 2*x^2 - 7*x*y + 5*y^2 - 3*x + y - 2
+        sage: L = [matrix.identity(2), matrix.identity(2), matrix.identity(1)]
+        sage: der_list = [f.derivative(x), f.derivative(y)]
+        sage: _critical_system(f, 0, 2, L, [1], [x, y], der_list)
+        [2*x^2 - 7*x*y + 5*y^2 - 3*x + y - 2, -7*x + 10*y + 1]
+        sage: _critical_system(f, 1, 2, L, [1], [x, y], der_list)
+        [5*y^2 - 6*y - 3]
+    """
+
+    # Computing the actual values to substitute into x_0, ..., x_{k-1}
+    if k == 0:
+        substitution = []
+    else:
+        inv_left = list_of_matrices[1][list(range(k)), list(range(k))].inverse()
+        right = list_of_matrices[1][list(range(k)), list(range(k,n))]
+        sigma_k = matrix(sigma[:k]).transpose()
+        vars_k = matrix(variables[k:]).transpose()
+        # .list(), not .coefficients(), which drops the zero entries
+        substitution = (inv_left * (sigma_k - (right * vars_k))).list()
+
+    # Computing the system equivalent to f^A, df^A/dX_{k+1}, ..., df^A/dX_n.
+    if k == n-1:
+        der_system = []
+    else:
+        left = matrix(der_list[k+1:])
+        top_right = (list_of_matrices[0])[list(range(k+1)), list(range(k+1,n))]
+        inv_right = list_of_matrices[k+2]
+        der_system = (left + (matrix(der_list[:k+1]) * top_right * inv_right)).list()
+    input_system = [f] + der_system
+
+    # Substituting the former in the latter, with the right parent ring.
+    input_system = [p.subs({variables[i] : substitution[i] for i in range(k)}) for p in input_system]
+    if k == n-1:
+        Rk = PolynomialRing(QQ, variables[k:], n-k)
+        input_system = [Rk(p) for p in input_system]
+    else:
+        input_system = [_remove_absent_variable(p,variables[:k]) for p in input_system]
+    # Leaving out the zero polynomials
+    input_system = [p for p in input_system if p != 0]
+
+    return input_system
+
+
 def _critical_points(f, threads, msolve_verbose, precision, k, n, list_of_matrices, sigma, variables, der_list):
     r"""
     Internal Function
@@ -842,41 +1119,161 @@ def _critical_points(f, threads, msolve_verbose, precision, k, n, list_of_matric
         True
     """
 
-    # Computing the actual values to substitute into x_0, ..., x_{k-1}
-    if k == 0:
-        substitution = []
-    else:
-        inv_left = list_of_matrices[1][list(range(k)), list(range(k))].inverse()
-        right = list_of_matrices[1][list(range(k)), list(range(k,n))]
-        sigma_k = matrix(sigma[:k]).transpose()
-        vars_k = matrix(variables[k:]).transpose()
-        # .list(), not .coefficients(), which drops the zero entries
-        substitution = (inv_left * (sigma_k - (right * vars_k))).list()
-
-    # Computing the system equivalent to f^A, df^A/dX_{k+1}, ..., df^A/dX_n.
-    if k == n-1:
-        der_system = []
-    else:
-        left = matrix(der_list[k+1:])
-        top_right = (list_of_matrices[0])[list(range(k+1)), list(range(k+1,n))]
-        inv_right = list_of_matrices[k+2]
-        der_system = (left + (matrix(der_list[:k+1]) * top_right * inv_right)).list()
-    input_system = [f] + der_system
-
-    # Substituting the former in the latter, with the right parent ring.
-    input_system = [p.subs({variables[i] : substitution[i] for i in range(k)}) for p in input_system]
-    if k == n-1:
-        Rk = PolynomialRing(QQ, variables[k:], n-k)
-        input_system = [Rk(p) for p in input_system]
-    else:
-        input_system = [_remove_absent_variable(p,variables[:k]) for p in input_system]
-    # Leaving out the zero polynomials
-    input_system = [p for p in input_system if p != 0]
+    input_system = _critical_system(f, k, n, list_of_matrices, sigma, variables, der_list)
 
     # Calling msolve to solve the above system.
     ring = input_system[0].parent()
     ms_out = _run_msolve_logged(ring.ideal(input_system), ['-P', '1', '-v', f"{msolve_verbose}", '-t', f"{threads}", '-p', f"{precision}"])
     return _CriticalPoints(ms_out, list(ring.variable_names()))
+
+
+def _polar_degree(system, threads, msolve_verbose):
+    r"""
+    Internal Function
+
+    Number of complex solutions of a polynomial system, counted with
+    multiplicities, modulo a prime: msolve computes the leading monomials of
+    a degrevlex Gröbner basis modulo its first prime (flag ``-g 1``), and the
+    number is the dimension of the quotient by these monomials (no change of
+    order is needed).
+
+    INPUT:
+
+    - ``system`` -- list of polynomials with rational coefficients, in a
+      multivariate polynomial ring
+
+    - ``threads`` -- integer; number of threads to be used by msolve in
+      computation
+
+    - ``msolve_verbose`` -- 0, 1 or 2; msolve parameter for explicit
+      description of computations, ranging from 0 (no desc) to 2 (full desc)
+
+    OUTPUT:
+
+    - integer, or ``+Infinity`` if there are infinitely many solutions
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _polar_degree
+        sage: R.<x,y> = QQ[]
+        sage: _polar_degree([x^2 - 2, y - x], 1, 0) # optional - msolve
+        2
+        sage: _polar_degree([x^2, y^3], 1, 0) # optional - msolve
+        6
+        sage: _polar_degree([x*y - 1, x - 1, y], 1, 0) # optional - msolve
+        0
+        sage: _polar_degree([x*y], 1, 0) # optional - msolve
+        +Infinity
+    """
+    if not system:
+        return Infinity
+    R = system[0].parent()
+    ms_out = _run_msolve_logged(R.ideal(system), ['-g', '1', '-v', f"{msolve_verbose}", '-t', f"{threads}"])
+    gb = _format_output_msolve_grobner(ms_out)
+    if gb == ['1']:
+        return ZZ(0)
+    leading = [sage_eval(m, locals=R.gens_dict()) for m in gb]
+    return R.ideal(leading).vector_space_dimension()
+
+
+def _compare_polar_degrees(f, threads, msolve_verbose, random_size=32):
+    r"""
+    Internal Function
+
+    Degree test for the identity change of variables: for each step
+    `0 \leq k \leq n - 2`, the number of complex critical points of step `k`
+    (counted with multiplicities) for the identity and ``sigma = [1, ..., 1]``
+    is compared with the number for a random change of variables and a random
+    ``sigma``, both modulo a prime (see :func:`_polar_degree`).
+
+    In the family of these systems parametrized by `(A, \sigma)`, the number
+    of solutions counted with multiplicities is the same for all generic
+    parameters; at a special parameter, it is lower exactly by the number of
+    solutions that go to infinity when the parameter tends to it. A lower
+    number for the identity thus means that critical points of the nearby
+    projections escape to infinity, which is what asymptotes do (for
+    `f = (x - 1) y - 1`, the identity has no critical point at step 0, a
+    random projection has two).
+
+    This is not a certificate. The test works over the complex numbers: it
+    also fails when the escaping critical points are not real, or escape while
+    the projection tends to infinity, which loses no connected component; and
+    equal numbers are not known to exclude a missed connected component in
+    general. The last step (lines) is not tested: there, missing points at
+    infinity lose no connected component.
+
+    A random choice that is not generic would give a lower number: when the
+    identity has more critical points than the random choice at some step, or
+    the random choice infinitely many, new random choices are made (at most
+    twice), and the largest numbers are kept.
+
+    Cost: `n - 1` Gröbner bases modulo a prime for the identity, as many for
+    each random choice.
+
+    INPUT:
+
+    - ``f`` -- polynomial with rational coefficients, in a multivariate
+      polynomial ring (possibly with a single variable)
+
+    - ``threads`` -- integer; number of threads to be used by msolve in
+      computation
+
+    - ``msolve_verbose`` -- 0, 1 or 2; msolve parameter for explicit
+      description of computations, ranging from 0 (no desc) to 2 (full desc)
+
+    - ``random_size`` -- positive integer (default 32); as in
+      :func:`_grp_random_matrix`
+
+    OUTPUT:
+
+    - ``None`` if the numbers agree at every step; otherwise a string, which
+      says at which step and how they differ
+
+    EXAMPLES::
+
+        sage: from sage.rings.polynomial.msolve import _compare_polar_degrees
+        sage: R.<x,y> = QQ[]
+        sage: _compare_polar_degrees((x - 1)*y - 1, 1, 0) # optional - msolve
+        'at step 0, the identity has 0 critical points against 2 for a random change of variables (counted with multiplicities): some go to infinity'
+
+    The homogeneous component of top degree is a cube, so the identity fails
+    :func:`_check_at_infinity`, but no critical point escapes::
+
+        sage: R.<x,y,z> = QQ[]
+        sage: _compare_polar_degrees(x + y^2 + z^3 + 5, 1, 0) is None # optional - msolve
+        True
+    """
+    R = f.parent()
+    variables = list(R.gens())
+    n = len(variables)
+    if n < 2:
+        return None
+    der_list = [f.derivative(v) for v in variables]
+    identity = _grp_random_matrix(n, False)
+    ones = [1] * (n - 1)
+    ident = [_polar_degree(_critical_system(f, k, n, identity, ones, variables, der_list), threads, msolve_verbose)
+             for k in range(n - 1)]
+    generic = [None] * (n - 1)
+    for attempt in range(3):
+        L = _grp_random_matrix(n, True, random_size)
+        sigma = [_random_nonzero_integer(random_size) for i in range(n - 1)]
+        for k in range(n - 1):
+            if ident[k] == Infinity:
+                continue
+            dk = _polar_degree(_critical_system(f, k, n, L, sigma, variables, der_list), threads, msolve_verbose)
+            if dk != Infinity and (generic[k] is None or dk > generic[k]):
+                generic[k] = dk
+        if all(ident[k] == Infinity or (generic[k] is not None and ident[k] <= generic[k])
+               for k in range(n - 1)):
+            break
+    for k in range(n - 1):
+        if ident[k] == Infinity:
+            return "at step %d, the identity has infinitely many critical points" % k
+        if generic[k] is not None and ident[k] < generic[k]:
+            return ("at step %d, the identity has %d critical points against %d for a random "
+                    "change of variables (counted with multiplicities): some go to infinity"
+                    % (k, ident[k], generic[k]))
+    return None
 
 
 # Parsing of msolve's -P 1 output, and refinement of the boxes of the critical
@@ -1657,7 +2054,7 @@ def _transverse_intersection(f, list_of_matrices, sigma, k, ybox, l, h, yprime, 
     return left_pt, right_pt
 
 
-def _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequation, isempty, changevar=True, _retry=0, translation="line", max_precision=None):
+def _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequation, isempty, changevar=True, _retry=0, translation="line", max_precision=None, check_infinity=False, random_size=32, _reason=None):
     r"""
     Internal Function
 
@@ -1699,6 +2096,20 @@ def _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequ
       precision reached when certificates fail, after which new random
       choices are made
 
+    - ``check_infinity`` -- boolean (default ``False``); only with
+      ``changevar=False``: if set to ``True``, before any critical point is
+      computed, the identity must pass the sufficient condition at infinity
+      of :func:`_check_at_infinity` or, failing that, the degree test of
+      :func:`_compare_polar_degrees`; otherwise an error is raised
+
+    - ``random_size`` -- positive integer (default 32); the entries of A and
+      of sigma are drawn uniformly among the non-zero integers of
+      [-random_size, random_size] (only used for the degree test if
+      ``changevar`` is ``False``)
+
+    - ``_reason`` -- string or ``None`` (default); inner variable giving the
+      reason of the last restart
+
     OUTPUT:
 
     - list of lists; each sublist corresponds to the coordinates of a
@@ -1706,7 +2117,11 @@ def _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequ
       the list contains at most one point.
 
     Raises a ``RuntimeError`` if no generic choice is found after 3 attempts
-    or, if ``changevar`` is ``False``, if the identity is not generic.
+    (the message gives the reason of the last failure) or, if ``changevar`` is
+    ``False``, if the identity is not generic or fails both checks at
+    infinity.
+    Raises a ``ValueError`` if ``check_infinity`` is ``True`` and ``changevar``
+    is ``True``.
 
     EXAMPLES::
 
@@ -1725,8 +2140,11 @@ def _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequ
         RuntimeError: The identity change of variables (changevar=False) is not generic for this polynomial: ...
     """
 
+    if check_infinity and changevar:
+        raise ValueError("check_infinity=True is only available with changevar=False")
     if _retry > 2:
-        raise RuntimeError("Failed to find a valid change of variables after 3 attempts.")
+        raise RuntimeError("Failed to find a valid change of variables after 3 attempts."
+                           + ("" if _reason is None else " Last failure: " + _reason))
     if max_precision is None:
         max_precision = 4 * precision
     # Setting up correct parent rings and variables
@@ -1739,12 +2157,12 @@ def _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequ
     order, f = _derivative_order(poly)
 
     # Generating the change of variable matrix A, with its partial inverses
-    list_of_matrices = _grp_random_matrix(n,changevar)
+    list_of_matrices = _grp_random_matrix(n, changevar, random_size)
     A = list_of_matrices[0]
 
     # Generating the specialisation point sigma
     if changevar:
-        sigma = [ZZ.random_element(1,100,"uniform") for i in range(n-1)]
+        sigma = [_random_nonzero_integer(random_size) for i in range(n-1)]
     else:
         sigma = [1 for i in range(n-1)]
 
@@ -1758,7 +2176,21 @@ def _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequ
         if not changevar:
             raise RuntimeError("The identity change of variables (changevar=False) "
                                "is not generic for this polynomial: " + reason)
-        return _smooth_points_per_component(original_poly, threads, msolve_verbose, precision, inequation, isempty, changevar, _retry+1, translation, max_precision)
+        return _smooth_points_per_component(original_poly, threads, msolve_verbose, precision, inequation, isempty, changevar, _retry+1, translation, max_precision, check_infinity, random_size, reason)
+
+    # Checks at infinity for the identity, before any critical point is
+    # computed: the sufficient condition on the top degree component of f,
+    # then, if it fails, the degree test. No random change of variables is
+    # launched automatically.
+    if check_infinity:
+        reason = _check_at_infinity(f, list_of_matrices, threads, msolve_verbose)
+        if reason is not None:
+            reason_degree = _compare_polar_degrees(f, threads, msolve_verbose, random_size)
+            if reason_degree is not None:
+                raise RuntimeError("The identity projection is most likely not generic enough "
+                                   "for this polynomial (check_infinity failed: " + reason + "; "
+                                   + reason_degree + "); a random change of variables "
+                                   "(changevar=True) is advised.")
 
     # Initialising final solutions list
     Sols = []
@@ -1830,7 +2262,7 @@ def _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequ
     return Sols
 
 
-def points_per_components_single_inequality(poly, threads, msolve_verbose, precision=128, inequation=True, isempty=False, changevar=True, proof=False, translation="line", max_precision=None):
+def points_per_components_single_inequality(poly, threads, msolve_verbose, precision=128, inequation=True, isempty=False, changevar=True, proof=False, translation="line", max_precision=None, check_infinity=False, random_size=32):
     r"""
     Function computing points per connected component of a semi-algebraic set
     defined by a single polynomial inequation or inequality.
@@ -1877,6 +2309,43 @@ def points_per_components_single_inequality(poly, threads, msolve_verbose, preci
     - ``max_precision`` -- integer (default ``4*precision``); maximal
       precision reached when certificates fail, after which new random
       choices are made
+
+    - ``check_infinity`` -- boolean (default ``False``); only available with
+      ``changevar=False`` (``ValueError`` otherwise). The identity can miss
+      connected components without any error, because of asymptotes (see the
+      examples). If set to ``True``, two tests are made before any critical
+      point is computed:
+
+      - a sufficient condition for the identity to behave at infinity as a
+        proper projection at every step: the homogeneous component of top
+        degree of the polynomial, restricted to the directions of the fibres
+        of each step, is non-zero and defines a smooth projective hypersurface
+        (see :func:`_check_at_infinity`). Cost: at most `n - 2` calls to msolve
+        modulo a prime, on homogeneous systems of degree `\deg f - 1` with at
+        most `n - 1` variables (none for `n \leq 2`). It fails, although the
+        identity may be suitable, when the projective hypersurface defined by
+        this component is singular along a curve or more (e.g. when the
+        component is a power);
+
+      - only if the first one fails, a degree test: at each step but the last,
+        the number of complex critical points (counted with multiplicities)
+        must be the same for the identity as for a random change of
+        variables; a lower number means that critical points escape to
+        infinity (see :func:`_compare_polar_degrees`). Cost: about `2(n-1)`
+        Gröbner bases modulo a prime, on systems of the size of those of the
+        computation.
+
+      If both tests fail, a ``RuntimeError`` is raised, advising a random
+      change of variables (``changevar=True``), which is not launched
+      automatically; otherwise the computation goes on as usual. The first
+      test only certifies the behaviour at infinity, the second one is a
+      heuristic, and both work over the complex numbers (see the examples).
+
+    - ``random_size`` -- positive integer (default 32); the entries of the
+      random change of variables matrix and the coordinates of the random
+      specialisation point are drawn uniformly among the non-zero integers of
+      ``[-random_size, random_size]`` (with ``changevar=False``, only used by
+      the degree test of ``check_infinity``)
 
     OUTPUT:
 
@@ -1931,6 +2400,77 @@ def points_per_components_single_inequality(poly, threads, msolve_verbose, preci
         sage: sorted(set((r2(*p) > 1) + (r2(*p) > 4) for p in pts)) # optional - msolve
         [0, 1, 2]
 
+    A vertical asymptote: with the identity change of variables, the
+    projection on the `x`-axis is not proper on the hyperbola `(x - 1) y = 1`,
+    and the fibre `x = 1` misses it. No error is raised, but only one of the
+    three connected components of the complement is reached::
+
+        sage: R.<x,y> = QQ[]
+        sage: f = (x - 1)*y - 1
+        sage: points_per_components_single_inequality(f, 1, 0, changevar=False) # optional - msolve
+        [[1, 0]]
+
+    The checks at infinity detect it, before any critical point is computed:
+    the leading form `xy` vanishes on the vertical direction, and the
+    identity has no critical point at step 0 where a random projection has
+    two::
+
+        sage: points_per_components_single_inequality(f, 1, 0, changevar=False, check_infinity=True) # optional - msolve
+        Traceback (most recent call last):
+        ...
+        RuntimeError: The identity projection is most likely not generic enough for this polynomial (check_infinity failed: the fibres of step 0 have an asymptotic direction (the leading form of f vanishes on them); at step 0, the identity has 0 critical points against 2 for a random change of variables (counted with multiplicities): some go to infinity); a random change of variables (changevar=True) is advised.
+
+    As advised, a random change of variables reaches the three connected
+    components (the check is not available then)::
+
+        sage: set_random_seed(1)
+        sage: pts = points_per_components_single_inequality(f, 1, 0) # optional - msolve
+        sage: sorted(set((sign(f(*p)), sign(p[0] - 1) if f(*p) > 0 else 0) for p in pts)) # optional - msolve
+        [(-1, 0), (1, -1), (1, 1)]
+        sage: points_per_components_single_inequality(f, 1, 0, check_infinity=True)
+        Traceback (most recent call last):
+        ...
+        ValueError: check_infinity=True is only available with changevar=False
+
+    Smaller random coefficients (non-zero integers between -3 and 3)::
+
+        sage: g = x^2 + y^2 - 1
+        sage: pts = points_per_components_single_inequality(g, 1, 0, random_size=3) # optional - msolve
+        sage: sorted(set(sign(g(*p)) for p in pts)) # optional - msolve
+        [-1, 1]
+        sage: points_per_components_single_inequality(g, 1, 0, random_size=0)
+        Traceback (most recent call last):
+        ...
+        ValueError: random_size must be a positive integer
+
+    Here the homogeneous component of top degree is the cube `x^3`, so the
+    first test fails whatever the coordinates; but no critical point escapes
+    to infinity, so the degree test passes and the computation goes on::
+
+        sage: R.<x,y,z> = QQ[]
+        sage: g = x^3 + y + z^2 + 5
+        sage: from sage.rings.polynomial.msolve import _check_at_infinity, _derivative_order, _grp_random_matrix
+        sage: _check_at_infinity(_derivative_order(g)[1], _grp_random_matrix(3, False), 1, 0) # optional - msolve
+        'the fibres of step 0 are singular at infinity (...)'
+        sage: pts = points_per_components_single_inequality(g, 1, 0, changevar=False, check_infinity=True) # optional - msolve
+        sage: sorted(set(sign(g(*p)) for p in pts)) # optional - msolve
+        [-1, 1]
+
+    Both tests work over the complex numbers. The asymptotes of the curve
+    `(x^2 + 1) y = 1` are the lines `x = \pm i`: critical points escape to
+    them, so both tests fail, although they are not real and the identity is
+    suitable here::
+
+        sage: R.<x,y> = QQ[]
+        sage: f = (x^2 + 1)*y - 1
+        sage: pts = points_per_components_single_inequality(f, 1, 0, changevar=False) # optional - msolve
+        sage: sorted(set(sign(f(*p)) for p in pts)) # optional - msolve
+        [-1, 1]
+        sage: points_per_components_single_inequality(f, 1, 0, changevar=False, check_infinity=True) # optional - msolve
+        Traceback (most recent call last):
+        ...
+        RuntimeError: The identity projection is most likely not generic enough for this polynomial (check_infinity failed: the fibres of step 0 have an asymptotic direction (...); at step 0, the identity has 0 critical points against 4 for a random change of variables (...); a random change of variables (changevar=True) is advised.
+
     ::
 
         sage: from sage.rings.polynomial.msolve import points_per_components_single_inequality
@@ -1952,7 +2492,11 @@ def points_per_components_single_inequality(poly, threads, msolve_verbose, preci
         poly = PolynomialRing(QQ, 1, R.variable_name())(poly)
     if translation not in ("line", "tube"):
         raise ValueError("translation must be 'line' or 'tube'")
+    if check_infinity and changevar:
+        raise ValueError("check_infinity=True is only available with changevar=False")
+    if random_size not in ZZ or random_size < 1:
+        raise ValueError("random_size must be a positive integer")
 
     if not _is_smooth(poly, threads, msolve_verbose):
         raise ValueError("Input polynomial does not define a smooth hypersurface, this case is not yet implemented.")
-    return _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequation, isempty, changevar, 0, translation, max_precision)
+    return _smooth_points_per_component(poly, threads, msolve_verbose, precision, inequation, isempty, changevar, 0, translation, max_precision, check_infinity, ZZ(random_size))
