@@ -77,6 +77,7 @@
  */
 
 #include <algorithm>
+#include <cassert>
 #include <numeric>
 #include <set>
 #include <stdexcept>
@@ -500,8 +501,13 @@ struct FastGLT {
      *        union-find), merges all its children into one children-set,
      *        as prime nodes require. Precondition: R has at least one child.
      * @param record_id  the id of the degenerate node
+     *
+     * @warning: the record record_id should contain at least one marker
+     * besides the root marker, otherwise an error is raised.
      */
     void formChildrenSet(int record_id) {
+        // Check that there is at least one marker besides the root marker
+        assert(records[record_id].marker_count > (records[record_id].root_marker >= 0 ? 1 : 0));
         int representative = -1;
         for (int marker = records[record_id].first_marker; marker >= 0; marker = next_marker[marker]) {
             if (marker == records[record_id].root_marker) continue;
@@ -1005,8 +1011,8 @@ struct FastGLT {
         // climbing further
         for (int node : active_records) {
             markVisited(node, visited_records);
-            if (node == root_record) root_reached = true;
-            else scratch[node].parent_in_subtree = parentRecord(node);
+            if (node != root_record)
+                scratch[node].parent_in_subtree = parentRecord(node);
         }
         // children lists of T'
         for (int node : visited_records) {
