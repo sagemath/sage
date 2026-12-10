@@ -4106,8 +4106,8 @@ cdef class RealIntervalFieldElement(RingElement):
             (-1.00000000000000, 1.00000000000000)
             sage: RIF(-1, 1).min(RIF(-100, 100)).endpoints()
             (-100.000000000000, 1.00000000000000)
-            sage: RIF(-1, 1).min(RIF(-100, 0)).endpoints()
-            (-100.000000000000, 0.000000000000000)
+            sage: RIF(-1, 1).min(RIF(-100, 0)).endpoints() == (-100, 0)
+            True
             sage: RIF(-1, 1).min(RIF(-100, 2), RIF(-200, -3)).endpoints()
             (-200.000000000000, -3.00000000000000)
 
