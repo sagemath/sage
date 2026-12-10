@@ -38,6 +38,7 @@ jobs:
         with:
           version: 1.1.332
           annotate: "errors"
+          python-path: ${{ github.workspace }}/.venv/bin/python
         env:
           # To avoid out of memory errors
           NODE_OPTIONS: --max-old-space-size=8192
