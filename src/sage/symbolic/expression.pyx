@@ -3652,6 +3652,12 @@ cdef class Expression(Expression_abc):
             sage: v = -53985/17179869184
             sage: bool(abs(t) < 1.213*2^-56*v^4)
             True
+
+        Functions which are not implemented for intervals do not stop the
+        random tests::
+
+            sage: (factorial(x) == 0).test_relation() in [False, NotImplemented]
+            True
         """
         cdef int k, eq_count = 0
         cdef bint is_interval
@@ -3728,7 +3734,8 @@ cdef class Expression(Expression_abc):
                         return False
                     if is_interval:
                         eq_count += <bint>val.contains_zero()
-                except (TypeError, ValueError, ArithmeticError, AttributeError) as ex:
+                except (TypeError, ValueError, ArithmeticError, AttributeError,
+                        NotImplementedError) as ex:
                     errors += 1
                     if k == errors > 3 and isinstance(domain, sage.rings.abc.ComplexIntervalField):
                         from sage.rings.real_mpfi import RIF
