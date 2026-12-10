@@ -18571,30 +18571,30 @@ class GenericGraph(GenericGraph_pyx):
         Weighted shortest paths on a multigraph must preserve parallel edges
         so NetworkX can use the lightest one (:issue:`43317`)::
 
-            sage: G = Graph([(0, 1, 5), (0, 1, 1), (1, 2, 1), (0, 2, 3)], multiedges=True)
-            sage: G.shortest_path(0, 2, by_weight=True,                           # needs networkx
+            sage: G_multi = Graph([(0, 1, 5), (0, 1, 1), (1, 2, 1), (0, 2, 3)], multiedges=True)
+            sage: G_multi.shortest_path(0, 2, by_weight=True,                     # needs networkx
             ....:                 algorithm='Dijkstra_NetworkX')
             [0, 1, 2]
-            sage: G.shortest_path(0, 2, by_weight=True,                           # needs networkx
+            sage: G_multi.shortest_path(0, 2, by_weight=True,                     # needs networkx
             ....:                 algorithm='Dijkstra_Bid_NetworkX')
             [0, 1, 2]
-            sage: G.shortest_path_length(0, 2, by_weight=True,                    # needs networkx
+            sage: G_multi.shortest_path_length(0, 2, by_weight=True,              # needs networkx
             ....:                        algorithm='Dijkstra_NetworkX')
             2
-            sage: G.shortest_path_length(0, 2, by_weight=True,                    # needs networkx
+            sage: G_multi.shortest_path_length(0, 2, by_weight=True,              # needs networkx
             ....:                        algorithm='Dijkstra_Bid_NetworkX')
             2
-            sage: G.shortest_paths(0, by_weight=True,                              # needs networkx
+            sage: G_multi.shortest_paths(0, by_weight=True,                       # needs networkx
             ....:                   algorithm='Dijkstra_NetworkX')
             {0: [0], 1: [0, 1], 2: [0, 1, 2]}
-            sage: G.shortest_path_lengths(0, by_weight=True,                       # needs networkx
+            sage: G_multi.shortest_path_lengths(0, by_weight=True,                # needs networkx
             ....:                         algorithm='Dijkstra_NetworkX')
             {0: 0, 1: 1, 2: 2}
-            sage: D = DiGraph([(0, 1, 5), (0, 1, 1), (1, 2, 1), (0, 2, 3)], multiedges=True)
-            sage: D.shortest_path(0, 2, by_weight=True,                           # needs networkx
+            sage: D_multi = DiGraph([(0, 1, 5), (0, 1, 1), (1, 2, 1), (0, 2, 3)], multiedges=True)
+            sage: D_multi.shortest_path(0, 2, by_weight=True,                    # needs networkx
             ....:                 algorithm='Dijkstra_Bid_NetworkX')
             [0, 1, 2]
-            sage: D.shortest_path_length(0, 2, by_weight=True,                    # needs networkx
+            sage: D_multi.shortest_path_length(0, 2, by_weight=True,              # needs networkx
             ....:                        algorithm='Dijkstra_NetworkX')
             2
 
