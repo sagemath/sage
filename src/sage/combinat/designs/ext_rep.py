@@ -36,7 +36,8 @@ import os.path
 import gzip
 import bz2
 
-from urllib.request import urlopen
+from urllib.parse import urlsplit
+from urllib.request import ProxyHandler, build_opener, urlopen
 
 from sage.misc.temporary_file import tmp_filename
 
@@ -555,14 +556,15 @@ def open_extrep_url(url):
         sage: s = ext_rep.designs_from_XML_url("https://webspace.maths.qmul.ac.uk/l.h.soicher/designtheory.org/database/v-b-k/v3-b6-k2.icgsa.txt.bz2")  # optional - internet
     """
 
-    f = urlopen(url)
-
-    root, ext = os.path.splitext(url)
-    if ext == '.gz':
-        raise NotImplementedError
-    if ext == '.bz2':
-        return bz2.decompress(f.read())
-    return f.read()
+    # Opening a local file does not need a proxy lookup.
+    opener = build_opener(ProxyHandler({})).open if urlsplit(url).scheme == 'file' else urlopen
+    with opener(url) as f:
+        root, ext = os.path.splitext(url)
+        if ext == '.gz':
+            raise NotImplementedError
+        if ext == '.bz2':
+            return bz2.decompress(f.read())
+        return f.read()
 
 
 pattern_integer = re.compile(r'\d+$')
