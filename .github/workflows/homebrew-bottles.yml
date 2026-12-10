@@ -114,6 +114,26 @@ jobs:
         if: ${{ !cancelled() && steps.verify.outcome == 'success' }}
         run: bash "$CI_HELPERS/run.sh" pytest 2>&1 | tee "$CI_RESULTS/pytest.log"
 
+      - name: Install TeX Live for macOS doctests
+        if: ${{ !cancelled() && steps.verify.outcome == 'success' && runner.os == 'macOS' }}
+        run: |
+          repository=https://mirror.ctan.org/systems/texlive/tlnet
+          installer="$CI_RUN_DIR/texlive-installer"
+          texlive="$CI_RUN_DIR/texlive"
+          mkdir "$installer"
+          curl --fail --show-error --silent --location --retry 3 \
+            "$repository/install-tl-unx.tar.gz" -o "$installer/install-tl.tar.gz"
+          tar -xzf "$installer/install-tl.tar.gz" -C "$installer" --strip-components 1
+          perl "$installer/install-tl" --repository "$repository" \
+            --portable --texdir "$texlive" --scheme scheme-basic \
+            --no-doc-install --no-src-install --no-interaction
+          export PATH="$texlive/bin/universal-darwin:$PATH"
+          tlmgr --repository "$repository" install pgf tkz-graph tkz-berge
+          for style in tikz.sty tkz-graph.sty tkz-berge.sty; do
+            kpsewhich "$style"
+          done
+          echo "$texlive/bin/universal-darwin" >> "$GITHUB_PATH"
+
       - name: Run Sage doctests
         if: ${{ !cancelled() && steps.verify.outcome == 'success' }}
         run: bash "$CI_HELPERS/run.sh" doctest 2>&1 | tee "$CI_RESULTS/doctest.log"
