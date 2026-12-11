@@ -15,6 +15,7 @@ py.install_sources(
   'platonic.py',
   'plot3d.py',
   'plot_field3d.py',
+  'point_c.pxi',
   'revolution_plot3d.py',
   'shapes.pxd',
   'shapes.pyx',

@@ -98,6 +98,7 @@ def update_python_sources(self: Rewriter, visitor: AstPython) -> None:
         python_files = sorted(
             list(folder.glob("*.py"))
             + list(folder.glob('*.pxd'))
+            + list(folder.glob('*.pxi'))
             + list(folder.glob('*.pyx'))
             + list(folder.glob('*.pyi'))
         )  # + list(folder.glob('*.pxd')) + list(folder.glob('*.h')))
