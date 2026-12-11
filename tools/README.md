@@ -29,7 +29,7 @@ This command is used to updates the Meson build files in the project. It automat
 Within an active virtual environment where Meson is installed, run the following command:
 
 ```bash
-tools/update-meson.py
+tools/update_meson.py
 ```
 
 Note that this script does not handling adding dependencies, those still must be done manually.
