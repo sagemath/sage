@@ -943,7 +943,7 @@ struct FastGLT {
 
     /**
      * @brief (Re)initialises the scratch data of `node` on its first visit
-     *        during the current
+     *        during the current insertion
      * @param node  the record being visited
      * @param visited_records  the list of records that have been visited
      */
@@ -1045,7 +1045,9 @@ struct FastGLT {
      *        a perfect marker in that node (the marker facing the leaf);
      *        non-leaf children are counted so that the peeling phases know
      *        when a node has no pending child.
-     * @param
+     * @param subtree  the trimmed subtree T' = T(S) returned by buildSubtree();
+     *                 `subtree.top` identifies the closest node to the root
+     *                 (the lowest common ancestor of S).
      */
     void markPerfectLeafMarkers(const Subtree& subtree) {
         for (int node : subtree.records) {
