@@ -1082,7 +1082,7 @@ cdef class LaurentPolynomial_mpair(LaurentPolynomial):
             sage: f = x^3 + y^-3
             sage: g = y + x
             sage: f // g                                                                # needs sage.libs.singular
-            x^5*y^-3 - x^4*y^-2 + x^3*y^-1
+            x^2 - x*y + y^2
 
             sage: h = x + y^(-1)
             sage: f // h                                                                # needs sage.libs.singular
@@ -1132,8 +1132,10 @@ cdef class LaurentPolynomial_mpair(LaurentPolynomial):
             sage: R.<s, t> = LaurentPolynomialRing(QQ)
             sage: (s^2 - t^2).quo_rem(s - t)                                            # needs sage.libs.singular
             (s + t, 0)
-            sage: (s^-2 - t^2).quo_rem(s - t)                                           # needs sage.libs.singular
-            (s + t, -s^2 + s^-2)
+            sage: q, r = (s^-2 - t^2).quo_rem(s - t); q, r                              # needs sage.libs.singular
+            (-s^-1*t^2 - s^-2*t^3, -s^-2*t^4 + s^-2)
+            sage: q*(s - t) + r == s^-2 - t^2                                           # needs sage.libs.singular
+            True
             sage: (s^-2 - t^2).quo_rem(s^-1 - t)                                        # needs sage.libs.singular
             (t + s^-1, 0)
 
