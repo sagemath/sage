@@ -247,7 +247,7 @@ from sage.structure.richcmp cimport rich_to_bool, richcmp
 from sage.structure.factorization import Factorization
 from sage.structure.sequence import Sequence
 
-from sage.rings.fraction_field import FractionField
+from sage.rings.fraction_field import FractionField, FractionField_generic
 from sage.rings.real_mpfr import RealField
 
 import sage.interfaces.abc
@@ -5452,7 +5452,9 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
             sage: p.quo_rem(p)
             (1, 0)
             sage: p.quo_rem(r)
-            (x + z*y - 1/z^2, 0)
+            (x + z*y - 1/(z^2), 0)
+            sage: (x + y).quo_rem(y)
+            (1, x)
 
         Test many base rings::
 
@@ -5518,19 +5520,28 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
             py_rem = self - right*py_quo
             return py_quo, py_rem
 
-        # Try exact division first; singclap_pdivide cannot handle all
-        # transcendental extension coefficients.
-        count = singular_polynomial_length_bounded(self._poly, 15)
-        if count >= 15:
-            sig_on()
-        try:
-            quo = p_Divide(p_Copy(self._poly, r), p_Copy(right._poly, r), r)
-        finally:
-            if count >= 15:
-                sig_off()
-        if quo != NULL:
-            rem = p_Add_q(p_Copy(self._poly, r), p_Neg(pp_Mult_qq(right._poly, quo, r), r), r)
-            return new_MP(parent, quo), new_MP(parent, rem)
+        # Singular's division routines do not handle all fraction fields of
+        # polynomial rings, so use generic polynomial long division.
+        if isinstance(self._parent._base, FractionField_generic):
+            P = MPolynomialRing_polydict(self._parent._base, self._parent.ngens(),
+                                         self._parent.variable_names(), self._parent.term_order())
+            f = P(self)
+            g = P(right)
+            q = P(0)
+            remainder = P(0)
+            right_lm = g.lm()
+            right_lc = g.lc()
+            while f:
+                lm = f.lm()
+                if P.monomial_divides(right_lm, lm):
+                    t = (f.lc() / right_lc) * P.monomial_quotient(lm, right_lm)
+                    q += t
+                    f -= t * g
+                else:
+                    t = f.lt()
+                    remainder += t
+                    f -= t
+            return parent(q), parent(remainder)
 
         if r != currRing:
             rChangeCurrRing(r)   # singclap_pdivide
