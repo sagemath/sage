@@ -7,8 +7,6 @@ jobs:
   types:
     name: Type check
     runs-on: ubuntu-26.04
-    env:
-      PIXI_ENVIRONMENT: py314
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -23,13 +21,14 @@ jobs:
         uses: prefix-dev/setup-pixi@v0.11.3
         with:
           pixi-version: v0.84.1
-          environments: ${{ env.PIXI_ENVIRONMENT }}
+          environments: py314
+          activate-environment: true
           locked: true
 
         # No need to build sagelib; pyright only needs the libraries from which sagelib imports
 
       - name: Static code check with ty
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: ty check --output-format=github
 
       - name: Static code check with pyright
@@ -37,7 +36,7 @@ jobs:
         with:
           version: 1.1.332
           annotate: "errors"
-          python-path: ${{ github.workspace }}/.pixi/envs/${{ env.PIXI_ENVIRONMENT }}/bin/python
+          python-path: ${{ github.workspace }}/.pixi/envs/py314/bin/python
         env:
           # To avoid out of memory errors
           NODE_OPTIONS: --max-old-space-size=8192

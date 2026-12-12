@@ -3,9 +3,6 @@ name: Build documentation (PDF)
 on:
   workflow_call:
 
-env:
-  PIXI_ENVIRONMENT: py313
-
 jobs:
   doc-pdf:
     runs-on: ubuntu-26.04
@@ -29,37 +26,38 @@ jobs:
       - name: Compiler cache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
-          key: ${{ runner.os }}-${{ runner.arch }}-meson-${{ env.PIXI_ENVIRONMENT }}
+          key: ${{ runner.os }}-${{ runner.arch }}-meson-py313
 
       - name: Setup Pixi environment
         uses: prefix-dev/setup-pixi@v0.11.3
         with:
           pixi-version: v0.84.1
-          environments: ${{ env.PIXI_ENVIRONMENT }}
+          environments: py313
+          activate-environment: true
           locked: true
 
       - name: Build Sage
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: |
           # Let Meson discover the compiler through the ccache wrappers.
           export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
           python tools/pixi_build.py --wheel --verbose
 
       - name: Check that doc-pdf only schedules inventory and PDF builds
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: |
-          ninja -C ".pixi/envs/$PIXI_ENVIRONMENT/sage-build" -t inputs doc-pdf > "$RUNNER_TEMP/doc-pdf-inputs"
+          ninja -C "$CONDA_PREFIX/sage-build" -t inputs doc-pdf > "$RUNNER_TEMP/doc-pdf-inputs"
           if grep -E '^src/doc/html[^/]+$' "$RUNNER_TEMP/doc-pdf-inputs"; then
             echo "::error::HTML and PDF targets in this build would share Sphinx doctrees."
             exit 1
           fi
 
       - name: Build documentation
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: |
           sudo DEBIAN_FRONTEND=noninteractive sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install $(build/bin/sage-get-system-packages debian texlive texlive_luatex free_fonts xindy)
-          meson compile -C ".pixi/envs/$PIXI_ENVIRONMENT/sage-build" doc-pdf
+          meson compile -C "$CONDA_PREFIX/sage-build" doc-pdf
         env:
           SAGE_DOCBUILD_OPTS: "--include-tests-blocks"
 
@@ -67,7 +65,7 @@ jobs:
         id: copy
         run: |
           mkdir -p ./doc
-          cp -r ".pixi/envs/$PIXI_ENVIRONMENT/sage-build/src/doc/pdf" doc/
+          cp -r "$CONDA_PREFIX/sage-build/src/doc/pdf" doc/
           # Zip everything for increased performance
           zip -r doc-pdf.zip doc
 

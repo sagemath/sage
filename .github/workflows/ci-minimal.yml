@@ -15,9 +15,6 @@ jobs:
   test:
     name: Pixi minimal (${{ matrix.os }}, Python ${{ matrix.python }}, all)
     runs-on: ${{ matrix.os }}-latest
-    env:
-      PIXI_ENVIRONMENT: minimal-py314
-
     strategy:
       fail-fast: false
       matrix:
@@ -42,7 +39,8 @@ jobs:
         uses: prefix-dev/setup-pixi@v0.11.3
         with:
           pixi-version: v0.84.1
-          environments: ${{ env.PIXI_ENVIRONMENT }}
+          environments: minimal-py314
+          activate-environment: true
           locked: true
 
       # Build without the packages whose support we are disabling, to
@@ -52,7 +50,7 @@ jobs:
       # to detect an optional package with an import statement. We want
       # those to fail as well.
       - name: Check minimal environment
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: |
           python - <<'PY'
           import json
@@ -69,16 +67,21 @@ jobs:
           PY
 
       - name: Build
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: |
           # Let Meson discover the compiler through the ccache wrappers.
           export PATH="/usr/lib/ccache:/usr/local/opt/ccache/libexec:$PATH"
 
-          meson setup --buildtype=release --python.install-env=prefix --prefix="$GITHUB_WORKSPACE/.pixi/envs/$PIXI_ENVIRONMENT" --wrap-mode=nodownload -Dbuild-docs=false -Dbliss=disabled -Dcoxeter3=disabled -Declib=disabled -Dlibbraiding=disabled -Dlibhomfly=disabled -Dmcqd=disabled -Dmeataxe=disabled -Drankwidth=disabled -Dsirocco=disabled -Dtdlib=disabled ".pixi/envs/$PIXI_ENVIRONMENT/sage-build"
-          meson install -C ".pixi/envs/$PIXI_ENVIRONMENT/sage-build"
+          native_file=$(python tools/pixi_build.py --native-file-only)
+          meson setup --native-file "$native_file" --buildtype=release --python.install-env=prefix \
+            --prefix="$CONDA_PREFIX" --wrap-mode=nodownload -Dbuild-docs=false \
+            -Dbliss=disabled -Dcoxeter3=disabled -Declib=disabled -Dlibbraiding=disabled \
+            -Dlibhomfly=disabled -Dmcqd=disabled -Dmeataxe=disabled -Drankwidth=disabled \
+            -Dsirocco=disabled -Dtdlib=disabled "$CONDA_PREFIX/sage-build"
+          meson install -C "$CONDA_PREFIX/sage-build"
 
       - name: Check that all modules can be imported
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: |
           # We want pytest to ignore sage_setup and sage_docbuild when
           # they are not installed (not able to be imported). We also
@@ -98,7 +101,7 @@ jobs:
           python -m pytest -n 4 -qq --doctest --collect-only
 
       - name: Test
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: |
           python -m pytest -n 4 -rfEs -s src
 
@@ -126,4 +129,4 @@ jobs:
         if: failure()
         with:
           name: ${{ runner.os }}-meson-${{ matrix.python }}-minimal-log
-          path: .pixi/envs/${{ env.PIXI_ENVIRONMENT }}/sage-build/meson-logs/
+          path: .pixi/envs/minimal-py314/sage-build/meson-logs/

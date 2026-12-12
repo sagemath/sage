@@ -2,6 +2,10 @@ name: Build & Test using Meson
 
 on:
   workflow_call:
+    inputs:
+      check_pixi_dependencies:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,7 +16,6 @@ jobs:
     runs-on: ${{ matrix.os == 'ubuntu' && 'ubuntu-26.04' || format('{0}-latest', matrix.os) }}
     env:
       SEPARATELY_TESTED_FLAKY_FILES: "src/sage/libs/singular/function.pyx src/sage/rings/polynomial/plural.pyx"
-      PIXI_ENVIRONMENT: ${{ matrix.python == '3.13' && 'py313' || 'py314' }}
 
     strategy:
       fail-fast: false
@@ -67,22 +70,23 @@ jobs:
       - name: Compiler cache
         uses: hendrikmuhs/ccache-action@v1.2
         with:
-          key: ${{ runner.os }}-${{ runner.arch }}-meson-${{ env.PIXI_ENVIRONMENT }}
+          key: ${{ runner.os }}-${{ runner.arch }}-meson-${{ matrix.python == '3.13' && 'py313' || 'py314' }}
 
       - name: Setup Pixi environment
         uses: prefix-dev/setup-pixi@v0.11.3
         with:
           pixi-version: v0.84.1
-          environments: ${{ env.PIXI_ENVIRONMENT }}
+          environments: ${{ matrix.python == '3.13' && 'py313' || 'py314' }}
+          activate-environment: true
           locked: true
 
       - name: Check generated dependencies
-        if: runner.os == 'Linux' && matrix.python == '3.14' && matrix.tests == 'all' && !matrix.editable
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        if: inputs.check_pixi_dependencies && runner.os == 'Linux' && matrix.python == '3.14' && matrix.tests == 'all' && !matrix.editable
+        shell: bash
         run: python tools/update_pixi.py --check
 
       - name: Build
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: |
           if [[ "$RUNNER_OS" != "Windows" ]]; then
             # Let Meson discover the compiler through the ccache wrappers.
@@ -95,7 +99,7 @@ jobs:
       - name: Check update-meson
         # this step must be after build, because meson.build creates a number of __init__.py files
         # that is needed to make tools/update-meson.py run correctly
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         if: matrix.tests == 'all' && matrix.python == '3.14'
         run: |
           python tools/update-meson.py
@@ -107,11 +111,11 @@ jobs:
           fi
 
       - name: Verify dependencies
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: python -m pip check
 
       - name: Test
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: |
           # We don't install sage_setup, so don't try to test it
           # If editable then deleting the directory will cause sage to detect rebuild, which will cause ninja to fail
@@ -137,14 +141,14 @@ jobs:
         # unknown issues with plural.pyx causes sporadic failure: https://github.com/sagemath/sage/issues/29528
         # we rerun a few times, this step succeeds if any of the 5 runs succeed
         if: runner.os != 'windows' && matrix.tests == 'all'
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: |
           for i in {1..5}; do
             ./sage -t -p4 --format github $SEPARATELY_TESTED_FLAKY_FILES && break
           done
 
       - name: Check that all modules can be imported
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: |
           # Increase the length of the lines in the "short summary"
           export COLUMNS=120
@@ -158,7 +162,7 @@ jobs:
           fi
 
       - name: Check for cyclic imports
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: |
           python tools/find_cyclic_imports.py --check --verbose
 
@@ -167,4 +171,4 @@ jobs:
         if: failure()
         with:
           name: ${{ runner.os }}-meson-${{ matrix.python }}${{ matrix.editable && '-editable' || '' }}${{ matrix.tests == 'new' && '-new' || '' }}-log
-          path: .pixi/envs/${{ env.PIXI_ENVIRONMENT }}/sage-build/meson-logs/
+          path: .pixi/envs/${{ matrix.python == '3.13' && 'py313' || 'py314' }}/sage-build/meson-logs/

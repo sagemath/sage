@@ -11,6 +11,7 @@ module.exports = async ({github, context, core}) => {
   const selected = new Set();
   const add = (...names) => names.forEach(name => selected.add(name));
   const {eventName, payload, ref} = context;
+  let checkPixiDependencies = false;
   if (eventName === 'workflow_dispatch') {
     const {target = 'standard', packages = ''} = payload.inputs;
     if (target === 'standard') {
@@ -31,6 +32,9 @@ module.exports = async ({github, context, core}) => {
     // path-filtered workflows rather than silently miss a relevant change.
     const paths = files.flatMap(f => [f.filename, f.previous_filename].filter(Boolean));
     const truncated = files.length >= 3000;
+    checkPixiDependencies = truncated || paths.some(p =>
+      p === 'pyproject.toml' || p === 'tools/update_pixi.py' ||
+      p === 'tools/environment_dependencies.py');
     if (truncated || paths.some(p =>
       p === '.github/workflows/ci-distro.yml' || p === 'configure.ac' ||
       p.startsWith('build/pkgs/') || p.startsWith('build/make/'))) {
@@ -55,6 +59,7 @@ module.exports = async ({github, context, core}) => {
   } else if (eventName === 'push') {
     if (ref === 'refs/heads/master' || ref === 'refs/heads/develop') {
       add(...regular, ...docs, 'uv', 'distro');
+      checkPixiDependencies = ref === 'refs/heads/develop';
     } else if (ref.startsWith('refs/tags/')) {
       const tag = ref.slice('refs/tags/'.length);
       if (/^\d+\.\d+(?:\.\d+)?(?:\.(?:beta|rc)\d+)?$/.test(tag)) {
@@ -72,4 +77,5 @@ module.exports = async ({github, context, core}) => {
   core.info(`Publish to PyPI: ${publish}`);
   for (const name of workflows) core.setOutput(name, selected.has(name));
   core.setOutput('publish_to_pypi', publish);
+  core.setOutput('check_pixi_dependencies', checkPixiDependencies);
 };

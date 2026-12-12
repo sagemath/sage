@@ -96,6 +96,7 @@ jobs:
       release: ${{ steps.select.outputs.release }}
       types: ${{ steps.select.outputs.types }}
       publish_to_pypi: ${{ steps.select.outputs.publish_to_pypi }}
+      check_pixi_dependencies: ${{ steps.select.outputs.check_pixi_dependencies }}
     steps:
       - uses: actions/checkout@v7
       - name: Test workflow selection
@@ -127,6 +128,8 @@ jobs:
     needs: [lint, select]
     if: needs.select.outputs.meson == 'true'
     uses: ./.github/workflows/ci-meson.yml
+    with:
+      check_pixi_dependencies: ${{ needs.select.outputs.check_pixi_dependencies == 'true' }}
 
   minimal:
     needs: [lint, select]
@@ -249,8 +252,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    env:
-      PIXI_ENVIRONMENT: py313
     steps:
       - uses: actions/checkout@v7
 
@@ -258,11 +259,12 @@ jobs:
         uses: prefix-dev/setup-pixi@v0.11.3
         with:
           pixi-version: v0.84.1
-          environments: ${{ env.PIXI_ENVIRONMENT }}
+          environments: py313
+          activate-environment: true
           locked: true
 
       - name: Create source distribution
-        shell: bash .github/workflows/pixi-shell.sh {0}
+        shell: bash
         run: |
           python -m build --sdist --no-isolation --outdir dist .
           ls -l dist

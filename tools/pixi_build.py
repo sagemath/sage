@@ -74,6 +74,15 @@ def prepare_build_directory(prefix, clean=False):
     return state, fingerprint
 
 
+def write_native_file(prefix):
+    """Write the Meson native file shared by all Pixi builds."""
+    native_file = prefix / "sage-build-native.ini"
+    contents = native_file_contents(prefix)
+    if not native_file.is_file() or native_file.read_text() != contents:
+        native_file.write_text(contents)
+    return native_file
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wheel", action="store_true",
@@ -83,6 +92,8 @@ def main():
     parser.add_argument("--jobs", type=int, help="maximum number of parallel build jobs")
     parser.add_argument("--clean", action="store_true",
                         help="discard this environment's Sage build directory before building")
+    parser.add_argument("--native-file-only", action="store_true",
+                        help="write and print the native file for a direct Meson build")
     parser.add_argument("pip_args", nargs=argparse.REMAINDER,
                         help="additional pip arguments, following --")
     args = parser.parse_args()
@@ -91,10 +102,13 @@ def main():
     prefix = Path(sys.prefix).resolve()
     if not os.environ.get("PIXI_ENVIRONMENT_NAME") or prefix != Path(
             os.environ.get("CONDA_PREFIX", "")).resolve():
-        parser.error("run this command with 'pixi run build'")
+        parser.error("run this command in an activated Pixi environment")
     if not cmake_executable(prefix).is_file():
         parser.error("CMake is missing from the Pixi environment; run 'pixi install'")
-    native_file = prefix / "sage-build-native.ini"
+    native_file = write_native_file(prefix)
+    if args.native_file_only:
+        print(native_file)
+        return
 
     # Editable Meson installations rebuild on import. Their build directory must
     # survive pip and must not be shared with another Python/native environment.
@@ -120,9 +134,6 @@ def main():
             if directory not in entries:
                 environment[variable] = os.pathsep.join(filter(None, [*entries, directory]))
     state, fingerprint = prepare_build_directory(prefix, clean=args.clean)
-    contents = native_file_contents(prefix)
-    if not native_file.is_file() or native_file.read_text() != contents:
-        native_file.write_text(contents)
     # This records the dependency identity, not build success. Meson/ninja can
     # resume a failed build as long as its native dependencies have not changed.
     state.write_text(fingerprint + "\n")

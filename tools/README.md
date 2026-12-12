@@ -4,11 +4,16 @@ This folder contains various command-line tools that are used to facilitate diff
 
 ## Update Pixi Development Dependencies
 
-Sage declares its dependencies in `pyproject.toml`. `update_pixi.py` translates
-those requirements into conda-forge package names and constraints and applies
-platform rules for compilers, BLAS, and optional libraries. `pixi lock` then
-resolves the generated `[tool.pixi]` constraints in `pyproject.toml` to concrete
-package versions and builds.
+Pixi reads `[project.dependencies]` as PyPI requirements. Sage's development
+environments use conda-forge for the Python packages and the native libraries
+they link against. For example, the Python dependency `lrcalc` is named
+`python-lrcalc` on conda-forge. Python project metadata also has no way to
+select a conda-forge BLAS build or declare a native compiler dependency.
+
+`update_pixi.py` translates Sage's project metadata into conda-forge package
+names and constraints and applies the compiler, BLAS, and optional-library
+rules for each platform. `pixi lock` then resolves those generated
+`[tool.pixi]` constraints to concrete package versions and builds.
 
 After changing dependency metadata, run:
 
@@ -25,6 +30,9 @@ without writing files with:
 ```bash
 pixi run python tools/update_pixi.py --check
 ```
+
+CI runs this check on pushes to `develop` and on pull requests that change
+`pyproject.toml`, `tools/update_pixi.py`, or `tools/environment_dependencies.py`.
 
 Use `pixi update PACKAGE` when updating a selected locked package within the
 existing constraints. Rebuild and test Sage after updating dependencies.
