@@ -271,6 +271,8 @@ class LyndonWords_evaluation(UniqueRepresentation, Parent):
 
             sage: LyndonWords([]).cardinality()
             0
+            sage: LyndonWords([0, 0]).cardinality()
+            0
             sage: LyndonWords([2,2]).cardinality()                                      # needs sage.libs.pari
             1
             sage: LyndonWords([2,3,2]).cardinality()                                    # needs sage.libs.pari
@@ -286,9 +288,9 @@ class LyndonWords_evaluation(UniqueRepresentation, Parent):
         """
         evaluation = self._e
         le = list(evaluation)
-        if not evaluation:
-            return Integer(0)
         n = sum(evaluation)
+        if not n:
+            return Integer(0)
         return sum(moebius(j) * multinomial([ni // j for ni in evaluation])
                    for j in divisors(gcd(le))) // n
 
@@ -325,8 +327,14 @@ class LyndonWords_evaluation(UniqueRepresentation, Parent):
             []
             sage: LyndonWords([0,0,1,0,1]).list()
             [word: 35]
+
+        An evaluation made only of zeros gives no Lyndon words, as the
+        empty evaluation does::
+
+            sage: LyndonWords([0, 0]).list()
+            []
         """
-        if not self._e:
+        if not any(self._e):
             return
         k = 0
         while self._e[k] == 0:
@@ -439,9 +447,20 @@ class LyndonWords_nk(UniqueRepresentation, Parent):
 
             sage: [ LyndonWords(3,i).cardinality() for i in range(1, 11) ]              # needs sage.libs.pari
             [3, 3, 8, 18, 48, 116, 312, 810, 2184, 5880]
+
+        The empty word is not a Lyndon word, so there is no Lyndon word of
+        length 0::
+
+            sage: LyndonWords(3, 0).cardinality()
+            0
+            sage: StandardBracketedLyndonWords(3, 0).cardinality()
+            0
+            sage: all(LyndonWords(n, k).cardinality() == len(LyndonWords(n, k).list())  # needs sage.libs.pari
+            ....:     for n in range(1, 4) for k in range(7))
+            True
         """
         if self._k == 0:
-            return Integer(1)
+            return Integer(0)
         s = Integer(0)
         for d in divisors(self._k):
             s += moebius(d) * self._n**(self._k // d)
