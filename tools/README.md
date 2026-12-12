@@ -2,25 +2,47 @@
 
 This folder contains various command-line tools that are used to facilitate different development tasks. Below is a brief description of each command available in this directory.
 
-## Update Conda Environment Files
+## Update Pixi Development Dependencies
 
-This command is used to update the Conda environment files in the project. It automatically adds new dependencies to the Conda files, removes deleted dependencies, and updates the version of existing dependencies. The source of the dependencies is the `pyproject.toml` file, which specifies the following dependencies:
+Pixi reads `[project.dependencies]` as PyPI requirements. Sage's development
+environments use conda-forge for the Python packages and the native libraries
+they link against. For example, the Python dependency `lrcalc` is named
+`python-lrcalc` on conda-forge. Python project metadata also has no way to
+select a conda-forge BLAS build or declare a native compiler dependency.
 
-- `build-system.requires`: Python dependencies required for building
-- `project.dependencies`: Python dependencies required for running
-- `external.build-requires`: External dependencies required for building
-- `external.host-requires`: External dependencies required for running
+`update_pixi.py` translates Sage's project metadata into conda-forge package
+names and constraints and applies the compiler, BLAS, and optional-library
+rules for each platform. `pixi lock` then resolves those generated
+`[tool.pixi]` constraints to concrete package versions and builds.
 
-
-Within an active virtual environment where `grayskull` and `uv` are installed, run the following command:
+After changing dependency metadata, run:
 
 ```bash
-tools/update-conda.py
+pixi run python tools/update_pixi.py
+pixi lock
 ```
 
-The script runs `conda-lock` using `uv tool run` in an isolated tool environment.
-This keeps its `virtualenv <21` requirement separate from Sage's development
-environment, which uses virtualenv 21.
+Commit the updated manifest and lockfile with the metadata change. The generator
+preserves the project metadata, Pixi workspace settings and tasks above the
+generated dependency section. Check that the dependency tables are current
+without writing files with:
+
+```bash
+pixi run python tools/update_pixi.py --check
+```
+
+CI runs this check on pushes to `develop` and on pull requests that change
+`pyproject.toml`, `tools/update_pixi.py`, or `tools/environment_dependencies.py`.
+
+Use `pixi update PACKAGE` when updating a selected locked package within the
+existing constraints. Rebuild and test Sage after updating dependencies.
+
+The `default`, `py313`, and `py314` environments include the generated `full`
+feature. The Linux `minimal-py314` CI environment omits it so that `bliss`,
+`eclib`, `libbraiding`, `libhomfly`, `rw`, and `sirocco` are absent. It shares a
+solve group with `py314` to keep common package versions identical. Minimal CI
+also checks the installed package records, catching any transitive dependency
+that would reintroduce an excluded library.
 
 ## Update Meson Build Files
 

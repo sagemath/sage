@@ -3,9 +3,6 @@ name: Static type check
 on:
   workflow_call:
 
-env:
-  PYTHON_VERSION: 3.14
-
 jobs:
   types:
     name: Type check
@@ -20,28 +17,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Cache conda packages
-        uses: actions/cache@v6
+      - name: Setup Pixi environment
+        uses: prefix-dev/setup-pixi@v0.11.3
         with:
-          path: ~/conda_pkgs_dir
-          key:
-            ${{ runner.os }}-conda-${{ hashFiles('environment-${{ env.PYTHON_VERSION }}-linux.yml') }}
-
-      - name: Setup Conda environment
-        uses: conda-incubator/setup-miniconda@v4
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          miniforge-version: latest
-          use-mamba: true
-          channels: conda-forge
-          channel-priority: true
-          activate-environment: sage-dev
-          environment-file: environment-${{ env.PYTHON_VERSION }}-linux.yml
+          pixi-version: v0.84.1
+          environments: py314
+          activate-environment: true
+          locked: true
 
         # No need to build sagelib; pyright only needs the libraries from which sagelib imports
 
       - name: Static code check with ty
-        shell: bash -l {0}
+        shell: bash
         run: ty check --output-format=github
 
       - name: Static code check with pyright
@@ -49,6 +36,7 @@ jobs:
         with:
           version: 1.1.332
           annotate: "errors"
+          python-path: ${{ github.workspace }}/.pixi/envs/py314/bin/python
         env:
           # To avoid out of memory errors
           NODE_OPTIONS: --max-old-space-size=8192

@@ -19,121 +19,27 @@ Walkthrough
     Also uninstall the 'old' sage packages with ``pip uninstall sage-conf sage-setup sagemath-standard``.
 
 Sage relies on a number of external libraries, which have to be installed
-before building. The easiest way to install them is to use Conda.
-Alternatively, you can install them via your system package manager.
-Both methods are described below.
+before building. For development, we recommend using Pixi to install them
+from conda-forge. You can also use your system package manager.
 
-Using Conda
-~~~~~~~~~~~
+Using Pixi (recommended)
+~~~~~~~~~~~~~~~~~~~~~~~~
 
-- If you haven't already, download and install Miniforge for your platform
-  following the `Miniforge instructions <https://github.com/conda-forge/miniforge?tab=readme-ov-file#install>`_.
-  Other Conda distributions like Miniconda should work as well, but
-  may require additional configuration (see :ref:`sec-installation-conda`).
+After installing Pixi and cloning the Sage repository, run these commands
+from the checkout:
 
-- Create and activate a new conda environment with the dependencies of Sage
-  and a few additional developer tools:
+.. code-block:: console
 
-    .. tab:: Linux
+    $ pixi install --locked
+    $ pixi run build
+    $ pixi run sage
 
-        .. code-block:: console
-
-            $ mamba env create --file environment-3.13-linux.yml --name sage-dev
-            $ mamba activate sage-dev
-
-    .. tab:: macOS
-
-        .. code-block:: console
-
-            $ mamba env create --file environment-3.13-macos.yml --name sage-dev
-            $ mamba activate sage-dev
-
-    .. tab:: Windows
-
-        .. note::
-
-            Windows support is very experimental and many features are not working
-            yet.
-
-        First you need to install the Microsoft Visual C++ compiler.
-        You can download the
-        `Visual Studio Build Tools <https://aka.ms/vs/17/release/vs_BuildTools.exe>`_.
-        Make sure to select "VC++ 2022 version xx.x build tools" and "Windows SDK".
-        If you prefer, you can also run the following command to install the necessary
-        components:
-
-        .. code-block:: console
-
-            $ winget install Microsoft.VisualStudio.2022.BuildTools --force --override "--wait --passive --add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 --add Microsoft.VisualStudio.Component.Windows11SDK.22621"
-
-        Alternatively, you can use the compiler that comes bundled with Visual Studio.
-
-        If you haven't already, install the latest version of Conda from
-        `Miniforge <https://github.com/conda-forge/miniforge?tab=readme-ov-file#windows>`_.
-        It is strongly recommended to choose the option to add Conda to the `PATH`
-        during installation (because we will not use the Miniforge prompt).
-
-        Open the "VS x64 Native Tools Command Prompt" (for 64bit) or
-        "Developer Command Prompt for VS2022 (or 2019)" (for 32bit).
-
-        .. code-block:: console
-
-            $ mamba env create --file environment-3.13-win.yml --name sage-dev
-            $ conda activate sage-dev
-            $ set LIB=%CONDA_PREFIX%\Library\lib;%LIB%
-            $ set INCLUDE=%CONDA_PREFIX%\Library\include;%INCLUDE%
-
-        Windows support is experimental and not fully working yet.
-        In fact, the Sage prompt is not working at all, but you can use the Python
-        prompt to run certain commands. For example, the following should work
-        after building Sage:
-
-        .. code-block:: python
-
-            >>> from sage.rings.integer import Integer
-            >>> Integer(5)
-            5
-            >>> Integer(5) + 2.0
-            7.0
-
-    A different Python version can be selected by replacing ``3.13`` with the
-    desired version.
-
-- To compile and install Sage in editable install, just use:
-
-  .. code-block:: console
-
-      $ pip install --no-build-isolation --editable .
-
-  This will install Sage in the current Conda environment.
-  The ``--no-build-isolation`` flag is necessary to allow the build system
-  to reuse the already installed build dependencies.
-
-- You can then start Sage from the command line with ``./sage``
-  or run the tests with ``./sage -t``.
-
-.. note::
-
-    If you edit Cython files, starting Sage will then recompile those
-    files and all their dependencies, which may take some time.  If
-    you want to see a message whenever this is happening, use
-
-    .. code-block:: console
-
-        $ pip install -Ceditable-verbose=true --no-build-isolation --editable .
-
-    instead.  Another convenient option is to skip building the
-    documentation.  To do so, use
-
-    .. code-block:: console
-
-        $ pip install -Ceditable-verbose=true  -Csetup-args="-Dbuild-docs=False" --no-build-isolation --editable .
-
+See :ref:`sec-installation-pixi` for platform prerequisites, testing,
+selecting a Python version, and updating dependencies.
 
 To rebuild the documentation after editing it, see
 :ref:`Building the manuals <section-building-manuals>` in the Sage Developer's
 Guide.
-
 
 .. _system_package_manager:
 
@@ -240,14 +146,6 @@ Remarks
   ``--verbose`` can be passed to ``pip install``, then the meson commands
   internally used by pip will be printed out.
 
-.. note::
-
-  You can update the conda lock files by running ``tools/update-conda.py``.
-  In order to update the conda environment afterwards use::
-
-    $ mamba env update --file environment-3.13-linux.yml --name sage-dev
-
-
 .. _section-meson-build-directory:
 
 Background information
@@ -283,7 +181,9 @@ you don't want to build the HTML documentation, you might use
 
 If pip is used as above with ``--editable``, ``builddir`` is set to be
 ``build/cp[Python major version][Python minor version]``, such as
-``build/cp312``.
+``build/cp313``. The Pixi build task instead uses ``sage-build`` inside the
+selected environment, such as ``.pixi/envs/default/sage-build``; substitute
+that path for ``builddir`` in these commands and run them with ``pixi run``.
 
 To compile the project, run the following command:
 
