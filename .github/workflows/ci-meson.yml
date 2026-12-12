@@ -14,6 +14,14 @@ jobs:
   test:
     name: Pixi (${{ matrix.os }}, Python ${{ matrix.python }}, ${{ matrix.tests }}${{ matrix.editable && ', editable' || '' }})
     runs-on: ${{ matrix.os == 'ubuntu' && 'ubuntu-26.04' || format('{0}-latest', matrix.os) }}
+    defaults:
+      run:
+        # On Windows, setup-pixi cannot export activation when Pixi rewrites PATH.
+        shell: >-
+          ${{ matrix.os == 'windows' &&
+              format('pixi run --locked -e {0} -- bash -eo pipefail {1}',
+                     matrix.python == '3.13' && 'py313' || 'py314', '{0}') ||
+              'bash' }}
     env:
       SEPARATELY_TESTED_FLAKY_FILES: "src/sage/libs/singular/function.pyx src/sage/rings/polynomial/plural.pyx"
 
@@ -40,13 +48,15 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Merge CI fixes from sagemath/sage
+        shell: bash
         run: |
           .github/workflows/merge-fixes.sh
         env:
           GH_TOKEN: ${{ github.token }}
 
       - name: Mark new files as uncommited
-        if: matrix.tests == 'new' 
+        if: matrix.tests == 'new'
+        shell: bash
         run: |
           # List remotes (for debugging)
           git remote -v
@@ -77,16 +87,14 @@ jobs:
         with:
           pixi-version: v0.84.1
           environments: ${{ matrix.python == '3.13' && 'py313' || 'py314' }}
-          activate-environment: true
+          activate-environment: ${{ matrix.os != 'windows' }}
           locked: true
 
       - name: Check generated dependencies
         if: inputs.check_pixi_dependencies && runner.os == 'Linux' && matrix.python == '3.14' && matrix.tests == 'all' && !matrix.editable
-        shell: bash
         run: python tools/update_pixi.py --check
 
       - name: Build
-        shell: bash
         run: |
           if [[ "$RUNNER_OS" != "Windows" ]]; then
             # Let Meson discover the compiler through the ccache wrappers.
@@ -99,7 +107,6 @@ jobs:
       - name: Check update-meson
         # this step must be after build, because meson.build creates a number of __init__.py files
         # that is needed to make tools/update-meson.py run correctly
-        shell: bash
         if: matrix.tests == 'all' && matrix.python == '3.14'
         run: |
           python tools/update-meson.py
@@ -111,11 +118,9 @@ jobs:
           fi
 
       - name: Verify dependencies
-        shell: bash
         run: python -m pip check
 
       - name: Test
-        shell: bash
         run: |
           # We don't install sage_setup, so don't try to test it
           # If editable then deleting the directory will cause sage to detect rebuild, which will cause ninja to fail
@@ -141,14 +146,12 @@ jobs:
         # unknown issues with plural.pyx causes sporadic failure: https://github.com/sagemath/sage/issues/29528
         # we rerun a few times, this step succeeds if any of the 5 runs succeed
         if: runner.os != 'windows' && matrix.tests == 'all'
-        shell: bash
         run: |
           for i in {1..5}; do
             ./sage -t -p4 --format github $SEPARATELY_TESTED_FLAKY_FILES && break
           done
 
       - name: Check that all modules can be imported
-        shell: bash
         run: |
           # Increase the length of the lines in the "short summary"
           export COLUMNS=120
@@ -162,7 +165,6 @@ jobs:
           fi
 
       - name: Check for cyclic imports
-        shell: bash
         run: |
           python tools/find_cyclic_imports.py --check --verbose
 
