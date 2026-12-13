@@ -42,9 +42,172 @@ from sage.misc.prandom import randrange
 from sage.rings.finite_rings.element_base import FiniteRingElement
 from sage.rings.integer cimport Integer
 import sage.rings.abc
+import weakref
 
 # Copied from sage.misc.fast_methods, used in __hash__() below.
 cdef int SIZEOF_VOID_P_SHIFT = 8*sizeof(void *) - 4
+
+_outgoing_coercions = weakref.WeakKeyDictionary()
+
+
+def _record_outgoing_coercion(source, target):
+    """
+    Record in a weak reference table that ``source`` has a registered
+    coercion into ``target``.
+
+    TESTS::
+
+        sage: from sage.rings.finite_rings.finite_field_base import _record_outgoing_coercion
+        sage: F.<a> = GF(101^2, modulus=[2,0,1])
+        sage: K = F.extension(2, 'b')
+        sage: _record_outgoing_coercion(F, K)
+    """
+    try:
+        targets = _outgoing_coercions.get(source)
+        if targets is None:
+            targets = weakref.WeakSet()
+            _outgoing_coercions[source] = targets
+        targets.add(target)
+    except TypeError:
+        pass
+
+
+def _incoming_ff_coercions(curr, p):
+    """
+    Yield pairs ``(S, mor)`` of finite fields ``S`` of characteristic ``p``
+    and degree greater than 1 with a directly registered coercion
+    ``mor: S -> curr``.
+
+    TESTS::
+
+        sage: from sage.rings.finite_rings.finite_field_base import _incoming_ff_coercions
+        sage: F.<a> = GF(101^2, modulus=[2,0,1])
+        sage: K = F.extension(2, 'b')
+        sage: any(S is F for S, _ in _incoming_ff_coercions(K, 101))
+        True
+    """
+    try:
+        coerce_list = curr._introspect_coerce()['_coerce_from_list']
+    except (AttributeError, KeyError, TypeError):
+        return
+    if not coerce_list:
+        return
+    for mor in coerce_list:
+        try:
+            S = mor.domain()
+        except AttributeError:
+            continue
+        if isinstance(S, FiniteField) and S.characteristic() == p and S.degree() > 1:
+            yield S, mor
+
+
+def _outgoing_ff_coercions(curr, p):
+    """
+    Yield pairs ``(D, mor)`` of finite fields ``D`` of characteristic ``p``
+    into which ``curr`` has a directly registered coercion ``mor: curr -> D``.
+
+    TESTS::
+
+        sage: from sage.rings.finite_rings.finite_field_base import _outgoing_ff_coercions
+        sage: F.<a> = GF(101^2, modulus=[2,0,1])
+        sage: K = F.extension(2, 'b')
+        sage: any(D is K for D, _ in _outgoing_ff_coercions(F, 101))
+        True
+    """
+    for D in _outgoing_coercions.get(curr, ()):
+        if not isinstance(D, FiniteField) or D.characteristic() != p:
+            continue
+        for S, mor in _incoming_ff_coercions(D, p):
+            if S is curr:
+                yield D, mor
+                break
+
+
+def _coercion_ancestors(target):
+    """
+    Return a dictionary mapping each finite field ``S`` that coerces into
+    ``target`` along registered finite-field coercions (including ``target``
+    itself) to the image of ``S.gen()`` in ``target``.
+
+    TESTS::
+
+        sage: from sage.rings.finite_rings.finite_field_base import _coercion_ancestors
+        sage: F.<a> = GF(101^2, modulus=[2,0,1])
+        sage: K = F.extension(2, 'b')
+        sage: L = K.extension(2, 'c')
+        sage: anc = _coercion_ancestors(L)
+        sage: anc[F] == L(K(a))
+        True
+    """
+    p = target.characteristic()
+    ancestors = {target: target.gen()}
+    queue = [target]
+    while queue:
+        curr = queue.pop(0)
+        curr_img = ancestors[curr]
+        for S, mor in _incoming_ff_coercions(curr, p):
+            if S in ancestors:
+                continue
+            img_in_curr = mor(S.gen())
+            if curr is target:
+                ancestors[S] = img_in_curr
+            else:
+                ancestors[S] = img_in_curr.polynomial()(curr_img)
+            queue.append(S)
+    return ancestors
+
+
+def _transport_gen_to_target(S, ancestors_target, p):
+    """
+    Transport ``S.gen()`` through the undirected finite-field coercion
+    graph (visiting only fields of degree divisible by ``S.degree()``)
+    to ``target``, using ``ancestors_target`` whenever a forward ancestor
+    of ``target`` is reached.
+
+    Return the image of ``S.gen()`` in ``target``, or ``None`` if no
+    such path exists.
+
+    TESTS::
+
+        sage: from sage.rings.finite_rings.finite_field_base import (
+        ....:     _coercion_ancestors, _transport_gen_to_target)
+        sage: F.<a> = GF(101^2, modulus=[2,0,1])
+        sage: K = F.extension(2, 'b')
+        sage: L = K.extension(2, 'c')
+        sage: _transport_gen_to_target(F, _coercion_ancestors(L), 101) == L(K(a))
+        True
+    """
+    if S in ancestors_target:
+        return ancestors_target[S]
+    d_S = S.degree()
+    reached = {S: S.gen()}
+    queue = [S]
+    while queue:
+        curr = queue.pop(0)
+        val = reached[curr]
+        for W, mor in _outgoing_ff_coercions(curr, p):
+            if W in reached or W.degree() % d_S != 0:
+                continue
+            next_val = mor(val) if curr is S else val.polynomial()(mor(curr.gen()))
+            if W in ancestors_target:
+                target_img = ancestors_target[W]
+                return next_val if W is target_img.parent() else next_val.polynomial()(target_img)
+            reached[W] = next_val
+            queue.append(W)
+        for U, mor in _incoming_ff_coercions(curr, p):
+            if U in reached or U.degree() % d_S != 0:
+                continue
+            try:
+                next_val = mor.section()(val)
+            except (ValueError, TypeError, AttributeError, NotImplementedError):
+                continue
+            if U in ancestors_target:
+                target_img = ancestors_target[U]
+                return next_val if U is target_img.parent() else next_val.polynomial()(target_img)
+            reached[U] = next_val
+            queue.append(U)
+    return None
+
 
 cdef class FiniteField(Field):
     """
@@ -1508,6 +1671,38 @@ cdef class FiniteField(Field):
             sage: L.<v> = K.extension(1)
             sage: L(u).minpoly() == u.minpoly()
             True
+
+        Check that embeddings from ``.extension()`` are compatible along
+        different paths, see :issue:`43212`::
+
+            sage: F.<a> = GF(101^2, modulus=[2,0,1])
+            sage: K = F.extension(2, 'b')
+            sage: L = F.extension(4, 'c')
+            sage: M = K.extension(2, 'c')
+            sage: M is L
+            True
+            sage: L(a) == L(K(a))
+            True
+
+            sage: F.<a> = GF((2^127-1,2), modulus=[1,0,1])
+            sage: K = F.extension(2, 'b')
+            sage: K_ = K.extension(2, 'c')
+            sage: L_ = K_.extension(2, 'd')
+            sage: L = F.extension(8, 'd')
+            sage: L is L_
+            True
+            sage: L(a) == L_(K_(K(a)))
+            True
+
+            sage: F.<a> = GF((2^127-1,2), modulus=[1,0,1])
+            sage: L = F.extension(8, 'd2')
+            sage: K = F.extension(2, 'b2')
+            sage: K_ = K.extension(2, 'c2')
+            sage: L_ = K_.extension(2, 'd2')
+            sage: L is L_
+            True
+            sage: L(a) == L_(K_(K(a)))
+            True
         """
         from sage.rings.finite_rings.finite_field_constructor import GF
         from sage.rings.polynomial.polynomial_element import Polynomial
@@ -1539,20 +1734,110 @@ cdef class FiniteField(Field):
             elif hasattr(E, '_prefix') and hasattr(self, '_prefix'):
                 pass # coercion map is automatically found
             else:
-                if self.is_conway() and E.is_conway():
-                    alpha = E.gen()**((E.order()-1)//(self.order()-1))
-                else:
-                    alpha = self.modulus().any_root(E)
-                try: # to register a coercion map (embedding of self to E)
-                    E.register_coercion(self.hom([alpha], codomain=E, check=False))
-                except AssertionError: # coercion already exists
-                    pass
+                if not any(S is self for S, _ in _incoming_ff_coercions(E, self.characteristic())):
+                    # Both fields may be Conway even when a non-Conway subfield
+                    # already embeds into each of them. The standard Conway
+                    # generator power then fails to commute (:issue:`43212`).
+                    # ``_compatible_root`` keeps that power when it is compatible.
+                    alpha = self._compatible_root(E)
+                    try: # to register a coercion map (embedding of self to E)
+                        E.register_coercion(self.hom([alpha], codomain=E, check=False))
+                    except AssertionError: # coercion already exists
+                        pass
+                    else:
+                        _record_outgoing_coercion(self, E)
         else:
             E = super().extension(modulus, name=name, embedding=embedding,
                                   latex_name=latex_name, **kwds)
         if map:
             return (E, E.coerce_map_from(self))
         return E
+
+
+    def _compatible_root(self, E):
+        """
+        Return a root of ``self.modulus()`` in ``E`` for a compatible embedding.
+
+        The returned element ``alpha`` in ``E`` is a root of the modulus of
+        ``self``, so ``self.hom([alpha], codomain=E)`` is a field embedding.
+        Moreover, if a finite field ``S`` (including ``self`` itself) already
+        coerces into both ``self`` and ``E`` along chains of registered
+        coercions, the resulting embedding is chosen so that the paths
+        ``S -> ... -> self -> E`` and ``S -> ... -> E`` commute.
+
+        This is used by :meth:`extension` to avoid incompatible coercion
+        paths when the same absolute field is constructed along different
+        towers (see :issue:`43212`).
+
+        EXAMPLES::
+
+            sage: F.<a> = GF(101^2, modulus=[2,0,1])
+            sage: K = F.extension(2, 'b')
+            sage: L = F.extension(4, 'c')
+            sage: alpha = K._compatible_root(L)
+            sage: K.modulus()(alpha)
+            0
+            sage: phi = K.hom([alpha], codomain=L, check=False)
+            sage: phi(K(a)) == L(a)
+            True
+        """
+        p = self.characteristic()
+        ancestors_self = _coercion_ancestors(self)
+        ancestors_E = _coercion_ancestors(E)
+
+        direct = _transport_gen_to_target(self, ancestors_E, p)
+        if direct is not None:
+            return direct
+
+        from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
+
+        R = PolynomialRing(E, names='x')
+        x = R.gen()
+        mod = self.modulus()
+        constraint = sum(E(mod[i]) * x**i for i in range(mod.degree() + 1))
+
+        component = set(ancestors_self) | set(ancestors_E)
+        queue = list(component)
+        while queue:
+            curr = queue.pop(0)
+            for S, _ in _incoming_ff_coercions(curr, p):
+                if S not in component:
+                    component.add(S)
+                    queue.append(S)
+            for D, _ in _outgoing_ff_coercions(curr, p):
+                if D not in component:
+                    component.add(D)
+                    queue.append(D)
+
+        d_self = self.degree()
+        candidates = [S for S in component
+                      if 1 < S.degree() < d_self and d_self % S.degree() == 0]
+        candidates.sort(key=lambda S: S.degree(), reverse=True)
+
+        for S in candidates:
+            image_in_self = _transport_gen_to_target(S, ancestors_self, p)
+            if image_in_self is None:
+                continue
+            image_in_E = _transport_gen_to_target(S, ancestors_E, p)
+            if image_in_E is None:
+                continue
+            f = image_in_self.polynomial()
+            fE = sum(E(f[i]) * x**i for i in range(f.degree() + 1))
+            next_constraint = constraint.gcd(fE - image_in_E)
+            if next_constraint.degree() >= 1:
+                constraint = next_constraint
+
+        if self.is_conway() and E.is_conway():
+            conway_alpha = E.gen()**((E.order() - 1) // (self.order() - 1))
+            if constraint(conway_alpha) == 0:
+                return conway_alpha
+
+        if constraint.degree() < 1:
+            return mod.any_root(E)
+        roots = constraint.roots(multiplicities=False)
+        if not roots:
+            return mod.any_root(E)
+        return roots[0]
 
     @cached_method
     def _compatible_family(self):
@@ -1724,6 +2009,8 @@ cdef class FiniteField(Field):
                     self.register_coercion(inc)
                 except AssertionError: # coercion already exists
                     pass
+                else:
+                    _record_outgoing_coercion(K, self)
         if map:
             return K, inc
         return K
