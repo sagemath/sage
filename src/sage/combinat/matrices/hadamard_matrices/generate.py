@@ -1,3 +1,4 @@
+# nodoctest
 """
 Regenerate the compressed Hadamard matrices from their published seeds.
 
