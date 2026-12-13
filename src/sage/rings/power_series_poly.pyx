@@ -1372,6 +1372,30 @@ cdef class BaseRingFloorDivAction(Action):
             sage: R.<t> = PowerSeriesRing(QQ)
             sage: t // 2
             1/2*t
+
+        Coefficients can round down to zero (:issue:`38590`)::
+
+            sage: R.<x> = ZZ[[]]
+            sage: f = x // 2
+            sage: f
+            0
+            sage: f.is_zero(), f.degree(), f.list(), f == 0
+            (True, -1, [], True)
+            sage: f = (1 + x) // 3
+            sage: f
+            0
+            sage: f.degree(), f.list()
+            (-1, [])
+            sage: f = (3*x + 2) // 2
+            sage: f
+            1 + x
+            sage: f.degree(), f.list()
+            (1, [1, 1])
+            sage: f = (2 + x + O(x^5)) // 2
+            sage: f
+            1 + O(x^5)
+            sage: f.degree(), f.list()
+            (0, [1])
         """
         cdef PowerSeries_poly elt = <PowerSeries_poly> x
         prec = x.prec()
