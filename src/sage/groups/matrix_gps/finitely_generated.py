@@ -289,6 +289,27 @@ def MatrixGroup(*gens, **kwds):
         True
         sage: G.gen(0).matrix() == M
         True
+
+    GAP can determine infinite orders over the quadratic field of the
+    reflection representation of an affine Coxeter group (:issue:`42383`)::
+
+        sage: # needs sage.combinat sage.graphs sage.libs.gap sage.rings.number_field
+        sage: W = CoxeterGroup(['B', 3, 1])
+        sage: G = W.as_matrix_group()
+        sage: prod(G.gens()).order()
+        +Infinity
+        sage: G.is_finite()
+        False
+        sage: W.subgroup([prod(W.gens())]).order()
+        +Infinity
+
+    The finite parabolic subgroup on the double edge has order eight::
+
+        sage: # needs sage.combinat sage.graphs sage.libs.gap sage.rings.number_field
+        sage: s, t = W.gens()[-2:]
+        sage: H = W.subgroup([s, t])
+        sage: H.gap().Size(), prod(H.gens()).gap().Order()
+        (8, 4)
     """
     if isinstance(gens[-1], dict):   # hack for unpickling
         kwds.update(gens[-1])
