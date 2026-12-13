@@ -1,0 +1,7 @@
+{% extends "page.html" %}
+{% set title = _("Complete contents") %}
+
+{% block content %}
+<h1>{{ title }}</h1>
+{{ sage_contents_tree(collapse=False, titles_only=True, maxdepth=-1, includehidden=True) }}
+{% endblock %}

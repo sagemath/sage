@@ -1788,6 +1788,18 @@ class RealChart(Chart):
         sage: simplify(abs(x)) # no positive range has been declared for x
         abs(x)
 
+    Coordinate assumptions are global. A computation that needs a chart
+    temporarily can restore the previous assumptions when it finishes::
+
+        sage: previous = assumptions()
+        sage: with assuming(*previous, replace=True):
+        ....:     interval = Manifold(1, 'I', structure='topological')
+        ....:     chart = interval.chart('x:(0,1)')
+        ....:     bool(x > 0) and bool(x < 1)
+        True
+        sage: assumptions() == previous
+        True
+
     A coordinate can be declared periodic by adding the keyword ``periodic``
     to its range::
 
@@ -2829,10 +2841,11 @@ class RealChart(Chart):
 
         .. PLOT::
 
-            R2 = Manifold(2, 'R^2', structure='topological')
-            c_cart = R2.chart('x y')
-            g = c_cart.plot()
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                R2 = Manifold(2, 'R^2', structure='topological')
+                c_cart = R2.chart('x y')
+                g = c_cart.plot()
+                sphinx_plot(g)
 
         Grid of polar coordinates in terms of Cartesian coordinates in the
         Euclidean plane::
@@ -2845,13 +2858,14 @@ class RealChart(Chart):
 
         .. PLOT::
 
-            R2 = Manifold(2, 'R^2', structure='topological')
-            c_cart = R2.chart('x y'); x, y = c_cart[:]
-            U = R2.open_subset('U', coord_def={c_cart: (y!=0, x<0)})
-            c_pol = U.chart(r'r:(0,+oo) ph:(0,2*pi):\phi'); r, ph = c_pol[:]
-            pol_to_cart = c_pol.transition_map(c_cart, [r*cos(ph), r*sin(ph)])
-            g = c_pol.plot(c_cart)
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                R2 = Manifold(2, 'R^2', structure='topological')
+                c_cart = R2.chart('x y'); x, y = c_cart[:]
+                U = R2.open_subset('U', coord_def={c_cart: (y!=0, x<0)})
+                c_pol = U.chart(r'r:(0,+oo) ph:(0,2*pi):\phi'); r, ph = c_pol[:]
+                pol_to_cart = c_pol.transition_map(c_cart, [r*cos(ph), r*sin(ph)])
+                g = c_pol.plot(c_cart)
+                sphinx_plot(g)
 
         Call with non-default values::
 
@@ -2862,14 +2876,15 @@ class RealChart(Chart):
 
         .. PLOT::
 
-            R2 = Manifold(2, 'R^2', structure='topological')
-            c_cart = R2.chart('x y'); x, y = c_cart[:]
-            U = R2.open_subset('U', coord_def={c_cart: (y!=0, x<0)})
-            c_pol = U.chart(r'r:(0,+oo) ph:(0,2*pi):\phi'); r, ph = c_pol[:]
-            pol_to_cart = c_pol.transition_map(c_cart, [r*cos(ph), r*sin(ph)])
-            g = c_pol.plot(c_cart, ranges={ph:(pi/4,pi)}, number_values={r:7, ph:17},
-                           color={r:'red', ph:'green'}, style={r:'-', ph:'--'})
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                R2 = Manifold(2, 'R^2', structure='topological')
+                c_cart = R2.chart('x y'); x, y = c_cart[:]
+                U = R2.open_subset('U', coord_def={c_cart: (y!=0, x<0)})
+                c_pol = U.chart(r'r:(0,+oo) ph:(0,2*pi):\phi'); r, ph = c_pol[:]
+                pol_to_cart = c_pol.transition_map(c_cart, [r*cos(ph), r*sin(ph)])
+                g = c_pol.plot(c_cart, ranges={ph:(pi/4,pi)}, number_values={r:7, ph:17},
+                               color={r:'red', ph:'green'}, style={r:'-', ph:'--'})
+                sphinx_plot(g)
 
         A single coordinate line can be drawn::
 
@@ -2878,13 +2893,14 @@ class RealChart(Chart):
 
         .. PLOT::
 
-            R2 = Manifold(2, 'R^2', structure='topological')
-            c_cart = R2.chart('x y'); x, y = c_cart[:]
-            U = R2.open_subset('U', coord_def={c_cart: (y!=0, x<0)})
-            c_pol = U.chart(r'r:(0,+oo) ph:(0,2*pi):\phi'); r, ph = c_pol[:]
-            pol_to_cart = c_pol.transition_map(c_cart, [r*cos(ph), r*sin(ph)])
-            g = c_pol.plot(c_cart, fixed_coords={r: 2})
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                R2 = Manifold(2, 'R^2', structure='topological')
+                c_cart = R2.chart('x y'); x, y = c_cart[:]
+                U = R2.open_subset('U', coord_def={c_cart: (y!=0, x<0)})
+                c_pol = U.chart(r'r:(0,+oo) ph:(0,2*pi):\phi'); r, ph = c_pol[:]
+                pol_to_cart = c_pol.transition_map(c_cart, [r*cos(ph), r*sin(ph)])
+                g = c_pol.plot(c_cart, fixed_coords={r: 2})
+                sphinx_plot(g)
 
         ::
 
@@ -2893,13 +2909,14 @@ class RealChart(Chart):
 
         .. PLOT::
 
-            R2 = Manifold(2, 'R^2', structure='topological')
-            c_cart = R2.chart('x y'); x, y = c_cart[:]
-            U = R2.open_subset('U', coord_def={c_cart: (y!=0, x<0)})
-            c_pol = U.chart(r'r:(0,+oo) ph:(0,2*pi):\phi'); r, ph = c_pol[:]
-            pol_to_cart = c_pol.transition_map(c_cart, [r*cos(ph), r*sin(ph)])
-            g = c_pol.plot(c_cart, fixed_coords={ph: pi/4})
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                R2 = Manifold(2, 'R^2', structure='topological')
+                c_cart = R2.chart('x y'); x, y = c_cart[:]
+                U = R2.open_subset('U', coord_def={c_cart: (y!=0, x<0)})
+                c_pol = U.chart(r'r:(0,+oo) ph:(0,2*pi):\phi'); r, ph = c_pol[:]
+                pol_to_cart = c_pol.transition_map(c_cart, [r*cos(ph), r*sin(ph)])
+                g = c_pol.plot(c_cart, fixed_coords={ph: pi/4})
+                sphinx_plot(g)
 
         An example with the ambient chart lying in an another manifold (the
         plot is then performed via some manifold map passed as the
@@ -2927,23 +2944,24 @@ class RealChart(Chart):
 
         .. PLOT::
 
-            S2 = Manifold(2, 'S^2', structure='topological')
-            U = S2.open_subset('U') ; V = S2.open_subset('V')
-            S2.declare_union(U,V)
-            c_xy = U.chart('x y'); x, y = c_xy[:]
-            c_uv = V.chart('u v'); u, v = c_uv[:]
-            xy_to_uv = c_xy.transition_map(c_uv, (x/(x**2+y**2), y/(x**2+y**2)),
-                             intersection_name='W', restrictions1= x**2+y**2!=0,
-                             restrictions2= u**2+v**2!=0)
-            uv_to_xy = xy_to_uv.inverse()
-            R3 = Manifold(3, 'R^3', structure='topological')
-            c_cart = R3.chart('X Y Z')
-            Phi = S2.continuous_map(R3, {(c_xy, c_cart): [2*x/(1+x**2+y**2),
-                              2*y/(1+x**2+y**2), (x**2+y**2-1)/(1+x**2+y**2)],
-                              (c_uv, c_cart): [2*u/(1+u**2+v**2),
-                              2*v/(1+u**2+v**2), (1-u**2-v**2)/(1+u**2+v**2)]},
-                              name='Phi', latex_name=r'\Phi')
-            sphinx_plot(c_xy.plot(c_cart, mapping=Phi))
+            with assuming(*assumptions(), replace=True):
+                S2 = Manifold(2, 'S^2', structure='topological')
+                U = S2.open_subset('U') ; V = S2.open_subset('V')
+                S2.declare_union(U,V)
+                c_xy = U.chart('x y'); x, y = c_xy[:]
+                c_uv = V.chart('u v'); u, v = c_uv[:]
+                xy_to_uv = c_xy.transition_map(c_uv, (x/(x**2+y**2), y/(x**2+y**2)),
+                                 intersection_name='W', restrictions1= x**2+y**2!=0,
+                                 restrictions2= u**2+v**2!=0)
+                uv_to_xy = xy_to_uv.inverse()
+                R3 = Manifold(3, 'R^3', structure='topological')
+                c_cart = R3.chart('X Y Z')
+                Phi = S2.continuous_map(R3, {(c_xy, c_cart): [2*x/(1+x**2+y**2),
+                                  2*y/(1+x**2+y**2), (x**2+y**2-1)/(1+x**2+y**2)],
+                                  (c_uv, c_cart): [2*u/(1+u**2+v**2),
+                                  2*v/(1+u**2+v**2), (1-u**2-v**2)/(1+u**2+v**2)]},
+                                  name='Phi', latex_name=r'\Phi')
+                sphinx_plot(c_xy.plot(c_cart, mapping=Phi))
 
         NB: to get a better coverage of the whole sphere, one should increase
         the coordinate sampling via the argument ``number_values`` or the
@@ -2962,25 +2980,26 @@ class RealChart(Chart):
 
         .. PLOT::
 
-            S2 = Manifold(2, 'S^2', structure='topological')
-            U = S2.open_subset('U') ; V = S2.open_subset('V')
-            S2.declare_union(U,V)
-            c_xy = U.chart('x y'); x, y = c_xy[:]
-            c_uv = V.chart('u v'); u, v = c_uv[:]
-            xy_to_uv = c_xy.transition_map(c_uv, (x/(x**2+y**2), y/(x**2+y**2)),
-                             intersection_name='W', restrictions1= x**2+y**2!=0,
-                             restrictions2= u**2+v**2!=0)
-            uv_to_xy = xy_to_uv.inverse()
-            R3 = Manifold(3, 'R^3', structure='topological')
-            c_cart = R3.chart('X Y Z')
-            Phi = S2.continuous_map(R3, {(c_xy, c_cart): [2*x/(1+x**2+y**2),
-                              2*y/(1+x**2+y**2), (x**2+y**2-1)/(1+x**2+y**2)],
-                              (c_uv, c_cart): [2*u/(1+u**2+v**2),
-                              2*v/(1+u**2+v**2), (1-u**2-v**2)/(1+u**2+v**2)]},
-                              name='Phi', latex_name=r'\Phi')
-            g = c_xy.plot(c_cart, mapping=Phi, label_axes=False)
-            g2 = c_uv.plot(c_cart, mapping=Phi, color='green')
-            sphinx_plot(g+g2)
+            with assuming(*assumptions(), replace=True):
+                S2 = Manifold(2, 'S^2', structure='topological')
+                U = S2.open_subset('U') ; V = S2.open_subset('V')
+                S2.declare_union(U,V)
+                c_xy = U.chart('x y'); x, y = c_xy[:]
+                c_uv = V.chart('u v'); u, v = c_uv[:]
+                xy_to_uv = c_xy.transition_map(c_uv, (x/(x**2+y**2), y/(x**2+y**2)),
+                                 intersection_name='W', restrictions1= x**2+y**2!=0,
+                                 restrictions2= u**2+v**2!=0)
+                uv_to_xy = xy_to_uv.inverse()
+                R3 = Manifold(3, 'R^3', structure='topological')
+                c_cart = R3.chart('X Y Z')
+                Phi = S2.continuous_map(R3, {(c_xy, c_cart): [2*x/(1+x**2+y**2),
+                                  2*y/(1+x**2+y**2), (x**2+y**2-1)/(1+x**2+y**2)],
+                                  (c_uv, c_cart): [2*u/(1+u**2+v**2),
+                                  2*v/(1+u**2+v**2), (1-u**2-v**2)/(1+u**2+v**2)]},
+                                  name='Phi', latex_name=r'\Phi')
+                g = c_xy.plot(c_cart, mapping=Phi, label_axes=False)
+                g2 = c_uv.plot(c_cart, mapping=Phi, color='green')
+                sphinx_plot(g+g2)
 
         South stereographic chart drawn in terms of the North one (we split
         the plot in four parts to avoid the singularity at `(u,v)=(0,0)`)::
@@ -2996,21 +3015,22 @@ class RealChart(Chart):
 
         .. PLOT::
 
-            S2 = Manifold(2, 'S^2', structure='topological')
-            U = S2.open_subset('U'); V = S2.open_subset('V'); S2.declare_union(U,V)
-            c_xy = U.chart('x y'); x, y = c_xy[:]
-            c_uv = V.chart('u v'); u, v = c_uv[:]
-            xy_to_uv = c_xy.transition_map(c_uv, (x/(x**2+y**2), y/(x**2+y**2)),
-                              intersection_name='W', restrictions1= x**2+y**2!=0,
-                              restrictions2= u**2+v**2!=0)
-            uv_to_xy = xy_to_uv.inverse()
-            c_uvW = c_uv.restrict(U.intersection(V))
-            gSN1 = c_uvW.plot(c_xy, ranges={u:[-6.,-0.02], v:[-6.,-0.02]})
-            gSN2 = c_uvW.plot(c_xy, ranges={u:[-6.,-0.02], v:[0.02,6.]})
-            gSN3 = c_uvW.plot(c_xy, ranges={u:[0.02,6.], v:[-6.,-0.02]})
-            gSN4 = c_uvW.plot(c_xy, ranges={u:[0.02,6.], v:[0.02,6.]})
-            g = gSN1+gSN2+gSN3+gSN4; g.set_axes_range(-1.5, 1.5, -1.5, 1.5)
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                S2 = Manifold(2, 'S^2', structure='topological')
+                U = S2.open_subset('U'); V = S2.open_subset('V'); S2.declare_union(U,V)
+                c_xy = U.chart('x y'); x, y = c_xy[:]
+                c_uv = V.chart('u v'); u, v = c_uv[:]
+                xy_to_uv = c_xy.transition_map(c_uv, (x/(x**2+y**2), y/(x**2+y**2)),
+                                  intersection_name='W', restrictions1= x**2+y**2!=0,
+                                  restrictions2= u**2+v**2!=0)
+                uv_to_xy = xy_to_uv.inverse()
+                c_uvW = c_uv.restrict(U.intersection(V))
+                gSN1 = c_uvW.plot(c_xy, ranges={u:[-6.,-0.02], v:[-6.,-0.02]})
+                gSN2 = c_uvW.plot(c_xy, ranges={u:[-6.,-0.02], v:[0.02,6.]})
+                gSN3 = c_uvW.plot(c_xy, ranges={u:[0.02,6.], v:[-6.,-0.02]})
+                gSN4 = c_uvW.plot(c_xy, ranges={u:[0.02,6.], v:[0.02,6.]})
+                g = gSN1+gSN2+gSN3+gSN4; g.set_axes_range(-1.5, 1.5, -1.5, 1.5)
+                sphinx_plot(g)
 
         The coordinate line `u = 1` (red) and the coordinate line `v = 1`
         (green) on the same plot::
@@ -3025,19 +3045,20 @@ class RealChart(Chart):
 
         .. PLOT::
 
-            S2 = Manifold(2, 'S^2', structure='topological')
-            U = S2.open_subset('U'); V = S2.open_subset('V'); S2.declare_union(U,V)
-            c_xy = U.chart('x y'); x, y = c_xy[:]
-            c_uv = V.chart('u v'); u, v = c_uv[:]
-            xy_to_uv = c_xy.transition_map(c_uv, (x/(x**2+y**2), y/(x**2+y**2)),
-                              intersection_name='W', restrictions1= x**2+y**2!=0,
-                              restrictions2= u**2+v**2!=0)
-            uv_to_xy = xy_to_uv.inverse()
-            c_uvW = c_uv.restrict(U.intersection(V))
-            gu1 = c_uvW.plot(c_xy, fixed_coords={u: 1}, max_range=20, plot_points=300)
-            gv1 = c_uvW.plot(c_xy, fixed_coords={v: 1}, max_range=20, plot_points=300,
-                             color='green')
-            sphinx_plot(gu1+gv1)
+            with assuming(*assumptions(), replace=True):
+                S2 = Manifold(2, 'S^2', structure='topological')
+                U = S2.open_subset('U'); V = S2.open_subset('V'); S2.declare_union(U,V)
+                c_xy = U.chart('x y'); x, y = c_xy[:]
+                c_uv = V.chart('u v'); u, v = c_uv[:]
+                xy_to_uv = c_xy.transition_map(c_uv, (x/(x**2+y**2), y/(x**2+y**2)),
+                                  intersection_name='W', restrictions1= x**2+y**2!=0,
+                                  restrictions2= u**2+v**2!=0)
+                uv_to_xy = xy_to_uv.inverse()
+                c_uvW = c_uv.restrict(U.intersection(V))
+                gu1 = c_uvW.plot(c_xy, fixed_coords={u: 1}, max_range=20, plot_points=300)
+                gv1 = c_uvW.plot(c_xy, fixed_coords={v: 1}, max_range=20, plot_points=300,
+                                 color='green')
+                sphinx_plot(gu1+gv1)
 
         Note that we have set ``max_range=20`` to have a wider range for
         the coordinates `u` and `v`, i.e. to have `[-20, 20]` instead of
@@ -3053,9 +3074,10 @@ class RealChart(Chart):
 
         .. PLOT::
 
-            R3 = Manifold(3, 'R^3', structure='topological')
-            c_cart = R3.chart('X Y Z')
-            sphinx_plot(c_cart.plot())
+            with assuming(*assumptions(), replace=True):
+                R3 = Manifold(3, 'R^3', structure='topological')
+                c_cart = R3.chart('X Y Z')
+                sphinx_plot(c_cart.plot())
 
         A 4-dimensional chart plotted in terms of itself (the plot is
         performed for at most 3 coordinates, which must be specified via
@@ -3070,10 +3092,11 @@ class RealChart(Chart):
 
         .. PLOT::
 
-            M = Manifold(4, 'M', structure='topological')
-            X = M.chart('t x y z'); t,x,y,z = X[:]
-            g = X.plot(ambient_coords=(t,x,y))
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(4, 'M', structure='topological')
+                X = M.chart('t x y z'); t,x,y,z = X[:]
+                g = X.plot(ambient_coords=(t,x,y))
+                sphinx_plot(g)
 
         ::
 
@@ -3084,10 +3107,11 @@ class RealChart(Chart):
 
         .. PLOT::
 
-            M = Manifold(4, 'M', structure='topological')
-            X = M.chart('t x y z'); t,x,y,z = X[:]
-            g = X.plot(ambient_coords=(t,y))
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(4, 'M', structure='topological')
+                X = M.chart('t x y z'); t,x,y,z = X[:]
+                g = X.plot(ambient_coords=(t,y))
+                sphinx_plot(g)
 
         Note that the default values of some arguments of the method ``plot``
         are stored in the dictionary ``plot.options``::

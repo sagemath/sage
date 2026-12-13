@@ -26,3 +26,4 @@ Sphinx Extensions
    sage_docbuild/ext/crossrefs
    sage_docbuild/ext/livedoc
    sage_docbuild/ext/members
+   sage_docbuild/ext/sphinx_build

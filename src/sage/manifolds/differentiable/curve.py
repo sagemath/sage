@@ -99,12 +99,13 @@ class DifferentiableCurve(DiffMap):
 
     .. PLOT::
 
-        M = Manifold(2, 'M')
-        X = M.chart('x y')
-        t = manifolds.RealLine().canonical_coordinate()
-        c = M.curve([sin(t), sin(2*t)/2], (t, 0, 2*pi), name='c')
-        g = c.plot(aspect_ratio=1)
-        sphinx_plot(g)
+        with assuming(*assumptions(), replace=True):
+            M = Manifold(2, 'M')
+            X = M.chart('x y')
+            t = manifolds.RealLine().canonical_coordinate()
+            c = M.curve([sin(t), sin(2*t)/2], (t, 0, 2*pi), name='c')
+            g = c.plot(aspect_ratio=1)
+            sphinx_plot(g)
 
     Curves are considered as (manifold) morphisms from real intervals to
     differentiable manifolds::
@@ -210,13 +211,14 @@ class DifferentiableCurve(DiffMap):
 
     .. PLOT::
 
-        M = Manifold(2, 'M')
-        X = M.chart('x y')
-        t = manifolds.RealLine().canonical_coordinate()
-        c = M.curve([sin(t), sin(2*t)/2], (t, 0, 2*pi), name='c')
-        v = c.tangent_vector_field()
-        g = c.plot(thickness=2, aspect_ratio=1) + v.plot(chart=X, number_values=17, scale=0.5)
-        sphinx_plot(g)
+        with assuming(*assumptions(), replace=True):
+            M = Manifold(2, 'M')
+            X = M.chart('x y')
+            t = manifolds.RealLine().canonical_coordinate()
+            c = M.curve([sin(t), sin(2*t)/2], (t, 0, 2*pi), name='c')
+            v = c.tangent_vector_field()
+            g = c.plot(thickness=2, aspect_ratio=1) + v.plot(chart=X, number_values=17, scale=0.5)
+            sphinx_plot(g)
 
     Value of the tangent vector field at `t = \pi`::
 
@@ -761,12 +763,13 @@ class DifferentiableCurve(DiffMap):
 
         .. PLOT::
 
-            R2 = Manifold(2, 'R^2')
-            X = R2.chart('x y')
-            t = manifolds.RealLine().canonical_coordinate()
-            c = R2.curve([sin(t), sin(2*t)/2], (t, 0, 2*pi), name='c')
-            g = c.plot()
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                R2 = Manifold(2, 'R^2')
+                X = R2.chart('x y')
+                t = manifolds.RealLine().canonical_coordinate()
+                c = R2.curve([sin(t), sin(2*t)/2], (t, 0, 2*pi), name='c')
+                g = c.plot()
+                sphinx_plot(g)
 
         Plot for a subinterval of the curve's domain::
 
@@ -775,12 +778,13 @@ class DifferentiableCurve(DiffMap):
 
         .. PLOT::
 
-            R2 = Manifold(2, 'R^2')
-            X = R2.chart('x y')
-            t = manifolds.RealLine().canonical_coordinate()
-            c = R2.curve([sin(t), sin(2*t)/2], (t, 0, 2*pi), name='c')
-            g = c.plot(prange=(0,pi))
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                R2 = Manifold(2, 'R^2')
+                X = R2.chart('x y')
+                t = manifolds.RealLine().canonical_coordinate()
+                c = R2.curve([sin(t), sin(2*t)/2], (t, 0, 2*pi), name='c')
+                g = c.plot(prange=(0,pi))
+                sphinx_plot(g)
 
         Plot with various options::
 
@@ -789,12 +793,13 @@ class DifferentiableCurve(DiffMap):
 
         .. PLOT::
 
-            R2 = Manifold(2, 'R^2')
-            X = R2.chart('x y')
-            t = manifolds.RealLine().canonical_coordinate()
-            c = R2.curve([sin(t), sin(2*t)/2], (t, 0, 2*pi), name='c')
-            g = c.plot(color='green', style=':', thickness=3, aspect_ratio=1)
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                R2 = Manifold(2, 'R^2')
+                X = R2.chart('x y')
+                t = manifolds.RealLine().canonical_coordinate()
+                c = R2.curve([sin(t), sin(2*t)/2], (t, 0, 2*pi), name='c')
+                g = c.plot(color='green', style=':', thickness=3, aspect_ratio=1)
+                sphinx_plot(g)
 
         Cardioid defined in terms of polar coordinates and plotted with respect
         to Cartesian coordinates, as an example of use of the optional argument
@@ -807,11 +812,12 @@ class DifferentiableCurve(DiffMap):
 
         .. PLOT::
 
-            E = EuclideanSpace(2, coordinates='polar')
-            r, ph = E.polar_coordinates()[:]
-            c = E.curve((1 + cos(ph), ph), (ph, 0, 2*pi))
-            g = c.plot(chart=E.cartesian_coordinates(), aspect_ratio=1)
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                E = EuclideanSpace(2, coordinates='polar')
+                r, ph = E.polar_coordinates()[:]
+                c = E.curve((1 + cos(ph), ph), (ph, 0, 2*pi))
+                g = c.plot(chart=E.cartesian_coordinates(), aspect_ratio=1)
+                sphinx_plot(g)
 
         Plot via a mapping to another manifold: loxodrome of a sphere viewed
         in `\RR^3`::
@@ -834,20 +840,21 @@ class DifferentiableCurve(DiffMap):
 
         .. PLOT::
 
-            S2 = Manifold(2, 'S^2')
-            U = S2.open_subset('U')
-            XS = U.chart(r'th:(0,pi):\theta ph:(0,2*pi):\phi')
-            th, ph = XS[:]
-            R3 = Manifold(3, 'R^3')
-            X3 = R3.chart('x y z')
-            F = S2.diff_map(R3, {(XS, X3): [sin(th)*cos(ph), sin(th)*sin(ph),
-                                            cos(th)]}, name='F')
-            t = manifolds.RealLine().canonical_coordinate()
-            c = S2.curve([2*atan(exp(-t/10)), t], (t, -oo, +oo), name='c')
-            graph_c = c.plot(mapping=F, max_range=40, plot_points=200,
-                             thickness=2, label_axes=False)
-            graph_S2 = XS.plot(X3, mapping=F, number_values=11, color='black')
-            sphinx_plot(graph_c + graph_S2)
+            with assuming(*assumptions(), replace=True):
+                S2 = Manifold(2, 'S^2')
+                U = S2.open_subset('U')
+                XS = U.chart(r'th:(0,pi):\theta ph:(0,2*pi):\phi')
+                th, ph = XS[:]
+                R3 = Manifold(3, 'R^3')
+                X3 = R3.chart('x y z')
+                F = S2.diff_map(R3, {(XS, X3): [sin(th)*cos(ph), sin(th)*sin(ph),
+                                                cos(th)]}, name='F')
+                t = manifolds.RealLine().canonical_coordinate()
+                c = S2.curve([2*atan(exp(-t/10)), t], (t, -oo, +oo), name='c')
+                graph_c = c.plot(mapping=F, max_range=40, plot_points=200,
+                                 thickness=2, label_axes=False)
+                graph_S2 = XS.plot(X3, mapping=F, number_values=11, color='black')
+                sphinx_plot(graph_c + graph_S2)
 
         Example of use of the argument ``parameters``: we define a curve with
         some symbolic parameters ``a`` and ``b``::
@@ -863,13 +870,14 @@ class DifferentiableCurve(DiffMap):
 
         .. PLOT::
 
-            R2 = Manifold(2, 'R^2')
-            X = R2.chart('x y')
-            t = manifolds.RealLine().canonical_coordinate()
-            a, b = var('a b')
-            c = R2.curve([a*cos(t) + b, a*sin(t)], (t, 0, 2*pi), name='c')
-            g = c.plot(parameters={a: 2, b: -3}, aspect_ratio=1)
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                R2 = Manifold(2, 'R^2')
+                X = R2.chart('x y')
+                t = manifolds.RealLine().canonical_coordinate()
+                a, b = var('a b')
+                c = R2.curve([a*cos(t) + b, a*sin(t)], (t, 0, 2*pi), name='c')
+                g = c.plot(parameters={a: 2, b: -3}, aspect_ratio=1)
+                sphinx_plot(g)
         """
         from sage.manifolds.chart import RealChart
         from sage.misc.functional import numerical_approx
