@@ -247,7 +247,7 @@ from sage.structure.richcmp cimport rich_to_bool, richcmp
 from sage.structure.factorization import Factorization
 from sage.structure.sequence import Sequence
 
-from sage.rings.fraction_field import FractionField
+from sage.rings.fraction_field import FractionField, FractionField_generic
 from sage.rings.real_mpfr import RealField
 
 import sage.interfaces.abc
@@ -5443,6 +5443,19 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
             ...
             ZeroDivisionError
 
+        Exact division over a rational function field (:issue:`38928`)::
+
+            sage: Q.<z> = Frac(QQ['z'])
+            sage: R.<x,y> = Q[]
+            sage: r = x*y - (2*z-1)/(z^2+z+1) * x + y/z
+            sage: p = r * (x + z*y - 1/z^2)
+            sage: p.quo_rem(p)
+            (1, 0)
+            sage: p.quo_rem(r)
+            (x + z*y - 1/(z^2), 0)
+            sage: (x + y).quo_rem(y)
+            (1, x)
+
         Test many base rings::
 
             sage: R.<x,y,z> = GF(2^32+15)[]
@@ -5506,6 +5519,29 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
             py_quo = self//right
             py_rem = self - right*py_quo
             return py_quo, py_rem
+
+        # Singular's division routines do not handle all fraction fields of
+        # polynomial rings, so use generic polynomial long division.
+        if isinstance(self._parent._base, FractionField_generic):
+            P = MPolynomialRing_polydict(self._parent._base, self._parent.ngens(),
+                                         self._parent.variable_names(), self._parent.term_order())
+            f = P(self)
+            g = P(right)
+            q = P(0)
+            remainder = P(0)
+            right_lm = g.lm()
+            right_lc = g.lc()
+            while f:
+                lm = f.lm()
+                if P.monomial_divides(right_lm, lm):
+                    t = (f.lc() / right_lc) * P.monomial_quotient(lm, right_lm)
+                    q += t
+                    f -= t * g
+                else:
+                    t = f.lt()
+                    remainder += t
+                    f -= t
+            return parent(q), parent(remainder)
 
         if r != currRing:
             rChangeCurrRing(r)   # singclap_pdivide
