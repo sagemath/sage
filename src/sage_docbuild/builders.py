@@ -1896,9 +1896,9 @@ def _single_file_module(path):
     EXAMPLES::
 
         sage: import os
-        sage: from sage.env import SAGE_SRC
+        sage: from sage.env import SAGE_LIB
         sage: from sage_docbuild.builders import _single_file_module
-        sage: _single_file_module(os.path.join(SAGE_SRC, 'sage', 'graphs',
+        sage: _single_file_module(os.path.join(SAGE_LIB, 'sage', 'graphs',
         ....:                                  'generators', 'random.py'))
         ('sage.graphs.generators.random', '...', False)
 
@@ -1929,7 +1929,7 @@ def _single_file_module(path):
     submodule of it, which would run the initializer a second time under a
     name of its own::
 
-        sage: _single_file_module(os.path.join(SAGE_SRC, 'sage', 'graphs',
+        sage: _single_file_module(os.path.join(SAGE_LIB, 'sage', 'graphs',
         ....:                                  '__init__.py'))[0]
         'sage.graphs'
     """
