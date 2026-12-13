@@ -117,7 +117,7 @@ def set_intersphinx_mappings(app, config):
     if app.config.multidoc_first_pass == 1 or not os.path.exists(invpath):
         return
 
-    for manual in ('developer', 'installation'):
+    for manual in ('developer', 'installation', 'thematic_tutorials'):
         manual_path = os.path.join(SAGE_DOC, "html", "en", manual)
         manual_inv = os.path.join(SAGE_DOC, "inventory", "en", manual, "objects.inv")
         if os.path.exists(manual_inv):

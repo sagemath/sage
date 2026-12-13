@@ -28,6 +28,7 @@ Installation Guide for more about those.)
   :file:`$DOT_SAGE/init.sage`.
 
 .. envvar:: SAGE_SERVER
+  :no-index:
 
   This is only used for installing
   packages. Alternative mirror from which to download sources, see the
