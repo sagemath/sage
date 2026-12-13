@@ -315,8 +315,10 @@ def delsarte_bound_constant_weight_code(n, d, w, return_data=False,
       your own!
 
     - ``isinteger`` -- if ``True``, uses an integer programming solver
-      (ILP), rather that an LP solver. Can be very slow if set to
-      ``True``.
+      (ILP), rather than an LP solver. The resulting bound is guaranteed
+      for codes whose average distance distribution is integral, such as
+      distance-invariant codes; it need not bound arbitrary codes. This
+      option can be very slow.
 
     EXAMPLES:
 
@@ -328,8 +330,9 @@ def delsarte_bound_constant_weight_code(n, d, w, return_data=False,
        sage: [j for i,j in p.get_values(a).items()]
        [21, 70/3]
 
-    The stricter bound (using ILP) on codes of length 17, weight 3, and minimal
-    distance 4::
+    For codes whose average distance distribution is integral, the ILP
+    gives the following bound for length 17, weight 3, and minimal distance 4.
+    It need not bound arbitrary codes (see :issue:`43321`)::
 
        sage: codes.bounds.delsarte_bound_constant_weight_code(17, 4, 3, isinteger=True)
        43
