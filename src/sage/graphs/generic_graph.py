@@ -1813,7 +1813,7 @@ class GenericGraph(GenericGraph_pyx):
                 message = "this graph is immutable and so cannot be changed"
             raise TypeError(message)
 
-    def networkx_graph(self, weight_function=None):
+    def networkx_graph(self, weight_function=None, check_weight=True):
         """
         Return a new ``NetworkX`` graph from the Sage graph.
 
@@ -1821,6 +1821,9 @@ class GenericGraph(GenericGraph_pyx):
 
         - ``weight_function`` -- function (default: ``None``); a function that
           takes as input an edge ``(u, v, l)`` and outputs its weight
+
+        - ``check_weight`` -- boolean (default: ``True``); if ``True``,
+          check that ``weight_function`` outputs a number for each edge
 
         EXAMPLES::
 
@@ -1844,7 +1847,7 @@ class GenericGraph(GenericGraph_pyx):
                                   (2, 3, {'weight': 3}), (3, 4, {'weight': 5}),
                                   (3, 4, {'weight': 4})])
         """
-        if weight_function is not None:
+        if weight_function is not None and check_weight:
             self._check_weight_function(weight_function)
         import networkx
         if self._directed and self.allows_multiple_edges():
@@ -18565,6 +18568,36 @@ class GenericGraph(GenericGraph_pyx):
             ....:                 algorithm='Dijkstra_Bid_NetworkX')
             [0, 1, 2, 3]
 
+        Weighted shortest paths on a multigraph must preserve parallel edges
+        so NetworkX can use the lightest one (:issue:`43317`)::
+
+            sage: G_multi = Graph([(0, 1, 5), (0, 1, 1), (1, 2, 1), (0, 2, 3)], multiedges=True)
+            sage: G_multi.shortest_path(0, 2, by_weight=True,                     # needs networkx
+            ....:                 algorithm='Dijkstra_NetworkX')
+            [0, 1, 2]
+            sage: G_multi.shortest_path(0, 2, by_weight=True,                     # needs networkx
+            ....:                 algorithm='Dijkstra_Bid_NetworkX')
+            [0, 1, 2]
+            sage: G_multi.shortest_path_length(0, 2, by_weight=True,              # needs networkx
+            ....:                        algorithm='Dijkstra_NetworkX')
+            2
+            sage: G_multi.shortest_path_length(0, 2, by_weight=True,              # needs networkx
+            ....:                        algorithm='Dijkstra_Bid_NetworkX')
+            2
+            sage: G_multi.shortest_paths(0, by_weight=True,                       # needs networkx
+            ....:                   algorithm='Dijkstra_NetworkX')
+            {0: [0], 1: [0, 1], 2: [0, 1, 2]}
+            sage: G_multi.shortest_path_lengths(0, by_weight=True,                # needs networkx
+            ....:                         algorithm='Dijkstra_NetworkX')
+            {0: 0, 1: 1, 2: 2}
+            sage: D_multi = DiGraph([(0, 1, 5), (0, 1, 1), (1, 2, 1), (0, 2, 3)], multiedges=True)
+            sage: D_multi.shortest_path(0, 2, by_weight=True,                    # needs networkx
+            ....:                 algorithm='Dijkstra_Bid_NetworkX')
+            [0, 1, 2]
+            sage: D_multi.shortest_path_length(0, 2, by_weight=True,              # needs networkx
+            ....:                        algorithm='Dijkstra_NetworkX')
+            2
+
         TESTS:
 
         If the algorithm is not implemented::
@@ -18640,11 +18673,7 @@ class GenericGraph(GenericGraph_pyx):
             return self._backend.bidirectional_dijkstra(u, v, weight_function)
         if algorithm == "Dijkstra_Bid_NetworkX":
             import networkx
-            if self.is_directed():
-                G = networkx.DiGraph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
-            else:
-                G = networkx.Graph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
-            G.add_nodes_from(self)
+            G = self.networkx_graph(weight_function=weight_function, check_weight=False)
             try:
                 return networkx.bidirectional_dijkstra(G, u, v)[1]
             except networkx.NetworkXNoPath:
@@ -18825,11 +18854,7 @@ class GenericGraph(GenericGraph_pyx):
             return self._backend.bidirectional_dijkstra(u, v, weight_function, distance_flag=True)
         if algorithm == "Dijkstra_Bid_NetworkX":
             import networkx
-            if self.is_directed():
-                G = networkx.DiGraph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
-            else:
-                G = networkx.Graph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
-            G.add_nodes_from(self)
+            G = self.networkx_graph(weight_function=weight_function, check_weight=False)
             try:
                 return networkx.bidirectional_dijkstra(G, u, v)[0]
             except networkx.NetworkXNoPath:
@@ -19143,10 +19168,7 @@ class GenericGraph(GenericGraph_pyx):
             if self.order() == 1 and self.has_vertex(u):
                 return {u: [u]}
             if by_weight:
-                if self.is_directed():
-                    G = networkx.DiGraph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
-                else:
-                    G = networkx.Graph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
+                G = self.networkx_graph(weight_function=weight_function, check_weight=False)
             # Needed to remove labels.
             elif self.is_directed():
                 G = networkx.DiGraph(list(self.edges(labels=False, sort=False)))
@@ -19362,10 +19384,7 @@ class GenericGraph(GenericGraph_pyx):
             if self.n_vertices() == 1 and next(self.vertex_iterator()) == u:
                 return {u: 0}
             if by_weight:
-                if self.is_directed():
-                    G = networkx.DiGraph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
-                else:
-                    G = networkx.Graph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
+                G = self.networkx_graph(weight_function=weight_function, check_weight=False)
             # Needed to remove labels.
             elif self.is_directed():
                 G = networkx.DiGraph(list(self.edges(labels=False, sort=False)))
