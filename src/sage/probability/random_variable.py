@@ -239,7 +239,7 @@ class DiscreteRandomVariable(RandomVariable_generic):
         """
         E = 0
         Omega = self.probability_space()
-        for x in Omega._function:
+        for x in self._function:
             E += Omega(x) * self(map(x))
         return E
 
@@ -301,11 +301,21 @@ class DiscreteRandomVariable(RandomVariable_generic):
 
             sage: F.translation_variance(lambda x: 1)
             0
+
+        The identity map agrees with the untranslated variance, even
+        when the random variable's support is a strict subset of the
+        probability space's support::
+
+            sage: X4 = DiscreteProbabilitySpace([1, 2, 3, 4],
+            ....:     {i: 1/4 for i in [1..4]}, codomain=QQ)
+            sage: F4 = DiscreteRandomVariable(X4, {1: 10, 2: 20}, codomain=QQ)
+            sage: F4.translation_variance(lambda x: x) == F4.variance()
+            True
         """
         Omega = self.probability_space()
         mu = self.translation_expectation(map)
         var = 0
-        for x in Omega._function:
+        for x in self._function:
             var += Omega(x) * (self(map(x)) - mu)**2
         return var
 
@@ -382,6 +392,17 @@ class DiscreteRandomVariable(RandomVariable_generic):
 
             sage: F.translation_covariance(G, lambda x: 1)
             0
+
+        The identity map agrees with the untranslated covariance, even
+        when the random variable's support is a strict subset of the
+        probability space's support::
+
+            sage: X4 = DiscreteProbabilitySpace([1, 2, 3, 4],
+            ....:     {i: 1/4 for i in [1..4]}, codomain=QQ)
+            sage: F4 = DiscreteRandomVariable(X4, {1: 10, 2: 20}, codomain=QQ)
+            sage: G4 = DiscreteRandomVariable(X4, {1: 100, 2: 400}, codomain=QQ)
+            sage: F4.translation_covariance(G4, lambda x: x) == F4.covariance(G4)
+            True
         """
         Omega = self.probability_space()
         if Omega != other.probability_space():
@@ -389,7 +410,7 @@ class DiscreteRandomVariable(RandomVariable_generic):
         muX = self.expectation()
         muY = other.translation_expectation(map)
         cov = 0
-        for x in Omega._function:
+        for x in self._function:
             cov += Omega(x)*(self(x) - muX)*(other(map(x)) - muY)
         return cov
 
