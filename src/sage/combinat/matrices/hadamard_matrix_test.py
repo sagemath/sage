@@ -1,4 +1,14 @@
+import os
+
 import pytest
+
+
+@pytest.fixture(autouse=True)
+def _require_opt_in_for_full_matrices(request):
+    """Keep longlong matrix reconstructions out of unfiltered pytest runs."""
+    if (request.node.get_closest_marker("longlong") is not None
+            and os.environ.get("SAGE_TEST_LARGE_HADAMARD") != "1"):
+        pytest.skip("set SAGE_TEST_LARGE_HADAMARD=1 to run full Hadamard matrix tests")
 
 
 @pytest.mark.parametrize("n", [40, 42, 44])
@@ -535,6 +545,11 @@ def test_hadamard_bh86_full_matrices(n):
             '471d27f40e9b208a928134ce99461f90a836a6e9e62d2a088bd9d425effac927',
             9,
         ),
+        (
+            463,
+            'aee4fafc03a24c27904ed3de2d1e512e37b9d3602895b5a8bedb672acad54562',
+            11,
+        ),
     ],
 )
 def test_tmatrix_seeds(t, digest, multiplier_order):
@@ -542,7 +557,7 @@ def test_tmatrix_seeds(t, digest, multiplier_order):
     from hashlib import sha256
 
     from sage.combinat.matrices.hadamard_matrix import T_matrices_smallcases
-    from sage.combinat.matrices.hadamard_matrix_data import EKLO_T_MATRIX_DATA
+    from sage.combinat.matrices.hadamard_matrix_data import T_MATRIX_DATA
     from sage.matrix.constructor import identity_matrix
 
     matrices = T_matrices_smallcases(t)
@@ -554,7 +569,7 @@ def test_tmatrix_seeds(t, digest, multiplier_order):
         ).hexdigest()
         == digest
     )
-    U, state = EKLO_T_MATRIX_DATA[t]
+    U, state = T_MATRIX_DATA[t]
     assert len(U) == multiplier_order
     assert {u * v % t for u in U for v in U} == set(U)
     assert len(state) == 1 + (t - 1) // len(U)
@@ -588,6 +603,20 @@ def test_tmatrix_unavailable(t):
         T_matrices_smallcases(t)
 
 
+def test_cooper_wallis_preserves_rational_base_ring():
+    from sage.combinat.matrices.hadamard_matrix import hadamard_matrix_cooper_wallis_construction
+    from sage.matrix.constructor import matrix
+    from sage.modules.free_module_element import vector
+    from sage.rings.integer_ring import ZZ
+    from sage.rings.rational_field import QQ
+
+    one = vector(QQ, [1])
+    zero = vector(QQ, [0])
+    W = matrix(ZZ, [[1]])
+    H = hadamard_matrix_cooper_wallis_construction(one, zero, zero, zero, W, W, W, W)
+    assert H.base_ring() is QQ
+
+
 @pytest.mark.parametrize('t', [151, 163])
 def test_tmatrix_cooper_wallis_small(t):
     """Check default integer verification and dispatch at base orders."""
@@ -602,7 +631,7 @@ def test_tmatrix_cooper_wallis_small(t):
     assert hadamard_matrix(4 * t, check=False) == H
 
 
-@pytest.mark.parametrize('n', [5436, 6644, 7172, 7852, 8476])
+@pytest.mark.parametrize('n', [5436, 6644, 7172, 7852, 8476, 9260])
 def test_tmatrix_order_availability(n):
     from sage.combinat.matrices.hadamard_matrix import (
         hadamard_matrix,
@@ -616,7 +645,7 @@ def test_tmatrix_order_availability(n):
 
 
 @pytest.mark.longlong
-@pytest.mark.parametrize('n', [5436, 6644, 7172, 7852, 8476])
+@pytest.mark.parametrize('n', [5436, 6644, 7172, 7852, 8476, 9260])
 def test_tmatrix_full_matrices(n):
     """Verify each stored matrix against the construction from T-matrices."""
     from sage.combinat.matrices.hadamard_matrix import (
