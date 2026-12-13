@@ -554,8 +554,12 @@ def open_extrep_url(url):
         sage: s = ext_rep.designs_from_XML_url("https://webspace.maths.qmul.ac.uk/l.h.soicher/designtheory.org/database/v-b-k/v3-b6-k2.icgsa.txt.bz2")  # optional - internet
     """
 
-    # Opening a local file does not need a proxy lookup.
-    opener = build_opener(ProxyHandler({})).open if urlsplit(url).scheme == 'file' else urlopen
+    if urlsplit(url).scheme == 'file':
+        # Opening a local file does not need a proxy lookup
+        opener = build_opener(ProxyHandler({})).open
+    else:
+        opener = urlopen
+
     with opener(url) as f:
         root, ext = os.path.splitext(url)
         if ext == '.gz':
