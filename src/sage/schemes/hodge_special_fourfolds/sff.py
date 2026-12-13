@@ -4596,7 +4596,7 @@ def _update_macaulay2_packages(directory=None, base_url=None, packages=None):
         raise TypeError("expected a list of package names")
     # keep in sync with updatePackage in SpecialFanoFourfolds/utils.m2
     aux_files = {
-        "SpecialFanoFourfolds": ["AssociatedSurfaces", "CubicFourfolds", "DSCF", "FanoMaps", "HodgeSpecialFourfolds", "IntersectionOfThreeQuadrics", "tests", "Congruences", "docs", "examples", "GushelMukai", "HodgeSpecialSurfaces", "mirrorFourfolds", "contractionMaps", "LatticePolarizations", "LatticePolarizedK3", "utils", "LatexTables"],
+        "SpecialFanoFourfolds": ["AssociatedSurfaces", "CubicFourfolds", "DSCF", "FanoMaps", "HodgeSpecialFourfolds", "IntersectionOfThreeQuadrics", "tests", "Congruences", "docs", "examples", "GushelMukai", "HodgeSpecialSurfaces", "mirrorFourfolds", "contractionMaps", "LatticePolarizations", "LatticePolarizedK3", "utils", "LatexTables", "VerraFourfolds"],
         "Cremona": ["examples", "documentation", "tests"],
         "CoincidentRootLoci": ["equationsCRL", "equationsDualCRL", "documentation", "tests"]
     }
