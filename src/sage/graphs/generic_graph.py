@@ -7007,9 +7007,11 @@ class GenericGraph(GenericGraph_pyx):
 
         .. NOTE::
 
-            ``embedding`` is an ordered list based on the hash order of the
-            vertices of graph. To avoid confusion, it might be best to set the
-            rot_sys based on a 'nice_copy' of the graph.
+            When ``embedding`` is not provided, starting edges for tracing faces
+            are chosen deterministically using standard comparison when vertex
+            labels are comparable, and otherwise using the iteration order of
+            vertices in the graph.
+
 
         .. SEEALSO::
 
@@ -7066,6 +7068,18 @@ class GenericGraph(GenericGraph_pyx):
             sage: F = g.faces()
             sage: hasattr(g, '_embedding')
             False
+
+        Check that :issue:`35902` is fixed for graphs with incomparable vertex
+        labels::
+
+            sage: g = Graph([('A', 1)])
+            sage: len(g.faces())
+            1
+            sage: set(g.faces()[0]) == {('A', 1), (1, 'A')}
+            True
+            sage: g = Graph([('A', 1), (1, 'B'), ('B', 'A'), (1, 2)])
+            sage: sorted(len(f) for f in g.faces())
+            [3, 5]
         """
         if not self.order() or not self.size():
             return []
@@ -7094,7 +7108,16 @@ class GenericGraph(GenericGraph_pyx):
 
         # Storage for face paths
         faces = []
-        minedge = min(edgeset)
+        try:
+            minedge = min(edgeset)
+            key = None
+        except TypeError:
+            vertex_order = {v: i for i, v in enumerate(self)}
+
+            def key(e):
+                return (vertex_order[e[0]], vertex_order[e[1]])
+
+            minedge = min(edgeset, key=key)
         path = [minedge]
         edgeset.discard(minedge)
 
@@ -7106,14 +7129,16 @@ class GenericGraph(GenericGraph_pyx):
             e = (v, next_node)
             if e == path[0]:
                 faces.append(path)
-                minedge = min(edgeset)
+                minedge = min(edgeset, key=key)
                 path = [minedge]
                 edgeset.discard(minedge)
             else:
                 path.append(e)
                 edgeset.discard(e)
+
         if path:
             faces.append(path)
+
         return faces
 
     def n_faces(self, embedding=None):
