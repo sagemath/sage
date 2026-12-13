@@ -23,9 +23,9 @@ def prime_finite_field():
     EXAMPLES::
 
         sage: import sage.rings.tests
-        sage: K = sage.rings.tests.prime_finite_field(); K                              # needs sage.rings.finite_rings
+        sage: K = sage.rings.tests.prime_finite_field(); K
         Finite Field of size ...
-        sage: K.cardinality().is_prime()                                                # needs sage.rings.finite_rings
+        sage: K.cardinality().is_prime()
         True
     """
     from sage.rings.integer_ring import ZZ
@@ -42,11 +42,11 @@ def finite_field():
     EXAMPLES::
 
         sage: import sage.rings.tests
-        sage: K = sage.rings.tests.finite_field(); K                                    # needs sage.rings.finite_rings
+        sage: K = sage.rings.tests.finite_field(); K
         Finite Field...of size ...
-        sage: K.cardinality().is_prime_power()                                          # needs sage.rings.finite_rings
+        sage: K.cardinality().is_prime_power()
         True
-        sage: while K.cardinality().is_prime():                                         # needs sage.rings.finite_rings
+        sage: while K.cardinality().is_prime():
         ....:     K = sage.rings.tests.finite_field()
     """
     from sage.rings.integer_ring import ZZ
@@ -107,7 +107,7 @@ def padic_field():
     EXAMPLES::
 
         sage: import sage.rings.tests
-        sage: sage.rings.tests.padic_field()                                            # needs sage.rings.padics
+        sage: sage.rings.tests.padic_field()
         ...-adic Field with capped relative precision ...
     """
     from sage.rings.integer_ring import ZZ
@@ -124,7 +124,7 @@ def quadratic_number_field():
     EXAMPLES::
 
         sage: import sage.rings.tests
-        sage: K = sage.rings.tests.quadratic_number_field(); K                          # needs sage.rings.number_field
+        sage: K = sage.rings.tests.quadratic_number_field(); K
         Number Field in a with defining polynomial x^2 ... with a = ...
     """
     from sage.rings.integer_ring import ZZ
@@ -142,9 +142,9 @@ def absolute_number_field(maxdeg=10):
     EXAMPLES::
 
         sage: import sage.rings.tests
-        sage: K = sage.rings.tests.absolute_number_field(); K                           # needs sage.rings.number_field
+        sage: K = sage.rings.tests.absolute_number_field(); K
         Number Field in a with defining polynomial ...
-        sage: K.degree() <= 10                                                          # needs sage.rings.number_field
+        sage: K.degree() <= 10
         True
     """
     from sage.rings.integer_ring import ZZ
@@ -186,7 +186,7 @@ def relative_number_field(n=2, maxdeg=2):
 
         sage: set_random_seed(3030)
         sage: from sage.rings.tests import relative_number_field
-        sage: _ = relative_number_field(3)                                              # needs sage.rings.number_field
+        sage: _ = relative_number_field(3)
     """
     from sage.rings.integer_ring import ZZ
     K = absolute_number_field(maxdeg)
@@ -350,7 +350,7 @@ def check_random_elements(level=MAX_LEVEL, trials=1):
     EXAMPLES::
 
         sage: import sage.rings.tests
-        sage: sage.rings.tests.check_random_elements(trials=2, seed=0)                   # needs sage.rings.number_field
+        sage: sage.rings.tests.check_random_elements(trials=2, seed=0)
         survived 0 tests
         Rational Field
         -1/2
@@ -454,15 +454,16 @@ def check_karatsuba_multiplication(base_ring, maxdeg1, maxdeg2,
     Test Karatsuba multiplication of polynomials of small degree over some common rings::
 
         sage: rings = [QQ]
-        sage: rings += [ZZ[I], ZZ[I, sqrt(2)]]                                          # needs sage.rings.number_field sage.symbolic
-        sage: rings += [GF(49, 'a')]                                                    # needs sage.rings.finite_rings
-        sage: rings += [MatrixSpace(GF(17), 3)]                                         # needs sage.modules
-        sage: for C in rings:                                                           # needs sage.modules
+        sage: rings += [ZZ[I], ZZ[I, sqrt(2)]]
+        sage: rings += [GF(49, 'a')]
+        sage: rings += [MatrixSpace(GF(17), 3)]
+        sage: for C in rings:
         ....:     check_karatsuba_multiplication(C, 10, 10)
 
-    Zero-tests over ``QQbar`` are currently very slow, so we test only very small examples::
+    Zero-tests over ``QQbar`` can be very slow and resource-intensive
+    (:issue:`35715`), so we test only very small examples::
 
-        sage: check_karatsuba_multiplication(QQbar, 3, 3, numtests=2)    # long time, needs sage.rings.number_field
+        sage: check_karatsuba_multiplication(QQbar, 2, 2, numtests=2)  # long time
 
     Larger degrees (over ``ZZ``, using FLINT)::
 
