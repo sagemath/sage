@@ -35,6 +35,9 @@ enable_system_site_packages="$TEST_SYSTEM_SITE_PACKAGES"
 sage_spkg_install_probe=no
 sage_use_system_probe=yes
 SAGE_PYTHON_PACKAGE_CHECK([probe])
+AS_IF([test -n "$TEST_FURTHER_CHECKS"], [
+  SAGE_PYTHON_PACKAGE_CHECK([probe], ["$TEST_FURTHER_CHECKS"])
+])
 AS_ECHO(["$sage_spkg_install_probe $sage_use_system_probe"]) > check-result
 AC_OUTPUT
 """)
@@ -57,10 +60,11 @@ AC_OUTPUT
         metadata += "".join(f"Provides-Extra: {extra}\n" for extra in extras)
         (directory / "METADATA").write_text(metadata)
 
-    def check(self, *requirements, install="no", system_site_packages="yes"):
+    def check(self, *requirements, install="no", system_site_packages="yes", further_checks=""):
         env = os.environ.copy()
         env.update(
             TEST_PYTHON=sys.executable,
+            TEST_FURTHER_CHECKS=further_checks,
             TEST_SYSTEM_SITE_PACKAGES=system_site_packages,
             TEST_REQUIREMENTS="".join(f"{requirement!r}," for requirement in requirements),
             PYTHONPATH=os.pathsep.join((str(self.site_packages),
@@ -156,3 +160,15 @@ AC_OUTPUT
     def test_system_site_packages_disabled(self):
         self.install_metadata()
         self.check("sage-configure-probe", install="yes", system_site_packages="no")
+
+    def test_further_checks(self):
+        self.install_metadata()
+        self.check("sage-configure-probe", further_checks="import packaging")
+        self.check("sage-configure-probe", further_checks="import sage_configure_missing",
+                   install="yes")
+
+    def test_further_checks_require_satisfied_dependencies(self):
+        marker = self.site_packages / "extra-check-ran"
+        self.check("sage-configure-missing", install="yes",
+                   further_checks=f"from pathlib import Path; Path({str(marker)!r}).touch()")
+        self.assertFalse(marker.exists())
