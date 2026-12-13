@@ -419,6 +419,33 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
             sage: S(a + b)
             u + v
 
+        Rings whose variable names agree as a set, but in a different
+        order, map the variables by name, in conversion and coercion alike;
+        this matches the conversion in `MPolynomialRing_libsingular`::
+
+            sage: R.<x,y> = QQbar[]
+            sage: T = QQbar['y','x']
+            sage: T(x + 2*y)
+            2*y + x
+            sage: T.coerce(x + 2*y) == x + 2*y
+            True
+
+        When the target has at least as many variables as the source and
+        the variable names are disjoint, the variables are mapped
+        positionally, as in ``MPolynomialRing_libsingular``::
+
+            sage: S.<a,b,c> = QQbar[]
+            sage: S(x + 2*y)
+            a + 2*b
+
+        The exponent of each term of a dict must have the right length,
+        as in ``MPolynomialRing_libsingular``::
+
+            sage: R({(1, 0, 0): 1})
+            Traceback (most recent call last):
+            ...
+            TypeError: tuple key must have same length as ngens
+
         TESTS:
 
         Check if we still allow nonsense (see :issue:`7951`)::
@@ -470,7 +497,7 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
 
         Check that :issue:`21999` is fixed::
 
-            sage: R = QQbar['s,t']                                                      # needs sage.rings.number_field
+            sage: R = QQbar['s,t']
             sage: type(R({(1,2): 3}).coefficients()[0])
             <class 'sage.rings.qqbar.AlgebraicNumber'>
 
@@ -541,42 +568,12 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
 
         from .multi_polynomial import MPolynomial_libsingular
 
-        if isinstance(x, MPolynomial_polydict):
+        if isinstance(x, (MPolynomial_polydict, MPolynomial_libsingular)):
             P = x.parent()
 
             if P is self:
                 return x
 
-            if P == self:
-                return self.element_class(self, x.element().dict())
-
-            if self.base_ring().has_coerce_map_from(P):
-                # it might be in the base ring (i.e. a poly ring over a poly ring)
-                c = self.base_ring()(x)
-                return self.element_class(self, {self._zero_tuple: c})
-
-            if len(P.variable_names()) == len(self.variable_names()):
-                # Map the variables in some crazy way (but in order,
-                # of course).  This is here since R(blah) is supposed
-                # to be "make an element of R if at all possible with
-                # no guarantees that this is mathematically solid."
-                K = self.base_ring()
-                D = x.element().dict()
-                for i, a in D.items():
-                    D[i] = K(a)
-                return self.element_class(self, D)
-
-            if (set(P.variable_names()).issubset(set(self.variable_names()))
-                and self.base_ring().has_coerce_map_from(P.base_ring())):
-                # If the named variables are a superset of the input, map the variables by name
-                return self.element_class(self, self._extract_polydict(x))
-
-            return self.element_class(self,
-                                        x._mpoly_dict_recursive(self.variable_names(),
-                                                                self.base_ring()))
-
-        if isinstance(x, MPolynomial_libsingular):
-            P = x.parent()
             if P == self:
                 return self.element_class(self, x.monomial_coefficients())
 
@@ -585,25 +582,49 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
                 c = self.base_ring()(x)
                 return self.element_class(self, {self._zero_tuple: c})
 
-            if len(P.variable_names()) == len(self.variable_names()):
-                # Map the variables in some crazy way (but in order,
-                # of course).  This is here since R(blah) is supposed
-                # to be "make an element of R if at all possible with
-                # no guarantees that this is mathematically solid."
+            variable_names_s = set(P.variable_names())
+            variable_names_t = set(self.variable_names())
+
+            if (variable_names_s.issubset(variable_names_t)
+                    and self.base_ring().has_coerce_map_from(P.base_ring())):
+                # If the named variables are a superset of the input, map
+                # the variables by name
+                return self.element_class(self, self._extract_polydict(x))
+
+            if (len(variable_names_s) == len(variable_names_t)
+                    and not variable_names_s.issubset(variable_names_t)):
+                # The numbers of variables agree, but the variable names
+                # are not a subset: map the variables positionally, in
+                # order.  This is here since R(blah) is supposed to be
+                # "make an element of R if at all possible with no
+                # guarantees that this is mathematically solid."
                 K = self.base_ring()
                 D = x.monomial_coefficients()
                 for i, a in D.items():
-                    D[i] = K(a)
+                    D[i] = a if a.parent() is K else K(a)
                 return self.element_class(self, D)
 
-            if (set(P.variable_names()).issubset(set(self.variable_names()))
-                and self.base_ring().has_coerce_map_from(P.base_ring())):
-                # If the named variables are a superset of the input, map the variables by name
-                return self.element_class(self, self._extract_polydict(x))
+            if (len(variable_names_s) < len(variable_names_t)
+                    and variable_names_s.isdisjoint(variable_names_t)
+                    and set(P.variable_names_recursive()).isdisjoint(variable_names_t)):
+                # The target has more variables than the source, the
+                # variable names are disjoint, and no variable name of the
+                # target occurs among the variables of the coefficients:
+                # map the variables positionally, in order, filling the
+                # remaining exponents with zero, as in
+                # MPolynomialRing_libsingular.  This is here since R(blah)
+                # is supposed to be "make an element of R if at all possible
+                # with no guarantees that this is mathematically solid."
+                K = self.base_ring()
+                zeros = ETuple([0] * (self.ngens() - P.ngens()))
+                D = {e + zeros: a for e, a in x.monomial_coefficients().items()}
+                for i, a in D.items():
+                    D[i] = a if a.parent() is K else K(a)
+                return self.element_class(self, D)
 
             return self.element_class(self,
-                                        x._mpoly_dict_recursive(self.variable_names(),
-                                                                self.base_ring()))
+                                      x._mpoly_dict_recursive(self.variable_names(),
+                                                              self.base_ring()))
 
         if isinstance(x, polynomial_element.Polynomial):
             return self.element_class(self,
@@ -615,6 +636,10 @@ class MPolynomialRing_polydict(MPolynomialRing_macaulay2_repr, PolynomialRing_si
 
         if isinstance(x, dict):
             K = self.base_ring()
+            n = self.ngens()
+            for i in x:
+                if len(i) != n:
+                    raise TypeError("tuple key must have same length as ngens")
             return self.element_class(self, {i: K(a) for i, a in x.items()})
 
         if (isinstance(x, fraction_field_element.FractionFieldElement)
