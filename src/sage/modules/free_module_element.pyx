@@ -3924,8 +3924,8 @@ cdef class FreeModuleElement(Vector):   # abstract base class
 
     def apply_map(self, phi, R=None, sparse=None):
         """
-        Apply the given map phi (an arbitrary Python function or callable
-        object) to this free module element. If R is not given,
+        Apply the given map ``phi`` (an arbitrary Python function or callable
+        object) to this free module element. If ``R`` is not given,
         automatically determine the base ring of the resulting element.
 
         INPUT:
@@ -3937,7 +3937,7 @@ cdef class FreeModuleElement(Vector):   # abstract base class
 
         - ``R`` -- (optional) ring
 
-        OUTPUT: a free module element over R
+        OUTPUT: a free module element over ``R``
 
         EXAMPLES::
 
