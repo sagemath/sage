@@ -464,11 +464,12 @@ class VectorField(MultivectorField):
 
         .. PLOT::
 
-            M = Manifold(2, 'M')
-            X = M.chart('x y'); x, y = X[:]
-            v = M.vector_field(-y, x, name='v')
-            g = v.plot()
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M')
+                X = M.chart('x y'); x, y = X[:]
+                v = M.vector_field(-y, x, name='v')
+                g = v.plot()
+                sphinx_plot(g)
 
         Plot with various options::
 
@@ -478,11 +479,12 @@ class VectorField(MultivectorField):
 
         .. PLOT::
 
-            M = Manifold(2, 'M')
-            X = M.chart('x y'); x, y = X[:]
-            v = M.vector_field(-y, x, name='v')
-            g = v.plot(scale=0.5, color='green', linestyle='--', width=1, arrowsize=6)
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M')
+                X = M.chart('x y'); x, y = X[:]
+                v = M.vector_field(-y, x, name='v')
+                g = v.plot(scale=0.5, color='green', linestyle='--', width=1, arrowsize=6)
+                sphinx_plot(g)
 
         ::
 
@@ -491,11 +493,12 @@ class VectorField(MultivectorField):
 
         .. PLOT::
 
-            M = Manifold(2, 'M')
-            X = M.chart('x y'); x, y = X[:]
-            v = M.vector_field(-y, x, name='v')
-            g = v.plot(max_range=4, number_values=5, scale=0.5)
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M')
+                X = M.chart('x y'); x, y = X[:]
+                v = M.vector_field(-y, x, name='v')
+                g = v.plot(max_range=4, number_values=5, scale=0.5)
+                sphinx_plot(g)
 
         Plot using parallel computation::
 
@@ -506,11 +509,12 @@ class VectorField(MultivectorField):
 
         .. PLOT::
 
-            M = Manifold(2, 'M')
-            X = M.chart('x y'); x, y = X[:]
-            v = M.vector_field(-y, x, name='v')
-            g = v.plot(scale=0.5,  number_values=10, linestyle='--', width=1, arrowsize=6)
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M')
+                X = M.chart('x y'); x, y = X[:]
+                v = M.vector_field(-y, x, name='v')
+                g = v.plot(scale=0.5,  number_values=10, linestyle='--', width=1, arrowsize=6)
+                sphinx_plot(g)
 
         ::
 
@@ -523,11 +527,12 @@ class VectorField(MultivectorField):
 
         .. PLOT::
 
-            M = Manifold(2, 'M')
-            X = M.chart('x y'); x, y = X[:]
-            v = M.vector_field(-y, x, name='v')
-            g = v.plot(fixed_coords={x: -2})
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M')
+                X = M.chart('x y'); x, y = X[:]
+                v = M.vector_field(-y, x, name='v')
+                g = v.plot(fixed_coords={x: -2})
+                sphinx_plot(g)
 
         ::
 
@@ -536,11 +541,12 @@ class VectorField(MultivectorField):
 
         .. PLOT::
 
-            M = Manifold(2, 'M')
-            X = M.chart('x y'); x, y = X[:]
-            v = M.vector_field(-y, x, name='v')
-            g = v.plot(fixed_coords={y: 1})
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M')
+                X = M.chart('x y'); x, y = X[:]
+                v = M.vector_field(-y, x, name='v')
+                g = v.plot(fixed_coords={y: 1})
+                sphinx_plot(g)
 
         Let us now consider a vector field on a 4-dimensional manifold::
 
@@ -566,11 +572,12 @@ class VectorField(MultivectorField):
 
         .. PLOT::
 
-            M = Manifold(4, 'M')
-            X = M.chart('t x y z') ; t,x,y,z = X[:]
-            v = M.vector_field((t/8)**2, -t*y/4, t*x/4, t*z/4, name='v')
-            sphinx_plot(v.plot(ambient_coords=(x, y, z), fixed_coords={t: 1},
-                               number_values=4))
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(4, 'M')
+                X = M.chart('t x y z') ; t,x,y,z = X[:]
+                v = M.vector_field((t/8)**2, -t*y/4, t*x/4, t*z/4, name='v')
+                sphinx_plot(v.plot(ambient_coords=(x, y, z), fixed_coords={t: 1},
+                                   number_values=4))
 
         ::
 
@@ -581,12 +588,13 @@ class VectorField(MultivectorField):
 
         .. PLOT::
 
-            M = Manifold(4, 'M')
-            X = M.chart('t x y z'); t,x,y,z = X[:]
-            v = M.vector_field((t/8)**2, -t*y/4, t*x/4, t*z/4, name='v')
-            sphinx_plot(v.plot(ambient_coords=(x, y, t), fixed_coords={z: 0},
-                               ranges={x: (-2,2), y: (-2,2), t: (-1, 4)},
-                               number_values=4))
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(4, 'M')
+                X = M.chart('t x y z'); t,x,y,z = X[:]
+                v = M.vector_field((t/8)**2, -t*y/4, t*x/4, t*z/4, name='v')
+                sphinx_plot(v.plot(ambient_coords=(x, y, t), fixed_coords={z: 0},
+                                   ranges={x: (-2,2), y: (-2,2), t: (-1, 4)},
+                                   number_values=4))
 
         or, for a 2D plot::
 
@@ -595,11 +603,12 @@ class VectorField(MultivectorField):
 
         .. PLOT::
 
-            M = Manifold(4, 'M')
-            X = M.chart('t x y z'); t,x,y,z = X[:]
-            v = M.vector_field((t/8)**2, -t*y/4, t*x/4, t*z/4, name='v')
-            g = v.plot(ambient_coords=(x, y), fixed_coords={t: 1, z: 0})
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(4, 'M')
+                X = M.chart('t x y z'); t,x,y,z = X[:]
+                v = M.vector_field((t/8)**2, -t*y/4, t*x/4, t*z/4, name='v')
+                g = v.plot(ambient_coords=(x, y), fixed_coords={t: 1, z: 0})
+                sphinx_plot(g)
 
         ::
 
@@ -608,11 +617,12 @@ class VectorField(MultivectorField):
 
         .. PLOT::
 
-            M = Manifold(4, 'M')
-            X = M.chart('t x y z'); t,x,y,z = X[:]
-            v = M.vector_field((t/8)**2, -t*y/4, t*x/4, t*z/4, name='v')
-            g = v.plot(ambient_coords=(x, t), fixed_coords={y: 1, z: 0})
-            sphinx_plot(g)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(4, 'M')
+                X = M.chart('t x y z'); t,x,y,z = X[:]
+                v = M.vector_field((t/8)**2, -t*y/4, t*x/4, t*z/4, name='v')
+                g = v.plot(ambient_coords=(x, t), fixed_coords={y: 1, z: 0})
+                sphinx_plot(g)
 
         An example of plot via a differential mapping: plot of a vector field
         tangent to a 2-sphere viewed in `\RR^3`::
@@ -637,18 +647,19 @@ class VectorField(MultivectorField):
 
         .. PLOT::
 
-            S2 = Manifold(2, 'S^2')
-            U = S2.open_subset('U')
-            XS = U.chart(r'th:(0,pi):\theta ph:(0,2*pi):\phi')
-            th, ph = XS[:]
-            R3 = Manifold(3, 'R^3')
-            X3 = R3.chart('x y z')
-            F = S2.diff_map(R3, {(XS, X3): [sin(th)*cos(ph), sin(th)*sin(ph),
-                                            cos(th)]}, name='F')
-            v = XS.frame()[1]
-            graph_v = v.plot(chart=X3, mapping=F, label_axes=False)
-            graph_S2 = XS.plot(chart=X3, mapping=F, number_values=9)
-            sphinx_plot(graph_v + graph_S2)
+            with assuming(*assumptions(), replace=True):
+                S2 = Manifold(2, 'S^2')
+                U = S2.open_subset('U')
+                XS = U.chart(r'th:(0,pi):\theta ph:(0,2*pi):\phi')
+                th, ph = XS[:]
+                R3 = Manifold(3, 'R^3')
+                X3 = R3.chart('x y z')
+                F = S2.diff_map(R3, {(XS, X3): [sin(th)*cos(ph), sin(th)*sin(ph),
+                                                cos(th)]}, name='F')
+                v = XS.frame()[1]
+                graph_v = v.plot(chart=X3, mapping=F, label_axes=False)
+                graph_S2 = XS.plot(chart=X3, mapping=F, number_values=9)
+                sphinx_plot(graph_v + graph_S2)
 
         Note that the default values of some arguments of the method ``plot``
         are stored in the dictionary ``plot.options``::
