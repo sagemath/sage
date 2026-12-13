@@ -174,7 +174,7 @@ from libc.limits cimport INT_MAX
 
 from cpython.object cimport Py_NE
 from cysignals.memory cimport sig_malloc, sig_free
-from cysignals.signals cimport sig_on, sig_off
+from cysignals.signals cimport sig_on, sig_off, sig_check
 
 from sage.cpython.string cimport char_to_str, str_to_bytes
 
@@ -195,7 +195,7 @@ from sage.libs.singular.decl cimport (
     idLift, IDELEMS, On, Off, SW_USE_CHINREM_GCD, SW_USE_EZGCD,
     p_LmIsConstant, pTakeOutComp, singclap_gcd, pp_Mult_qq, p_GetMaxExp,
     pLength, kNF, p_Neg, p_Minus_mm_Mult_qq, p_Plus_mm_Mult_qq,
-    pDiff, singclap_resultant, p_Normalize,
+    pDiff, singclap_resultant, p_Normalize, rHasGlobalOrdering,
     prCopyR, prCopyR_NoSort)
 
 # singular conversion routines
@@ -1923,6 +1923,89 @@ def unpickle_MPolynomialRing_libsingular(base_ring, names, term_order):
     # If libsingular would be replaced by a different implementation in future
     # sage version, the unpickled ring will belong the new implementation.
     return _multi_variate(base_ring, tuple(names), None, term_order, None)
+
+
+cdef int divide_by_leading_terms(poly *f, poly *g, ring *r,
+                                 poly **quo, poly **rem) except -1:
+    r"""
+    Divide ``f`` by ``g`` with respect to the monomial order of ``r``.
+
+    This sets ``quo[0]`` and ``rem[0]`` to the quotient and the remainder of
+    the division algorithm, so that ``f = quo*g + rem`` and no term of ``rem``
+    is divisible by the leading monomial of ``g``.
+
+    The coefficients of ``r`` must form a field, and its monomial order must
+    be global, so that the leading term of what is left to divide decreases
+    at each step. ``g`` must be nonzero. ``f`` and ``g`` are not changed.
+    """
+    cdef poly *p = p_Copy(f, r)
+    cdef poly *q = NULL
+    cdef poly *q_last = NULL
+    cdef poly *rm = NULL
+    cdef poly *rm_last = NULL
+    cdef poly *t
+    cdef number *lc = p_GetCoeff(g, r)
+    try:
+        while p != NULL:
+            sig_check()
+            if p_LmDivisibleBy(g, p, r):
+                t = p_MDivide(p, g, r)
+                p_SetCoeff0(t, r.cf.cfDiv(p_GetCoeff(p, r), lc, r.cf), r)
+                p = p_Minus_mm_Mult_qq(p, t, g, r)
+                # The leading term of p decreases at each step, so the terms
+                # of the quotient, and those of the remainder, come in
+                # decreasing order and can be appended.
+                if q == NULL:
+                    q = t
+                else:
+                    q_last.next = t
+                q_last = t
+            else:
+                t = p
+                p = p.next
+                t.next = NULL
+                if rm == NULL:
+                    rm = t
+                else:
+                    rm_last.next = t
+                rm_last = t
+    except BaseException:
+        p_Delete(&p, r)
+        p_Delete(&q, r)
+        p_Delete(&rm, r)
+        raise
+    p_Normalize(q, r)
+    p_Normalize(rm, r)
+    quo[0] = q
+    rem[0] = rm
+    return 0
+
+
+cdef int follow_monomial_order(poly *f, poly *g, ring *r,
+                               poly **quo, poly **rem) except -1:
+    r"""
+    Make a division of ``f`` by ``g`` follow the monomial order of ``r``.
+
+    On input, ``f = quo[0]*g + rem[0]``, for instance with the quotient and
+    remainder of Factory, which divides recursively in the last variable and
+    not with respect to the monomial order. If no term of ``rem[0]`` is
+    divisible by the leading monomial of ``g``, as when the division is
+    exact, these are already the quotient and remainder of the division with
+    respect to the monomial order, since those are unique, and nothing
+    changes. Otherwise they are replaced by those of
+    :func:`divide_by_leading_terms`.
+
+    The conditions on ``r`` and ``g`` are those of :func:`divide_by_leading_terms`.
+    """
+    cdef poly *t = rem[0]
+    while t != NULL and not p_LmDivisibleBy(g, t, r):
+        t = t.next
+    if t == NULL:
+        return 0
+    p_Delete(quo, r)
+    p_Delete(rem, r)
+    divide_by_leading_terms(f, g, r, quo, rem)
+    return 0
 
 
 cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
@@ -4414,7 +4497,7 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
             NotImplementedError: Division of multivariate polynomials over prime fields with characteristic > 2^29 is not implemented.
             sage: R.<x,y,z> = GF((2^29-3)^2)[]
             sage: ((x+y)^3+x+z)//(x+y)
-            x^2 + 2*x*y + y^2
+            x^2 + 2*x*y + y^2 + 1
             sage: R.<x,y,z> = Zmod(7^2)[]
             sage: ((x+y)^3+x+z)//(x+y)
             Traceback (most recent call last):
@@ -4425,6 +4508,7 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
         cdef MPolynomial_libsingular _right = <MPolynomial_libsingular>right
         cdef ring *r = self._parent_ring
         cdef poly *quo
+        cdef poly *rem
         cdef poly *temp
         cdef poly *p
 
@@ -4469,6 +4553,13 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
                 sig_on()
                 quo = singclap_pdivide(self._poly, _right._poly, r)
                 sig_off()
+
+        if rHasGlobalOrdering(r) and parent._base.is_field():
+            # Over fields, p_Divide uses Factory, which does not follow the
+            # monomial order when the division is not exact.
+            rem = p_Add_q(p_Copy(self._poly, r), p_Neg(pp_Mult_qq(_right._poly, quo, r), r), r)
+            follow_monomial_order(self._poly, _right._poly, r, &quo, &rem)
+            p_Delete(&rem, r)
 
         return new_MP(parent, quo)
 
@@ -5415,6 +5506,12 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
         """
         Return quotient and remainder of ``self`` and ``right``.
 
+        Over a field, with a global monomial order such as the default
+        ``degrevlex``, this is the division algorithm with respect to the
+        monomial order of the ring: it returns ``(q, r)`` such that
+        ``self == q*right + r`` and no term of ``r`` is divisible by the
+        leading monomial of ``right``. So ``r`` is ``self.reduce([right])``.
+
         EXAMPLES::
 
             sage: R.<x,y> = QQ[]
@@ -5452,7 +5549,7 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
             NotImplementedError: Division of multivariate polynomials over prime fields with characteristic > 2^29 is not implemented.
             sage: R.<x,y,z> = Zmod(2^29-3)[]
             sage: ((x+y)^3+x+z).quo_rem(x+y)
-            (x^2 + 2*x*y + y^2, x + z)
+            (x^2 + 2*x*y + y^2 + 1, 536870908*y + z)
             sage: R.<x,y,z> = GF(2^29+11)[]
             sage: ((x+y)^3+x+z).quo_rem(x+y)
             Traceback (most recent call last):
@@ -5465,12 +5562,59 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
             NotImplementedError: Division of multivariate polynomials over prime fields with characteristic > 2^29 is not implemented.
             sage: R.<x,y,z> = GF((2^29-3)^2)[]
             sage: ((x+y)^3+x+z).quo_rem(x+y)
-            (x^2 + 2*x*y + y^2, x + z)
+            (x^2 + 2*x*y + y^2 + 1, -y + z)
             sage: R.<x,y,z> = Zmod(7^2)[]
             sage: ((x+y)^3+x+z).quo_rem(x+y)
             Traceback (most recent call last):
             ...
             NotImplementedError: Division of multivariate polynomials over non fields by non-monomials not implemented.
+
+        The division follows the monomial order of the ring, as in the
+        generic implementation and in :meth:`reduce` (:issue:`39955`)::
+
+            sage: R.<x,y> = PolynomialRing(QQ, order="lex")
+            sage: f = x*y + 1
+            sage: g = x + y
+            sage: g.lt()
+            x
+            sage: f.quo_rem(g)
+            (y, -y^2 + 1)
+            sage: f.reduce([g])
+            -y^2 + 1
+            sage: f // g, f % g
+            (y, -y^2 + 1)
+            sage: R.<x,y> = PolynomialRing(GF(7))
+            sage: (x*y + 1).quo_rem(x + y)
+            (y, -y^2 + 1)
+            sage: R.<y,x> = PolynomialRing(QQ, order="lex")
+            sage: (x*y + 1).quo_rem(x + y)
+            (x, -x^2 + 1)
+            sage: S.<x,y> = PolynomialRing(RR, order="lex")
+            sage: (x*y + 1).quo_rem(x + y)
+            (y, -y^2 + 1.00000000000000)
+
+        The remainder is reduced, and the quotient and remainder recover
+        ``self``::
+
+            sage: R.<x,y,z> = PolynomialRing(QQ, order="lex")
+            sage: f = 3*x^3*y - 1/2*x*z^2 + y^4 - z
+            sage: g = 2*x^2 - y*z + 5
+            sage: q, r = f.quo_rem(g)
+            sage: q, r
+            (3/2*x*y, 3/2*x*y^2*z - 15/2*x*y - 1/2*x*z^2 + y^4 - z)
+            sage: q*g + r == f
+            True
+            sage: all(not g.lm().divides(m) for m in r.monomials())
+            True
+            sage: r == f.reduce([g])
+            True
+
+        With a local order, the division is not by leading terms::
+
+            sage: R.<x,y> = PolynomialRing(QQ, order="neglex")
+            sage: q, r = (x*y + 1).quo_rem(x + y)
+            sage: q*(x + y) + r == x*y + 1
+            True
 
         Ensure interrupt does not make the internal state inconsistent::
 
@@ -5488,10 +5632,8 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
             ...
             AlarmInterrupt
             sage: q, r = f.quo_rem(g)
-            sage: len(dict(q))
-            307638
-            sage: len(dict(r))
-            11409
+            sage: q, r == f
+            (0, True)
         """
         cdef poly *quo
         cdef poly *rem
@@ -5518,6 +5660,8 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
             if check_error():
                 raise NotImplementedError("Division of multivariate polynomials over prime fields with characteristic > 2^29 is not implemented.")
         rem = p_Add_q(p_Copy(self._poly, r), p_Neg(pp_Mult_qq(right._poly, quo, r), r), r)
+        if rHasGlobalOrdering(r):
+            follow_monomial_order(self._poly, right._poly, r, &quo, &rem)
         return new_MP(parent, quo), new_MP(parent, rem)
 
     def _singular_init_(self, singular=None):

@@ -82,8 +82,8 @@ Sage example in ./mpoly.tex, line 441::
   sage: R.<x,y> = QQ[]; p = x^2 + y^2; q = x + y
   sage: print("({quo})*({q}) + ({rem}) == {p}".format(
   ....:         quo=p//q, q=q, rem=p%q, p=p//q*q+p%q))
-  (-x + y)*(x + y) + (2*x^2) == x^2 + y^2
-  sage: p.mod(q)  # is NOT equivalent to p%q
+  (x - y)*(x + y) + (2*y^2) == x^2 + y^2
+  sage: p.mod(q)  # the book says NOT equivalent to p%q, see Issue #39955
   2*y^2
 
 Sage example in ./mpoly.tex, line 459::

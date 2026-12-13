@@ -3246,8 +3246,15 @@ class SymmetricFunctionAlgebra_generic_Element(CombinatorialFreeModule.Element):
 
             sage: e = SymmetricFunctions(ZZ).e()
             sage: h = SymmetricFunctions(ZZ).h()
+            sage: e[3,2,1] // e[2]
+            e[3, 1]
+
+        The division is with respect to the term order of the polynomial ring
+        in the generators, here `e_1^2 - e_2` with leading term `e_1^2`, which
+        divides no term of `e_1 e_2 e_3`::
+
             sage: e[3,2,1] // h[2]
-            -e[3, 1]
+            0
 
         TESTS::
 
