@@ -104,12 +104,12 @@ jobs:
           # The build task uses --no-deps; pip check below verifies the locked dependencies.
           python tools/pixi_build.py --verbose ${{ !matrix.editable && '--wheel' || '' }}
 
-      - name: Check update-meson
+      - name: Check update_meson
         # this step must be after build, because meson.build creates a number of __init__.py files
         # that is needed to make tools/update-meson.py run correctly
         if: matrix.tests == 'all' && matrix.python == '3.14'
         run: |
-          python tools/update-meson.py
+          python tools/update_meson.py
           if ! ./tools/test-git-no-uncommitted-changes; then
             git add --intent-to-add .  # also show newly created files in git diff
             git status
