@@ -111,14 +111,15 @@ def cython_namespace_package_support():
     import Cython.Utils
 
     orig_is_package_dir = Cython.Utils.is_package_dir
-    Cython.Utils.is_package_dir = Cython.Build.Cythonize.is_package_dir = (
-        Cython.Build.Dependencies.is_package_dir
+    # Patching Cython's internal aliases here is intentional.
+    Cython.Utils.is_package_dir = Cython.Build.Cythonize.is_package_dir = (  # pyright: ignore[reportPrivateImportUsage]
+        Cython.Build.Dependencies.is_package_dir  # pyright: ignore[reportPrivateImportUsage]
     ) = Cython.Utils.cached_function(is_package_or_sage_namespace_package_dir)
     try:
         yield
     finally:
-        Cython.Utils.is_package_dir = Cython.Build.Cythonize.is_package_dir = (
-            Cython.Build.Dependencies.is_package_dir
+        Cython.Utils.is_package_dir = Cython.Build.Cythonize.is_package_dir = (  # pyright: ignore[reportPrivateImportUsage]
+            Cython.Build.Dependencies.is_package_dir  # pyright: ignore[reportPrivateImportUsage]
         ) = orig_is_package_dir
 
 

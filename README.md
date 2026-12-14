@@ -50,6 +50,11 @@ that will work best for you. This includes building from source,
 obtaining Sage from a package manager, using a container image, or using
 Sage in the cloud.
 
+For development, we recommend [Pixi](https://pixi.prefix.dev/latest/installation/).
+From a Sage checkout, run `pixi install --locked`, `pixi run build`, and
+`pixi run sage`. See the [development walk-through](https://doc.sagemath.org/html/en/developer/walkthrough.html)
+for platform prerequisites, testing, and contributing changes.
+
 On Linux and macOS, Homebrew users can install `dimpase/tap/sagemath` to run
 Sage, or use `dimpase/tap/sagemath-deps` to build their own checkout. See
 [Installing Sage with Homebrew (including Linuxbrew)](src/doc/en/installation/homebrew.rst)

@@ -1,12 +1,9 @@
-#!/usr/bin/env python3
-# See README.md for more details
+"""Translate Sage's project requirements into conda-forge dependencies."""
 
-import argparse
-import subprocess
-import sys
+from __future__ import annotations
+
 import tomllib
-from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from grayskull.config import Configuration
 from grayskull.strategy.py_base import merge_setup_toml_metadata
@@ -14,43 +11,12 @@ from grayskull.strategy.py_toml import get_all_toml_info
 from grayskull.strategy.pypi import extract_requirements, normalize_requirements_list
 from packaging.requirements import Requirement
 
-platforms = {
-    "linux-64": "linux",
-    "linux-aarch64": "linux-aarch64",
-    "osx-64": "macos-x86_64",
-    "osx-arm64": "macos",
-    "win-64": "win",
-}
+if TYPE_CHECKING:
+    from pathlib import Path
 
-# Get source directory from command line arguments
-parser = argparse.ArgumentParser()
-parser.add_argument(
-    "sourcedir", help="Source directory", nargs="?", default=".", type=Path
-)
-parser.add_argument(
-    "-s",
-    "--systems",
-    help="Operating systems to build for; default is all",
-    nargs="+",
-    type=str,
-    choices=platforms.keys(),
-)
-options = parser.parse_args()
-pythons = ["3.13", "3.14"]
-tags = [""]
+PLATFORMS = ("linux-64", "linux-aarch64", "osx-64", "osx-arm64", "win-64")
 
-
-def write_env_file(env_file: Path, dependencies: list[str]) -> None:
-    env_file.write_text(
-        """name: sage
-channels:
-  - conda-forge
-  - nodefaults
-dependencies:
-"""
-        + "".join(f"  - {req}" + "\n" for req in dependencies)
-    )
-    print(f"Conda environment file written to {env_file}")
+PYTHONS = ["3.13", "3.14"]
 
 
 def filter_requirements(dependencies: set[str], python: str, platform: str) -> set[str]:
@@ -84,72 +50,6 @@ def filter_requirements(dependencies: set[str], python: str, platform: str) -> s
 
     return set(filter(None, map(filter_dep, dependencies)))
 
-
-def update_conda(source_dir: Path, systems: list[str] | None) -> None:
-    pyproject_toml = source_dir / "pyproject.toml"
-    if not pyproject_toml.exists():
-        print(f"pyproject.toml not found in {pyproject_toml}")
-        return
-
-    def process_platform_python(platform_key, platform_value, python):
-        dependencies = get_dependencies(pyproject_toml, python, platform_key)
-        for tag in tags:
-            # Pin Python version
-            pinned_dependencies = {
-                f"python={python}" if dep == "python" else dep
-                for dep in dependencies
-            }
-            pinned_dependencies = sorted(pinned_dependencies)
-
-            env_file = source_dir / f"environment{tag}-{python}.yml"
-            write_env_file(env_file, pinned_dependencies)
-            lock_file = source_dir / f"environment{tag}-{python}-{platform_value}"
-            lock_file_gen = (
-                source_dir / f"environment{tag}-{python}-{platform_value}.yml"
-            )
-            print(
-                f"Updating lock file for {env_file} at {lock_file_gen}", flush=True
-            )
-            subprocess.run(
-                [
-                    # conda-lock requires virtualenv <21, unlike Sage's
-                    # development environment. Run it in its own environment.
-                    "uv", "tool", "run", "--python", sys.executable,
-                    "--from", "conda-lock", "conda-lock",
-                    "--mamba",
-                    "--channel",
-                    "conda-forge",
-                    "--kind",
-                    "env",
-                    "--platform",
-                    platform_key,
-                    "--file",
-                    str(env_file),
-                    "--lockfile",
-                    str(lock_file),
-                    "--filename-template",
-                    str(lock_file),
-                ],
-                check=True,
-            )
-
-            # Add conda env name to lock file at beginning
-            with open(lock_file_gen, "r+") as f:
-                content = f.read()
-                f.seek(0, 0)
-                f.write(
-                    f"name: sage{tag or '-dev'}\n{content}"
-                )
-
-    with ThreadPoolExecutor(max_workers=3) as executor:
-        futures = [
-            executor.submit(process_platform_python, platform_key, platform_value, python)
-            for platform_key, platform_value in platforms.items()
-            for python in pythons
-            if not (systems and platform_key not in systems)
-        ]
-        for future in futures:
-            future.result()
 
 def get_dependencies(pyproject_toml: Path, python: str, platform: str) -> set[str]:
     grayskull_config = Configuration("sagemath")
@@ -277,12 +177,20 @@ def get_dependencies(pyproject_toml: Path, python: str, platform: str) -> set[st
     # Specify concrete package for some virtual packages
     if platform in ("osx-64", "osx-arm64"):
         all_requirements.add("libblas=*=*_newaccelerate")
+        # Older ld64 can strip libSystem from executables on recent macOS.
+        # https://github.com/conda-forge/cctools-and-ld64-feedstock/pull/90
+        all_requirements.add("ld64 >=956.6")
+        # GFortran 12 omits the stdin argument when piping to the current
+        # cctools assembler, causing inline Fortran/f2py compilation to fail.
+        all_requirements.add("gfortran >=14.4")
     else:
         all_requirements.add("openblas")
         all_requirements.add("libblas=*=*_openblas")
     # Issue #41555: meson uses pkg-config to search for cblas whose .pc files are in blas-devel
     all_requirements.add("blas-devel")
     all_requirements.add("fortran-compiler")
+    # Meson uses CMake for dependency detection; use the environment's copy.
+    all_requirements.add("cmake")
 
     if platform == "win-64":
         all_requirements.add("vs2022_win-64")
@@ -340,6 +248,3 @@ def get_optional_dependencies(pyproject: dict) -> list[str]:
         optional_dependencies.extend(dependencies)
     # print(f"Optional dependencies: {optional_dependencies}")  # Uncommented for debugging
     return optional_dependencies
-
-
-update_conda(options.sourcedir, options.systems)

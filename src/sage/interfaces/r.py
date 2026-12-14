@@ -377,7 +377,8 @@ def _setup_r_to_sage_converter():
         sage: labs = r.paste('c("X","Y")', '1:10', sep='""'); labs.sage()
         ['X1', 'Y2', 'X3', 'Y4', 'X5', 'Y6', 'X7', 'Y8', 'X9', 'Y10']
     """
-    from rpy2.rinterface import FloatSexpVector, ListSexpVector, SexpVector
+    from rpy2.rinterface import FloatSexpVector, ListSexpVector
+    from rpy2.rinterface_lib.sexp import SexpVector
 
     # convert rpy2's representation of r objects to the one sage
     # expects (as defined by the old expect interface)
