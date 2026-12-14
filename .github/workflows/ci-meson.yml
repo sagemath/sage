@@ -50,8 +50,11 @@ jobs:
           git fetch origin develop
           git reset --soft origin/develop
           # Exclude the package that is not installed in this conda test job.
-          # Keep src/sage_setup changes because Meson uses them at build time.
-          git restore --source=origin/develop --staged --worktree -- src/sage_docbuild
+          # Keep src/sage_setup changes and the Meson files of src/sage_docbuild
+          # because Meson uses them at build time.
+          git restore --source=origin/develop --staged --worktree -- src/sage_docbuild \
+            ':(exclude)src/sage_docbuild/meson.build' \
+            ':(exclude)src/sage_docbuild/config.py.in'
           # Show uncommitted changes
           git status
 
