@@ -136,10 +136,22 @@ class LyndonWords_class(UniqueRepresentation, Parent):
 
             sage: loads(dumps(LyndonWords())) is LyndonWords()
             True
+            sage: TestSuite(LyndonWords()).run()
         """
         from sage.categories.sets_cat import Sets
         self._words = FiniteWords()
         Parent.__init__(self, category=Sets().Infinite(), facade=(self._words))
+
+    def _an_element_(self):
+        r"""
+        Return a Lyndon word.
+
+        EXAMPLES::
+
+            sage: LyndonWords().an_element()
+            word: 12
+        """
+        return self._words([1, 2], check=False)
 
     def __call__(self, *args, **kwds):
         r"""
@@ -202,6 +214,9 @@ class LyndonWords_evaluation(UniqueRepresentation, Parent):
             Lyndon words with evaluation [2, 1]
             sage: LW21 == loads(dumps(LW21))
             True
+            sage: TestSuite(LW21).run()                                                 # needs sage.libs.pari
+            sage: TestSuite(LyndonWords([2, 0, 1])).run()                               # needs sage.libs.pari
+            sage: TestSuite(LyndonWords([0, 0])).run()
         """
         self._e = list(e)
         self._words = FiniteWords(len(e))
@@ -376,6 +391,9 @@ class LyndonWords_nk(UniqueRepresentation, Parent):
             Lyndon words from an alphabet of size 2 of length 3
             sage: LW23== loads(dumps(LW23))
             True
+            sage: TestSuite(LW23).run()                                                 # needs sage.libs.pari
+            sage: TestSuite(LyndonWords(3, 1)).run()                                    # needs sage.libs.pari
+            sage: TestSuite(LyndonWords(3, 0)).run()
         """
         self._n = n
         self._k = k
@@ -523,6 +541,8 @@ class StandardBracketedLyndonWords_nk(UniqueRepresentation, Parent):
             sage: SBLW = StandardBracketedLyndonWords(3, 2)
             sage: SBLW == loads(dumps(SBLW))
             True
+            sage: TestSuite(SBLW).run()                                                 # needs sage.libs.pari
+            sage: TestSuite(StandardBracketedLyndonWords(3, 0)).run()
         """
         self._n = n
         self._k = k
