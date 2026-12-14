@@ -136,10 +136,22 @@ class LyndonWords_class(UniqueRepresentation, Parent):
 
             sage: loads(dumps(LyndonWords())) is LyndonWords()
             True
+            sage: TestSuite(LyndonWords()).run()
         """
         from sage.categories.sets_cat import Sets
         self._words = FiniteWords()
         Parent.__init__(self, category=Sets().Infinite(), facade=(self._words))
+
+    def _an_element_(self):
+        r"""
+        Return a Lyndon word.
+
+        EXAMPLES::
+
+            sage: LyndonWords().an_element()
+            word: 12
+        """
+        return self._words([1, 2], check=False)
 
     def __call__(self, *args, **kwds):
         r"""
@@ -202,6 +214,9 @@ class LyndonWords_evaluation(UniqueRepresentation, Parent):
             Lyndon words with evaluation [2, 1]
             sage: LW21 == loads(dumps(LW21))
             True
+            sage: TestSuite(LW21).run()                                                 # needs sage.libs.pari
+            sage: TestSuite(LyndonWords([2, 0, 1])).run()                               # needs sage.libs.pari
+            sage: TestSuite(LyndonWords([0, 0])).run()
         """
         self._e = list(e)
         self._words = FiniteWords(len(e))
@@ -271,6 +286,8 @@ class LyndonWords_evaluation(UniqueRepresentation, Parent):
 
             sage: LyndonWords([]).cardinality()
             0
+            sage: LyndonWords([0, 0]).cardinality()
+            0
             sage: LyndonWords([2,2]).cardinality()                                      # needs sage.libs.pari
             1
             sage: LyndonWords([2,3,2]).cardinality()                                    # needs sage.libs.pari
@@ -286,9 +303,9 @@ class LyndonWords_evaluation(UniqueRepresentation, Parent):
         """
         evaluation = self._e
         le = list(evaluation)
-        if not evaluation:
-            return Integer(0)
         n = sum(evaluation)
+        if not n:
+            return Integer(0)
         return sum(moebius(j) * multinomial([ni // j for ni in evaluation])
                    for j in divisors(gcd(le))) // n
 
@@ -325,8 +342,14 @@ class LyndonWords_evaluation(UniqueRepresentation, Parent):
             []
             sage: LyndonWords([0,0,1,0,1]).list()
             [word: 35]
+
+        An evaluation made only of zeros gives no Lyndon words, as the
+        empty evaluation does::
+
+            sage: LyndonWords([0, 0]).list()
+            []
         """
-        if not self._e:
+        if not any(self._e):
             return
         k = 0
         while self._e[k] == 0:
@@ -368,6 +391,9 @@ class LyndonWords_nk(UniqueRepresentation, Parent):
             Lyndon words from an alphabet of size 2 of length 3
             sage: LW23== loads(dumps(LW23))
             True
+            sage: TestSuite(LW23).run()                                                 # needs sage.libs.pari
+            sage: TestSuite(LyndonWords(3, 1)).run()                                    # needs sage.libs.pari
+            sage: TestSuite(LyndonWords(3, 0)).run()
         """
         self._n = n
         self._k = k
@@ -439,9 +465,20 @@ class LyndonWords_nk(UniqueRepresentation, Parent):
 
             sage: [ LyndonWords(3,i).cardinality() for i in range(1, 11) ]              # needs sage.libs.pari
             [3, 3, 8, 18, 48, 116, 312, 810, 2184, 5880]
+
+        The empty word is not a Lyndon word, so there is no Lyndon word of
+        length 0::
+
+            sage: LyndonWords(3, 0).cardinality()
+            0
+            sage: StandardBracketedLyndonWords(3, 0).cardinality()
+            0
+            sage: all(LyndonWords(n, k).cardinality() == len(LyndonWords(n, k).list())  # needs sage.libs.pari
+            ....:     for n in range(1, 4) for k in range(7))
+            True
         """
         if self._k == 0:
-            return Integer(1)
+            return Integer(0)
         s = Integer(0)
         for d in divisors(self._k):
             s += moebius(d) * self._n**(self._k // d)
@@ -504,6 +541,8 @@ class StandardBracketedLyndonWords_nk(UniqueRepresentation, Parent):
             sage: SBLW = StandardBracketedLyndonWords(3, 2)
             sage: SBLW == loads(dumps(SBLW))
             True
+            sage: TestSuite(SBLW).run()                                                 # needs sage.libs.pari
+            sage: TestSuite(StandardBracketedLyndonWords(3, 0)).run()
         """
         self._n = n
         self._k = k
