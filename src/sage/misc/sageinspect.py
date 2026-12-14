@@ -111,6 +111,8 @@ AUTHORS:
 .. autofunction:: _sage_getsourcelines_name_with_dot
 """
 
+from __future__ import annotations
+
 import ast
 import functools
 import importlib.machinery as import_machinery
@@ -119,12 +121,15 @@ import os
 import re
 import sys
 import tokenize
-from collections.abc import Generator
 from inspect import Parameter, Signature
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import sage
 from sage.env import SAGE_SRC
+
+if TYPE_CHECKING:
+    from collections.abc import Generator
 
 
 def is_function_or_cython_function(obj):
@@ -1364,7 +1369,7 @@ def sage_getfile_relative(obj) -> str | None:
     if not path.is_absolute() and path.parts and path.parts[0] == "sage":
         return str(path)
 
-    def directories() -> Generator[Path, None]:
+    def directories() -> Generator[Path]:
         if SAGE_SRC:
             yield Path(SAGE_SRC) / "sage"
         for p in sage.__path__:
