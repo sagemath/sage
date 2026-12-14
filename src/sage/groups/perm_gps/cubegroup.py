@@ -594,7 +594,7 @@ class CubeGroup(PermutationGroup_generic):
         EXAMPLES::
 
             sage: rubik = CubeGroup()
-            sage: TestSuite(rubik).run(skip='_test_enumerated_set_contains') # because the group is very large
+            sage: TestSuite(rubik).run(skip=['_test_random', '_test_enumerated_set_contains']) # because the group is very large
 
         TESTS:
 

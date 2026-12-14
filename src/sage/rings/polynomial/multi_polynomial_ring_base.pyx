@@ -973,7 +973,7 @@ cdef class MPolynomialRing_base(Ring):
         my_vars = list(self.variable_names())
         if vars == list(my_vars):
             return self.base_ring()
-        elif not my_vars[-1] in vars:
+        elif not my_vars or my_vars[-1] not in vars:
             return self
         elif not set(my_vars).issubset(set(vars)):
             while my_vars[-1] in vars:
