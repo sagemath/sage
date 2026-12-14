@@ -978,11 +978,13 @@ class MiniCremonaDatabase(SQLDatabase):
 
         Old (pre-2006) Cremona labels are also allowed::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: c.elliptic_curve('9450KKKK1')
             Elliptic Curve defined by y^2 + x*y + y = x^3 - x^2 - 5*x + 7 over Rational Field
 
         Make sure :issue:`12565` is fixed::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: c.elliptic_curve('10a1')
             Traceback (most recent call last):
             ...
@@ -1021,6 +1023,7 @@ class MiniCremonaDatabase(SQLDatabase):
 
         You can also use LMFDB labels::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: c.elliptic_curve('462.f3')
             Elliptic Curve defined by y^2 + x*y = x^3 - 363*x + 1305 over Rational Field
         """
