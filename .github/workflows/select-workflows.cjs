@@ -1,10 +1,10 @@
 // Event and path filters for the reusable workflows called by release.yml.
 // Run locally with: node --test build/test/ci/select-workflows.test.cjs
 const workflows = [
-  'build', 'distro', 'meson', 'minimal', 'optional', 'uv', 'doc_html',
+  'distro', 'meson', 'minimal', 'optional', 'uv', 'doc_html',
   'doc_pdf', 'livedoc', 'homebrew', 'docker', 'release', 'types',
 ];
-const regular = ['build', 'meson', 'minimal', 'homebrew', 'types'];
+const regular = ['meson', 'minimal', 'homebrew', 'types'];
 const docs = ['doc_html', 'doc_pdf'];
 
 module.exports = async ({github, context, core}) => {
@@ -49,7 +49,7 @@ module.exports = async ({github, context, core}) => {
       add('release');
     }
   } else if (eventName === 'merge_group') {
-    add('build', 'types', ...docs);
+    add('types', ...docs);
   } else if (eventName === 'schedule') {
     add('docker');
   } else if (eventName === 'push') {
