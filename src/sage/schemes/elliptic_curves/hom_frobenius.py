@@ -369,9 +369,10 @@ class EllipticCurveHom_frobenius(EllipticCurveHom):
             sage: pi == EllipticCurveHom_frobenius(E, 2)
             True
 
-        The same applies when only one side is a Frobenius isogeny.
-        On this supersingular curve, Frobenius satisfies `\pi^2 = [-31]`,
-        so `\pi^{32}` equals the multiplication-by-`31^{16}` map::
+        The same applies when only one side is a Frobenius isogeny
+        (:issue:`43345`). On this supersingular curve, Frobenius satisfies
+        `\pi^2 = [-31]`, so `\pi^{32}` equals the multiplication-by-`31^{16}`
+        map::
 
             sage: from sage.schemes.elliptic_curves.hom_scalar import EllipticCurveHom_scalar
             sage: E = EllipticCurve(GF(31), [1, 0])
