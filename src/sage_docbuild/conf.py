@@ -31,7 +31,8 @@ from sage.features.sphinx import JupyterSphinx
 from sage.misc.latex_macros import sage_mathjax_macros
 from sage.misc.sagedoc import extlinks as extlinks  # noqa: PLC0414
 from sage.misc.sagedoc_conf import *  # Load documentation configuration and helpers
-from sage_docbuild.config import MATHJAX_DIR
+
+from .config import MATHJAX_DIR
 
 logger = sphinx_logging.getLogger(__name__)
 
