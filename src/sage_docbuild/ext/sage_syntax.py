@@ -17,15 +17,16 @@ Example::
 
 from __future__ import annotations
 
-from typing import List
-
-from sphinx.application import Sphinx
+from typing import TYPE_CHECKING
 
 from sage_docbuild.ext.sage_transformer import DoctestTransformer
 
+if TYPE_CHECKING:
+    from sphinx.application import Sphinx
+
 
 def _process_docstring(
-    app: Sphinx, what: str, name: str, obj: object, options: object, lines: List[str]
+    app: Sphinx, what: str, name: str, obj: object, options: object, lines: list[str]
 ) -> None:
     """
     Process a docstring after autodoc has collected it.

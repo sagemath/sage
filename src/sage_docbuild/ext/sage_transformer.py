@@ -58,8 +58,7 @@ class Deque(collections.deque[T]):
     def next(self) -> T:
         if self:
             return super().popleft()
-        else:
-            raise StopIteration
+        raise StopIteration
 
 
 class DoctestTransformer:
@@ -115,7 +114,7 @@ class DoctestTransformer:
 
         if filepath is None and name is None:
             return None
-        elif filepath is None:
+        if filepath is None:
             filepath = ""
 
         return f"{filepath}:docstring of {name}"
@@ -157,36 +156,35 @@ class DoctestTransformer:
             _descs = [_desc, *self._dedent(self._consume_indented_block(indent))]
             _descs = self.__class__(_descs).transform()
             return _name, _descs
-        else:
-            return "", []
-            # TODO: In the future, throw an error in case of errors:
-            # for exception in (
-            #     "Input is similar to ``desolve`` command",
-            #     "See IPython documentation.",
-            #     "See the Jupyter documentation.",
-            #     "See :class:`SchemeHomset_generic`.",
-            #     "One of the following:",
-            #     "The :func:`matrix` command takes",
-            #     "The first two arguments specify the base ring",
-            #     "The constructor may be called in any of the following ways",
-            #     "Description of the set:",
-            #     "There are four input formats",
-            #     "There are several ways to construct an",
-            #     "- the inputs are the same as for",
-            #     "There are two ways to call this."
-            #     "The following keywords are used in most cases",
-            #     "The input can be either",
-            #     "Valid keywords are:",
-            #     "Two potential inputs are accepted",
-            #     "Something that defines an affine space",
-            #     "Can be one of the following",
-            #     "The following forms are all accepted",
-            #     "Three possibilities are offered",
-            # ):
-            #     if exception in line:
-            #         # Don't fail
-            #         return "", []
-            # raise ValueError(f"Invalid field line: {line}")
+        # TODO: In the future, throw an error in case of errors:
+        # for exception in (
+        #     "Input is similar to ``desolve`` command",
+        #     "See IPython documentation.",
+        #     "See the Jupyter documentation.",
+        #     "See :class:`SchemeHomset_generic`.",
+        #     "One of the following:",
+        #     "The :func:`matrix` command takes",
+        #     "The first two arguments specify the base ring",
+        #     "The constructor may be called in any of the following ways",
+        #     "Description of the set:",
+        #     "There are four input formats",
+        #     "There are several ways to construct an",
+        #     "- the inputs are the same as for",
+        #     "There are two ways to call this."
+        #     "The following keywords are used in most cases",
+        #     "The input can be either",
+        #     "Valid keywords are:",
+        #     "Two potential inputs are accepted",
+        #     "Something that defines an affine space",
+        #     "Can be one of the following",
+        #     "The following forms are all accepted",
+        #     "Three possibilities are offered",
+        # ):
+        #     if exception in line:
+        #         # Don't fail
+        #         return "", []
+        # raise ValueError(f"Invalid field line: {line}")
+        return "", []
 
     def _consume_fields(
         self, multiple: bool = False, content_has_to_start_with_hyphen: bool = False
@@ -244,19 +242,17 @@ class DoctestTransformer:
     def _dedent(self, lines: list[str], full: bool = False) -> list[str]:
         if full:
             return [line.lstrip() for line in lines]
-        else:
-            min_indent = self._get_min_indent(lines)
-            return [line[min_indent:] for line in lines]
+        min_indent = self._get_min_indent(lines)
+        return [line[min_indent:] for line in lines]
 
     def _sanitize_name(self, name: str) -> str:
         name = name.strip().strip(r"`").strip()
         # Escape args and kwargs so that they are not rendered as emphasized string
         if name[:2] == "**":
             return r"\*\*" + name[2:]
-        elif name[:1] == "*":
+        if name[:1] == "*":
             return r"\*" + name[1:]
-        else:
-            return name
+        return name
 
     def _fix_field_desc(self, desc: list[str]) -> list[str]:
         if self._is_list(desc):
@@ -275,11 +271,10 @@ class DoctestTransformer:
         lines = self._strip_empty(lines)
         if len(lines) == 1:
             return [f".. {admonition}:: {lines[0].strip()}", ""]
-        elif lines:
+        if lines:
             lines = self._indent(self._dedent(lines), 3)
             return [f".. {admonition}::", "", *lines, ""]
-        else:
-            return [f".. {admonition}::", ""]
+        return [f".. {admonition}::", ""]
 
     def _format_block(
         self,
@@ -299,8 +294,7 @@ class DoctestTransformer:
                 else:
                     result_lines.append("")
             return result_lines
-        else:
-            return [prefix]
+        return [prefix]
 
     def _format_docutils_params(
         self,
@@ -330,10 +324,8 @@ class DoctestTransformer:
             _desc = self._fix_field_desc(_desc)
             if _desc[0]:
                 return [field + _desc[0], *_desc[1:]]
-            else:
-                return [field, *_desc]
-        else:
-            return [field]
+            return [field, *_desc]
+        return [field]
 
     def _format_fields(
         self,
@@ -396,11 +388,11 @@ class DoctestTransformer:
         for i, s in enumerate(line):
             if i > indent:
                 return True
-            elif i == indent:
+            if i == indent:
                 if content_has_to_start_with_hyphen:
                     return s == "-"
                 return True
-            elif not s.isspace():
+            if not s.isspace():
                 return False
         return False
 
@@ -515,8 +507,7 @@ class DoctestTransformer:
                 lines = self._dedent(lines)
         if lines:
             return [*header, "", *lines, ""]
-        else:
-            return [*header, ""]
+        return [*header, ""]
 
     def _parse_parameters_section(self, section: str) -> list[str]:
         fields = self._consume_fields(

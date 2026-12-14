@@ -59,8 +59,8 @@ extensions = [
 ]
 
 # Add stub documentation for undocumented parameters to be able to add type info
-always_document_param_types = True 
-# Display Union's using the | operator 
+always_document_param_types = True
+# Display Union's using the | operator
 always_use_bars_union = True
 # Adds ", default: ..." after the type hints for parameters
 # typehints_defaults = 'comma'

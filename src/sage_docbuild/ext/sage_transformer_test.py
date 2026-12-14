@@ -59,14 +59,14 @@ def test_consume_fields_escaping_stars():
     dt = DoctestTransformer(lines)
     fields = dt._consume_fields()
     assert fields == [
-        ("\*args", ["star args"]),
+        (r"\*args", ["star args"]),
     ]
 
     lines = ["- ``**kwargs`` -- kw args"]
     dt = DoctestTransformer(lines)
     fields = dt._consume_fields()
     assert fields == [
-        ("\*\*kwargs", ["kw args"]),
+        (r"\*\*kwargs", ["kw args"]),
     ]
 
 
