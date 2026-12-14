@@ -753,4 +753,4 @@ extra-build-variables = { sagemath = { FORCE_PKGCONF_PYPI = "1" } }
 # Don't use build isolation for sage (it's incompatible with meson-python's editable install)
 no-build-isolation-package = ["sagemath"]
 # Build these packages from source instead of installing pre-built wheels.
-no-binary-package = ["cypari2", "pplpy", "primecountpy"]
+no-binary-package = ["pplpy", "primecountpy"]
