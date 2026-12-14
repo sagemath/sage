@@ -227,10 +227,10 @@ dev = [
   "pygithub",
   "pytest",
   "python-build",
-  "ruff",
+  "ruff >=0.17.6",
   "tqdm",
-  "ty >=0.0.90",
-  "uv",
+  "ty >=1.0.0",
+  "uv >=0.13.10",
   "virtualenv >=21.14.13",
   'cypari2 >=2.2.1, !=2.2.7, !=2.2.8; sys_platform != "win32"', # Duplicate build-system requirement to fix editable installs with uv
   'cysignals >=1.12.1', # Duplicate build-system requirement to fix editable installs with uv
@@ -262,78 +262,75 @@ test = ["coverage", "pytest"]
 # Existing failures
 # TODO: Fix those, and then remove the "ignore" rules below.
 # Obtained via ty check --output-format=concise 2>&1 | tee /tmp/ty-check.log; awk 'match($0,/(error)\[([^]]+)\]/,m){c[m[2]]++} END{for (k in c) printf "%7d %s\n", c[k], k}' /tmp/ty-check.log | sort -nr
+#  5119 missing-attribute
+#  3532 import-not-found
+#  2842 not-callable
+#  2353 unresolved-reference
+#  2316 missing-argument
+#  1928 too-many-positional-arguments
+#  1552 unsupported-operator
+#   932 missing-union-attribute
+#   852 invalid-argument-type
+#   808 unknown-argument
+#   786 missing-module-member
+#   690 not-subscriptable
+#   531 incompatible-method-override
+#   519 invalid-assignment
+#   411 lost-keyword-for-regular-parameter
+#   252 not-iterable
+#   147 no-matching-overload
+#    85 invalid-explicit-return
+#    34 invalid-type-form
+#    32 incompatible-attribute-override
+#    23 inconsistent-mro
+#    15 index-out-of-bounds
+#     9 parameter-already-assigned
+#     8 invalid-implicit-return
+#     7 invalid-implicit-return-in-function-with-stub-body
+#     7 incompatible-mutable-override
+#     6 invalid-attribute-access
+#     4 invalid-type-arguments
+#     3 inconsistent-overload-implementation
+#     2 invalid-super-argument
+#     1 invalid-total-ordering
+#     1 invalid-raise
+#     1 invalid-parameter-default
+#     1 incompatible-property-override
 
-# 5665 import-not-found
-# 4296 unresolved-attribute
-# 2354 unresolved-reference
-# 2336 missing-argument
-# 1058 invalid-method-override
-#  456 invalid-argument-type
-#  455 not-subscriptable
-#  392 unsupported-operator
-#  323 call-non-callable
-#  246 unknown-argument
-#  212 invalid-assignment
-#  179 not-iterable
-#  161 too-many-positional-arguments
-#  106 no-matching-overload
-#   89 invalid-attribute-override
-#   71 invalid-return-type
-#   29 inconsistent-mro
-#   17 invalid-type-form
-#   15 index-out-of-bounds
-#    9 parameter-already-assigned
-#    7 empty-body
-#    6 invalid-attribute-access
-#    4 invalid-type-arguments
-#    3 invalid-mutable-override
-#    2 invalid-super-argument
-#    1 type-assertion-failure
-#    1 invalid-total-ordering
-#    1 invalid-raise
-#    1 invalid-parameter-default
-#    1 invalid-overload
-
-"call-non-callable" = "ignore"
-"call-top-callable" = "ignore"
-"conflicting-declarations" = "ignore"
-"deprecated" = "ignore"
-"empty-body" = "ignore"
 "import-not-found" = "ignore"
+"incompatible-attribute-override" = "ignore"
+"incompatible-method-override" = "ignore"
+"incompatible-mutable-override" = "ignore"
+"incompatible-property-override" = "ignore"
 "inconsistent-mro" = "ignore"
+"inconsistent-overload-implementation" = "ignore"
 "index-out-of-bounds" = "ignore"
 "invalid-argument-type" = "ignore"
 "invalid-assignment" = "ignore"
 "invalid-attribute-access" = "ignore"
-"invalid-attribute-override" = "ignore"
-"invalid-method-override" = "ignore"
-"invalid-mutable-override" = "ignore"
-"invalid-overload" = "ignore"
+"invalid-explicit-return" = "ignore"
+"invalid-implicit-return" = "ignore"
+"invalid-implicit-return-in-function-with-stub-body" = "ignore"
 "invalid-parameter-default" = "ignore"
-"invalid-property-type-override" = "ignore"
 "invalid-raise" = "ignore"
-"invalid-return-type" = "ignore"
 "invalid-super-argument" = "ignore"
 "invalid-total-ordering" = "ignore"
 "invalid-type-arguments" = "ignore"
 "invalid-type-form" = "ignore"
-"mismatched-type-name" = "ignore"
+"lost-keyword-for-regular-parameter" = "ignore"
 "missing-argument" = "ignore"
+"missing-attribute" = "ignore"
+"missing-module-member" = "ignore"
+"missing-union-attribute" = "ignore"
 "no-matching-overload" = "ignore"
+"not-callable" = "ignore"
 "not-iterable" = "ignore"
 "not-subscriptable" = "ignore"
 "parameter-already-assigned" = "ignore"
-"possibly-missing-submodule" = "ignore"
-"redundant-condition" = "ignore"
 "too-many-positional-arguments" = "ignore"
-"type-assertion-failure" = "warn"
 "unknown-argument" = "ignore"
-"unresolved-attribute" = "ignore"
-"unresolved-global" = "ignore"
 "unresolved-reference" = "ignore"
-"unsupported-base" = "ignore"
 "unsupported-operator" = "ignore"
-"unused-type-ignore-comment" = "ignore"
 
 [tool.ruff]
 # https://docs.astral.sh/ruff/configuration
