@@ -76,6 +76,7 @@ from sage.structure.element import (
     parent,
 )
 from sage.structure.factorization import Factorization
+from sage.structure.richcmp import op_EQ, op_NE
 from sage.structure.sequence import Sequence
 
 
@@ -215,6 +216,10 @@ class MPolynomial_element(MPolynomial):
             sage: x^4*y^7*z^1 < x^4*y^2*z^3                                             # needs sage.rings.number_field
             False
         """
+        if op == op_EQ or op == op_NE:
+            # (in)equality does not depend on the term order; skip the
+            # sortkey, whose lookup is comparatively expensive
+            return self.__element.rich_compare(other.__element, op)
         return self.__element.rich_compare(other.__element, op,
                                            self.parent().term_order().sortkey)
 
@@ -451,8 +456,20 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
             sage: R.<x,y> = QQ['t'][]
             sage: x._new_constant_poly(R.base_ring()(2),R)
             2
+
+        The zero is cached on the ring, so that, in particular,
+        comparing with zero does not construct a new element every
+        time::
+
+            sage: R.zero() is R.gen(0)._new_constant_poly(R.base_ring()(0), R)
+            True
         """
-        return MPolynomial_polydict(P, {P._zero_tuple: x})
+        if x:
+            return P.element_class(P, {P._zero_tuple: x})
+        z = P._zero_element
+        if z is None:
+            z = P._zero_element = P.element_class(P, {})
+        return z
 
     def _repr_(self):
         """
@@ -857,7 +874,7 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
         ring = self.parent()
         one = ring.base_ring().one()
         for exp in self._exponents:
-            yield (elt[exp], MPolynomial_polydict(ring, polydict.PolyDict({exp: one}, check=False)))
+            yield (elt[exp], ring.element_class(ring, polydict.PolyDict({exp: one}, check=False)))
 
     def __getitem__(self, x):
         """
@@ -1487,7 +1504,7 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
         """
         ring = self.parent()
         one = ring.base_ring().one()
-        return [MPolynomial_polydict(ring, polydict.PolyDict({m: one}, check=False))
+        return [ring.element_class(ring, polydict.PolyDict({m: one}, check=False))
                 for m in self._exponents]
 
     def constant_coefficient(self):
@@ -1734,7 +1751,7 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
             R = self.parent()
             f = self._MPolynomial_element__element.lcmt(R.term_order().greater_tuple)
             one = R.base_ring().one()
-            self.__lm = MPolynomial_polydict(R, polydict.PolyDict({f: one}, check=False))
+            self.__lm = R.element_class(R, polydict.PolyDict({f: one}, check=False))
             return self.__lm
 
     def lc(self):
@@ -1793,27 +1810,8 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
             R = self.parent()
             f = self._MPolynomial_element__element.dict()
             res = self._MPolynomial_element__element.lcmt(R.term_order().greater_tuple)
-            self.__lt = MPolynomial_polydict(R, polydict.PolyDict({res: f[res]}, check=False))
+            self.__lt = R.element_class(R, polydict.PolyDict({res: f[res]}, check=False))
             return self.__lt
-
-    def __eq__(self, right):
-        if not isinstance(right, MPolynomial_polydict):
-            # we want comparison with zero to be fast
-            if not right:
-                return not self._MPolynomial_element__element.dict()
-            return CommutativeRingElement.__eq__(self, right)
-        return self._MPolynomial_element__element == right._MPolynomial_element__element
-
-    def __ne__(self, right):
-        if not isinstance(right, MPolynomial_polydict):
-            # we want comparison with zero to be fast
-            if not right:
-                return not not self._MPolynomial_element__element.dict()
-            return CommutativeRingElement.__ne__(self, right)
-        return self._MPolynomial_element__element != right._MPolynomial_element__element
-
-    # required by Python 3
-    __hash__ = MPolynomial_element.__hash__
 
     def __bool__(self):
         """
@@ -1911,12 +1909,12 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
                  for e, x in self.monomial_coefficients().items()}
             d = polydict.PolyDict(d, check=False)
             d.remove_zeros()
-            return MPolynomial_polydict(P, d)
+            return P.element_class(P, d)
 
         # differentiate w.r.t. indicated variable
         elt = self.element().derivative_i(index)
         elt.remove_zeros()
-        return MPolynomial_polydict(P, elt)
+        return P.element_class(P, elt)
 
     def integral(self, var=None):
         r"""
@@ -2010,7 +2008,7 @@ class MPolynomial_polydict(Polynomial_singular_repr, MPolynomial_element):
         else:
             # integrate w.r.t. indicated variable
             d = self.element().integral_i(index)
-        return MPolynomial_polydict(P, d)
+        return P.element_class(P, d)
 
     def factor(self, proof=None):
         r"""

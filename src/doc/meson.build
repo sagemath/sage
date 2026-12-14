@@ -6,15 +6,19 @@ warning(
   'Documentation building enabled, generating targets may be slow. To disable this, pass -Dbuild-docs=false.',
 )
 
-sphinx_check = py_module.find_installation(required: false, modules: ['sphinx'])
+sphinx_check = py_module.find_installation(
+  required: false,
+  modules: ['sphinx', 'sphinxcontrib.bibtex'],
+)
 if not sphinx_check.found()
   warning(
-    'Python package "sphinx" is not installed. Documentation build not enabled.',
+    'Sphinx or sphinxcontrib-bibtex is not installed. Install the docs dependencies to build documentation.',
   )
   subdir_done()
 endif
 
 doc_src = []
+subdir('references')
 subdir('el')
 subdir('ca')
 subdir('zh')
@@ -62,8 +66,10 @@ references = run_command(
 reference_inventory = []
 reference_html = []
 reference_pdf = []
-bibliography = []
 foreach type : ['inventory', 'html', 'pdf']
+  # Keep the bibliography dependency within its format. The HTML and LaTeX
+  # builders for this volume write to the same Sphinx environment file.
+  bibliography = []
   foreach ref : references.splitlines()
     if '/' in ref
       short_ref = ref.split('/')[1]
@@ -71,7 +77,7 @@ foreach type : ['inventory', 'html', 'pdf']
       short_ref = ref
     endif
     deps = []
-    deps += doc_bootstrap
+    deps += [doc_bootstrap, doc_bibliographies]
     if short_ref == 'repl'
       deps += doc_src_repl
     endif
@@ -107,7 +113,7 @@ foreach type : ['inventory', 'html', 'pdf']
       depends: deps,
     )
     if short_ref == 'references'
-      bibliography += target
+      bibliography = [target]
     endif
     if type == 'inventory'
       reference_inventory += target
@@ -150,7 +156,7 @@ foreach doc : other_documents.splitlines()
         '--source',
         meson.current_build_dir(),
       ],
-      depends: reference_inventory,
+      depends: reference_inventory + [doc_bibliographies],
     )
     other_documents_inventory += target
   endif
@@ -175,7 +181,9 @@ foreach type : ['html', 'pdf']
         '--source',
         meson.current_build_dir(),
       ],
-      depends: reference_inventory + other_documents_inventory,
+      depends: reference_inventory + other_documents_inventory + [
+        doc_bibliographies,
+      ],
     )
     if type == 'html'
       other_documents_html += target
