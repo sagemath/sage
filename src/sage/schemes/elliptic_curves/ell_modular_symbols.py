@@ -35,11 +35,14 @@ EXAMPLES::
 
     sage: # needs database_cremona_mini_ellcurve
     sage: E = EllipticCurve("19a1")
+
+    sage: # needs eclib
     sage: m = E.modular_symbol()
     sage: m(0)
     1/3
     sage: m(1/17)
     -2/3
+
     sage: m2 = E.modular_symbol(-1, implementation='sage')
     sage: m2(0)
     0
@@ -172,10 +175,12 @@ class ModularSymbol(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: m = EllipticCurve('11a1').modular_symbol()
             sage: m.sign()
             1
+
             sage: m = EllipticCurve('11a1').modular_symbol(sign=-1, implementation='sage')
             sage: m.sign()
             -1
@@ -188,6 +193,7 @@ class ModularSymbol(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: m = EllipticCurve('11a1').modular_symbol()
             sage: m.elliptic_curve()
@@ -201,6 +207,7 @@ class ModularSymbol(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: m = EllipticCurve('11a1').modular_symbol()
             sage: m.base_ring()
@@ -214,11 +221,13 @@ class ModularSymbol(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: m = EllipticCurve('11a1').modular_symbol()
             sage: m
             Modular symbol with sign 1 over Rational Field attached to
              Elliptic Curve defined by y^2 + y = x^3 - x^2 - 10*x - 20 over Rational Field
+
             sage: m = EllipticCurve('43a1').modular_symbol(sign=-1, implementation='sage')
             sage: m
             Modular symbol with sign -1 over Rational Field attached to
@@ -251,6 +260,7 @@ class ModularSymbolECLIB(ModularSymbol):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: from sage.schemes.elliptic_curves.ell_modular_symbols import ModularSymbolECLIB
             sage: E = EllipticCurve('11a1')
@@ -267,6 +277,7 @@ class ModularSymbolECLIB(ModularSymbol):
 
         This is a rank 1 case with vanishing positive twists::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('121b1')
             sage: M = ModularSymbolECLIB(E,+1)
@@ -275,11 +286,13 @@ class ModularSymbolECLIB(ModularSymbol):
             sage: M(1/7)
             1/2
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: M = EllipticCurve('121d1').modular_symbol(implementation='eclib')
             sage: M(0)
             2
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('15a1')
             sage: [C.modular_symbol(implementation='eclib')(0) for C in E.isogeny_class()]
@@ -287,6 +300,7 @@ class ModularSymbolECLIB(ModularSymbol):
 
         Since :issue:`10256`, the interface for negative modular symbols in eclib is available::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: Mplus = E.modular_symbol(+1); Mplus
@@ -302,6 +316,7 @@ class ModularSymbolECLIB(ModularSymbol):
 
         The scaling factor relative to eclib's normalization is 1/2 for curves of negative discriminant::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: [E.discriminant() for E in cremona_curves([14])]
             [-21952, 941192, -1835008, -28, 25088, 98]
@@ -312,6 +327,7 @@ class ModularSymbolECLIB(ModularSymbol):
 
         For :issue:`10236`::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: m = E.modular_symbol(implementation='eclib')
@@ -325,6 +341,7 @@ class ModularSymbolECLIB(ModularSymbol):
         v20210310 the value of ``nap`` is increased automatically by
         ``eclib``::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: from sage.schemes.elliptic_curves.ell_modular_symbols import ModularSymbolECLIB
             sage: E = EllipticCurve('1590g1')
@@ -336,6 +353,7 @@ class ModularSymbolECLIB(ModularSymbol):
         effect.  The correct values may verified by the numerical
         implementation::
 
+            sage: # needs eclib
             sage: m = ModularSymbolECLIB(E, sign=+1, nap=400)
             sage: [m(a/5) for a in [1..4]]
             [13/2, -13/2, -13/2, 13/2]
@@ -362,6 +380,7 @@ class ModularSymbolECLIB(ModularSymbol):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: m = EllipticCurve('11a1').modular_symbol(implementation='eclib')
             sage: m._call_with_caching(0)
@@ -382,6 +401,7 @@ class ModularSymbolECLIB(ModularSymbol):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: m = EllipticCurve('11a1').modular_symbol(implementation='eclib')
             sage: m(0)
@@ -507,6 +527,14 @@ class ModularSymbolSage(ModularSymbol):
 
         EXAMPLES::
 
+            sage: # needs eclib
+            sage: m = EllipticCurve('37a1').modular_symbol()
+            sage: m._scaling
+            1
+            sage: m = EllipticCurve('389a1').modular_symbol()
+            sage: m._scaling
+            1
+
             sage: # needs database_cremona_mini_ellcurve
             sage: m = EllipticCurve('11a1').modular_symbol(implementation='sage')
             sage: m._scaling
@@ -520,12 +548,6 @@ class ModularSymbolSage(ModularSymbol):
             sage: m = EllipticCurve('37a1').modular_symbol(implementation='sage')
             sage: m._scaling
             -1
-            sage: m = EllipticCurve('37a1').modular_symbol()
-            sage: m._scaling
-            1
-            sage: m = EllipticCurve('389a1').modular_symbol()
-            sage: m._scaling
-            1
             sage: m = EllipticCurve('389a1').modular_symbol(implementation='sage')
             sage: m._scaling
             1
@@ -543,8 +565,9 @@ class ModularSymbolSage(ModularSymbol):
 
         TESTS::
 
+            sage: # long time, needs eclib
             sage: rk0 = ['11a1', '11a2', '15a1', '27a1', '37b1']
-            sage: for la in rk0:  # long time (3s on sage.math, 2011)
+            sage: for la in rk0:
             ....:          E = EllipticCurve(la)
             ....:          me = E.modular_symbol(implementation='eclib')
             ....:          ms = E.modular_symbol(implementation='sage')
@@ -555,10 +578,11 @@ class ModularSymbolSage(ModularSymbol):
             1/3 1/3 1/3
             2/3 2/3 2/3
 
+            sage: # long time, needs eclib
             sage: rk1 = ['37a1','43a1','53a1', '91b1','91b2','91b3']
             sage: [EllipticCurve(la).modular_symbol()(0) for la in rk1]  # long time (1s on sage.math, 2011)
             [0, 0, 0, 0, 0, 0]
-            sage: for la in rk1:  # long time (8s on sage.math, 2011)
+            sage: for la in rk1:
             ....:       E = EllipticCurve(la)
             ....:       m = E.modular_symbol()
             ....:       lp = E.padic_lseries(5)

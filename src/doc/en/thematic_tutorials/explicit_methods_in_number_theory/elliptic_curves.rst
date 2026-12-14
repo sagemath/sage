@@ -140,6 +140,7 @@ the :math:`5`-adic and :math:`997`-adic regulators of this curve.
 
 ::
 
+    sage: # needs eclib
     sage: # needs database_cremona_mini_ellcurve
     sage: E = EllipticCurve('389a')
     sage: E.padic_regulator(5, 10)
@@ -157,6 +158,7 @@ nontrivial computational challenge. Now in Sage computing the
 
 ::
 
+    sage: # needs eclib
     sage: E.padic_regulator(100003,5)  # a couple of seconds
     42582*100003^2 + 35250*100003^3 + 12790*100003^4 + 64078*100003^5 + O(100003^6)
 
@@ -179,6 +181,7 @@ rank :math:`2`.
 
 ::
 
+    sage: # needs eclib
     sage: # needs database_cremona_mini_ellcurve
     sage: E = EllipticCurve('389a')
     sage: L = E.padic_lseries(5)
@@ -204,7 +207,7 @@ unpublished papers of Wuthrich and me.
     sage: E.sha().bound()            # so only 2 could divide sha
     [2]
     sage: E = EllipticCurve('37a1')  # so only 2 could divide sha
-    sage: E.sha().bound()
+    sage: E.sha().bound()  # needs eclib
     ([2], 1)
     sage: E = EllipticCurve('389a1')
     sage: E.sha().bound()
@@ -228,6 +231,7 @@ and :math:`7` do not divide the Shafarevich-Tate group of our rank
 
 ::
 
+    sage: # needs eclib
     sage: # needs database_cremona_mini_ellcurve
     sage: E = EllipticCurve('389a1')
     sage: sha = E.sha()
@@ -248,6 +252,7 @@ number in general!
 
 ::
 
+    sage: # needs eclib
     sage: E.sha().an()
     1.00000000000000
 
@@ -264,7 +269,7 @@ GP scripts for computing Mordell-Weil groups of elliptic curves.
     sage: E = EllipticCurve([1,2,5,17,159])
     sage: E.conductor()       # not in the Tables
     10272987
-    sage: E.gens()            # a few seconds
+    sage: E.gens()            # a few seconds, needs eclib
     [(-3 : 9 : 1), (-3347/3249 : 1873597/185193 : 1)]
 
 
@@ -281,6 +286,7 @@ the only free open source implementation available.
 
 ::
 
+    sage: # needs eclib
     sage: # needs database_cremona_mini_ellcurve
     sage: E = EllipticCurve([1,2,5,7,17])
     sage: E.integral_points(both_signs=True)
@@ -291,6 +297,7 @@ rank :math:`3`, which has 36 integral points.
 
 ::
 
+    sage: # needs eclib
     sage: E = elliptic_curves.rank(3)[0]
     sage: E.integral_points(both_signs=True)   # less than 3 seconds
     [(-3 : -1 : 1), (-3 : 0 : 1), (-2 : -4 : 1), (-2 : 3 : 1), ...(816 : -23310 : 1), (816 : 23309 : 1)]
@@ -307,6 +314,7 @@ points).
 
 ::
 
+    sage: # needs eclib
     sage: E = elliptic_curves.rank(4)[0]
     sage: E.integral_points(both_signs=True)   # about 10 seconds
     [(-10 : 3 : 1), (-10 : 7 : 1), ...

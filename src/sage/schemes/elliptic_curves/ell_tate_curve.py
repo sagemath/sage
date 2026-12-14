@@ -603,6 +603,7 @@ class TateCurve(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: e = EllipticCurve('130a1')
             sage: eq = e.tate_curve(5)
@@ -613,6 +614,7 @@ class TateCurve(SageObject):
 
         Check that it is a quadratic function::
 
+            sage: # needs eclib
             sage: h(3*P)-3^2*h(P)
             O(5^9)
         """
@@ -661,6 +663,7 @@ class TateCurve(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: eq = EllipticCurve('130a1').tate_curve(5)
             sage: eq.padic_regulator()

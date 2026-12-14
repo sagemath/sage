@@ -64,8 +64,7 @@ from sage.matrix.constructor import matrix
 import sage.schemes.hyperelliptic_curves.monsky_washnitzer
 
 from sage.arith.functions import lcm as LCM
-from sage.arith.misc import (binomial,
-                             GCD as gcd,
+from sage.arith.misc import (GCD as gcd,
                              prime_divisors,
                              kronecker as kronecker_symbol,
                              valuation)
@@ -99,6 +98,7 @@ class pAdicLseries(SageObject):
 
     An ordinary example::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: e = EllipticCurve('389a')
         sage: L = e.padic_lseries(5)
@@ -117,6 +117,7 @@ class pAdicLseries(SageObject):
 
     A prime p such that E[p] is reducible::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: L = EllipticCurve('11a').padic_lseries(5)
         sage: L.series(1)
@@ -128,6 +129,7 @@ class pAdicLseries(SageObject):
 
     An example showing the calculation of nontrivial Teichmueller twists::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('11a1')
         sage: lp = E.padic_lseries(7)
@@ -140,6 +142,7 @@ class pAdicLseries(SageObject):
 
     (Note that the last series vanishes at `T = 0`, which is consistent with ::
 
+        sage: # needs eclib
         sage: E.quadratic_twist(-7).rank()
         1
 
@@ -149,6 +152,7 @@ class pAdicLseries(SageObject):
 
     The load-dumps test::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: lp = EllipticCurve('11a').padic_lseries(5)
         sage: lp == loads(dumps(lp))
@@ -170,6 +174,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: Lp = E.padic_lseries(3)
@@ -206,6 +211,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: lp = E.padic_lseries(5)
@@ -220,6 +226,7 @@ class pAdicLseries(SageObject):
 
         TESTS::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: lp1 = EllipticCurve('11a1').padic_lseries(5)
             sage: lp2 = EllipticCurve('11a1').padic_lseries(7)
@@ -241,6 +248,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: L = EllipticCurve('11a').padic_lseries(5)
             sage: L.elliptic_curve()
@@ -254,6 +262,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: L = EllipticCurve('11a').padic_lseries(5)
             sage: L.prime()
@@ -267,6 +276,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: e = EllipticCurve('37a')
             sage: e.padic_lseries(3)._repr_()
@@ -307,6 +317,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: lp = E.padic_lseries(5)
@@ -317,6 +328,7 @@ class pAdicLseries(SageObject):
             sage: [lp.modular_symbol(r,quadratic_twist=-20) for r in [0,1/5,oo,1/11]]
             [1, 1, 0, 1/2]
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('20a1')
             sage: Et = E.quadratic_twist(-4)
@@ -398,6 +410,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: L = E.padic_lseries(5)
@@ -408,6 +421,7 @@ class pAdicLseries(SageObject):
             sage: L.measure(1,2, quadratic_twist=-4,prec=15)
             4 + 4*5 + 4*5^2 + 3*5^3 + 2*5^4 + 5^5 + 3*5^6 + 5^8 + 2*5^9 + 3*5^12 + 2*5^13 + 4*5^14 + O(5^15)
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: a = E.quadratic_twist(-3).padic_lseries(5).measure(1,2,prec=15)
@@ -478,6 +492,7 @@ class pAdicLseries(SageObject):
 
         An ordinary prime::
 
+            sage: # needs eclib
             sage: L = E.padic_lseries(5)
             sage: alpha = L.alpha(10); alpha
             3 + 2*5 + 4*5^2 + 2*5^3 + 5^4 + 4*5^5 + 2*5^7 + 5^8 + 5^9 + O(5^10)
@@ -486,6 +501,7 @@ class pAdicLseries(SageObject):
 
         A supersingular prime::
 
+            sage: # needs eclib
             sage: L = E.padic_lseries(3)
             sage: alpha = L.alpha(10); alpha
             alpha + O(alpha^21)
@@ -494,6 +510,7 @@ class pAdicLseries(SageObject):
 
         A reducible prime::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: L = EllipticCurve('11a').padic_lseries(5)
             sage: L.alpha(5)
@@ -548,6 +565,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: L = EllipticCurve('11a').padic_lseries(3)
             sage: L.order_of_vanishing()
@@ -608,6 +626,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: L = EllipticCurve('11a').padic_lseries(7)
             sage: L.teichmuller(1)
@@ -628,6 +647,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: Lp = E.padic_lseries(2)
@@ -639,15 +659,22 @@ class pAdicLseries(SageObject):
             [+Infinity, 3, 2, 2, 1, 1, 1, 1, 0, 0]
             sage: Lp._e_bounds(4,10)
             [+Infinity, 4, 3, 3, 2, 2, 2, 2, 1, 1]
+            sage: Lp = E.padic_lseries(3)
+            sage: Lp._e_bounds(0, 4)
+            [+Infinity, 0, 0, 0]
+            sage: Lp._e_bounds(2, 12)
+            [+Infinity, 2, 2, 1, 1, 1, 1, 1, 1, 0, 0, 0]
         """
-        # trac 10280: replace with new corrected code, note that the sequence has to be decreasing.
-        pn = self._p**n
-        enj = infinity
-        res = [enj]
-        for j in range(1,prec):
-            bino = valuation(binomial(pn,j),self._p)
-            enj = min(bino, enj)
-            res.append(enj)
+        # For 1 <= j < p^n, v_p(binomial(p^n, j)) = n - v_p(j).
+        # Its prefix minimum drops by one exactly at powers of p.
+        bound = ZZ(n)
+        next_drop = self._p
+        res = [infinity]
+        for j in range(1, prec):
+            if bound and j == next_drop:
+                bound -= 1
+                next_drop *= self._p
+            res.append(bound)
         return res
 
     def _get_series_from_cache(self, n, prec, D, eta):
@@ -658,6 +685,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: Lp = E.padic_lseries(5)
@@ -686,6 +714,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: Lp = E.padic_lseries(5)
@@ -712,6 +741,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37b1')
             sage: lp = E.padic_lseries(3)
@@ -730,6 +760,7 @@ class pAdicLseries(SageObject):
             sage: lp._quotient_of_periods_to_twist(12)
             1
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: Et = E.quadratic_twist(-3)
@@ -791,6 +822,7 @@ class pAdicLseriesOrdinary(pAdicLseries):
         We compute some `p`-adic `L`-functions associated to the elliptic
         curve 11a::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a')
             sage: p = 3
@@ -804,6 +836,7 @@ class pAdicLseriesOrdinary(pAdicLseries):
         `p`-adic `L`-function has an extra 0 (compared to the non
         `p`-adic `L`-function)::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a')
             sage: p = 11
@@ -815,6 +848,7 @@ class pAdicLseriesOrdinary(pAdicLseries):
 
         We compute a `p`-adic `L`-function that vanishes to order 2::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a')
             sage: p = 3
@@ -830,6 +864,7 @@ class pAdicLseriesOrdinary(pAdicLseries):
 
         Checks if the precision can be changed (:issue:`5846`)::
 
+            sage: # needs eclib
             sage: L.series(3,prec=4)
             O(3^5) + O(3^2)*T + (2 + 2*3 + O(3^2))*T^2 + (2 + O(3))*T^3 + O(T^4)
             sage: L.series(3,prec=6)
@@ -838,6 +873,7 @@ class pAdicLseriesOrdinary(pAdicLseries):
         Rather than computing the `p`-adic `L`-function for the curve '15523a1', one can
         compute it as a quadratic_twist::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('43a1')
             sage: lp = E.padic_lseries(3)
@@ -860,12 +896,14 @@ class pAdicLseriesOrdinary(pAdicLseries):
 
         It should now also work with `p=2` (:issue:`20798`)::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve("53a1")
             sage: lp = E.padic_lseries(2)
             sage: lp.series(7)
             O(2^8) + (1 + 2^2 + 2^3 + O(2^5))*T + (1 + 2^3 + O(2^4))*T^2 + (2^2 + 2^3 + O(2^4))*T^3 + (2 + 2^2 + O(2^3))*T^4 + O(T^5)
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve("109a1")
             sage: lp = E.padic_lseries(2)
@@ -1008,13 +1046,14 @@ class pAdicLseriesOrdinary(pAdicLseries):
 
     power_series = series
 
-    def is_ordinary(self):
+    def is_ordinary(self) -> bool:
         r"""
         Return ``True`` if the elliptic curve that this `L`-function is attached
         to is ordinary.
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: L = EllipticCurve('11a').padic_lseries(5)
             sage: L.is_ordinary()
@@ -1022,13 +1061,14 @@ class pAdicLseriesOrdinary(pAdicLseries):
         """
         return True
 
-    def is_supersingular(self):
+    def is_supersingular(self) -> bool:
         r"""
         Return ``True`` if the elliptic curve that this L function is attached
         to is supersingular.
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: L = EllipticCurve('11a').padic_lseries(5)
             sage: L.is_supersingular()
@@ -1054,6 +1094,7 @@ class pAdicLseriesOrdinary(pAdicLseries):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: Lp = E.padic_lseries(5)
@@ -1063,16 +1104,17 @@ class pAdicLseriesOrdinary(pAdicLseries):
             0
             sage: EllipticCurve('11a3').padic_lseries(5)._c_bound()
             2
-            sage: EllipticCurve('11a3').padic_lseries(5, implementation='sage')._c_bound()
-            2
             sage: EllipticCurve('50b1').padic_lseries(3)._c_bound()
             0
-            sage: EllipticCurve('50b1').padic_lseries(3, implementation='sage')._c_bound()
-            1
             sage: l = EllipticCurve("11a1").padic_lseries(5)
             sage: ls = l.series(1,eta=1);
             sage: l._c_bound(sign=-1)
             0
+
+            sage: EllipticCurve('11a3').padic_lseries(5, implementation='sage')._c_bound()
+            2
+            sage: EllipticCurve('50b1').padic_lseries(3, implementation='sage')._c_bound()
+            1
         """
         E = self._E
         p = self._p
@@ -1152,6 +1194,7 @@ class pAdicLseriesOrdinary(pAdicLseries):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: Lp = E.padic_lseries(5)
@@ -1164,6 +1207,7 @@ class pAdicLseriesOrdinary(pAdicLseries):
             sage: Lp._prec_bounds(15,10)
             [+Infinity, 13, 13, 13, 13, 12, 12, 12, 12, 12]
 
+            sage: # needs eclib
             sage: Lp = E.padic_lseries(3)
             sage: Lp._prec_bounds(15,10)
             [+Infinity, 14, 14, 13, 13, 13, 13, 13, 13, 12]
@@ -1215,6 +1259,7 @@ class pAdicLseriesSupersingular(pAdicLseries):
 
         A supersingular example, where we must compute to higher precision to see anything::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: e = EllipticCurve('37a')
             sage: L = e.padic_lseries(3); L
@@ -1228,6 +1273,7 @@ class pAdicLseriesSupersingular(pAdicLseries):
 
         An example where we only compute the leading term (:issue:`15737`)::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve("17a1")
             sage: L = E.padic_lseries(3)
@@ -1236,6 +1282,7 @@ class pAdicLseriesSupersingular(pAdicLseries):
 
         It works also for `p=2`::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve("11a1")
             sage: lp = E.padic_lseries(2)
@@ -1353,13 +1400,14 @@ class pAdicLseriesSupersingular(pAdicLseries):
 
     power_series = series
 
-    def is_ordinary(self):
+    def is_ordinary(self) -> bool:
         r"""
         Return ``True`` if the elliptic curve that this `L`-function is attached
         to is ordinary.
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: L = EllipticCurve('11a').padic_lseries(19)
             sage: L.is_ordinary()
@@ -1367,13 +1415,14 @@ class pAdicLseriesSupersingular(pAdicLseries):
         """
         return False
 
-    def is_supersingular(self):
+    def is_supersingular(self) -> bool:
         r"""
         Return ``True`` if the elliptic curve that this L function is attached
         to is supersingular.
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: L = EllipticCurve('11a').padic_lseries(19)
             sage: L.is_supersingular()
@@ -1390,6 +1439,7 @@ class pAdicLseriesSupersingular(pAdicLseries):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: Lp = E.padic_lseries(19)
@@ -1414,6 +1464,7 @@ class pAdicLseriesSupersingular(pAdicLseries):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve("14a1")
             sage: lp = E.padic_lseries(5)
@@ -1461,6 +1512,7 @@ class pAdicLseriesSupersingular(pAdicLseries):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('14a')
             sage: L = E.padic_lseries(5)
@@ -1507,6 +1559,7 @@ class pAdicLseriesSupersingular(pAdicLseries):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('14a')
             sage: L = E.padic_lseries(5)
@@ -1570,6 +1623,7 @@ class pAdicLseriesSupersingular(pAdicLseries):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: lp = E.padic_lseries(19)
@@ -1577,6 +1631,7 @@ class pAdicLseriesSupersingular(pAdicLseries):
             [          O(19^0) 4*19^-1 + O(19^0)]
             [       14 + O(19)           O(19^0)]
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('17a1')
             sage: lp = E.padic_lseries(3)
@@ -1659,6 +1714,7 @@ class pAdicLseriesSupersingular(pAdicLseries):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('14a')
             sage: L = E.padic_lseries(5)
@@ -1699,6 +1755,7 @@ class pAdicLseriesSupersingular(pAdicLseries):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('53a')
             sage: L = E.padic_lseries(5)
@@ -1756,6 +1813,7 @@ class pAdicLseriesSupersingular(pAdicLseries):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('43a')
             sage: L = E.padic_lseries(7)

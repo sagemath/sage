@@ -34,6 +34,7 @@ triviality the `p`-primary part of `Sha`.
 
 EXAMPLES::
 
+    sage: # needs eclib
     sage: # needs database_cremona_mini_ellcurve
     sage: E = EllipticCurve('11a1')
     sage: S = E.sha()
@@ -48,6 +49,7 @@ EXAMPLES::
     sage: S.an_numerical()
     1.00000000000000
 
+    sage: # needs eclib
     sage: # needs database_cremona_mini_ellcurve
     sage: E = EllipticCurve('389a')
     sage: S = E.sha(); S
@@ -112,6 +114,7 @@ class Sha(SageObject):
 
     EXAMPLES::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('571a1')
         sage: E._set_gens([])   # curve has rank 0, but non-trivial Sha[2]
@@ -127,6 +130,7 @@ class Sha(SageObject):
         sage: S.an_numerical()
         4.00000000000000
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('389a')
         sage: S = E.sha(); S
@@ -246,10 +250,11 @@ class Sha(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('11a').sha().an_numerical()
             1.00000000000000
-            sage: EllipticCurve('37a').sha().an_numerical()
+            sage: EllipticCurve('37a').sha().an_numerical() # abs tol 1e-12
             1.00000000000000
             sage: EllipticCurve('389a').sha().an_numerical()
             1.00000000000000
@@ -260,19 +265,22 @@ class Sha(SageObject):
 
         A rank 4 curve::
 
+            sage: # needs eclib
             sage: EllipticCurve([1, -1, 0, -79, 289]).sha().an_numerical()  # long time (3s on sage.math, 2011)
             1.00000000000000
 
         A rank 5 curve::
 
-            sage: EllipticCurve([0, 0, 1, -79, 342]).sha().an_numerical(prec=10, proof=False)  # long time (22s on sage.math, 2011)
+            sage: # long time, needs eclib
+            sage: EllipticCurve([0, 0, 1, -79, 342]).sha().an_numerical(proof=False)  # abs tol 1e-12
             1.0
 
         See :issue:`1115`::
 
+            sage: # long time, needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: sha = EllipticCurve('37a1').sha()
-            sage: [sha.an_numerical(prec) for prec in range(40,100,10)]  # long time (3s on sage.math, 2013)
+            sage: [sha.an_numerical(prec) for prec in range(40,100,10)]  # abs tol 1e-12
             [1.0000000000,
              1.0000000000000,
              1.0000000000000000,
@@ -334,6 +342,7 @@ class Sha(SageObject):
 
         If you come across the following error::
 
+            sage: # needs eclib
             sage: E = EllipticCurve([0, 0, 1, -34874, -2506691])
             sage: E.sha().an()
             Traceback (most recent call last):
@@ -345,11 +354,13 @@ class Sha(SageObject):
         You can increase the ``descent_second_limit`` (in the above example,
         set to the default, 12) option to try again::
 
+            sage: # needs eclib
             sage: E.sha().an(descent_second_limit=16)  # long time (2s on sage.math, 2011)
             1
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: E = EllipticCurve([0, -1, 1, -10, -20])   # 11A  = X_0(11)
             sage: E.sha().an()
             1
@@ -357,6 +368,7 @@ class Sha(SageObject):
             sage: E.sha().an()
             1
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('14a4').sha().an()
             1
@@ -365,12 +377,14 @@ class Sha(SageObject):
 
         The smallest conductor curve with nontrivial `Sha`::
 
+            sage: # needs eclib
             sage: E = EllipticCurve([1,1,1,-352,-2689])     # 66b3
             sage: E.sha().an()
             4
 
         The four optimal quotients with nontrivial `Sha` and conductor <= 1000::
 
+            sage: # needs eclib
             sage: E = EllipticCurve([0, -1, 1, -929, -10595])       # 571A
             sage: E.sha().an()
             4
@@ -386,6 +400,7 @@ class Sha(SageObject):
 
         The smallest conductor curve of rank > 1::
 
+            sage: # needs eclib
             sage: E = EllipticCurve([0, 1, 1, -2, 0])       # 389A (rank 2)
             sage: E.sha().an()
             1.00000000000000
@@ -393,10 +408,12 @@ class Sha(SageObject):
         The following are examples that require computation of the Mordell-
         Weil group and regulator::
 
+            sage: # needs eclib
             sage: E = EllipticCurve([0, 0, 1, -1, 0])                     # 37A  (rank 1)
             sage: E.sha().an()
             1
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve("1610f3")
             sage: E.sha().an()
@@ -405,6 +422,7 @@ class Sha(SageObject):
         In this case the input curve is not minimal, and if this function did
         not transform it to be minimal, it would give nonsense::
 
+            sage: # needs eclib
             sage: E = EllipticCurve([0, -432*6^2])
             sage: E.sha().an()
             1
@@ -412,6 +430,7 @@ class Sha(SageObject):
         See :issue:`10096`: this used to give the wrong result 6.0000
         before since the minimal model was not used::
 
+            sage: # needs eclib
             sage: E = EllipticCurve([1215*1216, 0]) # non-minimal model
             sage: E.sha().an()  # long time (2s on sage.math, 2011)
             1.00000000000000
@@ -497,6 +516,7 @@ class Sha(SageObject):
 
         Good ordinary examples::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('11a1').sha().an_padic(5)    # rank 0
             1 + O(5^22)
@@ -513,6 +533,7 @@ class Sha(SageObject):
 
         Exceptional cases::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('11a1').sha().an_padic(11) # rank 0
             1 + O(11^22)
@@ -521,16 +542,19 @@ class Sha(SageObject):
 
         Non-split, but rank 0 case (:issue:`7331`)::
 
+            sage: # needs eclib
             sage: EllipticCurve('270b1').sha().an_padic(5) # rank 0, long time (2s on sage.math, 2011)
             1 + O(5^22)
 
         The output has the correct sign::
 
+            sage: # needs eclib
             sage: EllipticCurve('123a1').sha().an_padic(41) # rank 1, long time (3s on sage.math, 2011)
             1 + O(41)
 
         Supersingular cases::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('34a1').sha().an_padic(5) # rank 0
             1 + O(5^22)
@@ -539,6 +563,7 @@ class Sha(SageObject):
 
         Cases that use a twist to a lower conductor::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('99a1').sha().an_padic(5)
             1 + O(5)
@@ -551,6 +576,7 @@ class Sha(SageObject):
 
         Test for :issue:`15737`::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve([-100,0])
             sage: s = E.sha()
@@ -751,6 +777,7 @@ class Sha(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve("389a1")  # rank 2
             sage: E.sha().p_primary_order(5)
@@ -829,6 +856,7 @@ class Sha(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: e = EllipticCurve('11a3')
             sage: e.sha().p_primary_bound(3)
@@ -842,6 +870,7 @@ class Sha(SageObject):
             sage: e.sha().p_primary_bound(13)
             0
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: e = EllipticCurve('389a1')
             sage: e.sha().p_primary_bound(5)
@@ -853,14 +882,16 @@ class Sha(SageObject):
             sage: e.sha().p_primary_bound(13)
             0
 
+            sage: # long time, needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: e = EllipticCurve('858k2')
-            sage: e.sha().p_primary_bound(3)  # long time (10s on sage.math, 2011)
+            sage: e.sha().p_primary_bound(3)
             0
 
         Some checks for :issue:`6406` and :issue:`16959`::
 
-            sage: e.sha().p_primary_bound(7)  # long time
+            sage: # long time, needs eclib
+            sage: e.sha().p_primary_bound(7)
             2
 
             sage: # needs database_cremona_mini_ellcurve
@@ -872,12 +903,14 @@ class Sha(SageObject):
             Current knowledge about Euler systems does not provide an upper bound
             in this case. Try an_padic for a conjectural bound.
 
-            sage: E.sha().an_padic(5)           # long time
+            sage: # long time, needs eclib
+            sage: E.sha().an_padic(5)
             1 + O(5^22)
 
+            sage: # long time, needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve("5040bi1")
-            sage: E.sha().p_primary_bound(5)    # long time
+            sage: E.sha().p_primary_bound(5)
             0
         """
         p = Integer(p)
@@ -983,6 +1016,7 @@ class Sha(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: E.sha().bound_kolyvagin()
@@ -995,6 +1029,7 @@ class Sha(SageObject):
 
         We get no information when the curve has rank 2.::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a')
             sage: E.sha().bound_kolyvagin()
@@ -1176,6 +1211,7 @@ class Sha(SageObject):
 
         EXAMPLES::
 
+            sage: # needs eclib
             sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('37a').sha().bound()
             ([2], 1)

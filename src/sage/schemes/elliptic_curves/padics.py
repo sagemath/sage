@@ -132,6 +132,7 @@ def padic_lseries(self, p, normalize=None, implementation='eclib',
 
     EXAMPLES::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('37a')
         sage: L = E.padic_lseries(5); L
@@ -143,6 +144,7 @@ def padic_lseries(self, p, normalize=None, implementation='eclib',
     rank `0` and in each case verify the interpolation property
     for their leading coefficient (i.e., value at 0)::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: e = EllipticCurve('11a')
         sage: ms = e.modular_symbol()
@@ -169,6 +171,7 @@ def padic_lseries(self, p, normalize=None, implementation='eclib',
 
     Next consider the curve 37b::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: e = EllipticCurve('37b')
         sage: L = e.padic_lseries(3)
@@ -201,6 +204,7 @@ def padic_lseries(self, p, normalize=None, implementation='eclib',
 
     Finally, we can use the overconvergent method of Pollack-Stevens.::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: e = EllipticCurve('11a')
         sage: L = e.padic_lseries(3, implementation = 'pollackstevens', precision = 6)
@@ -211,6 +215,7 @@ def padic_lseries(self, p, normalize=None, implementation='eclib',
 
     Another example with a semistable prime.::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve("11a1")
         sage: L = E.padic_lseries(11, implementation = 'pollackstevens', precision=3)
@@ -279,6 +284,7 @@ def padic_regulator(self, p, prec=20, height=None, check_hypotheses=True):
 
     EXAMPLES::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve("37a")
         sage: E.padic_regulator(5, 10)
@@ -286,11 +292,13 @@ def padic_regulator(self, p, prec=20, height=None, check_hypotheses=True):
 
     An anomalous case::
 
+        sage: # needs eclib
         sage: E.padic_regulator(53, 10)
         26*53^-1 + 30 + 20*53 + 47*53^2 + 10*53^3 + 32*53^4 + 9*53^5 + 22*53^6 + 35*53^7 + 30*53^8 + O(53^9)
 
     An anomalous case where the precision drops some::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve("5077a")
         sage: E.padic_regulator(5, 10)
@@ -298,6 +306,7 @@ def padic_regulator(self, p, prec=20, height=None, check_hypotheses=True):
 
     Check that answers agree over a range of precisions::
 
+        sage: # needs eclib
         sage: max_prec = 30    # make sure we get past p^2    # long time
         sage: full = E.padic_regulator(5, max_prec)           # long time
         sage: for prec in range(1, max_prec):                 # long time
@@ -306,6 +315,7 @@ def padic_regulator(self, p, prec=20, height=None, check_hypotheses=True):
     A case where the generator belongs to the formal group already
     (:issue:`3632`)::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve([37,0])
         sage: E.padic_regulator(5,10)
@@ -313,6 +323,7 @@ def padic_regulator(self, p, prec=20, height=None, check_hypotheses=True):
 
     The result is not dependent on the model for the curve::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve([0,0,0,0,2^12*17])
         sage: Em = E.minimal_model()
@@ -321,6 +332,7 @@ def padic_regulator(self, p, prec=20, height=None, check_hypotheses=True):
 
     Allow a python int as input::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('37a')
         sage: E.padic_regulator(int(5))
@@ -385,6 +397,7 @@ def padic_height_pairing_matrix(self, p, prec=20, height=None, check_hypotheses=
 
     EXAMPLES::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve("37a")
         sage: E.padic_height_pairing_matrix(5, 10)
@@ -511,6 +524,7 @@ def _multiply_point(E, R, P, m):
     Test over a range of `n` for a single curve with fairly
     random coefficients::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: R = Integers(625)
         sage: E = EllipticCurve([4, -11, 17, -8, -10])
@@ -725,6 +739,7 @@ def padic_height(self, p, prec=20, sigma=None, check_hypotheses=True):
 
     EXAMPLES::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve("37a")
         sage: P = E.gens()[0]
@@ -734,22 +749,26 @@ def padic_height(self, p, prec=20, sigma=None, check_hypotheses=True):
 
     An anomalous case::
 
+        sage: # needs eclib
         sage: h = E.padic_height(53, 10)
         sage: h(P)
         26*53^-1 + 30 + 20*53 + 47*53^2 + 10*53^3 + 32*53^4 + 9*53^5 + 22*53^6 + 35*53^7 + 30*53^8 + 17*53^9 + O(53^10)
 
     Boundary case::
 
+        sage: # needs eclib
         sage: E.padic_height(5, 3)(P)
         5 + 5^2 + O(5^3)
 
     A case that works the division polynomial code a little harder::
 
+        sage: # needs eclib
         sage: E.padic_height(5, 10)(5*P)
         5^3 + 5^4 + 5^5 + 3*5^8 + 4*5^9 + O(5^10)
 
     Check that answers agree over a range of precisions::
 
+        sage: # needs eclib
         sage: max_prec = 30    # make sure we get past p^2    # long time
         sage: full = E.padic_height(5, max_prec)(P)           # long time
         sage: for prec in range(1, max_prec):                 # long time
@@ -757,6 +776,7 @@ def padic_height(self, p, prec=20, sigma=None, check_hypotheses=True):
 
     A supersingular prime for a curve::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('37a')
         sage: E.is_supersingular(3)
@@ -771,6 +791,7 @@ def padic_height(self, p, prec=20, sigma=None, check_hypotheses=True):
 
     A torsion point in both the good and supersingular cases::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('11a')
         sage: P = E.torsion_subgroup().gen(0).element(); P
@@ -784,6 +805,7 @@ def padic_height(self, p, prec=20, sigma=None, check_hypotheses=True):
 
     The result is not dependent on the model for the curve::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve([0,0,0,0,2^12*17])
         sage: Em = E.minimal_model()
@@ -798,6 +820,7 @@ def padic_height(self, p, prec=20, sigma=None, check_hypotheses=True):
 
     Check that issue :issue:`20798` is solved::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve("91b")
         sage: h = E.padic_height(7,10)
@@ -925,6 +948,7 @@ def padic_height_via_multiply(self, p, prec=20, E2=None, check_hypotheses=True):
 
     EXAMPLES::
 
+        sage: # needs eclib
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve("37a")
         sage: P = E.gens()[0]
@@ -934,12 +958,14 @@ def padic_height_via_multiply(self, p, prec=20, E2=None, check_hypotheses=True):
 
     An anomalous case::
 
+        sage: # needs eclib
         sage: h = E.padic_height_via_multiply(53, 10)
         sage: h(P)
         26*53^-1 + 30 + 20*53 + 47*53^2 + 10*53^3 + 32*53^4 + 9*53^5 + 22*53^6 + 35*53^7 + 30*53^8 + 17*53^9 + O(53^10)
 
     Supply the value of E2 manually::
 
+        sage: # needs eclib
         sage: E2 = E.padic_E2(5, 8)
         sage: E2
         2 + 4*5 + 2*5^3 + 5^4 + 3*5^5 + 2*5^6 + O(5^8)
@@ -949,11 +975,13 @@ def padic_height_via_multiply(self, p, prec=20, E2=None, check_hypotheses=True):
 
     Boundary case::
 
+        sage: # needs eclib
         sage: E.padic_height_via_multiply(5, 3)(P)
         5 + 5^2 + O(5^3)
 
     Check that answers agree over a range of precisions::
 
+        sage: # needs eclib
         sage: max_prec = 30    # make sure we get past p^2    # long time
         sage: full = E.padic_height(5, max_prec)(P)           # long time
         sage: for prec in range(2, max_prec):                 # long time
@@ -1240,9 +1268,9 @@ def padic_sigma(self, p, N=20, E2=None, check=False, check_hypotheses=True):
         temp = (s.derivative() * sinv * finv).derivative() * finv + c + x
 
         # coefficient of t^k in the result should be zero mod p^(N-k-2)
-        for k in range(N-2):
+        for k in range(N - 2):
             assert temp[k].lift().valuation(p) >= N - k - 2, \
-                        "sigma correctness check failed!"
+                "sigma correctness check failed!"
 
     return sigma
 
@@ -1707,7 +1735,7 @@ def matrix_of_frobenius(self, p, prec=20, check=False, check_hypotheses=True, al
         R, x = PolynomialRing(base_ring, 'x').objgen()
         Q = x**3 + base_ring(X.a4()) * x + base_ring(X.a6())
         frob_p = sage.schemes.hyperelliptic_curves.monsky_washnitzer.matrix_of_frobenius(
-                         Q, p, adjusted_prec, trace)
+            Q, p, adjusted_prec, trace)
 
     else:   # algorithm == "sqrtp"
         p_to_prec = p**prec
@@ -1724,8 +1752,8 @@ def matrix_of_frobenius(self, p, prec=20, check=False, check_hypotheses=True, al
         trace_of_frobenius = frob_p.trace().lift() % p**prec
         correct_trace = self.ap(p) % p**prec
         assert trace_of_frobenius == correct_trace, \
-                "Consistency check failed! (correct = %s, actual = %s)" % \
-                (correct_trace, trace_of_frobenius)
+            "Consistency check failed! (correct = %s, actual = %s)" % \
+            (correct_trace, trace_of_frobenius)
 
     return frob_p.change_ring(Zp(p, prec))
 
