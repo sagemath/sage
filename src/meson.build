@@ -85,8 +85,7 @@ except Exception:
   ).stdout().strip()
 
   # We need to link against libpari directly to avoid runtime issues, so use pari as dependency of cypari2.
-  # This has to be the same PARI library that cypari2 uses: another copy of PARI
-  # in the same process has its own PARI stack and global state, leading to crashes.
+  # This has to be the same PARI library that cypari2 uses.
   # Newer versions of cypari2 ship a pari.pc (in cypari2 wheels for
   # the PARI library bundled in the wheel)
   pari = dependency('pari', version: '>2.17.0', required: false)
