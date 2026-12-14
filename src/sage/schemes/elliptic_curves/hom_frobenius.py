@@ -160,7 +160,7 @@ from sage.rings.finite_rings.finite_field_base import FiniteField
 from sage.schemes.elliptic_curves.ell_generic import EllipticCurve_generic
 from sage.schemes.elliptic_curves.constructor import EllipticCurve
 
-from sage.schemes.elliptic_curves.hom import EllipticCurveHom, find_post_isomorphism
+from sage.schemes.elliptic_curves.hom import EllipticCurveHom, compare_via_evaluation, find_post_isomorphism
 from sage.schemes.elliptic_curves.ell_curve_isogeny import _construct_isogeny
 from sage.schemes.elliptic_curves.hom_composite import EllipticCurveHom_composite
 from sage.schemes.elliptic_curves.hom_scalar import EllipticCurveHom_scalar
@@ -335,7 +335,17 @@ class EllipticCurveHom_frobenius(EllipticCurveHom):
     @staticmethod
     def _comparison_impl(left, right, op):
         r"""
-        Compare two Frobenius isogenies without constructing rational maps.
+        Compare a Frobenius isogeny to another elliptic-curve morphism
+        without constructing rational maps.
+
+        Called by :meth:`EllipticCurveHom._richcmp_`.
+
+        ALGORITHM:
+
+        Two Frobenius isogenies are equal if and only if they have the
+        same domain and the same number of iterations. If only one of
+        the two morphisms is a Frobenius isogeny, we use
+        :func:`~sage.schemes.elliptic_curves.hom.compare_via_evaluation`.
 
         TESTS:
 
@@ -358,14 +368,33 @@ class EllipticCurveHom_frobenius(EllipticCurveHom):
             sage: pi = EllipticCurveHom_frobenius(E, 2)
             sage: pi == EllipticCurveHom_frobenius(E, 2)
             True
+
+        The same applies when only one side is a Frobenius isogeny.
+        On this supersingular curve, Frobenius satisfies `\pi^2 = [-31]`,
+        so `\pi^{32}` equals the multiplication-by-`31^{16}` map::
+
+            sage: from sage.schemes.elliptic_curves.hom_scalar import EllipticCurveHom_scalar
+            sage: E = EllipticCurve(GF(31), [1, 0])
+            sage: pi = EllipticCurveHom_frobenius(E, 32)
+            sage: pi == EllipticCurveHom_scalar(E, 31^16)
+            True
+            sage: EllipticCurveHom_scalar(E, 31^16) == pi
+            True
+            sage: pi == EllipticCurveHom_scalar(E, -31^16)
+            False
+            sage: f = EllipticCurveHom_frobenius(E, 16)
+            sage: f.dual() * f == EllipticCurveHom_scalar(E, 31^16)
+            True
         """
         if op != op_EQ:
             return NotImplemented
-        if not isinstance(left, EllipticCurveHom_frobenius):
+        if (isinstance(left, EllipticCurveHom_frobenius)
+                and isinstance(right, EllipticCurveHom_frobenius)):
+            return left.domain() == right.domain() and left._n == right._n
+        try:
+            return compare_via_evaluation(left, right)
+        except NotImplementedError:
             return NotImplemented
-        if not isinstance(right, EllipticCurveHom_frobenius):
-            return NotImplemented
-        return left.domain() == right.domain() and left._n == right._n
 
     def rational_maps(self):
         """
