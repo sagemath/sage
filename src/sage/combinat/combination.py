@@ -166,6 +166,26 @@ def Combinations(mset, k=None, *, as_tuples=False, replacement=False):
         sage: Combinations([vector([1,1]), vector([2,2]), vector([3,3])], 2).list()     # needs sage.modules
         [[(1, 1), (2, 2)], [(1, 1), (3, 3)], [(2, 2), (3, 3)]]
 
+    Combinations with replacement::
+
+        sage: C = Combinations([1, 2, 3], 2, replacement=True)
+        sage: C.list()
+        [[1, 1], [1, 2], [1, 3], [2, 2], [2, 3], [3, 3]]
+        sage: C.cardinality()
+        6
+
+    Repeated elements in the input are ignored when using replacement::
+
+        sage: C = Combinations([1, 1, 2], 3, replacement=True)
+        sage: C.list()
+        [[1, 1, 1], [1, 1, 2], [1, 2, 2], [2, 2, 2]]
+        sage: C.cardinality()
+        4
+
+    Combinations with replacement as tuples::
+        sage: Combinations([1, 2], 2, replacement=True, as_tuples=True).list()
+        [(1, 1), (1, 2), (2, 2)]
+
     TESTS:
 
     Run the test suites::
