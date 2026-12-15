@@ -183,10 +183,28 @@ def Combinations(mset, k=None, *, as_tuples=False, replacement=False):
         4
 
     Combinations with replacement as tuples::
+
         sage: Combinations([1, 2], 2, replacement=True, as_tuples=True).list()
         [(1, 1), (1, 2), (2, 2)]
 
     TESTS:
+
+    With replacement, ``k`` must be specified but may exceed the number
+    of distinct elements::
+
+        sage: Combinations([1, 2], replacement=True)
+        Traceback (most recent call last):
+        ...
+        ValueError: k must be specified when replacement=True
+        sage: Combinations(5, 8, replacement=True).cardinality()
+        495
+
+    Check the empty multiset::
+
+        sage: Combinations([], 0, replacement=True).list()
+        [[]]
+        sage: Combinations([], 1, replacement=True).list()
+        []
 
     Run the test suites::
 
