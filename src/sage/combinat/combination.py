@@ -33,21 +33,30 @@ from sage.rings.integer_ring import ZZ
 from sage.structure.parent import Parent
 
 
-def Combinations(mset, k=None, *, as_tuples=False):
+def Combinations(mset, k=None, *, as_tuples=False, replacement=False):
     """
-    Return the combinatorial class of combinations of the multiset
-    ``mset``. If ``k`` is specified, then it returns the combinatorial
-    class of combinations of ``mset`` of size ``k``.
+    Return the combinations of the multiset ``mset``.
 
-    A *combination* of a multiset `M` is an unordered selection of `k`
-    objects of `M`, where every object can appear at most as many
-    times as it appears in `M`.
+    A *combination* is an unordered selection of elements. By default,
+    each element can be selected at most as many times as it occurs
+    in ``mset``.
 
-    The boolean keyword ``as_tuples`` (default: ``False``) determines whether
-    each combination is represented as a tuple or as a list.
+    INPUT:
 
-    The combinatorial classes correctly handle the cases where ``mset`` has
-    duplicate elements.
+    - ``mset`` -- a finite iterable or a nonnegative integer `n` representing
+      ``range(n)``
+
+    - ``k`` -- nonnegative integer (default: ``None``), the size of each
+      combination. Without replacement, omitting ``k`` gives all sizes.
+
+    - ``as_tuples`` -- boolean (default: ``False``). If ``True``, represent
+      each combination as a tuple instead of a list.
+
+    - ``replacement`` -- boolean (default: ``False``). If ``True``, each
+      distinct element can be selected any number of times, regardless
+      of its multiplicity in ``mset``. In this case, ``k`` must be specified.
+
+    OUTPUT: the finite enumerated set of combinations of ``mset``
 
     EXAMPLES::
 
@@ -162,7 +171,45 @@ def Combinations(mset, k=None, *, as_tuples=False):
         sage: Combinations([vector([1,1]), vector([2,2]), vector([3,3])], 2).list()     # needs sage.modules
         [[(1, 1), (2, 2)], [(1, 1), (3, 3)], [(2, 2), (3, 3)]]
 
+    Combinations with replacement::
+
+        sage: C = Combinations([1, 2, 3], 2, replacement=True)
+        sage: C.cardinality()
+        6
+        sage: C.list()
+        [[1, 1], [1, 2], [1, 3], [2, 2], [2, 3], [3, 3]]
+
+    Repeated elements in the input are ignored when using replacement::
+
+        sage: C = Combinations([1, 1, 2], 3, replacement=True)
+        sage: C.cardinality()
+        4
+        sage: C.list()
+        [[1, 1, 1], [1, 1, 2], [1, 2, 2], [2, 2, 2]]
+
+    Combinations with replacement as tuples::
+
+        sage: Combinations([1, 2], 2, replacement=True, as_tuples=True).list()
+        [(1, 1), (1, 2), (2, 2)]
+
     TESTS:
+
+    With replacement, ``k`` must be specified but may exceed the number
+    of distinct elements::
+
+        sage: Combinations([1, 2], replacement=True)
+        Traceback (most recent call last):
+        ...
+        ValueError: k must be specified when replacement=True
+        sage: Combinations(5, 8, replacement=True).cardinality()
+        495
+
+    Check the empty multiset::
+
+        sage: Combinations([], 0, replacement=True).list()
+        [[]]
+        sage: Combinations([], 1, replacement=True).list()
+        []
 
     Run the test suites::
 
@@ -170,6 +217,7 @@ def Combinations(mset, k=None, *, as_tuples=False):
         sage: TestSuite(C).run()
         sage: C = Combinations([2,3], 1)
         sage: TestSuite(C).run()
+        sage: TestSuite(Combinations([2, 3], 3, replacement=True)).run()
 
     We check that the code works even for non mutable objects::
 
@@ -177,6 +225,9 @@ def Combinations(mset, k=None, *, as_tuples=False):
         sage: Combinations(l).list()                                                    # needs sage.modules
         [[], [(0, 0)], [(0, 1)], [(0, 0), (0, 1)]]
     """
+    if replacement and k is None:
+        raise ValueError("k must be specified when replacement=True")
+
     # Check to see if everything in mset is unique
     is_unique = False
     if isinstance(mset, (int, Integer)):
@@ -192,6 +243,11 @@ def Combinations(mset, k=None, *, as_tuples=False):
                 break
         else:
             is_unique = True
+
+    if replacement:
+        if not is_unique:
+            mset = [x for i, x in enumerate(mset) if mset.index(x) == i]
+        return Combinations_with_replacement(mset, k, as_tuples=as_tuples)
 
     if is_unique:
         if k is None:
@@ -355,6 +411,8 @@ class Combinations_set(Combinations_mset):
 
 
 class Combinations_msetk(Parent):
+    _replacement = False
+
     def __init__(self, mset, k, as_tuples=False):
         """
         TESTS::
@@ -401,8 +459,14 @@ class Combinations_msetk(Parent):
             True
             sage: c == Combinations([1,2,2,3], 2)
             False
+            sage: C = Combinations([1, 2], 2, replacement=True)
+            sage: C == Combinations([1, 2], 2)
+            False
+            sage: C == Combinations([1, 1, 2], 2, replacement=True)
+            True
         """
         return (isinstance(other, Combinations_msetk) and
+                self._replacement == other._replacement and
                 self.mset == other.mset and self.k == other.k)
 
     def __ne__(self, other) -> bool:
@@ -459,6 +523,73 @@ class Combinations_msetk(Parent):
         items = [self.mset.index(i) for i in self.mset]
         nc = libgap.function_factory('NrCombinations')
         return ZZ(nc(items, ZZ(self.k)))
+
+
+class Combinations_with_replacement(Combinations_msetk):
+    """
+    Combinations of a given length with replacement.
+    """
+
+    _replacement = True
+
+    def __repr__(self) -> str:
+        """
+        Return a string representation of this class of combinations.
+
+        EXAMPLES::
+
+            sage: Combinations([1, 2], 2, replacement=True)
+            Combinations of [1, 2] of length 2 with replacement
+        """
+        return super().__repr__() + " with replacement"
+
+    def __contains__(self, x) -> bool:
+        """
+        Return whether ``x`` is a combination with replacement.
+
+        EXAMPLES::
+
+            sage: C = Combinations([1, 2], 2, replacement=True)
+            sage: [1, 1] in C
+            True
+            sage: [1, 3] in C
+            False
+            sage: [1] in C
+            False
+        """
+        try:
+            x = list(x)
+        except TypeError:
+            return False
+        return len(x) == self.k and all(item in self.mset for item in x)
+
+    def __iter__(self):
+        """
+        Iterate over all combinations with replacement.
+
+        EXAMPLES::
+
+            sage: list(Combinations([2, 1], 2, replacement=True))
+            [[2, 2], [2, 1], [1, 1]]
+        """
+        for combination in itertools.combinations_with_replacement(
+                self.mset, self.k):
+            yield combination if self.as_tuples else list(combination)
+
+    def cardinality(self) -> Integer:
+        """
+        Return the number of combinations with replacement.
+
+        EXAMPLES::
+
+            sage: Combinations(3, 4, replacement=True).cardinality()
+            15
+            sage: Combinations([], 0, replacement=True).cardinality()
+            1
+            sage: Combinations([], 1, replacement=True).cardinality()
+            0
+        """
+        return ZZ(binomial(len(self.mset) + self.k - 1, self.k))
 
 
 class Combinations_setk(Combinations_msetk):
