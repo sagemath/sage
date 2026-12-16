@@ -693,6 +693,62 @@ class RationalField(Singleton, number_field_base.NumberField):
             domain = RealField(prec)
         return [self.hom([domain(1)])]
 
+    def real_embeddings(self, prec=53):
+        r"""
+        Return the list containing the unique embedding of `\QQ` into the
+        real field with ``prec`` bits of precision.
+
+        For consistency with number fields; see
+        :meth:`~sage.rings.number_field.number_field.NumberField_generic.real_embeddings`.
+
+        EXAMPLES::
+
+            sage: QQ.real_embeddings()                                                  # needs sage.rings.real_mpfr
+            [Ring morphism:
+               From: Rational Field
+               To:   Real Field with 53 bits of precision
+               Defn: 1 |--> 1.00000000000000]
+            sage: QQ.real_embeddings(100)                                               # needs sage.rings.real_mpfr
+            [Ring morphism:
+               From: Rational Field
+               To:   Real Field with 100 bits of precision
+               Defn: 1 |--> 1.0000000000000000000000000000]
+
+        This makes it possible to refine the precision of a real place
+        of `\QQ` (see :issue:`43362`)::
+
+            sage: from sage.rings.number_field.number_field import refine_embedding
+            sage: v = QQ.places()[0]                                                    # needs sage.rings.real_mpfr
+            sage: refine_embedding(v).codomain()                                        # needs sage.rings.real_mpfr
+            Real Field with 106 bits of precision
+        """
+        from sage.rings.real_mpfr import RealField
+        return [self.hom([RealField(prec).one()])]
+
+    def complex_embeddings(self, prec=53):
+        r"""
+        Return the list containing the unique embedding of `\QQ` into the
+        complex field with ``prec`` bits of precision.
+
+        For consistency with number fields; see
+        :meth:`~sage.rings.number_field.number_field.NumberField_generic.complex_embeddings`.
+
+        EXAMPLES::
+
+            sage: QQ.complex_embeddings()                                               # needs sage.rings.real_mpfr
+            [Ring morphism:
+               From: Rational Field
+               To:   Complex Field with 53 bits of precision
+               Defn: 1 |--> 1.00000000000000]
+            sage: QQ.complex_embeddings(20)                                             # needs sage.rings.real_mpfr
+            [Ring morphism:
+               From: Rational Field
+               To:   Complex Field with 20 bits of precision
+               Defn: 1 |--> 1.0000]
+        """
+        from sage.rings.complex_mpfr import ComplexField
+        return [self.hom([ComplexField(prec).one()])]
+
     def complex_embedding(self, prec=53):
         """
         Return embedding of the rational numbers into the complex numbers.

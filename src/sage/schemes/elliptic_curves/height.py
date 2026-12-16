@@ -930,7 +930,14 @@ class EllipticCurveCanonicalHeight:
             I = UnionOfIntervals([-1,1])
             min_fg = inf_max_abs(f, g, nonneg_region(f) & I)
             min_FG = inf_max_abs(F, G, nonneg_region(F) & I)
-            return min(min_fg, min_FG) ** (-1/QQ(3))
+            m = min(min_fg, min_FG)
+            if m <= 0:
+                # Since E is nonsingular, f and g have no common real
+                # root, so the true infimum is positive: a zero value
+                # means that the precision of v is too low.
+                from sage.rings.number_field.number_field import refine_embedding
+                return self.alpha(refine_embedding(v), tol)
+            return m ** (-1/QQ(3))
 
         # def pair_max(f, g):
         #     f = f.change_ring(CIF)
@@ -1180,7 +1187,9 @@ class EllipticCurveCanonicalHeight:
         w1, w2 = L.basis()
         from sage.schemes.elliptic_curves.constructor import EllipticCurve
         ER = EllipticCurve([v(ai) for ai in self.E.a_invariants()])
-        xP, yP = ER.lift_x(xi).xy()
+        # Coerce xi into the codomain of v first: if xi is in RDF, then
+        # lift_x() would change ER to RDF and lose the precision of v.
+        xP, yP = ER.lift_x(v.codomain()(xi)).xy()
         t = L.e_log_RC(xP,yP) / w1
         if t < 0.5:
             t = 1 - t
@@ -2066,6 +2075,14 @@ class EllipticCurveCanonicalHeight:
             0.03987318057488725
             sage: E.gen(0).height()  # abs tol 1e-15, needs eclib
             0.0511114082399688
+
+        This used to raise an :exc:`AttributeError` (see :issue:`43362`),
+        because the default precision of the real embedding is too low
+        for this curve::
+
+            sage: E = EllipticCurve('8244a1')
+            sage: E.height_function().min(0.01, 10)
+            0.047417470037444204
 
         After base change the lower bound can decrease::
 
