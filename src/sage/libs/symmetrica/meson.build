@@ -3,7 +3,7 @@ if not symmetrica.found()
   # fallback for older versions without pkg-config
   symmetrica = cc.find_library(
     'symmetrica',
-    required: not is_windows,
+    required: false,
     disabler: true,
   )
 endif
@@ -11,11 +11,19 @@ endif
 py.install_sources(
   '__init__.py',
   'all.py',
+  'kostka.pxi',
+  'part.pxi',
+  'plet.pxi',
+  'sab.pxi',
+  'sb.pxi',
+  'sc.pxi',
+  'schur.pxi',
+  'symmetrica.pxi',
   'symmetrica.pyx',
   subdir: 'sage/libs/symmetrica',
 )
 
-extension_data = {'symmetrica' : files('symmetrica.pyx')}
+extension_data = {'symmetrica': files('symmetrica.pyx')}
 
 foreach name, pyx : extension_data
   py.extension_module(

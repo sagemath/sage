@@ -891,8 +891,8 @@ class FMatrix(SageObject):
             (100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
              100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100)
         """
-        nonz = {idx: 100 for idx in self._singles}
-        for idx, _ in self._ks.items():
+        nonz = dict.fromkeys(self._singles, 100)
+        for idx in self._ks:
             nonz[idx] = 100
         return ETuple(nonz, self._poly_ring.ngens())
 
@@ -1430,7 +1430,7 @@ class FMatrix(SageObject):
             eqns.extend((mat.T * mat - matrix.identity(mat.nrows())).coefficients())
         if output:
             return eqns
-        self.ideal_basis.extend([poly_to_tup(eq) for eq in eqns])
+        self.ideal_basis.extend(poly_to_tup(eq) for eq in eqns)
 
     def get_defining_equations(self, option, output=True):
         r"""
@@ -1717,7 +1717,7 @@ class FMatrix(SageObject):
         for eq_tup in eqns:
             partition[tuple(graph.connected_component_containing_vertex(variables(eq_tup)[0], sort=True))].append(eq_tup)
         if verbose:
-            print("Partitioned {} equations into {} components of size:".format(len(eqns), graph.connected_components_number()))
+            print("Partitioned {} equations into {} components of size:".format(len(eqns), graph.number_of_connected_components()))
             print(graph.connected_components_sizes())
         return partition
 

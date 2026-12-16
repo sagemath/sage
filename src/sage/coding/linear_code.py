@@ -80,17 +80,17 @@ A ``LinearCode`` is instantiated by providing a generator matrix::
     sage: G = MS([[1,1,1,0,0,0,0], [1,0,0,1,1,0,0], [0,1,0,1,0,1,0], [1,1,0,1,0,0,1]])
     sage: C = LinearCode(G)
     sage: C.basis()
-    [(1, 1, 1, 0, 0, 0, 0),
-     (1, 0, 0, 1, 1, 0, 0),
-     (0, 1, 0, 1, 0, 1, 0),
-     (1, 1, 0, 1, 0, 0, 1)]
+    [(1, 0, 0, 0, 0, 1, 1),
+     (0, 1, 0, 0, 1, 0, 1),
+     (0, 0, 1, 0, 1, 1, 0),
+     (0, 0, 0, 1, 1, 1, 1)]
     sage: c = C.basis()[1]
     sage: c in C
     True
     sage: c.nonzero_positions()
-    [0, 3, 4]
+    [1, 4, 6]
     sage: c.support()
-    [0, 3, 4]
+    [1, 4, 6]
     sage: c.parent()
     Vector space of dimension 7 over Finite Field of size 2
 
@@ -231,7 +231,6 @@ from sage.rings.rational_field import QQ
 
 lazy_import('sage.groups.perm_gps.permgroup_named', 'SymmetricGroup')
 lazy_import('sage.groups.perm_gps.permgroup', 'PermutationGroup')
-lazy_import('sage.interfaces.gap', 'gap')
 
 
 # *****************************************************************************
@@ -1256,7 +1255,7 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
         k = self.dimension()
         return n + 1 - k - d
 
-    def is_permutation_equivalent(self, other, algorithm=None):
+    def is_permutation_equivalent(self, other, algorithm=None) -> bool | tuple:
         """
         Return ``True`` if ``self`` and ``other`` are permutation equivalent
         codes and ``False`` otherwise.
@@ -1282,22 +1281,46 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
             sage: C2 = codes.random_linear_code(GF(3), 10, 5)
             sage: C1.is_permutation_equivalent(C2)
             False
+            sage: C1 = LinearCode(matrix(GF(3), [[1, 0, 1], [0, 1, 2]]))
+            sage: C2 = LinearCode(matrix(GF(3), [[0, 1, 1], [1, 0, 2]]))
+            sage: C1.is_permutation_equivalent(C2)
+            True
+            sage: C1.is_permutation_equivalent(C2, algorithm='verbose')
+            (True, (1,2))
+
+        Column scalings do not define a permutation equivalence (see
+        :issue:`40503`)::
+
+            sage: C1 = LinearCode(matrix(GF(3), [1, 1]))
+            sage: C2 = LinearCode(matrix(GF(3), [1, 2]))
+            sage: C1.is_permutation_equivalent(C2)
+            False
+            sage: C1.is_permutation_equivalent(C2, algorithm='verbose')
+            False
         """
-        from sage.groups.perm_gps.partn_ref.refinement_binary import NonlinearBinaryCodeStruct
         F = self.base_ring()
         F_o = other.base_ring()
         q = F.order()
-        G = self.generator_matrix()
         n = self.length()
         n_o = other.length()
         if F != F_o or n != n_o:
             return False
-        k = len(G.rows())
+        k = self.dimension()
+        if k != other.dimension():
+            return False
         MS = MatrixSpace(F, q**k, n)
         CW1 = MS(self.list())
         CW2 = MS(other.list())
-        B1 = NonlinearBinaryCodeStruct(CW1)
-        B2 = NonlinearBinaryCodeStruct(CW2)
+        if q == 2:
+            from sage.groups.perm_gps.partn_ref.refinement_binary import NonlinearBinaryCodeStruct
+            CodeStruct = NonlinearBinaryCodeStruct
+        else:
+            # NonlinearBinaryCodeStruct stores only supports; over larger fields
+            # that would incorrectly ignore nonzero field entries.
+            from sage.groups.perm_gps.partn_ref.refinement_matrices import MatrixStruct
+            CodeStruct = MatrixStruct
+        B1 = CodeStruct(CW1)
+        B2 = CodeStruct(CW2)
         ans = B1.is_isomorphic(B2)
         if ans is not False:
             if algorithm == "verbose":
@@ -1440,13 +1463,21 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
             sage: G = Matrix(GF(2), [[1,1,1,0,0,0,0], [1,0,0,1,1,0,0], [0,1,0,1,0,1,0], [1,1,0,1,0,0,1]])
             sage: C = LinearCode(G)
             sage: C._minimum_weight_codeword()                                          # needs sage.libs.gap
-            (0, 1, 0, 1, 0, 1, 0)
+            (0, 0, 1, 0, 1, 1, 0)
 
         TESTS:
 
         We check that :issue:`18480` is fixed::
 
             sage: codes.HammingCode(GF(2), 2).minimum_distance()                        # needs sage.libs.gap
+            3
+
+        The computation does not depend on the pexpect GAP interface::
+
+            sage: from unittest.mock import patch
+            sage: with patch('sage.interfaces.gap.gap', None), seed(123):               # needs sage.libs.gap
+            ....:     c = codes.HammingCode(GF(2), 3)._minimum_weight_codeword()
+            sage: c.hamming_weight()                                                   # needs sage.libs.gap
             3
 
         AUTHORS:
@@ -1458,7 +1489,7 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
         F = self.base_field()
         Gmat = libgap(self.generator_matrix())
 
-        current_randstate().set_seed_gap()
+        current_randstate().set_seed_libgap()
 
         if algorithm == 'guava':
             GapPackage('guava', spkg='gap_packages').require()
@@ -1535,7 +1566,7 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
 
         Note that if the base ring of `C` is `GF(2)` then this is the full
         automorphism group. Otherwise, you could use
-        :meth:`~sage.coding.linear_code.LinearCode.automorphism_group_gens`
+        :meth:`~sage.coding.linear_code.AbstractLinearCode.automorphism_group_gens`
         to compute generators of the full automorphism group.
 
         INPUT:
@@ -1549,7 +1580,7 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
           Finally, if ``'codecan'`` then the partition refinement algorithm
           of Thomas Feulner is used, which also computes a canonical
           representative of ``self`` (call
-          :meth:`~sage.coding.linear_code.LinearCode.canonical_representative`
+          :meth:`~sage.coding.linear_code.AbstractLinearCode.canonical_representative`
           to access it).
 
         OUTPUT: permutation automorphism group
@@ -1860,10 +1891,10 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
             z = 0*libgap.Z(q)*([0]*self.length())     # GAP zero vector
             w = libgap(Gmat).DistancesDistributionMatFFEVecFFE(libgap.GF(q), z)
             return w.sage()
-        elif algorithm == "binary":
+        if algorithm == "binary":
             from sage.coding.binary_code import weight_dist
             return weight_dist(self.generator_matrix())
-        elif algorithm == "leon":
+        if algorithm == "leon":
             if F.order() not in [2, 3, 5, 7]:
                 raise NotImplementedError("The algorithm 'leon' is only implemented for q = 2,3,5,7.")
             # The GAP command DirectoriesPackageLibrary tells the location of the latest
@@ -1882,8 +1913,7 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
                         wt, num = L.split()
                         wts[eval(wt)] = eval(num)
             return wts
-        else:
-            raise NotImplementedError("The only algorithms implemented currently are 'gap', 'leon' and 'binary'.")
+        raise NotImplementedError("The only algorithms implemented currently are 'gap', 'leon' and 'binary'.")
 
     spectrum = weight_distribution
 
@@ -1956,10 +1986,9 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
             R = PolynomialRing(ZZ, 2, names)
             x, y = R.gens()
             return sum(spec[i]*x**i*y**(n-i) for i in range(n+1))
-        else:
-            R = PolynomialRing(ZZ, names)
-            x, = R.gens()
-            return sum(spec[i]*x**i for i in range(n+1))
+        R = PolynomialRing(ZZ, names)
+        x, = R.gens()
+        return sum(spec[i]*x**i for i in range(n+1))
 
     def zeta_polynomial(self, name='T'):
         r"""
@@ -2054,7 +2083,7 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
         T = RT.gen()
         return P/((1-T)*(1-q*T))
 
-    def cosetGraph(self):
+    def cosetGraph(self, immutable=False):
         r"""
         Return the coset graph of this linear code.
 
@@ -2062,6 +2091,11 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
         are the cosets of `C`, considered as a subgroup of the additive
         group of the ambient vector space, and two cosets are adjacent
         if they have representatives that differ in exactly one coordinate.
+
+        INPUT:
+
+        - ``immutable`` -- boolean (default: ``False``); whether to return an
+          immutable or a mutable graph
 
         EXAMPLES::
 
@@ -2095,6 +2129,10 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
             [0]
             sage: G.edges(sort=False)
             []
+            sage: C.cosetGraph(immutable=False).is_immutable()
+            False
+            sage: C.cosetGraph(immutable=True).is_immutable()
+            True
         """
         from sage.matrix.constructor import matrix
         from sage.graphs.graph import Graph
@@ -2108,12 +2146,11 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
 
         # Handle special cases
         if len(self.basis()) == self.length():
-            G = Graph(1)
-            G.name(f"coset graph of {self.__repr__()}")
-            return G
+            return Graph(1, name=f"coset graph of {self.__repr__()}",
+                         immutable=immutable)
         if len(self.basis()) == 0:
-            from sage.graphs.graph_generators import GraphGenerators
-            return GraphGenerators.HammingGraph(self.length(), F.order())
+            from sage.graphs.generators.families import HammingGraph
+            return HammingGraph(self.length(), F.order(), immutable=immutable)
 
         # we need to find a basis for the complement
         M = matrix(F, self.basis())
@@ -2155,17 +2192,17 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
 
         lPei = [l*u for l in F for u in Pei if not l.is_zero()]
 
-        edges = []
-        for v in vertices:
-            v.set_immutable()
-            for u in lPei:
-                w = v + u
-                w.set_immutable()
-                edges.append((v, w))
+        def edges():
+            for v in vertices:
+                v.set_immutable()
+                for u in lPei:
+                    w = v + u
+                    w.set_immutable()
+                    yield (v, w)
 
-        G = Graph(edges, format='list_of_edges')
-        G.name(f"coset graph of {self.__repr__()}")
-        return G
+        return Graph(edges(), format="list_of_edges",
+                     name=f"coset graph of {self.__repr__()}",
+                     immutable=immutable)
 
 
 # ########################### linear codes python class ########################
@@ -2303,39 +2340,56 @@ class LinearCode(AbstractLinearCode):
             sage: C = LinearCode(VS); C
             [3, 1] linear code over GF(2)
 
-        Forbid the zero vector space (see :issue:`17452` and :issue:`6486`)::
+        Constructing a zero code is allowed::
 
             sage: G = matrix(GF(2), [[0,0,0]])
             sage: C = LinearCode(G)
-            Traceback (most recent call last):
-            ...
-            ValueError: this linear code contains no nonzero vector
+            sage: C
+            [3, 0] linear code over GF(2)
+            sage: C.dimension()
+            0
+            sage: C_dual = C.dual_code()
+            sage: C_dual
+            [3, 3] linear code over GF(2)
+            sage: C_dual.dimension() == C_dual.length()
+            True
+            sage: C.encode(C.encoder().message_space().zero_vector())
+            (0, 0, 0)
+            sage: C.decode_to_code(vector(GF(2), [1,0,1]))
+            (0, 0, 0)
         """
 
-        base_ring = generator.base_ring()
+        from sage.matrix.constructor import matrix
+
+        if isinstance(generator, AbstractLinearCode):
+            generator = generator.generator_matrix()
+
+        if hasattr(generator, 'basis'):
+            if generator.dimension() == 0:
+                G = matrix(generator.base_ring(), 0, generator.ambient_space().dimension())
+            else:
+                G = matrix(generator.basis())
+        else:
+            G = generator
+
+        base_ring = G.base_ring()
         if not base_ring.is_field():
             raise ValueError("'generator' must be defined on a field (not a ring)")
 
-        try:
-            basis = None
-            if hasattr(generator, "nrows"):  # generator matrix case
-                if generator.rank() < generator.nrows():
-                    basis = generator.row_space().basis()
-            else:
-                basis = generator.basis()  # vector space etc. case
-            if basis is not None:
-                from sage.matrix.constructor import matrix
-                generator = matrix(base_ring, basis)
-                if generator.nrows() == 0:
-                    raise ValueError("this linear code contains no nonzero vector")
-        except AttributeError:
-            # Assume input is an AbstractLinearCode, extract its generator matrix
-            generator = generator.generator_matrix()
+        if G.is_zero() or G.nrows() == 0:
+            super().__init__(base_ring, G.ncols(), "GeneratorMatrix", "Syndrome")
+            self._dimension = 0
+            self._generator_matrix = matrix(base_ring, 0, self.length())
+            self._minimum_distance = d
+            return
 
-        super().__init__(base_ring, generator.ncols(),
+        G_echelon = G.echelon_form()
+        generator_matrix = G_echelon.matrix_from_rows([i for i, r in enumerate(G_echelon) if not r.is_zero()])
+
+        super().__init__(base_ring, generator_matrix.ncols(),
                          "GeneratorMatrix", "Syndrome")
-        self._generator_matrix = generator
-        self._dimension = generator.rank()
+        self._generator_matrix = generator_matrix
+        self._dimension = self._generator_matrix.rank()
         self._minimum_distance = d
 
     def __hash__(self) -> int:
@@ -2358,8 +2412,7 @@ class LinearCode(AbstractLinearCode):
         R = self.base_ring()
         if R in Fields():
             return "[%s, %s] linear code over GF(%s)" % (self.length(), self.dimension(), R.cardinality())
-        else:
-            return "[%s, %s] linear code over %s" % (self.length(), self.dimension(), R)
+        return "[%s, %s] linear code over %s" % (self.length(), self.dimension(), R)
 
     def _latex_(self) -> str:
         r"""
@@ -2376,6 +2429,59 @@ class LinearCode(AbstractLinearCode):
         return "[%s, %s]\\textnormal{ Linear code over }%s"\
             % (self.length(), self.dimension(), self.base_ring()._latex_())
 
+    def intersection(self, other):
+        """
+        Return the intersection of this linear code with another.
+
+        The intersection of two linear codes C1 and C2 is the set of all
+        codewords that are in both C1 and C2. It is also a linear code.
+
+        This is computed using the identity:
+        C1 ∩ C2 = (C1_dual + C2_dual)_dual
+
+        INPUT:
+        - ``other`` -- a linear code.
+
+        OUTPUT:
+        - a linear code, the intersection of self and other.
+
+        EXAMPLES::
+
+            sage: F = GF(2)
+            sage: G1 = matrix(F, [[1,1,0,0], [0,0,1,1]])
+            sage: C1 = LinearCode(G1)
+            sage: G2 = matrix(F, [[1,0,1,0], [0,1,0,1]])
+            sage: C2 = LinearCode(G2)
+            sage: C_int = C1.intersection(C2)
+            sage: C_int
+            [4, 1] linear code over GF(2)
+            sage: c = vector(F, (1,1,1,1))
+            sage: c in C_int
+            True
+
+        Test intersection with the zero code::
+
+                sage: C_zero = LinearCode(matrix(F, [[0,0,0,0]]))
+                sage: C1.intersection(C_zero)
+                [4, 0] linear code over GF(2)
+        """
+        if not isinstance(other, AbstractLinearCode):
+            raise TypeError("Intersection is only defined between linear codes.")
+        if self.base_field() != other.base_field():
+            raise TypeError("Codes must be over the same base field.")
+        if self.length() != other.length():
+            raise ValueError("Codes must have the same length.")
+
+        C1_dual = self.dual_code()
+        C2_dual = other.dual_code()
+
+        G1d = C1_dual.generator_matrix()
+        G2d = C2_dual.generator_matrix()
+        G_sum = G1d.stack(G2d)
+        sum_of_duals = LinearCode(G_sum)
+
+        return sum_of_duals.dual_code()
+
     def generator_matrix(self, encoder_name=None, **kwargs):
         r"""
         Return a generator matrix of ``self``.
@@ -2384,18 +2490,18 @@ class LinearCode(AbstractLinearCode):
 
         - ``encoder_name`` -- (default: ``None``) name of the encoder which will be
           used to compute the generator matrix. ``self._generator_matrix``
-          will be returned if default value is kept.
+          will be returned if the default value is kept.
 
-        - ``kwargs`` -- all additional arguments are forwarded to the construction of the
-          encoder that is used
+        - ``kwargs`` -- all additional arguments are forwarded to the construction
+          of the encoder that is used.
 
         EXAMPLES::
 
             sage: G = matrix(GF(3),2,[1,-1,1,-1,1,1])
             sage: code = LinearCode(G)
             sage: code.generator_matrix()
-            [1 2 1]
-            [2 1 1]
+            [1 2 0]
+            [0 0 1]
         """
         if encoder_name is None or encoder_name == 'GeneratorMatrix':
             g = self._generator_matrix
@@ -2486,10 +2592,10 @@ class LinearCodeGeneratorMatrixEncoder(Encoder):
             sage: C = LinearCode(G)
             sage: E = codes.encoders.LinearCodeGeneratorMatrixEncoder(C)
             sage: E.generator_matrix()
-            [1 1 1 0 0 0 0]
-            [1 0 0 1 1 0 0]
-            [0 1 0 1 0 1 0]
-            [1 1 0 1 0 0 1]
+            [1 0 0 0 0 1 1]
+            [0 1 0 0 1 0 1]
+            [0 0 1 0 1 1 0]
+            [0 0 0 1 1 1 1]
         """
         g = self.code().generator_matrix()
         g.set_immutable()
@@ -2846,13 +2952,13 @@ class LinearCodeSyndromeDecoder(Decoder):
 
     def decode_to_code(self, r):
         r"""
-        Correct the errors in ``word`` and return a codeword.
+        Correct the errors in ``r`` and return a codeword.
 
         INPUT:
 
-        - ``r`` -- a codeword of ``self``
+        - ``r`` -- a vector of the ambient space of ``self.code()``
 
-        OUTPUT: a vector of ``self``'s message space
+        OUTPUT: a codeword of ``self.code()``
 
         EXAMPLES::
 
@@ -3005,13 +3111,13 @@ class LinearCodeNearestNeighborDecoder(Decoder):
 
     def decode_to_code(self, r):
         r"""
-        Corrects the errors in ``word`` and returns a codeword.
+        Correct the errors in ``r`` and return a codeword.
 
         INPUT:
 
-        - ``r`` -- a codeword of ``self``
+        - ``r`` -- a vector of the ambient space of ``self.code()``
 
-        OUTPUT: a vector of ``self``'s message space
+        OUTPUT: a codeword of ``self.code()``
 
         EXAMPLES::
 

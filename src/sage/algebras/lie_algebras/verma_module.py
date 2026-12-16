@@ -612,7 +612,7 @@ class VermaModule(ModulePrinting, CombinatorialFreeModule):
         """
         return self._weight.is_verma_dominant(positive=False)
 
-    def is_projective(self):
+    def is_projective(self) -> bool:
         r"""
         Return if ``self`` is a projective module in Category `\mathcal{O}`.
 
@@ -1490,7 +1490,8 @@ class VermaModuleHomset(Homset):
                             continue
                         M = matrix(pbw.base_ring(), [[v[s] for v in image] for s in supp])
                         ker = M.right_kernel_matrix()
-                        basis = [C.linear_combination((basis[j], c) for j, c in kv.iteritems())
+                        basis = [C.linear_combination((basis[j], c)
+                                                      for j, c in kv.items())
                                  for kv in ker.rows()]
 
                     assert len(basis) == 1

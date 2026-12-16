@@ -244,7 +244,7 @@ This is also revealed by the category of each module::
     Category of finite dimensional modules over Integer Ring
     sage: N.category()
     Category of finite dimensional modules with basis over
-     (Dedekind domains and euclidean domains and noetherian rings
+     (euclidean domains and noetherian rings
      and infinite enumerated sets and metric spaces)
 
 In other words, the module created by ``FreeModule`` is actually `\ZZ^3`,
@@ -527,7 +527,7 @@ The components on the basis are returned by the square bracket operator for
 # ******************************************************************************
 from __future__ import annotations
 
-from typing import Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING
 
 from sage.categories.fields import Fields
 from sage.categories.homset import Hom
@@ -617,8 +617,7 @@ class FiniteRankFreeModule_abstract(UniqueRepresentation, ReflexiveModule_abstra
         """
         if self._latex_name is None:
             return r'\mbox{' + str(self) + r'}'
-        else:
-            return self._latex_name
+        return self._latex_name
 
     def rank(self) -> int:
         r"""
@@ -718,7 +717,7 @@ class FiniteRankFreeModule_abstract(UniqueRepresentation, ReflexiveModule_abstra
 
     ambient = ambient_module # compatible with sage.modules.with_basis.subquotient.SubmoduleWithBasis
 
-    def is_submodule(self, other):
+    def is_submodule(self, other) -> bool:
         """
         Return ``True`` if ``self`` is a submodule of ``other``.
 
@@ -1117,7 +1116,8 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
     Bases have to be introduced by means of the method :meth:`basis`,
     the first defined basis being considered as the *default basis*, meaning
     it can be skipped in function arguments required a basis (this can
-    be changed by means of the method :meth:`set_default_basis`)::
+    be changed by means of the method
+    :meth:`~sage.tensor.modules.finite_rank_free_module.FiniteRankFreeModule.set_default_basis`)::
 
         sage: e = M.basis('e') ; e
         Basis (e_0,e_1,e_2) on the Rank-3 free module M over the Integer Ring
@@ -1516,7 +1516,7 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
             T^{\{2,3\}}(M) \otimes T^{\{6,7\}}(M^*) \otimes \mathrm{Sym}^{\{0,1\}}(M) \otimes \mathrm{ASym}^{\{4,5\}}(M^*)
 
         See :class:`~sage.tensor.modules.tensor_free_module.TensorFreeModule`
-        and :class:`~sage.tensor.modules.tensor_free_module.TensorFreeSubmodule_sym`
+        and :class:`~sage.tensor.modules.tensor_free_submodule.TensorFreeSubmodule_sym`
         for more documentation.
 
         TESTS::
@@ -1540,7 +1540,9 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
             elif key == (0, 1):
                 T = self.dual()
             elif sym or antisym:
-                from sage.tensor.modules.tensor_free_submodule import TensorFreeSubmodule_sym
+                from sage.tensor.modules.tensor_free_submodule import (
+                    TensorFreeSubmodule_sym,
+                )
                 T = TensorFreeSubmodule_sym(self, (k, l), sym=sym, antisym=antisym)
             else:
                 from sage.tensor.modules.tensor_free_module import TensorFreeModule
@@ -1758,7 +1760,9 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
             elif p == 1:
                 L = FiniteRankDualFreeModule(self)
             else:
-                from sage.tensor.modules.ext_pow_free_module import ExtPowerDualFreeModule
+                from sage.tensor.modules.ext_pow_free_module import (
+                    ExtPowerDualFreeModule,
+                )
                 L = ExtPowerDualFreeModule(self, p)
             self._dual_exterior_powers[p] = L
             return L
@@ -1816,8 +1820,7 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
         :class:`~sage.tensor.modules.free_module_linear_group.FreeModuleLinearGroup`
         for more documentation.
         """
-        from sage.tensor.modules.free_module_linear_group import \
-                                                          FreeModuleLinearGroup
+        from sage.tensor.modules.free_module_linear_group import FreeModuleLinearGroup
         if self._general_linear_group is None:
             self._general_linear_group = FreeModuleLinearGroup(self)
         return self._general_linear_group
@@ -2113,9 +2116,9 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
         # Special cases:
         if tensor_type == (1,0):
             return self.element_class(self, name=name, latex_name=latex_name)
-        elif tensor_type == (0,1):
+        if tensor_type == (0,1):
             return self.linear_form(name=name, latex_name=latex_name)
-        elif tensor_type[0] == 0 and tensor_type[1] > 1 and antisym:
+        if tensor_type[0] == 0 and tensor_type[1] > 1 and antisym:
             if len(antisym[0]) == tensor_type[1]:
                 return self.alternating_form(tensor_type[1], name=name,
                                              latex_name=latex_name)
@@ -2132,7 +2135,8 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
         r"""
         Construct a tensor on the free module ``self`` or a tensor product with other modules.
 
-        If ``args`` consist of other parents, just delegate to :meth:`tensor_product`.
+        If ``args`` consist of other parents, just delegate to
+        :meth:`~sage.tensor.modules.reflexive_module.ReflexiveModule_abstract.tensor_product`.
 
         Otherwise, construct a tensor from the following input.
 
@@ -2272,7 +2276,7 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
             sage: t.display(e)
             4 e^0∧e^1 + 5 e^1∧e^2
         """
-        from .comp import CompWithSym, CompFullyAntiSym
+        from .comp import CompFullyAntiSym, CompWithSym
 
         # 0/ Compatibility checks:
         if comp._ring is not self._ring:
@@ -2713,7 +2717,7 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
         """
         return self.dual_exterior_power(1)
 
-    def irange(self, start: int | None = None) -> Generator[int, None, None]:
+    def irange(self, start: int | None = None) -> Generator[int]:
         r"""
         Single index generator, labelling the elements of a basis of ``self``.
 
@@ -2764,7 +2768,7 @@ class FiniteRankFreeModule(ReflexiveModule_base, FiniteRankFreeModule_abstract):
         The *default basis* is simply a basis whose name can be skipped in
         methods requiring a basis as an argument. By default, it is the first
         basis introduced on the module. It can be changed by the method
-        :meth:`set_default_basis`.
+        :meth:`~sage.tensor.modules.finite_rank_free_module.FiniteRankFreeModule.set_default_basis`.
 
         OUTPUT:
 
@@ -3487,12 +3491,11 @@ class FiniteRankDualFreeModule(ReflexiveModule_dual, FiniteRankFreeModule_abstra
                                          tensor.base_module() is self._fmodule:
                 resu = self.element_class(self._fmodule, 1, name=tensor._name,
                                           latex_name=tensor._latex_name)
-                for basis, comp in tensor._components.items():
-                    resu._components[basis] = comp.copy()
+                for basis_, comp_ in tensor._components.items():
+                    resu._components[basis_] = comp_.copy()
                 return resu
-            else:
-                raise TypeError("cannot coerce the {} ".format(tensor) +
-                                "to an element of {}".format(self))
+            raise TypeError("cannot coerce the {} ".format(tensor) +
+                            "to an element of {}".format(self))
         # standard construction
         resu = self.element_class(self._fmodule, 1, name=name, latex_name=latex_name)
         if comp:

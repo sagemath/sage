@@ -398,7 +398,7 @@ class FreeGroupElement(ElementLibGAP):
 
         OUTPUT:
 
-        The fox derivative of ``self`` with respect to ``gen``
+        The Fox derivative of ``self`` with respect to ``gen``
         (induced by ``im_gens``).
         By default, it is an element of the group algebra with
         integer coefficients.
@@ -803,7 +803,7 @@ class FreeGroup_class(CachedRepresentation, Group, ParentLibGAP):
         """
         Return the number of generators of ``self``.
 
-        Alias for :meth:`ngens`.
+        Alias for :meth:`~sage.groups.libgap_wrapper.ParentLibGAP.ngens`.
 
         OUTPUT: integer
 
@@ -898,12 +898,11 @@ class FreeGroup_class(CachedRepresentation, Group, ParentLibGAP):
         except AttributeError:
             return self.element_class(self, x, **kwds)
         if isinstance(P, FreeGroup_class):
-            names = {P._gen_names[abs(i)-1] for i in x.Tietze()}
+            names = {P._gen_names[abs(i) - 1] for i in x.Tietze()}
             if names.issubset(self._gen_names):
                 return self([i.sign()*(self._gen_names.index(P._gen_names[abs(i)-1])+1)
                              for i in x.Tietze()])
-            else:
-                raise ValueError('generators of %s not in the group' % x)
+            raise ValueError('generators of %s not in the group' % x)
         return self.element_class(self, x, **kwds)
 
     def abelian_invariants(self):
@@ -954,7 +953,8 @@ class FreeGroup_class(CachedRepresentation, Group, ParentLibGAP):
             sage: F.quotient([a*b^2*a, b^3])
             Finitely presented group < a, b | a*b^2*a, b^3 >
 
-        Division is shorthand for :meth:`quotient` ::
+        Division is shorthand for
+        :meth:`~sage.groups.free_group.FreeGroup_class.quotient` ::
 
             sage: F /  [a*b^2*a, b^3]
             Finitely presented group < a, b | a*b^2*a, b^3 >

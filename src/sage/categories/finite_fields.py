@@ -1,4 +1,3 @@
-# sage_setup: distribution = sagemath-categories
 r"""
 Finite fields
 """
@@ -67,7 +66,7 @@ class FiniteFields(CategoryWithAxiom):
         """
         return [EnumeratedSets().Finite()]
 
-    def __contains__(self, x):
+    def __contains__(self, x) -> bool:
         """
         EXAMPLES::
 
@@ -97,7 +96,7 @@ class FiniteFields(CategoryWithAxiom):
         # TODO: local dvr ring?
 
     class ParentMethods:
-        def is_perfect(self):
+        def is_perfect(self) -> bool:
             r"""
             Return whether this field is perfect, i.e., every element has a `p`-th
             root. Always returns ``True`` since finite fields are perfect.
@@ -282,7 +281,8 @@ class FiniteFields(CategoryWithAxiom):
             a square root element.
 
             OUTPUT:
-              ``True`` if the element is a square ``False`` if not
+
+            ``True`` if the element is a square and ``False`` if not
 
             EXAMPLES::
 
@@ -459,13 +459,11 @@ class FiniteFields(CategoryWithAxiom):
                 if all:
                     # we return a 1-tuple because the GF implementation does it
                     return (square_root,)
-                else:
-                    return square_root
+                return square_root
             if not self.is_square():
                 if all:
                     return ()
-                else:
-                    raise ValueError("element is not a square")
+                raise ValueError("element is not a square")
             if cardinality % 4 == 3:
                 square_root = self**((cardinality+1)//4)
             elif algorithm == 'tonelli':

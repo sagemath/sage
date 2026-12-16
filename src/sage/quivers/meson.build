@@ -2,6 +2,7 @@ py.install_sources(
   '__init__.py',
   'algebra.py',
   'algebra_elements.pxd',
+  'algebra_elements.pxi',
   'algebra_elements.pyx',
   'all.py',
   'ar_quiver.py',
@@ -15,8 +16,8 @@ py.install_sources(
 )
 
 extension_data = {
-  'algebra_elements' : files('algebra_elements.pyx'),
-  'paths' : files('paths.pyx'),
+  'algebra_elements': files('algebra_elements.pyx'),
+  'paths': files('paths.pyx'),
 }
 
 foreach name, pyx : extension_data

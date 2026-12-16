@@ -90,13 +90,16 @@ py.install_sources(
   'permutation_cython.pxd',
   'permutation_cython.pyx',
   'plane_partition.py',
+  'positive_integer_semigroup_test.py',
   'q_analogues.py',
   'q_bernoulli.pyx',
+  'quasi_ribbon_tableau.py',
   'quickref.py',
   'ranker.py',
   'recognizable_series.py',
   'regular_sequence.py',
   'regular_sequence_bounded.py',
+  'regular_sequence_test.py',
   'restricted_growth.py',
   'ribbon.py',
   'ribbon_shaped_tableau.py',
@@ -133,6 +136,7 @@ py.install_sources(
   'tableau_residues.py',
   'tableau_tuple.py',
   'tamari_lattices.py',
+  'tamari_blossoming_tree.py',
   'tiling.py',
   'tools.py',
   'triangles_FHM.py',
@@ -144,17 +148,17 @@ py.install_sources(
 )
 
 extension_data = {
-  'combinat_cython' : files('combinat_cython.pyx'),
-  'debruijn_sequence' : files('debruijn_sequence.pyx'),
-  'degree_sequences' : files('degree_sequences.pyx'),
-  'enumeration_mod_permgroup' : files('enumeration_mod_permgroup.pyx'),
-  'expnums' : files('expnums.pyx'),
-  'fast_vector_partitions' : files('fast_vector_partitions.pyx'),
-  'partitions' : files('partitions.pyx'),
-  'permutation_cython' : files('permutation_cython.pyx'),
-  'q_bernoulli' : files('q_bernoulli.pyx'),
-  'set_partition_iterator' : files('set_partition_iterator.pyx'),
-  'subword_complex_c' : files('subword_complex_c.pyx'),
+  'combinat_cython': files('combinat_cython.pyx'),
+  'debruijn_sequence': files('debruijn_sequence.pyx'),
+  'degree_sequences': files('degree_sequences.pyx'),
+  'enumeration_mod_permgroup': files('enumeration_mod_permgroup.pyx'),
+  'expnums': files('expnums.pyx'),
+  'fast_vector_partitions': files('fast_vector_partitions.pyx'),
+  'partitions': files('partitions.pyx'),
+  'permutation_cython': files('permutation_cython.pyx'),
+  'q_bernoulli': files('q_bernoulli.pyx'),
+  'set_partition_iterator': files('set_partition_iterator.pyx'),
+  'subword_complex_c': files('subword_complex_c.pyx'),
 }
 
 foreach name, pyx : extension_data
@@ -190,4 +194,5 @@ subdir('rigged_configurations')
 subdir('root_system')
 install_subdir('sf', install_dir: sage_install_dir / 'combinat')
 install_subdir('species', install_dir: sage_install_dir / 'combinat')
+install_subdir('super_sf', install_dir: sage_install_dir / 'combinat')
 subdir('words')

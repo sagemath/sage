@@ -5,11 +5,13 @@ py.install_sources(
   'cone.py',
   'cone_catalog.py',
   'cone_critical_angles.py',
+  'cone_test.py',
   'convex_set.py',
   'fan.py',
   'fan_isomorphism.py',
   'fan_morphism.py',
   'hasse_diagram.py',
+  'integral_points.pxi',
   'integral_points.py',
   'integral_points_generic_dense.pyx',
   'integral_points_integer_dense.pyx',
@@ -30,12 +32,12 @@ py.install_sources(
 )
 
 extension_data = {
-  'abc' : files('abc.pyx'),
-  'integral_points_generic_dense' : files('integral_points_generic_dense.pyx'),
-  'integral_points_integer_dense' : files('integral_points_integer_dense.pyx'),
-  'palp_normal_form' : files('palp_normal_form.pyx'),
-  'point_collection' : files('point_collection.pyx'),
-  'toric_lattice_element' : files('toric_lattice_element.pyx'),
+  'abc': files('abc.pyx'),
+  'integral_points_generic_dense': files('integral_points_generic_dense.pyx'),
+  'integral_points_integer_dense': files('integral_points_integer_dense.pyx'),
+  'palp_normal_form': files('palp_normal_form.pyx'),
+  'point_collection': files('point_collection.pyx'),
+  'toric_lattice_element': files('toric_lattice_element.pyx'),
 }
 
 foreach name, pyx : extension_data

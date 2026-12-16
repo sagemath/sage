@@ -806,7 +806,7 @@ class GenericTerm(MultiplicativeGroupElement):
         - ``locals`` -- dictionary which may contain the following keys and values:
 
           - ``'log'`` -- value: a function. If not used, then the usual
-            :class:`log <sage.functions.log.Function_log>` is taken.
+            :class:`log <sage.functions.log.Function_log1>` is taken.
 
         OUTPUT: a tuple of terms
 
@@ -860,7 +860,7 @@ class GenericTerm(MultiplicativeGroupElement):
         - ``locals`` -- dictionary which may contain the following keys and values:
 
           - ``'log'`` -- value: a function. If not used, then the usual
-            :class:`log <sage.functions.log.Function_log>` is taken.
+            :class:`log <sage.functions.log.Function_log1>` is taken.
 
         OUTPUT: a tuple of terms
 
@@ -1152,7 +1152,7 @@ class GenericTerm(MultiplicativeGroupElement):
         raise NotImplementedError('Cannot take %s to the exponent %s in the '
                                   'abstract base class %s.' % (base, self, self.parent()))
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         A representation string for this generic term.
 
@@ -1173,7 +1173,7 @@ class GenericTerm(MultiplicativeGroupElement):
         """
         return 'Generic Term with growth ' + repr(self.growth)
 
-    def _latex_(self):
+    def _latex_(self) -> str:
         r"""
         A LaTeX-representation string for this generic term.
 
@@ -1588,7 +1588,7 @@ class GenericTermMonoid(UniqueRepresentation, Parent, WithLocals):
             return self
         return self.term_monoid_factory(self, growth_group, coefficient_ring)
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         A representation string for this generic term monoid.
 
@@ -1664,7 +1664,7 @@ class GenericTermMonoid(UniqueRepresentation, Parent, WithLocals):
                     self.coefficient_ring.has_coerce_map_from(S.coefficient_ring):
                 return True
 
-    def _element_constructor_(self, data, *args, **kwds):
+    def _element_constructor_(self, data, **kwds):
         r"""
         Convert the given object to this term monoid.
 
@@ -1672,9 +1672,6 @@ class GenericTermMonoid(UniqueRepresentation, Parent, WithLocals):
 
         - ``data`` -- a growth element or an object representing the
           element to be initialized
-
-        - ``coefficient`` -- (default: ``None``) an element of the coefficient
-          ring
 
         - ``**kwds`` -- keyword arguments passed on to the term
 
@@ -1774,41 +1771,12 @@ class GenericTermMonoid(UniqueRepresentation, Parent, WithLocals):
             Traceback (most recent call last):
             ...
             ValueError: Argument 'growth=x' is ambiguous.
-
-        ::
-
-            sage: OT(G.gen(), 4)
-            doctest:warning
-            ...
-            DeprecationWarning: Passing 'coefficient' as a positional argument is deprecated;
-            specify it as keyword argument 'coefficient=...'.
-            See https://github.com/sagemath/sage/issues/32215 for details.
-            O(x)
-            sage: OT(G.gen(), 4, coefficient=5)
-            Traceback (most recent call last):
-            ...
-            ValueError: Argument 'coefficient=5' is ambiguous.
         """
-        if len(args) > 1:
-            raise TypeError(
-                f'GenericTermMonoid._element_constructor_ '
-                f'takes one positional argument, '
-                f'another positional argument is deprecated, '
-                f'but {len(args)+1} were given')
-        if len(args) == 1:
-            from sage.misc.superseded import deprecation
-            deprecation(32215,
-                "Passing 'coefficient' as a positional argument is deprecated; "
-                "specify it as keyword argument 'coefficient=...'.")
-            if 'coefficient' in kwds:
-                raise ValueError(f"Argument 'coefficient={kwds['coefficient']}' is ambiguous.")
-            kwds['coefficient'] = args[0]
-
         if isinstance(data, self.element_class) and data.parent() == self:
             return data
-        elif isinstance(data, GenericTerm):
+        if isinstance(data, GenericTerm):
             return self.from_construction(data.construction(), **kwds)
-        elif isinstance(data, int) and data == 0:
+        if isinstance(data, int) and data == 0:
             raise ValueError('No input specified. Cannot continue '
                              'creating an element of %s.' % (self,))
 
@@ -2081,7 +2049,7 @@ class GenericTermMonoid(UniqueRepresentation, Parent, WithLocals):
             sage: T = TermMonoid('O', G, QQ)
             sage: T(G.gen())  # indirect doctest
             O(x)
-            sage: T(G.gen(), SR.var('y'))  # indirect doctest
+            sage: T(G.gen(), coefficient=SR.var('y'))  # indirect doctest
             Traceback (most recent call last):
             ...
             ValueError: Cannot create OTerm(x) since given coefficient y
@@ -2368,7 +2336,7 @@ class OTerm(GenericTerm):
         O(x^17)
     """
 
-    def _repr_(self, latex=False):
+    def _repr_(self, latex=False) -> str:
         r"""
         A representation string for this `O`-term.
 
@@ -2404,7 +2372,7 @@ class OTerm(GenericTerm):
             s = 'O({g})'
         return s.format(g=f(self.growth))
 
-    def _latex_(self):
+    def _latex_(self) -> str:
         r"""
         A LaTeX-representation string for this `O`-term.
 
@@ -2560,7 +2528,7 @@ class OTerm(GenericTerm):
         - ``locals`` -- dictionary which may contain the following keys and values:
 
           - ``'log'`` -- value: a function. If not used, then the usual
-            :class:`log <sage.functions.log.Function_log>` is taken.
+            :class:`log <sage.functions.log.Function_log1>` is taken.
 
         OUTPUT: a tuple of terms
 
@@ -2753,7 +2721,7 @@ class OTerm(GenericTerm):
             if isinstance(P, AsymptoticRing):
                 return g.O()
 
-            elif isinstance(P, SymbolicRing):
+            if isinstance(P, SymbolicRing):
                 return g.Order()
 
         try:
@@ -2969,7 +2937,7 @@ class OTermMonoid(GenericTermMonoid):
         else:
             return super()._coerce_map_from_(S)
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         A representation string for this `O`-term monoid.
 
@@ -3033,7 +3001,7 @@ class TermWithCoefficient(GenericTerm):
 
         The coefficients have to be from the given coefficient ring::
 
-            sage: CT_ZZ(x, 1/2)
+            sage: CT_ZZ(x, coefficient=1/2)
             Traceback (most recent call last):
             ...
             ValueError: Cannot create TermWithCoefficient(x)
@@ -3045,7 +3013,7 @@ class TermWithCoefficient(GenericTerm):
 
         For technical reasons, the coefficient 0 is not allowed::
 
-            sage: CT_ZZ(x^42, 0)
+            sage: CT_ZZ(x^42, coefficient=0)
             Traceback (most recent call last):
             ...
             ZeroCoefficientError:  Zero coefficient 0 is not allowed in
@@ -3105,7 +3073,7 @@ class TermWithCoefficient(GenericTerm):
         kwds.update({'coefficient': self.coefficient})
         return cls, kwds
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         A representation string for this term with coefficient.
 
@@ -3125,7 +3093,7 @@ class TermWithCoefficient(GenericTerm):
         return 'Term with coefficient %s and growth %s' % \
                (self.coefficient, self.growth)
 
-    def _repr_product_(self, latex=False):
+    def _repr_product_(self, latex=False) -> str:
         r"""
         A representation string for this term with coefficient as a product.
 
@@ -3159,11 +3127,11 @@ class TermWithCoefficient(GenericTerm):
 
         if g == '1':
             return c
-        elif c == '1':
+        if c == '1':
             return '{g}'.format(g=g)
-        elif c == '-1':
+        if c == '-1':
             return '-{g}'.format(g=g)
-        elif self.coefficient._is_atomic() or (-self.coefficient)._is_atomic():
+        if self.coefficient._is_atomic() or (-self.coefficient)._is_atomic():
             # note that -pi/2 is not atomic, but -5 is. As subtractions are handled
             # in the asymptotic ring, we ignore such non-atomicity.
             s = '{c} {g}' if latex else '{c}*{g}'
@@ -3284,7 +3252,7 @@ class TermWithCoefficient(GenericTerm):
         - ``locals`` -- dictionary which may contain the following keys and values:
 
           - ``'log'`` -- value: a function. If not used, then the usual
-            :class:`log <sage.functions.log.Function_log>` is taken.
+            :class:`log <sage.functions.log.Function_log1>` is taken.
 
         OUTPUT: a tuple of terms
 
@@ -3402,7 +3370,7 @@ class TermWithCoefficientMonoid(GenericTermMonoid):
     # enable the category framework for elements
     Element = TermWithCoefficient
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         A representation string for this TermWithCoefficient Monoid.
 
@@ -3653,7 +3621,7 @@ class ExactTerm(TermWithCoefficient):
         5*x^2
     """
 
-    def _repr_(self, latex=False):
+    def _repr_(self, latex=False) -> str:
         r"""
         A representation string for this exact term.
 
@@ -3694,7 +3662,7 @@ class ExactTerm(TermWithCoefficient):
         """
         return self._repr_product_(latex=latex)
 
-    def _latex_(self):
+    def _latex_(self) -> str:
         r"""
         A LaTeX-representation string for this exact term.
 
@@ -3866,8 +3834,7 @@ class ExactTerm(TermWithCoefficient):
         coeff_new = self.coefficient + other.coefficient
         if coeff_new.is_zero():
             return None
-        else:
-            return self.parent()(self.growth, coefficient=coeff_new)
+        return self.parent()(self.growth, coefficient=coeff_new)
 
     def log_term(self, base=None, locals=None):
         r"""
@@ -3882,7 +3849,7 @@ class ExactTerm(TermWithCoefficient):
         - ``locals`` -- dictionary which may contain the following keys and values:
 
           - ``'log'`` -- value: a function. If not used, then the usual
-            :class:`log <sage.functions.log.Function_log>` is taken.
+            :class:`log <sage.functions.log.Function_log1>` is taken.
 
         OUTPUT: a tuple of terms
 
@@ -4280,7 +4247,7 @@ class ExactTermMonoid(TermWithCoefficientMonoid):
             except KeyError:
                 pass
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         A representation string for this exact term monoid.
 
@@ -4456,7 +4423,7 @@ class BTerm(TermWithCoefficient):
         kwds.update({'valid_from': self.valid_from})
         return cls, kwds
 
-    def _repr_(self, latex=False):
+    def _repr_(self, latex=False) -> str:
         r"""
         A representation string for this B-term.
 
@@ -4481,12 +4448,11 @@ class BTerm(TermWithCoefficient):
             valid_from_string = ', '.join(fr'{variable} \ge {value}'
                                           for variable, value in self.valid_from.items())
             return fr'B_{{{valid_from_string}}}\left({self._repr_product_(latex=True)}\right)'
-        else:
-            valid_from_string = ''.join(f', {variable} >= {value}'
-                                        for variable, value in self.valid_from.items())
-            return f'B({self._repr_product_()}{valid_from_string})'
+        valid_from_string = ''.join(f', {variable} >= {value}'
+                                    for variable, value in self.valid_from.items())
+        return f'B({self._repr_product_()}{valid_from_string})'
 
-    def _latex_(self):
+    def _latex_(self) -> str:
         r"""
         A LaTeX-representation string for this B-term.
 
@@ -4689,7 +4655,7 @@ class BTermMonoid(TermWithCoefficientMonoid):
     # enable the category framework for elements
     Element = BTerm
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         A representation string for this B term monoid.
 
@@ -4733,7 +4699,7 @@ class BTermMonoid(TermWithCoefficientMonoid):
         defaults = {}
         defaults.update(super()._default_kwds_construction_())
         defaults.update(
-            {'valid_from': {v: 0 for v in self.growth_group.variable_names()}})
+            {'valid_from': dict.fromkeys(self.growth_group.variable_names(), 0)})
         return defaults
 
     def _convert_construction_(self, kwds_construction):
@@ -4914,7 +4880,7 @@ class BTermMonoid(TermWithCoefficientMonoid):
         from sage.rings.semirings.non_negative_integer_semiring import NN
         return (self(g,
                      coefficient=c,
-                     valid_from={v: f for v in self.growth_group.variable_names()})
+                     valid_from=dict.fromkeys(self.growth_group.variable_names(), f))
                 for (g, c), f in zip(cantor_product(
                         self.growth_group.some_elements(),
                         (c for c in self.coefficient_ring.some_elements() if c != 0)),
@@ -5178,7 +5144,7 @@ class TermMonoidFactory(UniqueRepresentation, UniqueFactory):
         term_class, growth_group, coefficient_ring = key
         return term_class(self, growth_group, coefficient_ring, **kwds)
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         Return a representation string of this term monoid factory.
 

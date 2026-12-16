@@ -83,10 +83,39 @@ except Exception:
     ],
     check: true,
   ).stdout().strip()
-  cypari2 = declare_dependency(include_directories: inc_cypari2)
+  # Cannot be found via pkg-config
+  # We need to link against libpari directly to avoid runtime issues, so use pari as dependency of cypari2
+  pari = cc.find_library('pari', required: not is_windows, disabler: true)
+  if pari.found() and not meson.is_cross_build()
+    # Verify PARI version
+    pari_version_code = '''
+    #include <pari/pari.h>
+    int main(void) {
+      pari_init(1000000, 2);
+      GEN v = pari_version(), M = gel(v,1), m = gel(v,2), p = gel(v,3);
+      pari_printf("%ld.%ld.%ld", itos(M), itos(m), itos(p));
+      pari_close();
+      return 0;
+    }
+    '''
+    pari_version = cc.run(
+      pari_version_code,
+      args: ['-v', '-D_POSIX_C_SOURCE=200112L'],
+      name: 'pari version',
+      dependencies: [pari],
+      required: true,
+    ).stdout().strip()
+    if pari_version.version_compare('<=2.17.0')
+      message('PARI version > 2.17.0 required, found ' + pari_version)
+      pari = disabler()
+    endif
+  endif
+  cypari2 = declare_dependency(
+    include_directories: inc_cypari2,
+    dependencies: pari,
+  )
 endif
-# Cannot be found via pkg-config
-pari = cc.find_library('pari', required: not is_windows, disabler: true)
+
 
 mpfr = dependency('mpfr')
 
@@ -152,7 +181,7 @@ if not m4rie.found()
   # For some reason, m4rie is not found via pkg-config on some systems (eg Conda)
   m4rie = cc.find_library('m4rie', required: not is_windows, disabler: true)
 endif
-mtx = dependency('mtx', required: false)
+mtx = dependency('libmtx', required: false)
 if not mtx.found()
   # fallback for older versions without pkg-config
   mtx = cc.find_library(
@@ -166,14 +195,17 @@ png = dependency(['libpng', 'png', 'png16'], version: '>=1.2')
 zlib = dependency('zlib', version: '>=1.2.11')
 # We actually want >= 20250122, but the version number is not updated in the pkgconfig
 # https://github.com/conda-forge/eclib-feedstock/issues/48
-# To old versions of eclib don't ship a pkg-config file, so this should be rather safe
+# Later releases change scalar and the modular-symbols API used by our bindings.
+# Use the bundled version until the bindings support that API.
 ec = dependency(
   'eclib',
-  version: '>=20231211',
+  version: ['>=20231211', '<=20250627'],
   required: get_option('eclib'),
+  # The fallback requires PARI, which is unavailable in our Windows build.
+  allow_fallback: not is_windows,
   disabler: true,
 )
-ecm = cc.find_library('ecm', required: not is_windows, disabler: true)
+ecm = cc.find_library('ecm', required: false, disabler: true)
 gmpxx = dependency('gmpxx', required: not is_windows, disabler: true)
 fflas = dependency(
   'fflas-ffpack',
@@ -225,7 +257,7 @@ boost = dependency(
   'boost',
   version: '>=1.83.0',
   required: false,
-  modules: ['graph', 'tuple'],
+  modules: ['graph'],
 )
 if boost.found()
   # Need at least v1.83.0 (https://github.com/boostorg/functional/commit/6a573e4b8333ee63ee62ce95558c3667348db233)
@@ -236,7 +268,7 @@ else
     'boost',
     version: '>=1.66.0',
     required: false,
-    modules: ['graph', 'tuple'],
+    modules: ['graph'],
   )
 endif
 
@@ -258,11 +290,6 @@ add_project_arguments('-X embedsignature=True', language: 'cython')
 add_project_arguments('--embed-positions', language: 'cython')
 add_project_arguments('-X fast_getattr=True', language: 'cython')
 #add_project_arguments('-X language_level="3"', language : 'cython')
-add_project_arguments('-X legacy_implicit_noexcept=True', language: 'cython')
-add_project_arguments(
-  '-X preliminary_late_includes_cy28=True',
-  language: 'cython',
-)
 
 inc_cpython = include_directories('sage/cpython')
 inc_rings = include_directories('sage/rings')

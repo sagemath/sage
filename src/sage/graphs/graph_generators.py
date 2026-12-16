@@ -6,6 +6,8 @@ build a complete graph on 15 elements, one can do::
 
     sage: g = graphs.CompleteGraph(15)
 
+.. autodata:: sage.graphs.graph_generators::graphs
+
 To get a path with 4 vertices, and the house graph::
 
     sage: p = graphs.PathGraph(4)
@@ -298,6 +300,16 @@ __append_to_doc(
      "WheelGraph",
      "WindmillGraph"])
 
+__doc__ += """
+**Graphs defined by systems of equations**
+"""
+
+__append_to_doc(
+    ["Akq",
+     "Dkq",
+     "LUWGraph",
+     "WengerGraph"])
+
 
 __doc__ += """
 **Graphs from classical geometries over finite fields**
@@ -383,6 +395,7 @@ __doc__ += """
 __append_to_doc(
     ["BalancedTree",
      "FibonacciTree",
+     "Caterpillar",
      "RandomLobster",
      "RandomTree",
      "RandomTreePowerlaw",
@@ -523,7 +536,8 @@ class GraphGenerators:
     representatives.
 
     Also: see the use of the nauty package for generating graphs
-    at the :meth:`nauty_geng` method.
+    at the
+    :meth:`~sage.graphs.graph_generators.GraphGenerators.nauty_geng` method.
 
     INPUT:
 
@@ -797,7 +811,7 @@ class GraphGenerators:
         ::
 
             sage: for g in graphs():
-            ....:    if g.num_verts() > 3: break
+            ....:    if g.n_vertices() > 3: break
             ....:    print(g)
             Graph on 0 vertices
             Graph on 1 vertex
@@ -845,11 +859,11 @@ class GraphGenerators:
                     return degree_sequence == sorted(x.degree())
             else:
                 def property(x):
-                    D = sorted(x.degree() + [0] * (vertices - x.num_verts()))
+                    D = sorted(x.degree() + [0] * (vertices - x.n_vertices()))
                     return all(degree_sequence[i] >= d for i, d in enumerate(D))
 
                 def extra_property(x):
-                    if x.num_verts() != vertices:
+                    if x.n_vertices() != vertices:
                         return False
                     return degree_sequence == sorted(x.degree())
         elif size is not None:
@@ -1016,23 +1030,23 @@ class GraphGenerators:
 
         from sage.features.nauty import NautyExecutable
         geng_path = NautyExecutable("geng").absolute_filename()
-        sp = subprocess.Popen(shlex.quote(geng_path) + " {0}".format(options), shell=True,
+        with subprocess.Popen(shlex.quote(geng_path) + " {0}".format(options), shell=True,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, close_fds=True,
-                              encoding='latin-1')
-        msg = sp.stderr.readline()
-        if debug:
-            yield msg
-        elif msg.startswith('>E'):
-            raise ValueError('wrong format of parameter option')
-        gen = sp.stdout
-        while True:
-            try:
-                s = next(gen)
-            except StopIteration:
-                # Exhausted list of graphs from nauty geng
-                return
-            yield graph.Graph(s[:-1], format='graph6', immutable=immutable)
+                              encoding='latin-1') as sp:
+            msg = sp.stderr.readline()
+            if debug:
+                yield msg
+            elif msg.startswith('>E'):
+                raise ValueError('wrong format of parameter option')
+            gen = sp.stdout
+            while True:
+                try:
+                    s = next(gen)
+                except StopIteration:
+                    # Exhausted list of graphs from nauty geng
+                    return
+                yield graph.Graph(s[:-1], format='graph6', immutable=immutable)
 
     def nauty_genbg(self, options='', debug=False, immutable=False):
         r"""
@@ -1104,7 +1118,7 @@ class GraphGenerators:
         OUTPUT:
 
         A generator which will produce the graphs as
-        :class:`~sage/graphs.bipartite_graph.BipartiteGraph`. These will be
+        :class:`~sage.graphs.bipartite_graph.BipartiteGraph`. These will be
         simple bipartite graphs: no loops, no multiple edges, no directed edges.
 
         EXAMPLES:
@@ -1203,45 +1217,45 @@ class GraphGenerators:
 
         from sage.features.nauty import NautyExecutable
         genbg_path = NautyExecutable("genbgL").absolute_filename()
-        sp = subprocess.Popen(shlex.quote(genbg_path) + " {0}".format(options), shell=True,
+        with subprocess.Popen(shlex.quote(genbg_path) + " {0}".format(options), shell=True,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, close_fds=True,
-                              encoding='latin-1')
-        msg = sp.stderr.readline()
-        if debug:
-            yield msg
-        elif msg.startswith('>E'):
-            raise ValueError('wrong format of parameter options')
+                              encoding='latin-1') as sp:
+            msg = sp.stderr.readline()
+            if debug:
+                yield msg
+            elif msg.startswith('>E'):
+                raise ValueError('wrong format of parameter options')
 
-        if msg.startswith('>A'):
-            # We extract the partition of the vertices from the msg string
-            for s in msg.split(' '):
-                if s.startswith('n='):
-                    from sage.rings.integer import Integer
-                    n1, n2 = (Integer(t) for t in s[2:].split('+') if t.isdigit())
-                    partition = [set(range(n1)), set(range(n1, n1 + n2))]
-                    break
+            if msg.startswith('>A'):
+                # We extract the partition of the vertices from the msg string
+                for s in msg.split(' '):
+                    if s.startswith('n='):
+                        from sage.rings.integer import Integer
+                        n1, n2 = (Integer(t) for t in s[2:].split('+') if t.isdigit())
+                        partition = [set(range(n1)), set(range(n1, n1 + n2))]
+                        break
+                else:
+                    # should never happen
+                    raise ValueError('unable to recover the partition')
             else:
-                # should never happen
-                raise ValueError('unable to recover the partition')
-        else:
-            # Either msg starts with >E or option -q has been given
-            partition = None
+                # Either msg starts with >E or option -q has been given
+                partition = None
 
-        gen = sp.stdout
-        from sage.graphs.bipartite_graph import BipartiteGraph
-        while True:
-            try:
-                s = next(gen)
-            except StopIteration:
-                # Exhausted list of bipartite graphs from nauty genbgL
-                return
-            yield BipartiteGraph(s[:-1], format='graph6', partition=partition,
-                                 immutable=immutable)
+            gen = sp.stdout
+            from sage.graphs.bipartite_graph import BipartiteGraph
+            while True:
+                try:
+                    s = next(gen)
+                except StopIteration:
+                    # Exhausted list of bipartite graphs from nauty genbgL
+                    return
+                yield BipartiteGraph(s[:-1], format='graph6', partition=partition,
+                                     immutable=immutable)
 
     def nauty_genktreeg(self, options='', debug=False, immutable=False):
         r"""
-        Return a generator which creates all `k`-trees using nauty..
+        Return a generator which creates all `k`-trees using nauty.
 
         A `k`-tree is an undirected graph formed by starting with a complete
         graph on `k + 1` vertices and then repeatedly add vertices in such a
@@ -1339,23 +1353,23 @@ class GraphGenerators:
 
         from sage.features.nauty import NautyExecutable
         geng_path = NautyExecutable("genktreeg").absolute_filename()
-        sp = subprocess.Popen(shlex.quote(geng_path) + " {0}".format(options), shell=True,
+        with subprocess.Popen(shlex.quote(geng_path) + " {0}".format(options), shell=True,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               stderr=subprocess.PIPE, close_fds=True,
-                              encoding='latin-1')
-        msg = sp.stderr.readline()
-        if debug:
-            yield msg
-        elif msg.startswith('>E'):
-            raise ValueError('wrong format of parameter option')
-        gen = sp.stdout
-        while True:
-            try:
-                s = next(gen)
-            except StopIteration:
-                # Exhausted list of graphs from nauty geng
-                return
-            yield graph.Graph(s[:-1], format='graph6', immutable=immutable)
+                              encoding='latin-1') as sp:
+            msg = sp.stderr.readline()
+            if debug:
+                yield msg
+            elif msg.startswith('>E'):
+                raise ValueError('wrong format of parameter option')
+            gen = sp.stdout
+            while True:
+                try:
+                    s = next(gen)
+                except StopIteration:
+                    # Exhausted list of graphs from nauty geng
+                    return
+                yield graph.Graph(s[:-1], format='graph6', immutable=immutable)
 
     def cospectral_graphs(self, vertices, matrix_function=None, graphs=None,
                           immutable=False):
@@ -1408,7 +1422,6 @@ class GraphGenerators:
 
         There are two sets of cospectral graphs on six vertices with no isolated vertices::
 
-            sage: # needs sage.modules
             sage: g = graphs.cospectral_graphs(6, graphs=lambda x: min(x.degree())>0)
             sage: sorted(sorted(g.graph6_string() for g in glist) for glist in g)
             [['Ep__', 'Er?G'], ['ExGg', 'ExoG']]
@@ -1428,7 +1441,6 @@ class GraphGenerators:
         There are two sets of cospectral graphs (with respect to the
         Laplacian matrix) on six vertices::
 
-            sage: # needs sage.modules
             sage: g = graphs.cospectral_graphs(6, matrix_function=lambda g: g.laplacian_matrix())
             sage: sorted(sorted(g.graph6_string() for g in glist) for glist in g)
             [['Edq_', 'ErcG'], ['Exoo', 'EzcG']]
@@ -1718,11 +1730,11 @@ class GraphGenerators:
         command = shlex.quote(Buckygen().absolute_filename())
         command += ' -' + ('I' if ipr else '') + 'd {0}d'.format(order)
 
-        sp = subprocess.Popen(command, shell=True,
+        with subprocess.Popen(command, shell=True,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, close_fds=True)
+                              stderr=subprocess.PIPE, close_fds=True) as sp:
 
-        yield from graphs._read_planar_code(sp.stdout, immutable=immutable)
+            yield from graphs._read_planar_code(sp.stdout, immutable=immutable)
 
     def fusenes(self, hexagon_count, benzenoids=False, immutable=False):
         r"""
@@ -1806,11 +1818,11 @@ class GraphGenerators:
         command = shlex.quote(Benzene().absolute_filename())
         command += (' b' if benzenoids else '') + ' {0} p'.format(hexagon_count)
 
-        sp = subprocess.Popen(command, shell=True,
+        with subprocess.Popen(command, shell=True,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, close_fds=True)
+                              stderr=subprocess.PIPE, close_fds=True) as sp:
 
-        yield from graphs._read_planar_code(sp.stdout, immutable=immutable)
+            yield from graphs._read_planar_code(sp.stdout, immutable=immutable)
 
     def plantri_gen(self, options="", immutable=False):
         r"""
@@ -1842,7 +1854,8 @@ class GraphGenerators:
 
             n       : the number of vertices (the only compulsory parameter).
                       This number must be in range `3\cdots 64`.
-                      It can also be given as "nd", where the suffix "d" means
+                      It can also be given as ``n`` followed by suffix ``d``,
+                      where the suffix ``d`` means
                       "dual", in which case it is converted by adding 4 then
                       dividing by 2, i.e., `(28+4)/2 = 16`. In the case of
                       triangulations, this calculation yields the number of
@@ -1991,14 +2004,14 @@ class GraphGenerators:
         import shlex
         command = '{} {}'.format(shlex.quote(Plantri().absolute_filename()),
                                  options)
-        sp = subprocess.Popen(command, shell=True,
+        with subprocess.Popen(command, shell=True,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, close_fds=True)
+                              stderr=subprocess.PIPE, close_fds=True) as sp:
 
-        try:
-            yield from graphs._read_planar_code(sp.stdout, immutable=immutable)
-        except (TypeError, AssertionError):
-            raise AttributeError("invalid options '{}'".format(options))
+            try:
+                yield from graphs._read_planar_code(sp.stdout, immutable=immutable)
+            except (TypeError, AssertionError):
+                raise AttributeError("invalid options '{}'".format(options))
 
     def planar_graphs(self, order, minimum_degree=None,
                       minimum_connectivity=None,
@@ -2033,7 +2046,7 @@ class GraphGenerators:
           minimum connectivity is also equal to ``None``, then this is set to 1.
 
         - ``minimum_connectivity`` -- (default: ``None``) a value `\geq 1`
-          and `\leq 3`, or ``None``. This specifies the minimum connectivity of the
+          and `\leq 4`, or ``None``. This specifies the minimum connectivity of the
           generated graphs. If this is ``None`` and the minimum degree is
           specified, then this is set to the minimum of the minimum degree
           and 3. If the minimum degree is also equal to ``None``, then this
@@ -2041,8 +2054,7 @@ class GraphGenerators:
 
         - ``exact_connectivity`` -- (default: ``False``) if ``True`` only
           graphs with exactly the specified connectivity will be generated.
-          This option cannot be used with ``minimum_connectivity=3``, or if
-          the minimum connectivity is not explicitly set.
+          This option requires ``minimum_connectivity`` to be set to 1 or 2.
 
         - ``minimum_edges`` -- integer (default: ``None``); lower bound on the
           number of edges
@@ -2150,6 +2162,15 @@ class GraphGenerators:
             sage: dual_planar_sizes = [g.size() for g in dual_planar]
             sage: planar_sizes == dual_planar_sizes
             True
+
+        Specifying extremal values for minimum connectivity::
+
+            sage: # optional - plantri
+            sage: gen = graphs.planar_graphs(5, minimum_connectivity=1, exact_connectivity=True)
+            sage: all(G.vertex_connectivity() == 1 for G in gen)
+            True
+            sage: len(list(graphs.planar_graphs(8, minimum_connectivity=4)))
+            4
         """
         if order < 0:
             raise ValueError("number of vertices should be nonnegative")
@@ -2161,8 +2182,8 @@ class GraphGenerators:
         if exact_connectivity and minimum_connectivity is None:
             raise ValueError("Minimum connectivity must be specified to use the exact_connectivity option.")
 
-        if minimum_connectivity is not None and not (1 <= minimum_connectivity <= 3):
-            raise ValueError("Minimum connectivity should be a number between 1 and 3.")
+        if minimum_connectivity is not None and not (1 <= minimum_connectivity <= 4):
+            raise ValueError("Minimum connectivity should be a number between 1 and 4.")
 
         # minimum degree should be None or a number between 1 and 5
         if minimum_degree == 0:
@@ -2185,9 +2206,9 @@ class GraphGenerators:
               minimum_degree > 0):
             raise ValueError("Minimum connectivity can be at most the minimum degree.")
 
-        # exact connectivity is not implemented for minimum connectivity 3
-        if exact_connectivity and minimum_connectivity == 3:
-            raise NotImplementedError("Generation of planar graphs with connectivity exactly 3 is not implemented.")
+        # exact connectivity is not implemented for minimum connectivity ≥ 3
+        if exact_connectivity and minimum_connectivity >= 3:
+            raise NotImplementedError(f"Generation of planar graphs with connectivity exactly {minimum_connectivity} is not implemented.")
 
         if only_bipartite and minimum_degree > 3:
             raise NotImplementedError("Generation of bipartite planar graphs with minimum degree 4 or 5 is not implemented.")
@@ -2728,7 +2749,9 @@ class GraphGenerators:
 ###########################################################################
     from sage.graphs import cographs as cographs_module
     from sage.graphs import strongly_regular_db
+    from sage.graphs.generators import luw_graphs
     from sage.graphs.generators import families
+    Akq = staticmethod(luw_graphs.Akq)
     AlternatingFormsGraph = staticmethod(distance_regular.AlternatingFormsGraph)
     AztecDiamondGraph = staticmethod(families.AztecDiamondGraph)
     BarbellGraph = staticmethod(families.BarbellGraph)
@@ -2741,6 +2764,7 @@ class GraphGenerators:
     cographs = staticmethod(cographs_module.cographs)
     CubeGraph = staticmethod(families.CubeGraph)
     CubeConnectedCycle = staticmethod(families.CubeConnectedCycle)
+    Dkq = staticmethod(luw_graphs.Dkq)
     DipoleGraph = staticmethod(families.DipoleGraph)
     distance_regular_graph = staticmethod(distance_regular.distance_regular_graph)
     DorogovtsevGoltsevMendesGraph = staticmethod(families.DorogovtsevGoltsevMendesGraph)
@@ -2771,6 +2795,7 @@ class GraphGenerators:
     LCFGraph = staticmethod(families.LCFGraph)
     line_graph_forbidden_subgraphs = staticmethod(families.line_graph_forbidden_subgraphs)
     LollipopGraph = staticmethod(families.LollipopGraph)
+    LUWGraph = staticmethod(luw_graphs.LUWGraph)
     MathonPseudocyclicMergingGraph = staticmethod(families.MathonPseudocyclicMergingGraph)
     MathonPseudocyclicStronglyRegularGraph = staticmethod(families.MathonPseudocyclicStronglyRegularGraph)
     MuzychukS6Graph = staticmethod(families.MuzychukS6Graph)
@@ -2795,6 +2820,7 @@ class GraphGenerators:
     TruncatedBiwheelGraph = staticmethod(families.TruncatedBiwheelGraph)
     TuranGraph = staticmethod(families.TuranGraph)
     UstimenkoGraph = staticmethod(distance_regular.UstimenkoGraph)
+    WengerGraph = staticmethod(luw_graphs.WengerGraph)
     WheelGraph = staticmethod(families.WheelGraph)
     WindmillGraph = staticmethod(families.WindmillGraph)
 
@@ -2872,6 +2898,7 @@ class GraphGenerators:
     BalancedTree = staticmethod(gen_trees.BalancedTree)
     FibonacciTree = staticmethod(gen_trees.FibonacciTree)
     nauty_gentreeg = staticmethod(gen_trees.nauty_gentreeg)
+    Caterpillar = staticmethod(gen_trees.Caterpillar)
     RandomLobster = staticmethod(gen_trees.RandomLobster)
     RandomTreePowerlaw = staticmethod(gen_trees.RandomTreePowerlaw)
     RandomTree = staticmethod(gen_trees.RandomTree)

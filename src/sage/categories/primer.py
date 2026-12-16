@@ -1,10 +1,5 @@
-# sage_setup: distribution = sagemath-objects
 r"""
 Elements, parents, and categories in Sage: a primer
-
-.. contents::
-   :depth: 2
-   :class: this-will-duplicate-information-and-it-is-still-useful-here
 
 Abstract
 ========
@@ -84,7 +79,7 @@ Some challenges
 
       sage: A = random_matrix(ZZ, 6, 3, x=7)                                            # needs sage.modules
       sage: L = LatticePolytope(A.rows())                                               # needs sage.geometry.polyhedron sage.modules
-      sage: L.npoints()                # oops!   # random                               # needs sage.geometry.polyhedron sage.modules
+      sage: L.n_points()                # oops!   # random                               # needs sage.geometry.polyhedron sage.modules
       37
 
 - How to ensure robustness?
@@ -351,20 +346,18 @@ categories and their super categories::
     Integer Ring
 
     sage: ZZ.category()
-    Join of Category of Dedekind domains
-        and Category of euclidean domains
+    Join of Category of euclidean domains
         and Category of noetherian rings
         and Category of infinite enumerated sets
         and Category of metric spaces
 
     sage: ZZ.categories()
-    [Join of Category of Dedekind domains
-         and Category of euclidean domains
+    [Join of Category of euclidean domains
          and Category of noetherian rings
          and Category of infinite enumerated sets
          and Category of metric spaces,
-     Category of Dedekind domains,
      Category of euclidean domains, Category of principal ideal domains,
+     Category of Dedekind domains,
      Category of unique factorization domains, Category of gcd domains,
      Category of integral domains, Category of domains, ...
      Category of commutative rings, Category of rings, ...
@@ -1095,7 +1088,7 @@ from existing ones while carrying over as much as possible of their
 algebraic structure. This includes:
 
 - Cartesian products:
-  See :const:`~sage.categories.cartesian_product.cartesian_product`.
+  See :class:`~sage.categories.cartesian_product.CartesianProductFunctor`.
 
 - Tensor products:
   See :const:`~sage.categories.tensor.tensor`.
@@ -1567,8 +1560,8 @@ category. This determines the position of `C` in the category graph.
 A category *may* provide methods that can be used by all its objects,
 respectively by all elements of its objects.
 
-Each category *should* come with a good example, in
-:mod:`sage.categories.examples`.
+Each category *should* come with a good example in the
+``sage.categories.examples`` package.
 
 Inserting the new category into the category graph
 --------------------------------------------------

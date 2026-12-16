@@ -1,4 +1,5 @@
-from typing import Any, List
+from typing import Any
+
 from sage.structure.element import FieldElement
 
 class FunctionFieldElement(FieldElement):
@@ -8,7 +9,7 @@ class FunctionFieldElement(FieldElement):
     def __reduce__(self) -> Any:
         ...
 
-    def _new_c(self) -> 'FunctionFieldElement':
+    def _new_c(self) -> FunctionFieldElement:
         ...
 
     def __pari__(self) -> Any:
@@ -17,7 +18,7 @@ class FunctionFieldElement(FieldElement):
     def _latex_(self) -> str:
         ...
 
-    def subs(self, in_dict: dict = None, **kwds: Any) -> 'FunctionFieldElement':
+    def subs(self, in_dict: dict | None = None, **kwds: Any) -> FunctionFieldElement:
         ...
 
     def matrix(self, base: Any = None) -> Any:
@@ -59,10 +60,10 @@ class FunctionFieldElement(FieldElement):
     def divisor_of_poles(self) -> Any:
         ...
 
-    def zeros(self) -> List[Any]:
+    def zeros(self) -> list[Any]:
         ...
 
-    def poles(self) -> List[Any]:
+    def poles(self) -> list[Any]:
         ...
 
     def valuation(self, place: Any) -> int:
@@ -74,5 +75,5 @@ class FunctionFieldElement(FieldElement):
     def is_nth_power(self, n: int) -> bool:
         ...
 
-    def nth_root(self, n: int) -> 'FunctionFieldElement':
+    def nth_root(self, n: int) -> FunctionFieldElement:
         ...

@@ -1,4 +1,3 @@
-# sage_setup: distribution = sagemath-objects
 r"""
 Abstract base class for Sage objects
 """
@@ -225,7 +224,7 @@ cdef class SageObject:
         Return an ASCII art representation.
 
         To implement multi-line ASCII art output in a derived class
-        you must override this method. Unlike :meth:`_repr_`, which is
+        you must override this method. Unlike ``_repr_``, which is
         sometimes used for the hash key, the output of
         :meth:`_ascii_art_` may depend on settings and is allowed to
         change during runtime.
@@ -291,7 +290,7 @@ cdef class SageObject:
         Return a unicode art representation.
 
         To implement multi-line unicode art output in a derived class
-        you must override this method. Unlike :meth:`_repr_`, which is
+        you must override this method. Unlike ``_repr_``, which is
         sometimes used for the hash key, the output of
         :meth:`_unicode_art_` may depend on settings and is allowed to
         change during runtime.
@@ -592,7 +591,7 @@ cdef class SageObject:
             AssertionError: 1 != 0
 
         The available assertion testing facilities are the same as in
-        :class:`unittest.TestCase`, which see (actually, by a slight
+        :class:`TestCase <unittest.TestCase>`, which see (actually, by a slight
         abuse, tester is currently an instance of this class).
 
         TESTS::
@@ -665,11 +664,12 @@ cdef class SageObject:
         TESTS::
 
             sage: class Bla(SageObject): pass
-            sage: Bla()._test_pickling()
-            Traceback (most recent call last):
-            ...
-            PicklingError: Can't pickle <class '__main__.Bla'>: attribute
-            lookup ... failed
+            sage: from _pickle import PicklingError
+            sage: try:
+            ....:     Bla()._test_pickling()
+            ....: except PicklingError as e:
+            ....:     print("PicklingError caught")
+            PicklingError caught
 
         TODO: for a stronger test, this could send the object to a
         remote Sage session, and get it back.
@@ -769,7 +769,7 @@ cdef class SageObject:
             G = sage.interfaces.gap.gap
         return self._interface_(G)
 
-    def _gap_init_(self):
+    def _gap_init_(self) -> str:
         """
         Return a string that provides a representation of ``self`` in GAP.
 
@@ -877,18 +877,16 @@ cdef class SageObject:
 
     def _maxima_(self, G=None):
         if G is None:
-            import sage.interfaces.maxima
-            G = sage.interfaces.maxima.maxima
+            from sage.interfaces.maxima_lib import maxima
+            G = maxima
         return self._interface_(G)
 
     def _maxima_init_(self):
-        import sage.interfaces.maxima
-        I = sage.interfaces.maxima.maxima
-        return self._interface_init_(I)
+        from sage.interfaces.maxima_lib import maxima
+        return self._interface_init_(maxima)
 
     def _maxima_lib_(self, G=None):
-        from sage.interfaces.maxima_lib import maxima_lib
-        return self._interface_(maxima_lib)
+        return self._maxima_(G)
 
     def _maxima_lib_init_(self):
         return self._maxima_init_()
@@ -1084,3 +1082,35 @@ cdef class SageObject:
         """
         from sage.interfaces.regina import regina
         return self._interface_init_(regina)
+
+    def _snappy_(self, G=None):
+        r"""
+        Convert ``self`` to an interface element for SnapPy.
+
+        EXAMPLES::
+
+            sage: type(1.2._snappy_()._inst)   # optional snappy
+            <class 'float'>
+        """
+        if G is None:
+            import sage.interfaces.snappy
+            G = sage.interfaces.snappy.snappy
+        return self._interface_(G)
+
+    def _snappy_init_(self):
+        r"""
+        Convert ``self`` to a string representation for the SnapPy.
+        interface.
+
+        EXAMPLES::
+
+            sage: # optional snappy
+            sage: (~7)._snappy_init_()
+            '1/7'
+            sage: t = snappy((~7)._snappy_init_()); t
+            0.14285714285714285
+            sage: type(t), type(t._inst)
+            (<class 'sage.interfaces.snappy.SnapPyElement'>, <class 'float'>)
+        """
+        from sage.interfaces.snappy import snappy
+        return self._interface_init_(snappy)

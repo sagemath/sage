@@ -1,11 +1,12 @@
 doc_sources = [
   'conda.rst',
   'conf.py',
+  'homebrew.rst',
   'index.rst',
   'launching.rst',
-  'meson.rst',
   'source.rst',
   'troubles.rst',
+  'source-distro.rst',
 ]
 
 foreach file : doc_sources
