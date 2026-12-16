@@ -3096,3 +3096,55 @@ class RegularPartitionTuples_level_size(PartitionTuples_level_size):
                 mu[0] = [1]
                 mu[-1] = [self._size - 1]
         return self.element_class(self, mu)
+
+    def cardinality(self):
+        r"""
+        Return the number of regular partition tuples in ``self``.
+
+        ALGORITHM:
+
+        The generating function for the number of `\ell`-regular partitions is
+        `\prod_{k \geq 1} (1 - x^{k \ell}) / (1 - x^k)`. The generating function
+        for tuples is the product of these over the components, where a
+        component with `\ell_i = 0` has numerator `1`. The products are
+        computed using :pari:`eta`.
+
+        EXAMPLES::
+
+            sage: PartitionTuples(level=2, size=4, regular=3).cardinality()             # needs sage.libs.pari
+            16
+            sage: PartitionTuples(level=3, size=7, regular=(2,1,4)).cardinality()       # needs sage.libs.pari
+            56
+            sage: PartitionTuples(level=13, size=90, regular=3).cardinality()           # needs sage.libs.pari
+            291750393292360387499139181
+
+        If `p` is a prime that does not divide `m`, then the `p`-regular
+        partition tuples of level `m` and size `n` count the conjugacy
+        classes of elements of order prime to `p` in the wreath product of
+        the cyclic group of order `m` with `S_n`, and so its simple modules
+        over an algebraically closed field of characteristic `p`. For
+        example, with `m = 2`, `n = 4` and `p = 3`::
+
+            sage: # needs sage.groups
+            sage: W = WeylGroup(['B', 4], implementation='permutation')
+            sage: len([C for C in W.conjugacy_classes()
+            ....:      if not 3.divides(C.representative().order())])
+            16
+
+        TESTS::
+
+            sage: # needs sage.libs.flint sage.libs.pari
+            sage: TestSuite(PartitionTuples(level=2, size=3, regular=2)).run()
+            sage: TestSuite(PartitionTuples(level=3, size=5, regular=(2,1,4))).run()
+            sage: all(P.cardinality() == len(P.list())
+            ....:     for ell in cartesian_product([range(5), range(5)])
+            ....:     for n in range(6)
+            ....:     for P in [PartitionTuples(level=2, size=n, regular=tuple(ell))])
+            True
+        """
+        x = pari(f'Ser(x,x,{self._size})')
+        gf = 1 / x.eta()**self._level
+        for ell in self._ell:
+            if ell > 0:
+                gf *= (x**ell).eta()
+        return ZZ(gf.polcoef(self._size, pari('x')))
