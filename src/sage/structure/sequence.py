@@ -1,4 +1,3 @@
-# sage_setup: distribution = sagemath-objects
 r"""
 Finite Homogeneous Sequences
 
@@ -74,7 +73,7 @@ from sage.misc.persist import register_unpickle_override
 from sage.structure.sage_object import SageObject
 
 
-def Sequence(x, universe=None, check=True, immutable=False, cr=False, cr_str=None, use_sage_types=False):
+def Sequence(x, universe=None, check: bool=True, immutable: bool=False, cr: bool=False, cr_str=None, use_sage_types: bool=False):
     r"""
     A mutable list of elements with a common guaranteed universe,
     which can be set immutable.
@@ -293,16 +292,20 @@ def Sequence(x, universe=None, check=True, immutable=False, cr=False, cr_str=Non
             if universe is None:   # no type errors raised.
                 universe = sage.structure.element.parent(x[len(x)-1])
 
-    try:
-        from sage.rings.polynomial.multi_polynomial_ring import MPolynomialRing_base
-        from sage.rings.polynomial.multi_polynomial_sequence import PolynomialSequence
+    from sage.rings.polynomial.multi_polynomial_ring import MPolynomialRing_base
+    from sage.rings.polynomial.multi_polynomial_sequence import PolynomialSequence
+    from sage.rings.quotient_ring import QuotientRing_nc
+    from sage.features.brial import Brial
+    if Brial().is_present():
+        # pbori (brial) is optional, so to keep the isinstance() below
+        # working as intended in its absence, we set it equal to the
+        # other type that isinstance() is checking for.
         from sage.rings.polynomial.pbori.pbori import BooleanMonomialMonoid
-        from sage.rings.quotient_ring import QuotientRing_nc
-    except ImportError:
-        pass
     else:
-        if isinstance(universe, (MPolynomialRing_base, BooleanMonomialMonoid)) or (isinstance(universe, QuotientRing_nc) and isinstance(universe.cover_ring(), MPolynomialRing_base)):
-            return PolynomialSequence(x, universe, immutable=immutable, cr=cr, cr_str=cr_str)
+        BooleanMonomialMonoid = MPolynomialRing_base
+
+    if isinstance(universe, (MPolynomialRing_base, BooleanMonomialMonoid)) or (isinstance(universe, QuotientRing_nc) and isinstance(universe.cover_ring(), MPolynomialRing_base)):
+        return PolynomialSequence(x, universe, immutable=immutable, cr=cr, cr_str=cr_str)
 
     return Sequence_generic(x, universe, check, immutable, cr, cr_str, use_sage_types)
 
@@ -438,8 +441,8 @@ class Sequence_generic(SageObject, list):
         sage: v.universe()
         Finite Field of size 5
     """
-    def __init__(self, x, universe=None, check=True, immutable=False,
-                 cr=False, cr_str=None, use_sage_types=False):
+    def __init__(self, x, universe=None, check: bool=True, immutable: bool=False,
+                 cr: bool=False, cr_str=None, use_sage_types: bool=False) -> None:
         r"""
         Create a sequence.
 
@@ -485,7 +488,7 @@ class Sequence_generic(SageObject, list):
         list.__init__(self, x)
         self._is_immutable = immutable
 
-    def reverse(self):
+    def reverse(self) -> None:
         """
         Reverse the elements of self, in place.
 
@@ -498,7 +501,7 @@ class Sequence_generic(SageObject, list):
         self._require_mutable()
         list.reverse(self)
 
-    def __setitem__(self, n, value):
+    def __setitem__(self, n, value) -> None:
         """
         EXAMPLES::
 
@@ -557,15 +560,7 @@ class Sequence_generic(SageObject, list):
 
         return list.__getitem__(self, n)
 
-    # We have to define the *slice functions as long as Sage uses Python 2.*
-    # otherwise the inherited *slice functions from list are called
-    def __getslice__(self, i, j):
-        return self.__getitem__(slice(i, j))
-
-    def __setslice__(self, i, j, value):
-        return self.__setitem__(slice(i, j), value)
-
-    def append(self, x):
+    def append(self, x) -> None:
         """
         EXAMPLES::
 
@@ -583,7 +578,7 @@ class Sequence_generic(SageObject, list):
         y = self.__universe(x)
         list.append(self, y)
 
-    def extend(self, iterable):
+    def extend(self, iterable) -> None:
         """
         Extend list by appending elements from the iterable.
 
@@ -598,7 +593,7 @@ class Sequence_generic(SageObject, list):
         v = [self.__universe(x) for x in iterable]
         list.extend(self, v)
 
-    def insert(self, index, object):
+    def insert(self, index, object) -> None:
         """
         Insert object before index.
 
@@ -627,7 +622,7 @@ class Sequence_generic(SageObject, list):
         self._require_mutable()
         return list.pop(self, index)
 
-    def remove(self, value):
+    def remove(self, value) -> None:
         """
         Remove first occurrence of ``value``.
 
@@ -641,7 +636,7 @@ class Sequence_generic(SageObject, list):
         self._require_mutable()
         list.remove(self, value)
 
-    def sort(self, key=None, reverse=False):
+    def sort(self, key=None, reverse: bool=False) -> None:
         """
         Sort this list *IN PLACE*.
 
@@ -701,10 +696,9 @@ class Sequence_generic(SageObject, list):
         """
         if self.__cr:
             return '[\n' + ',\n'.join(repr(x) for x in self) + '\n]'
-        else:
-            return list.__repr__(self)
+        return list.__repr__(self)
 
-    def _repr_pretty_(self, p, cycle):
+    def _repr_pretty_(self, p, cycle) -> None:
         """
         For pretty printing in the Sage command prompt.
 
@@ -733,7 +727,7 @@ class Sequence_generic(SageObject, list):
         from sage.misc.latex import list_function as list_latex_function
         return list_latex_function(self)
 
-    def __str__(self):
+    def __str__(self) -> str:
         r"""
         EXAMPLES::
 
@@ -750,8 +744,7 @@ class Sequence_generic(SageObject, list):
         """
         if self.__cr_str:
             return '[\n' + ',\n'.join(str(x) for x in self) + '\n]'
-        else:
-            return list.__str__(self)
+        return list.__str__(self)
 
     def universe(self):
         """
@@ -781,7 +774,7 @@ class Sequence_generic(SageObject, list):
         if self._is_immutable:
             raise ValueError("object is immutable; please change a copy instead.")
 
-    def set_immutable(self):
+    def set_immutable(self) -> None:
         """
         Make this object immutable, so it can never again be changed.
 
@@ -799,7 +792,7 @@ class Sequence_generic(SageObject, list):
         """
         self._is_immutable = True
 
-    def is_immutable(self):
+    def is_immutable(self) -> bool:
         """
         Return ``True`` if this object is immutable (can not be changed)
         and ``False`` if it is not.
@@ -823,7 +816,7 @@ class Sequence_generic(SageObject, list):
         except AttributeError:
             return False
 
-    def is_mutable(self):
+    def is_mutable(self) -> bool:
         """
         EXAMPLES::
 

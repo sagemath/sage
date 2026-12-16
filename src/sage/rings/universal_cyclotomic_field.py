@@ -154,12 +154,22 @@ Check that :issue:`25686` is fixed::
     sage: UCF.is_finite()
     False
 
+Check that :issue:`43202` is fixed::
+
+    sage: UCF = UniversalCyclotomicField()
+    sage: UCF.zero() < UCF.zero().abs()
+    False
+    sage: elts = [ring(x) for ring in [UCF, AA, QQbar] for x in [-1, 0, 1]]
+    sage: elts.sort()
+    sage: elts
+    [-1, -1, -1, 0, 0, 0, 1, 1, 1]
+
 AUTHORS:
 
 - Christian Stump (2013): initial Sage version (see :issue:`8327`)
 - Vincent Delecroix (2015): completed rewriting using libgap (see :issue:`18152`)
 - Sebastian Oehms (2018): deleted the method is_finite since it returned the wrong result (see :issue:`25686`)
-- Sebastian Oehms (2019): added :meth:`_factor_univariate_polynomial` (see :issue:`28631`)
+- Sebastian Oehms (2019): added ``_factor_univariate_polynomial`` (see :issue:`28631`)
 """
 
 import sage.rings.abc
@@ -581,7 +591,6 @@ class UniversalCyclotomicFieldElement(FieldElement):
 
         Using a non-standard embedding::
 
-            sage: # needs sage.symbolic
             sage: CF = CyclotomicField(5, embedding=CC(exp(4*pi*i/5)))
             sage: x = E(5)
             sage: CC(x)
@@ -629,8 +638,7 @@ class UniversalCyclotomicFieldElement(FieldElement):
         coeffs = self._obj.CoeffsCyc(k).sage()
         if k == 1:
             return hash(coeffs[0])
-        else:
-            return hash((k,) + tuple(coeffs))
+        return hash((k,) + tuple(coeffs))
 
     def _algebraic_(self, R):
         r"""
@@ -1005,8 +1013,7 @@ class UniversalCyclotomicFieldElement(FieldElement):
                 return self ** num
             if den == 2 and self._obj.IsRat():
                 return self.sqrt() ** num
-            else:
-                raise NotImplementedError("no powering implemented beyond square root of rationals")
+            raise NotImplementedError("no powering implemented beyond square root of rationals")
 
         raise NotImplementedError("no powering implemented for non-rational exponents")
 
@@ -1107,9 +1114,8 @@ class UniversalCyclotomicFieldElement(FieldElement):
 
             if self._obj.IsInt():
                 return UCF_sqrt_int(D, UCF)
-            else:
-                return UCF_sqrt_int(D.numerator(), UCF) / \
-                    UCF_sqrt_int(D.denominator(), UCF)
+            return UCF_sqrt_int(D.numerator(), UCF) / \
+                UCF_sqrt_int(D.denominator(), UCF)
 
         # root of unity
         k = self._obj.Conductor()
@@ -1123,8 +1129,7 @@ class UniversalCyclotomicFieldElement(FieldElement):
         # no method to construct square roots yet...
         if extend:
             return QQbar(self).sqrt()
-        else:
-            raise NotImplementedError("sqrt() not fully implemented for elements of Universal Cyclotomic Field")
+        raise NotImplementedError("sqrt() not fully implemented for elements of Universal Cyclotomic Field")
 
     def conjugate(self):
         r"""
@@ -1334,8 +1339,7 @@ class UniversalCyclotomicField(UniqueRepresentation, sage.rings.abc.UniversalCyc
         """
         if n == 1:
             return (self.gen,)
-        else:
-            raise ValueError("This ring has only a single generator method.")
+        raise ValueError("This ring has only a single generator method.")
 
     def an_element(self):
         r"""
@@ -1519,9 +1523,9 @@ class UniversalCyclotomicField(UniqueRepresentation, sage.rings.abc.UniversalCyc
 
         if isinstance(elt, (Integer, Rational)):
             return self.element_class(self, libgap(elt))
-        elif isinstance(elt, (GapElement_Integer, GapElement_Rational, GapElement_Cyclotomic)):
+        if isinstance(elt, (GapElement_Integer, GapElement_Rational, GapElement_Cyclotomic)):
             return self.element_class(self, elt)
-        elif not elt:
+        if not elt:
             return self.zero()
 
         obj = None
@@ -1575,6 +1579,74 @@ class UniversalCyclotomicField(UniqueRepresentation, sage.rings.abc.UniversalCyc
         import sage.rings.abc
         if isinstance(other, sage.rings.abc.NumberField_cyclotomic):
             return True
+
+    def _pushout_(self, other):
+        r"""
+        Return the common parent of ``self`` and ``other`` when it is
+        the universal cyclotomic field or the algebraic field.
+
+        INPUT:
+
+        - ``other`` -- a parent
+
+        OUTPUT: ``self`` if ``other`` is a cyclotomic field, ``QQbar`` if
+        ``other`` is ``AA`` or a number field embedded in ``AA`` or
+        ``QQbar``, and ``None`` otherwise
+
+        EXAMPLES::
+
+            sage: UCF = UniversalCyclotomicField()
+            sage: AA.zero() + UCF.zero()
+            0
+            sage: (AA.zero() + UCF.zero()).parent()
+            Algebraic Field
+            sage: (UCF.zero() + AA.zero()).parent()
+            Algebraic Field
+            sage: (UCF.gen(5) + AA(2).sqrt()).parent()
+            Algebraic Field
+
+        Number fields embedded in the algebraic numbers::
+
+            sage: from sage.categories.pushout import pushout
+            sage: x = polygen(QQ, 'x')
+            sage: K = NumberField(x^2 - 2, 'a', embedding=AA(2).sqrt())
+            sage: pushout(UCF, K)
+            Algebraic Field
+            sage: pushout(K, UCF)
+            Algebraic Field
+            sage: M = NumberField(x^3 - 2, 'c',
+            ....:                 embedding=QQbar(2)^(1/3) * QQbar.zeta(3))
+            sage: pushout(UCF, M)
+            Algebraic Field
+            sage: pushout(M, UCF)
+            Algebraic Field
+
+        A cyclotomic field keeps the universal cyclotomic field as
+        pushout, whatever its embedding::
+
+            sage: pushout(UCF, CyclotomicField(5, embedding=QQbar.zeta(5)^2))
+            Universal Cyclotomic Field
+
+        TESTS::
+
+            sage: pushout(UCF, QuadraticField(2))
+            Traceback (most recent call last):
+            ...
+            CoercionException: ...
+            sage: pushout(UCF, RR)
+            Traceback (most recent call last):
+            ...
+            CoercionException: ...
+        """
+        if isinstance(other, sage.rings.abc.NumberField_cyclotomic):
+            return self
+        from sage.rings.number_field.number_field_base import NumberField
+        if other is AA:
+            return QQbar
+        if isinstance(other, NumberField):
+            emb = other.coerce_embedding()
+            if emb is not None and emb.codomain() in (AA, QQbar):
+                return QQbar
 
     def _factor_univariate_polynomial(self, f):
         """
