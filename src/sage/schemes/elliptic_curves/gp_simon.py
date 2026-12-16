@@ -53,7 +53,7 @@ def simon_two_descent(E, verbose=0, lim1=None, lim3=None, limtriv=None,
 
     TESTS::
 
-        sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('37a1').change_ring(QuadraticField(-11,'x'))
         sage: E.simon_two_descent()
         (1, 1, [(0 : 0 : 1)])

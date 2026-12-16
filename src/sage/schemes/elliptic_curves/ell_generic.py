@@ -376,9 +376,9 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a')
-            sage: E._symbolic_(SR)  # needs sage.symbolic
+            sage: E._symbolic_(SR)
             y^2 + y == x^3 - x^2 - 10*x - 20
-            sage: E.torsion_subgroup().gens()  # needs sage.symbolic
+            sage: E.torsion_subgroup().gens()
             ((5 : 5 : 1),)
 
         We find the corresponding symbolic equality::
@@ -554,12 +554,12 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
             sage: E = EllipticCurve('37a1')
             sage: P = E([0,0]); P
             (0 : 0 : 1)
-            sage: R = pAdicField(3, 20)  # needs sage.rings.padics
-            sage: Ep = E.base_extend(R); Ep  # needs sage.rings.padics
+            sage: R = pAdicField(3, 20)
+            sage: Ep = E.base_extend(R); Ep
             Elliptic Curve defined by
             y^2 + (1+O(3^20))*y = x^3 + (2+2*3+2*3^2+2*3^3+2*3^4+2*3^5+2*3^6+2*3^7+2*3^8+2*3^9+2*3^10+2*3^11+2*3^12+2*3^13+2*3^14+2*3^15+2*3^16+2*3^17+2*3^18+2*3^19+O(3^20))*x
             over 3-adic Field with capped relative precision 20
-            sage: Ep(P)  # needs sage.rings.padics
+            sage: Ep(P)
             (0 : 0 : 1 + O(3^20))
 
         Constructing points from the torsion subgroup (which is an abstract
@@ -855,19 +855,19 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
-            sage: P = E.lift_x(pAdicField(17, 5)(6)); P  # needs sage.rings.padics
+            sage: P = E.lift_x(pAdicField(17, 5)(6)); P
             (6 + O(17^5) : 14 + O(17^5) : 1 + O(17^5))
-            sage: P.curve()  # needs sage.rings.padics
+            sage: P.curve()
             Elliptic Curve defined by
             y^2 + (1+O(17^5))*y = x^3 + (16+16*17+16*17^2+16*17^3+16*17^4+O(17^5))*x
             over 17-adic Field with capped relative precision 5
             sage: K.<t> = PowerSeriesRing(QQ, 't', 5)
             sage: P = E.lift_x(1 + t); P
             (1 + t : -1 - 2*t + t^2 - 5*t^3 + 21*t^4 + O(t^5) : 1)
-            sage: K.<a> = GF(16)  # needs sage.rings.finite_rings
-            sage: P = E.change_ring(K).lift_x(a^3); P  # needs sage.rings.finite_rings
+            sage: K.<a> = GF(16)
+            sage: P = E.change_ring(K).lift_x(a^3); P
             (a^3 : a^3 + a : 1)
-            sage: P.curve()  # needs sage.rings.finite_rings
+            sage: P.curve()
             Elliptic Curve defined by y^2 + y = x^3 + x over Finite Field in a of size 2^4
 
         We can extend the base field to include the associated `y` value(s)::
@@ -1926,10 +1926,10 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
             sage: E = EllipticCurve('5077a1')
             sage: E.two_division_polynomial()
             4*x^3 - 28*x + 25
-            sage: E = EllipticCurve(GF(3^2,'a'), [1,1,1,1,1])  # needs sage.rings.finite_rings
-            sage: E.two_division_polynomial()  # needs sage.rings.finite_rings
+            sage: E = EllipticCurve(GF(3^2,'a'), [1,1,1,1,1])
+            sage: E.two_division_polynomial()
             x^3 + 2*x^2 + 2
-            sage: E.two_division_polynomial().roots()  # needs sage.rings.finite_rings
+            sage: E.two_division_polynomial().roots()
             [(2, 1), (2*a, 1), (a + 2, 1)]
         """
         return self.division_polynomial_0(-1,x)
@@ -3098,8 +3098,8 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
         EXAMPLES::
 
             sage: # needs database_cremona_mini_ellcurve
-            sage: E = EllipticCurve(QQbar, '11a1')  # needs sage.rings.number_field
-            sage: E.montgomery_model()  # needs sage.rings.number_field
+            sage: E = EllipticCurve(QQbar, '11a1')
+            sage: E.montgomery_model()
             Elliptic Curve defined by y^2 = x^3 + (-1.953522420987248?)*x^2 + x
             over Algebraic Field
 
@@ -3322,12 +3322,12 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve([0, -1])
-            sage: plot(E, rgbcolor=hue(0.7))  # needs sage.plot
+            sage: plot(E, rgbcolor=hue(0.7))
             Graphics object consisting of 1 graphics primitive
             sage: E = EllipticCurve('37a')
-            sage: plot(E)  # needs sage.plot
+            sage: plot(E)
             Graphics object consisting of 2 graphics primitives
-            sage: plot(E, xmin=25, xmax=26)  # needs sage.plot
+            sage: plot(E, xmin=25, xmax=26)
             Graphics object consisting of 2 graphics primitives
 
         With :issue:`12766` we added the components keyword::
@@ -3344,7 +3344,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('9990be2')
-            sage: E.plot(components='bounded')  # needs sage.plot
+            sage: E.plot(components='bounded')
             Traceback (most recent call last):
             ...
             ValueError: no bounded component for this curve

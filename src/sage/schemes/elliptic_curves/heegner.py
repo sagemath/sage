@@ -4365,7 +4365,7 @@ class KolyvaginPoint(HeegnerPoint):
 
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a'); P = E.heegner_point(-11).kolyvagin_point()
-            sage: P.plot(prec=30, pointsize=50, rgbcolor='red') + E.plot()  # needs sage.plot
+            sage: P.plot(prec=30, pointsize=50, rgbcolor='red') + E.plot()
             Graphics object consisting of 3 graphics primitives
         """
         from sage.plot.graphics import Graphics

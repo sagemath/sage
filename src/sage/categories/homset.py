@@ -775,10 +775,10 @@ class Homset[DomainElementT: Parent, CodomainElementT: Parent](Set_generic):
             True
 
             sage: # needs database_cremona_mini_ellcurve
-            sage: E = EllipticCurve('37a')  # needs sage.schemes
-            sage: H = E(0).parent(); H  # needs sage.schemes
+            sage: E = EllipticCurve('37a')
+            sage: H = E(0).parent(); H
             Abelian group of points on Elliptic Curve defined by y^2 + y = x^3 - x over Rational Field
-            sage: hash(H) == hash((H.domain(), H.codomain(), H.base()))  # needs sage.schemes
+            sage: hash(H) == hash((H.domain(), H.codomain(), H.base()))
             True
         """
         return hash((self._domain, self._codomain, self.base()))

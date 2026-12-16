@@ -641,11 +641,11 @@ class Lseries_ell(SageObject):
 
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
-            sage: E.lseries().deriv_at1()  # needs sage.symbolic
+            sage: E.lseries().deriv_at1()
             (0.3059866, 0.000801045)
-            sage: E.lseries().deriv_at1(100)  # needs sage.symbolic
+            sage: E.lseries().deriv_at1(100)
             (0.3059997738340523018204836833216764744526377745903, 1.52493e-45)
-            sage: E.lseries().deriv_at1(1000)  # needs sage.symbolic
+            sage: E.lseries().deriv_at1(1000)
             (0.305999773834052301820483683321676474452637774590771998..., 2.75031e-449)
 
         With less numerical precision, the error is bounded by numerical accuracy::
@@ -663,12 +663,12 @@ class Lseries_ell(SageObject):
 
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a1')
-            sage: E.lseries().deriv_at1()  # needs sage.symbolic
+            sage: E.lseries().deriv_at1()
             (0.0000000, 0.000000)
             sage: E = EllipticCurve((1, 0, 1, -131, 558))  # curve 59450i1
-            sage: E.lseries().deriv_at1()  # needs sage.symbolic
+            sage: E.lseries().deriv_at1()
             (-0.00010911444, 0.142428)
-            sage: E.lseries().deriv_at1(4000)  # needs sage.symbolic
+            sage: E.lseries().deriv_at1(4000)
             (6.990...e-50, 1.31318e-43)
         """
         sqrtN = sqrt(self.__E.conductor())

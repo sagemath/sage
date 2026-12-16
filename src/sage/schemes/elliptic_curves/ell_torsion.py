@@ -101,7 +101,7 @@ class EllipticCurveTorsionSubgroup(groups.AdditiveAbelianGroupWrapper):
 
     Examples over other Number Fields::
 
-        sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('11a1')
         sage: x = polygen(ZZ, 'x')
         sage: K.<i> = NumberField(x^2 + 1)
@@ -114,9 +114,9 @@ class EllipticCurveTorsionSubgroup(groups.AdditiveAbelianGroupWrapper):
 
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('11a1')
-        sage: K.<i> = NumberField(x^2 + 1)  # needs sage.rings.number_field
-        sage: EK = E.change_ring(K)  # needs sage.rings.number_field
-        sage: T = EK.torsion_subgroup()  # needs sage.rings.number_field
+        sage: K.<i> = NumberField(x^2 + 1)
+        sage: EK = E.change_ring(K)
+        sage: T = EK.torsion_subgroup()
         sage: T.ngens()
         1
         sage: T.gen(0)
@@ -152,9 +152,9 @@ class EllipticCurveTorsionSubgroup(groups.AdditiveAbelianGroupWrapper):
             sage: from sage.schemes.elliptic_curves.ell_torsion import EllipticCurveTorsionSubgroup
             sage: E = EllipticCurve('11a1')
             sage: x = polygen(ZZ, 'x')
-            sage: K.<i> = NumberField(x^2 + 1)  # needs sage.rings.number_field
-            sage: EK = E.change_ring(K)  # needs sage.rings.number_field
-            sage: EllipticCurveTorsionSubgroup(EK)  # needs sage.rings.number_field
+            sage: K.<i> = NumberField(x^2 + 1)
+            sage: EK = E.change_ring(K)
+            sage: EllipticCurveTorsionSubgroup(EK)
             Torsion Subgroup isomorphic to Z/5 associated to the
              Elliptic Curve defined by y^2 + y = x^3 + (-1)*x^2 + (-10)*x + (-20)
               over Number Field in i with defining polynomial x^2 + 1
@@ -225,9 +225,9 @@ class EllipticCurveTorsionSubgroup(groups.AdditiveAbelianGroupWrapper):
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: x = polygen(ZZ, 'x')
-            sage: K.<i> = NumberField(x^2 + 1)  # needs sage.rings.number_field
-            sage: EK = E.change_ring(K)  # needs sage.rings.number_field
-            sage: T = EK.torsion_subgroup(); T._repr_()  # needs sage.rings.number_field
+            sage: K.<i> = NumberField(x^2 + 1)
+            sage: EK = E.change_ring(K)
+            sage: T = EK.torsion_subgroup(); T._repr_()
             'Torsion Subgroup isomorphic to Z/5 associated to the Elliptic Curve defined by y^2 + y = x^3 + (-1)*x^2 + (-10)*x + (-20) over Number Field in i with defining polynomial x^2 + 1'
         """
         return "Torsion Subgroup isomorphic to %s associated to the %s" % (self.short_name(), self.__E)
@@ -254,7 +254,7 @@ class EllipticCurveTorsionSubgroup(groups.AdditiveAbelianGroupWrapper):
 
         EXAMPLES::
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: x = polygen(ZZ, 'x')
             sage: K.<i> = NumberField(x^2 + 1)

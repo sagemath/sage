@@ -1398,7 +1398,7 @@ class EllipticCurveCanonicalHeight:
             sage: H.wp_c(QQ.places()[0])
             2.68744508779950
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: K.<i> = QuadraticField(-1)
             sage: E = EllipticCurve([0, 0, 0, 1 + 5*i, 3 + i])
             sage: H = E.height_function()

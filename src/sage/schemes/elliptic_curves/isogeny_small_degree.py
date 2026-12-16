@@ -1140,8 +1140,8 @@ def isogenies_7_0(E, minimal_models=True):
 
         sage: # needs database_cremona_mini_ellcurve
         sage: from sage.schemes.elliptic_curves.isogeny_small_degree import isogenies_7_0
-        sage: E = EllipticCurve('27a1').change_ring(QuadraticField(-3,'r'))  # needs sage.rings.number_field
-        sage: isogenies_7_0(E)  # needs sage.rings.number_field
+        sage: E = EllipticCurve('27a1').change_ring(QuadraticField(-3,'r'))
+        sage: isogenies_7_0(E)
         [Isogeny of degree 7
           from Elliptic Curve defined by y^2 + y = x^3 + (-7) over Number Field in r
                with defining polynomial x^2 + 3 with r = 1.732050807568878?*I
@@ -2491,15 +2491,15 @@ def isogenies_prime_degree_general(E, l, minimal_models=True):
 
         sage: # needs database_cremona_mini_ellcurve
         sage: from sage.schemes.elliptic_curves.isogeny_small_degree import isogenies_prime_degree_general
-        sage: E = EllipticCurve_from_j(GF(2^6,'a')(1))  # needs sage.rings.finite_rings
-        sage: isogenies_prime_degree_general(E, 7)  # needs sage.rings.finite_rings
+        sage: E = EllipticCurve_from_j(GF(2^6,'a')(1))
+        sage: isogenies_prime_degree_general(E, 7)
         [Isogeny of degree 7
           from Elliptic Curve defined by y^2 + x*y = x^3 + 1
                over Finite Field in a of size 2^6
             to Elliptic Curve defined by y^2 + x*y = x^3 + x
                over Finite Field in a of size 2^6]
-        sage: E = EllipticCurve_from_j(GF(3^12,'a')(2))  # needs sage.rings.finite_rings
-        sage: isogenies_prime_degree_general(E, 17)  # needs sage.rings.finite_rings
+        sage: E = EllipticCurve_from_j(GF(3^12,'a')(2))
+        sage: isogenies_prime_degree_general(E, 17)
         [Isogeny of degree 17
           from Elliptic Curve defined by y^2 = x^3 + 2*x^2 + 2
                over Finite Field in a of size 3^12
@@ -2671,15 +2671,15 @@ def isogenies_prime_degree(E, l, minimal_models=True):
 
         sage: # needs database_cremona_mini_ellcurve
         sage: from sage.schemes.elliptic_curves.isogeny_small_degree import isogenies_prime_degree
-        sage: E = EllipticCurve_from_j(GF(2^6,'a')(1))  # needs sage.rings.finite_rings
-        sage: isogenies_prime_degree(E, 7)  # needs sage.rings.finite_rings
+        sage: E = EllipticCurve_from_j(GF(2^6,'a')(1))
+        sage: isogenies_prime_degree(E, 7)
         [Isogeny of degree 7
           from Elliptic Curve defined by y^2 + x*y = x^3 + 1
                over Finite Field in a of size 2^6
             to Elliptic Curve defined by y^2 + x*y = x^3 + x
                over Finite Field in a of size 2^6]
-        sage: E = EllipticCurve_from_j(GF(3^12,'a')(2))  # needs sage.rings.finite_rings
-        sage: isogenies_prime_degree(E, 17)  # needs sage.rings.finite_rings
+        sage: E = EllipticCurve_from_j(GF(3^12,'a')(2))
+        sage: isogenies_prime_degree(E, 17)
         [Isogeny of degree 17
           from Elliptic Curve defined by y^2 = x^3 + 2*x^2 + 2
                over Finite Field in a of size 3^12

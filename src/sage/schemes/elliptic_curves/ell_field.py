@@ -288,8 +288,8 @@ class EllipticCurve_field(ell_generic.EllipticCurve_generic, ProjectivePlaneCurv
             sage: E = EllipticCurve('11a1')
             sage: E.two_torsion_rank()
             0
-            sage: K.<alpha> = QQ.extension(E.division_polynomial(2).monic())  # needs sage.rings.number_field
-            sage: E.base_extend(K).two_torsion_rank()  # needs sage.rings.number_field
+            sage: K.<alpha> = QQ.extension(E.division_polynomial(2).monic())
+            sage: E.base_extend(K).two_torsion_rank()
             1
             sage: E.reduction(53).two_torsion_rank()
             2
@@ -301,8 +301,8 @@ class EllipticCurve_field(ell_generic.EllipticCurve_generic, ProjectivePlaneCurv
             sage: E.two_torsion_rank()
             1
             sage: f = E.division_polynomial(2).monic().factor()[1][0]
-            sage: K.<alpha> = QQ.extension(f)  # needs sage.rings.number_field
-            sage: E.base_extend(K).two_torsion_rank()  # needs sage.rings.number_field
+            sage: K.<alpha> = QQ.extension(f)
+            sage: E.base_extend(K).two_torsion_rank()
             2
 
         ::
@@ -772,7 +772,7 @@ class EllipticCurve_field(ell_generic.EllipticCurve_generic, ProjectivePlaneCurv
 
         Check that :issue:`16456` is fixed::
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: K.<a> = NumberField(x^3 - 2)
             sage: E = EllipticCurve('11a1').quadratic_twist(2)
             sage: EK = E.change_ring(K)
@@ -906,7 +906,7 @@ class EllipticCurve_field(ell_generic.EllipticCurve_generic, ProjectivePlaneCurv
         The 2-division field is the same as the splitting field of
         the 2-division polynomial (therefore, it has degree 1, 2, 3 or 6)::
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('15a1')
             sage: K.<b> = E.division_field(2); K
             Number Field in b with defining polynomial x
@@ -925,7 +925,7 @@ class EllipticCurve_field(ell_generic.EllipticCurve_generic, ProjectivePlaneCurv
         field of the `n`-division polynomial, or a quadratic extension
         of it. ::
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('50a1')
             sage: F.<a> = E.division_polynomial(3).splitting_field(simplify_all=True); F
             Number Field in a
@@ -960,7 +960,7 @@ class EllipticCurve_field(ell_generic.EllipticCurve_generic, ProjectivePlaneCurv
 
         Some higher-degree examples::
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: K.<b> = E.division_field(2); K
             Number Field in b with defining polynomial
@@ -976,7 +976,7 @@ class EllipticCurve_field(ell_generic.EllipticCurve_generic, ProjectivePlaneCurv
              defined by y^2 + y = x^3 + (-1)*x^2 + (-10)*x + (-20)
              over Number Field in b with defining polynomial x^4 - x^3 + x^2 - x + 1
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('27a1')
             sage: K.<b> = E.division_field(3); K
             Number Field in b with defining polynomial x^2 + 3*x + 9

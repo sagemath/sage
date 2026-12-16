@@ -339,7 +339,7 @@ class EllipticCurveHom_composite(EllipticCurveHom):
 
         The given kernel generators need not be independent::
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: x = polygen(ZZ, 'x')
             sage: K.<a> = NumberField(x^2 - x - 5)
             sage: E = EllipticCurve('210.b6').change_ring(K)
@@ -547,7 +547,7 @@ class EllipticCurveHom_composite(EllipticCurveHom):
 
         TESTS::
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: from sage.schemes.elliptic_curves.hom_composite import EllipticCurveHom_composite
             sage: x = polygen(ZZ, 'x')
             sage: K.<a> = NumberField(x^2 - x - 5)

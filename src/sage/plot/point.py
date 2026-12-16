@@ -4,12 +4,12 @@ Points
 TESTS::
 
     sage: # needs database_cremona_mini_ellcurve
-    sage: E = EllipticCurve('37a')  # needs sage.schemes
-    sage: P = E(0,0)  # needs sage.schemes
+    sage: E = EllipticCurve('37a')
+    sage: P = E(0,0)
     sage: def get_points(n):
     ....:     return sum(point(list(i*P)[:2], size=3)
     ....:                for i in range(-n,n) if i != 0 and (i*P)[0] < 3)
-    sage: sum(get_points(15*n).plot3d(z=n) for n in range(1,10))  # needs sage.schemes
+    sage: sum(get_points(15*n).plot3d(z=n) for n in range(1,10))
     Graphics3d Object
 """
 

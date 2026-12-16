@@ -516,7 +516,7 @@ class Animation(WithEqualityById, SageObject):
 
         EXAMPLES::
 
-            sage: # needs database_cremona_mini_ellcurve sage.schemes
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: v = [E.change_ring(GF(p)).plot(pointsize=30)
             ....:      for p in [97, 101, 103]]

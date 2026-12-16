@@ -1252,7 +1252,7 @@ Elliptic curves::
     sage: e.ellglobalred()
     [20144, [1, -2, 0, -1], 1, [2, 4; 1259, 1], [[4, 2, 0, 1], [1, 5, 0, 1]]]
 
-    sage: # needs database_cremona_mini_ellcurve sage.schemes
+    sage: # needs database_cremona_mini_ellcurve
     sage: e = pari(EllipticCurve('17a').a_invariants()).ellinit()
     sage: e.ellglobalred()
     [17, [1, 0, 0, 0], 4, Mat([17, 1]), [[1, 8, 0, 4]]]
@@ -1271,7 +1271,7 @@ Elliptic curves::
     sage: e.ellak(0)
     0
 
-    sage: # needs database_cremona_mini_ellcurve sage.schemes
+    sage: # needs database_cremona_mini_ellcurve
     sage: E = EllipticCurve('389a1')
     sage: pari(E).ellanalyticrank()                                                     # needs sage.rings.number_field
     [2, 1.51863300057...]
@@ -1312,7 +1312,7 @@ Elliptic curves::
     sage: om.elleisnum(100)
     2.15314248576... E50
 
-    sage: # needs database_cremona_mini_ellcurve sage.schemes
+    sage: # needs database_cremona_mini_ellcurve
     sage: e = pari([0,0,0,0,1]).ellinit()
     sage: e.elllocalred(7)
     [0, 1, [1, 0, 0, 0], 1]
@@ -1353,7 +1353,7 @@ Elliptic curves::
     sage: e.elllocalred(3)
     [2, -10, [1, 0, 0, 0], 4]
 
-    sage: # needs database_cremona_mini_ellcurve sage.schemes
+    sage: # needs database_cremona_mini_ellcurve
     sage: e = pari(EllipticCurve('65a1').a_invariants()).ellinit()
     sage: e.ellorder([0,0])
     2

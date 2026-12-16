@@ -158,7 +158,7 @@ class ModularParameterization:
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: phi = E.modular_parametrization()
-            sage: phi((sqrt(7)*I - 17)/74, 53)  # needs sage.symbolic
+            sage: phi((sqrt(7)*I - 17)/74, 53)
             (...e-16 - ...e-16*I : ...e-16 + ...e-16*I : 1.00000000000000)
 
         Verify that the mapping is invariant under the action of `\Gamma_0(N)`
@@ -219,7 +219,7 @@ class ModularParameterization:
 
         EXAMPLES::
 
-            sage: # needs database_cremona_mini_ellcurve sage.symbolic
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a'); phi = E.modular_parametrization()
             sage: x = polygen(ZZ, 'x')
             sage: tau = (sqrt(7)*I - 17)/74

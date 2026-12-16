@@ -73,7 +73,7 @@ upper half plane::
 
 We test that bug :issue:`8415` (caused by a PARI bug fixed in v2.3.5) is OK::
 
-    sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+    sage: # needs database_cremona_mini_ellcurve
     sage: E = EllipticCurve('37a')
     sage: K.<a> = QuadraticField(-7)
     sage: EK = E.change_ring(K)
@@ -1940,7 +1940,7 @@ class PeriodLattice_ell(PeriodLattice):
 
         Examples over number fields::
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: x = polygen(QQ)
             sage: K.<a> = NumberField(x^3 - 2)
             sage: embs = K.embeddings(CC)
@@ -1982,7 +1982,7 @@ class PeriodLattice_ell(PeriodLattice):
 
         Test to show that :issue:`8820` is fixed::
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: K.<a> = QuadraticField(-5)
             sage: L = E.change_ring(K).period_lattice(K.places()[0])
@@ -2004,7 +2004,7 @@ class PeriodLattice_ell(PeriodLattice):
 
         ::
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: K.<a> = QuadraticField(-5)
             sage: L = E.change_ring(K).period_lattice(K.places()[0])

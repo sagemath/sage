@@ -714,7 +714,7 @@ class EllipticCurveLocalData(SageObject):
 
         EXAMPLES (this raised a type error in sage prior to 4.4.4, see :issue:`7930`) ::
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('99d1')
             sage: R.<X> = QQ[]
             sage: K.<t> = NumberField(X^3 + X^2 - 2*X - 1)

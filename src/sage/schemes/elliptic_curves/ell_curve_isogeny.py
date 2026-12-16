@@ -939,7 +939,7 @@ class EllipticCurveIsogeny(EllipticCurveHom):
     We can also do this same example over the number field defined by
     the irreducible two-torsion polynomial of `E`::
 
-        sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('11a1')
         sage: P_list = E.torsion_points()
         sage: x = polygen(ZZ, 'x')

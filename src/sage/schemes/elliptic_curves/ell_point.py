@@ -1044,7 +1044,7 @@ class EllipticCurvePoint_field(EllipticCurvePoint,
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a')
             sage: P = E([-1,1])
-            sage: P.plot(pointsize=30, rgbcolor=(1,0,0))  # needs sage.plot
+            sage: P.plot(pointsize=30, rgbcolor=(1,0,0))
             Graphics object consisting of 1 graphics primitive
         """
         from sage.plot.point import point
@@ -1454,7 +1454,7 @@ class EllipticCurvePoint_field(EllipticCurvePoint,
 
         An example over a number field (see :issue:`3383`)::
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('19a1')
             sage: x = polygen(ZZ, 'x')
             sage: K.<t> = NumberField(x^9 - 3*x^8 - 4*x^7 + 16*x^6 - 3*x^5
@@ -2289,7 +2289,7 @@ class EllipticCurvePoint_field(EllipticCurvePoint,
 
         An example over a number field::
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1').change_ring(CyclotomicField(5))
             sage: P, Q = E.torsion_subgroup().gens()
             sage: P, Q = (P.element(), Q.element())
@@ -3346,14 +3346,14 @@ class EllipticCurvePoint_number_field(EllipticCurvePoint_field):
 
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
-            sage: K.<t> = NumberField(x^2 + 47)  # needs sage.rings.number_field
-            sage: EK = E.base_extend(K)  # needs sage.rings.number_field
-            sage: T = EK(5, 5)  # needs sage.rings.number_field
-            sage: P = EK(-2, -1/2*t - 1/2)  # needs sage.rings.number_field
-            sage: p = K.ideal(11)  # needs sage.rings.number_field
-            sage: T.has_good_reduction(p)  # needs sage.rings.number_field
+            sage: K.<t> = NumberField(x^2 + 47)
+            sage: EK = E.base_extend(K)
+            sage: T = EK(5, 5)
+            sage: P = EK(-2, -1/2*t - 1/2)
+            sage: p = K.ideal(11)
+            sage: T.has_good_reduction(p)
             False
-            sage: P.has_good_reduction(p)  # needs sage.rings.number_field
+            sage: P.has_good_reduction(p)
             True
         """
         if self.is_zero():       # trivial case
@@ -3591,12 +3591,12 @@ class EllipticCurvePoint_number_field(EllipticCurvePoint_field):
             0.0511114082399688
             sage: P.height(normalised=False)  # abs tol 1e-15
             0.0511114082399688
-            sage: K.<z> = CyclotomicField(5)  # needs sage.rings.number_field
-            sage: EK = E.change_ring(K)  # needs sage.rings.number_field
-            sage: PK = EK([0,0])  # needs sage.rings.number_field
-            sage: PK.height()  # needs sage.rings.number_field
+            sage: K.<z> = CyclotomicField(5)
+            sage: EK = E.change_ring(K)
+            sage: PK = EK([0,0])
+            sage: PK.height()
             0.0511114082399688
-            sage: PK.height(normalised=False)  # needs sage.rings.number_field
+            sage: PK.height(normalised=False)
             0.204445632959875
 
         Some consistency checks::
@@ -3627,13 +3627,13 @@ class EllipticCurvePoint_number_field(EllipticCurvePoint_field):
             sage: P = E([0,-1])
             sage: P.height()  # abs tol 1e-15
             0.0511114082399688
-            sage: K.<a> = QuadraticField(-7)  # needs sage.rings.number_field
-            sage: ED = E.quadratic_twist(-7)  # needs sage.rings.number_field
-            sage: Q = E.isomorphism_to(ED.change_ring(K))(P); Q  # needs sage.rings.number_field
+            sage: K.<a> = QuadraticField(-7)
+            sage: ED = E.quadratic_twist(-7)
+            sage: Q = E.isomorphism_to(ED.change_ring(K))(P); Q
             (0 : -7/2*a - 1/2 : 1)
-            sage: Q.height()  # needs sage.rings.number_field
+            sage: Q.height()
             0.0511114082399688
-            sage: Q.height(precision=100)  # needs sage.rings.number_field
+            sage: Q.height(precision=100)
             0.051111408239968840235886099757
 
         An example to show that the bug at :issue:`5252` is fixed::
@@ -4066,7 +4066,7 @@ class EllipticCurvePoint_number_field(EllipticCurvePoint_field):
             sage: (3*Q).non_archimedean_local_height()                                  # needs sage.rings.number_field
             1/2*log(75923153929839865104)
 
-            sage: # needs database_cremona_mini_ellcurve sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: F.<a> = NumberField(x^4 + 2*x^3 + 19*x^2 + 18*x + 288)
             sage: F.ring_of_integers().basis()
             [1, 5/6*a^3 + 1/6*a, 1/6*a^3 + 1/6*a^2, a^3]
@@ -4452,11 +4452,11 @@ class EllipticCurvePoint_number_field(EllipticCurvePoint_field):
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('794a1')
             sage: P = E(-1,2)
-            sage: P.padic_elliptic_logarithm(2)  # default precision=20  # needs sage.rings.padics
+            sage: P.padic_elliptic_logarithm(2)  # default precision=20
             2^4 + 2^5 + 2^6 + 2^8 + 2^9 + 2^13 + 2^14 + 2^15 + O(2^16)
-            sage: P.padic_elliptic_logarithm(2, absprec=30)  # needs sage.rings.padics
+            sage: P.padic_elliptic_logarithm(2, absprec=30)
             2^4 + 2^5 + 2^6 + 2^8 + 2^9 + 2^13 + 2^14 + 2^15 + 2^22 + 2^23 + 2^24 + O(2^26)
-            sage: P.padic_elliptic_logarithm(2, absprec=40)  # needs sage.rings.padics
+            sage: P.padic_elliptic_logarithm(2, absprec=40)
             2^4 + 2^5 + 2^6 + 2^8 + 2^9 + 2^13 + 2^14 + 2^15 + 2^22 + 2^23 + 2^24
             + 2^28 + 2^29 + 2^31 + 2^34 + O(2^35)
         """

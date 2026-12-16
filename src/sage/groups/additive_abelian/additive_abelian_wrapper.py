@@ -10,7 +10,7 @@ EXAMPLES:
 
 We create a toy example based on the Mordell-Weil group of an elliptic curve over `\QQ`::
 
-    sage: # needs database_cremona_mini_ellcurve sage.schemes
+    sage: # needs database_cremona_mini_ellcurve
     sage: E = EllipticCurve('30a2')
     sage: pts = [E(4,-7,1), E(7/4, -11/8, 1), E(3, -2, 1)]
     sage: M = AdditiveAbelianGroupWrapper(pts[0].parent(), pts, [3, 2, 2]); M
@@ -101,7 +101,7 @@ class UnwrappingMorphism(Morphism):
         r"""
         TESTS::
 
-            sage: # needs database_cremona_mini_ellcurve sage.schemes
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve("65a1")
             sage: G = E.torsion_subgroup()
             sage: isinstance(G, sage.groups.additive_abelian.additive_abelian_wrapper.AdditiveAbelianGroupWrapper)
@@ -147,11 +147,11 @@ class AdditiveAbelianGroupWrapperElement(addgp.AdditiveAbelianGroupElement):
         EXAMPLES::
 
             sage: # needs database_cremona_mini_ellcurve
-            sage: T = EllipticCurve('65a').torsion_subgroup().gen(0)  # needs sage.schemes
-            sage: T; type(T)  # needs sage.schemes
+            sage: T = EllipticCurve('65a').torsion_subgroup().gen(0)
+            sage: T; type(T)
             (0 : 0 : 1)
             <class 'sage.schemes.elliptic_curves.ell_torsion.EllipticCurveTorsionSubgroup_with_category.element_class'>
-            sage: T.element(); type(T.element())  # needs sage.schemes
+            sage: T.element(); type(T.element())
             (0 : 0 : 1)
             <class 'sage.schemes.elliptic_curves.ell_point.EllipticCurvePoint_number_field'>
         """
@@ -166,8 +166,8 @@ class AdditiveAbelianGroupWrapperElement(addgp.AdditiveAbelianGroupElement):
         EXAMPLES::
 
             sage: # needs database_cremona_mini_ellcurve
-            sage: T = EllipticCurve('65a').torsion_subgroup().gen(0)  # needs sage.schemes
-            sage: repr(T)  # indirect doctest  # needs sage.schemes
+            sage: T = EllipticCurve('65a').torsion_subgroup().gen(0)
+            sage: repr(T)  # indirect doctest
             '(0 : 0 : 1)'
         """
         return repr(self.element())
@@ -536,7 +536,7 @@ class AdditiveAbelianGroupWrapper(addgp.AdditiveAbelianGroup_fixed_gens):
 
         ::
 
-            sage: # needs database_cremona_mini_ellcurve sage.schemes
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('574i1')
             sage: pts = [E(103,172), E(61,18)]
             sage: assert pts[0].order() == 7 and pts[1].order() == infinity
