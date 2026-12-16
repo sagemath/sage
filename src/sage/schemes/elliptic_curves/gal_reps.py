@@ -251,7 +251,7 @@ class GaloisRepresentation(SageObject):
 # reducibility
 #####################################################################
 
-    def is_reducible(self, p):
+    def is_reducible(self, p) -> bool:
         r"""
         Return ``True`` if the mod-p representation is
         reducible. This is equivalent to the existence of an
@@ -305,7 +305,7 @@ class GaloisRepresentation(SageObject):
         self.__is_reducible[p] = False
         return False
 
-    def is_irreducible(self, p):
+    def is_irreducible(self, p) -> bool:
         r"""
         Return ``True`` if the mod p representation is irreducible.
 
@@ -360,7 +360,7 @@ class GaloisRepresentation(SageObject):
 # image
 #####################################################################
 
-    def is_surjective(self, p, A=1000):
+    def is_surjective(self, p, A=1000) -> bool:
         r"""
         Return ``True`` if the mod-p representation is
         surjective onto `Aut(E[p]) = GL_2(\GF{p})`.
@@ -453,7 +453,9 @@ class GaloisRepresentation(SageObject):
             sage: rho._is_surjective(7,100)
             True
 
-        TEST for :issue:`8451`::
+        TEST:
+
+        Test for :issue:`8451`::
 
             sage: E = EllipticCurve('648a1')
             sage: rho = E.galois_representation()
@@ -541,8 +543,7 @@ class GaloisRepresentation(SageObject):
             if n == 24:
                 self.__image_type[p] = "The image is all of GL_2(F_3)."
                 return True   #, None
-            else:
-                return False   #, "3-divpoly_galgroup_order_%s"%n
+            return False   #, "3-divpoly_galgroup_order_%s"%n
 
         if self._E.has_cm():
             return False   #, "CM"
@@ -886,10 +887,9 @@ class GaloisRepresentation(SageObject):
             if self._E.is_supersingular(p):
                 self.__image_type[p] = non_split_str + " (cm)"
                 return self.__image_type[p]
-            else:
-                # if the reduction is bad (additive nec.) then
-                # the image is in a Borel subgroup and we should have found this before
-                raise NotImplementedError("image_type is not implemented for cm-curves at bad prime.")
+            # if the reduction is bad (additive nec.) then
+            # the image is in a Borel subgroup and we should have found this before
+            raise NotImplementedError("image_type is not implemented for cm-curves at bad prime.")
 
         # now to p=5 where a lot of non-standard thing happen
         # we run through primes if we hit an element of order 6 in PGL_2, we know that it is the normaliser of a NON-split Cartan
@@ -1228,7 +1228,7 @@ class GaloisRepresentation(SageObject):
 
 # ell-adic reps
 
-    def is_unramified(self, p, ell):
+    def is_unramified(self, p, ell) -> bool:
         r"""
         Return true if the Galois representation to `GL_2(\ZZ_p)` is unramified at `\ell`, i.e.
         if the inertia group at a place above `\ell` in `\text{Gal}(\bar\QQ/\QQ)` has trivial image in
@@ -1262,7 +1262,7 @@ class GaloisRepresentation(SageObject):
             raise ValueError('ell (=%s) must be prime' % ell)
         return (ell != p) and self._E.has_good_reduction(ell)
 
-    def is_unipotent(self, p, ell):
+    def is_unipotent(self, p, ell) -> bool:
         r"""
         Return true if the Galois representation to `GL_2(\ZZ_p)` is unipotent at `\ell\neq p`, i.e.
         if the inertia group at a place above `\ell` in `\text{Gal}(\bar\QQ/\QQ)` maps into a Borel subgroup.
@@ -1301,7 +1301,7 @@ class GaloisRepresentation(SageObject):
             raise ValueError("unipotent is not defined for l = p, use semistable instead.")
         return not self._E.has_additive_reduction(ell)
 
-    def is_quasi_unipotent(self, p, ell):
+    def is_quasi_unipotent(self, p, ell) -> bool:
         r"""
         Return true if the Galois representation to `GL_2(\ZZ_p)` is quasi-unipotent at `\ell\neq p`, i.e. if there is a finite extension `K/\QQ` such that the inertia group at a place above `\ell` in `\text{Gal}(\bar\QQ/K)` maps into a Borel subgroup.
 
@@ -1330,7 +1330,7 @@ class GaloisRepresentation(SageObject):
 
 # p-adic reps
 
-    def is_ordinary(self, p):
+    def is_ordinary(self, p) -> bool:
         r"""
         Return true if the `p`-adic Galois representation to `GL_2(\ZZ_p)` is ordinary, i.e.
         if the image of the decomposition group in `\text{Gal}(\bar\QQ/\QQ)` above he prime `p` maps into
@@ -1360,7 +1360,7 @@ class GaloisRepresentation(SageObject):
             raise NotImplementedError('is_ordinary is only implemented for semi-stable representations')
         return self._E.has_multiplicative_reduction(p) or (self._E.has_good_reduction(p) and self._E.ap(p) % p != 0)
 
-    def is_crystalline(self, p):
+    def is_crystalline(self, p) -> bool:
         r"""
         Return true is the `p`-adic Galois representation to `GL_2(\ZZ_p)` is crystalline.
 
@@ -1384,7 +1384,7 @@ class GaloisRepresentation(SageObject):
             raise ValueError('p (=%s) must be prime' % p)
         return self._E.has_good_reduction(p)
 
-    def is_potentially_crystalline(self, p):
+    def is_potentially_crystalline(self, p) -> bool:
         r"""
         Return true is the `p`-adic Galois representation to `GL_2(\ZZ_p)` is potentially crystalline, i.e.
         if there is a finite extension `K/\QQ_p` such that the `p`-adic representation becomes crystalline.
@@ -1409,7 +1409,7 @@ class GaloisRepresentation(SageObject):
             raise ValueError('p (=%s) must be prime' % p)
         return self._E.j_invariant().valuation(p) >= 0
 
-    def is_semistable(self, p):
+    def is_semistable(self, p) -> bool:
         r"""
         Return true if the `p`-adic Galois representation to `GL_2(\ZZ_p)` is semistable.
 
@@ -1435,7 +1435,7 @@ class GaloisRepresentation(SageObject):
             raise ValueError('p (=%s) must be prime' % p)
         return not self._E.has_additive_reduction(p)
 
-    def is_potentially_semistable(self, p):
+    def is_potentially_semistable(self, p) -> bool:
         r"""
         Return true if the `p`-adic Galois representation to `GL_2(\ZZ_p)` is potentially semistable.
 

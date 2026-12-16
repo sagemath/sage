@@ -1,7 +1,10 @@
-# sage_setup: distribution = sagemath-objects
+from __future__ import annotations
 
 import pytest
-from sage.structure.sage_object import SageObject
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from sage.structure.sage_object import SageObject
 
 
 class SageObjectTests:
@@ -10,7 +13,7 @@ class SageObjectTests:
     def sage_object(self, *args, **kwargs) -> SageObject:
         raise NotImplementedError
 
-    def test_sage_unittest_testsuite(self, sage_object: SageObject):
+    def test_sage_unittest_testsuite(self, sage_object: SageObject) -> None:
         """
         Subclasses should override this method if they need to skip some tests.
         """

@@ -1,6 +1,10 @@
-import argparse
+from __future__ import annotations
 
 from sage.version import version
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import argparse
 
 
 class VersionCmd:
@@ -18,6 +22,7 @@ class VersionCmd:
         - the extended parser.
         """
         parser.add_argument(
+            "-V",
             "--version",
             action="version",
             version=version,

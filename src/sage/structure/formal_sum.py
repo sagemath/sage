@@ -1,4 +1,3 @@
-# sage_setup: distribution = sagemath-objects
 """
 Formal sums
 
@@ -65,6 +64,7 @@ TESTS::
 #
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
+from __future__ import annotations
 import operator
 from collections import OrderedDict
 
@@ -72,19 +72,72 @@ from sage.misc.persist import register_unpickle_override
 from sage.misc.repr import repr_lincomb
 from sage.modules.module import Module
 from sage.structure.element import ModuleElement
-from sage.structure.richcmp import richcmp
+from sage.structure.richcmp import op_EQ, op_GE, op_GT, op_LE, op_LT, op_NE
 from sage.rings.integer_ring import ZZ
 from sage.structure.parent import Parent
 from sage.structure.coerce_actions import LeftModuleAction, RightModuleAction
 from sage.categories.action import PrecomposedAction
 from sage.structure.unique_representation import UniqueRepresentation
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+
+def _compare_formal_sums(self_data, other_data, zero, op) -> bool:
+    r"""
+    Compare two formal sums given by their coefficient dictionaries.
+
+    Formal sums are partially ordered coefficientwise: ``self_data`` is at most
+    ``other_data`` if and only if every coefficient of ``self_data`` is at most
+    the corresponding coefficient of ``other_data``, where terms missing from a
+    dictionary are taken to have coefficient ``zero``.
+
+    INPUT:
+
+    - ``self_data``, ``other_data`` -- dictionaries mapping terms to their
+      (nonzero) coefficients
+
+    - ``zero`` -- the zero of the coefficient ring; used as the coefficient of
+      terms absent from one of the dictionaries
+
+    - ``op`` -- a comparison operator (see :mod:`sage.structure.richcmp`)
+
+    EXAMPLES::
+
+        sage: from sage.structure.formal_sum import _compare_formal_sums
+        sage: from sage.structure.richcmp import op_EQ, op_LE, op_LT
+        sage: _compare_formal_sums({'a': 1, 'b': 2}, {'a': 3, 'b': 2}, 0, op_LT)
+        True
+        sage: _compare_formal_sums({'a': 3}, {'a': 3}, 0, op_LE)
+        True
+        sage: _compare_formal_sums({'a': 1}, {'b': 1}, 0, op_EQ)
+        False
+    """
+    if op == op_EQ:
+        return self_data == other_data
+    if op == op_NE:
+        return self_data != other_data
+
+    support = self_data.keys() | other_data.keys()
+    if op == op_LE:
+        return all(self_data.get(x, zero) <= other_data.get(x, zero) for x in support)
+    if op == op_GE:
+        return all(self_data.get(x, zero) >= other_data.get(x, zero) for x in support)
+    if op == op_LT:
+        return (self_data != other_data
+                and all(self_data.get(x, zero) <= other_data.get(x, zero) for x in support))
+    if op == op_GT:
+        return (self_data != other_data
+                and all(self_data.get(x, zero) >= other_data.get(x, zero) for x in support))
+    raise ValueError(f"unknown comparison operator {op}")
 
 
 class FormalSum(ModuleElement):
     """
     A formal sum over a ring.
     """
-    def __init__(self, x, parent=None, check=True, reduce=True):
+    def __init__(self, x, parent=None, check: bool=True, reduce: bool=True) -> None:
         """
         INPUT:
 
@@ -97,9 +150,9 @@ class FormalSum(ModuleElement):
 
         .. WARNING::
 
-            Setting ``reduce`` to ``False`` can cause issues when comparing
-            equal sums where terms are not combined in the same way (e.g.
-            `2x + 3x` and `4x + 1x` will compare as not equal).
+            Setting ``reduce`` to ``False`` can cause methods that inspect
+            raw terms, such as iteration and representation, to reflect
+            unreduced data.
 
         EXAMPLES::
 
@@ -148,7 +201,7 @@ class FormalSum(ModuleElement):
             except (IndexError, KeyError) as msg:
                 raise TypeError("%s\nInvalid formal sum" % msg)
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator:
         """
         EXAMPLES::
 
@@ -177,7 +230,7 @@ class FormalSum(ModuleElement):
         """
         return self._data[n]
 
-    def __len__(self):
+    def __len__(self) -> int:
         """
         EXAMPLES::
 
@@ -213,7 +266,7 @@ class FormalSum(ModuleElement):
         # sage.misc.misc.repr_lincomb and use instead:
         # return repr_lincomb([[t,c] for c,t in self], is_latex=True)
 
-    def _richcmp_(self, other, op):
+    def _richcmp_(self, other, op) -> bool:
         """
         Compare ``self`` and ``other``.
 
@@ -245,10 +298,24 @@ class FormalSum(ModuleElement):
             True
             sage: b == a
             True
+            sage: f1 = FormalSum([(1, 'a'), (2, 'b')])
+            sage: f2 = FormalSum([(3, 'a')])
+            sage: f2 > f1
+            False
+            sage: f2 - f1 > 0
+            False
+            sage: FormalSum([(3, 'a'), (2, 'b')]) > f1
+            True
         """
-        self_data = [(c, x) for (x, c) in sorted(self._data, key=str)]
-        other_data = [(c, x) for (x, c) in sorted(other._data, key=str)]
-        return richcmp(self_data, other_data, op)
+        zero = self.parent().base_ring().zero()
+
+        def coefficients(formal_sum):
+            data = {}
+            for c, x in formal_sum._data:
+                data[x] = data.get(x, zero) + c
+            return {x: c for x, c in data.items() if c}
+
+        return _compare_formal_sums(coefficients(self), coefficients(other), zero, op)
 
     def _neg_(self):
         """
@@ -299,7 +366,7 @@ class FormalSum(ModuleElement):
         """
         return not all(c.is_zero() for c, _ in self._data)
 
-    def reduce(self):
+    def reduce(self) -> None:
         """
         EXAMPLES::
 
@@ -356,7 +423,7 @@ class FormalSums(UniqueRepresentation, Module):
         """
         return UniqueRepresentation.__classcall__(cls, base_ring)
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         """
         EXAMPLES::
 
@@ -367,7 +434,7 @@ class FormalSums(UniqueRepresentation, Module):
         """
         return "Abelian Group of all Formal Finite Sums over %s" % self.base_ring()
 
-    def _element_constructor_(self, x, check=True, reduce=True):
+    def _element_constructor_(self, x, check: bool=True, reduce: bool=True):
         """
         Make a formal sum in ``self`` from x.
 
@@ -389,19 +456,17 @@ class FormalSums(UniqueRepresentation, Module):
             P = x.parent()
             if P is self:
                 return x
-            else:
-                x = x._data
+            x = x._data
         if isinstance(x, list):
             return self.element_class(x, check=check,
                                       reduce=reduce, parent=self)
         if x == 0:
             return self.element_class([], check=False,
                                       reduce=False, parent=self)
-        else:
-            return self.element_class([(self.base_ring()(1), x)],
-                                      check=False, reduce=False, parent=self)
+        return self.element_class([(self.base_ring()(1), x)],
+                                  check=False, reduce=False, parent=self)
 
-    def _coerce_map_from_(self, X):
+    def _coerce_map_from_(self, X) -> bool:
         r"""
         Return whether there is a coercion from ``X``.
 
@@ -435,7 +500,7 @@ class FormalSums(UniqueRepresentation, Module):
         """
         if self.base_ring().has_coerce_map_from(R):
             return self
-        elif R.has_coerce_map_from(self.base_ring()):
+        if R.has_coerce_map_from(self.base_ring()):
             return FormalSums(R)
 
     def _get_action_(self, other, op, self_is_left):
@@ -466,7 +531,7 @@ class FormalSums(UniqueRepresentation, Module):
                     action = PrecomposedAction(action, None, extended._internal_coerce_map_from(self))
             return action
 
-    def _an_element_(self, check=False, reduce=False):
+    def _an_element_(self, check: bool=False, reduce: bool=False):
         """
         EXAMPLES::
 

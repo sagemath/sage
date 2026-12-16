@@ -1,4 +1,3 @@
-# sage_setup: distribution = sagemath-categories
 # sage.doctest: needs sage.combinat sage.groups
 r"""
 Weyl Groups
@@ -65,9 +64,10 @@ class WeylGroups(Category_singleton):
         Indeed, the category of Weyl groups defines no additional
         structure: Weyl groups are a special class of Coxeter groups.
 
-        .. SEEALSO:: :meth:`Category.additional_structure`
+        .. SEEALSO:: :meth:`~sage.categories.category.Category.additional_structure`
 
-        .. TODO:: Should this category be a :class:`CategoryWithAxiom`?
+        .. TODO:: Should this category be a
+            :class:`~sage.categories.category_with_axiom.CategoryWithAxiom`?
 
         EXAMPLES::
 
@@ -322,7 +322,7 @@ class WeylGroups(Category_singleton):
 
     class ElementMethods:
 
-        def is_pieri_factor(self):
+        def is_pieri_factor(self) -> bool:
             r"""
             Return whether ``self`` is a Pieri factor, as used for
             computing Stanley symmetric functions.

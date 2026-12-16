@@ -80,6 +80,14 @@ class TropicalMPolynomial(MPolynomial_polydict):
         sage: p1(T(1),T(2))
         6
 
+    Methods inherited from :class:`MPolynomial_polydict` construct tropical
+    polynomials, so their results follow the tropical display convention of
+    printing monomials together with their coefficients, since `x` equals
+    `0*x`, which is different from `1*x` (:issue:`26741`)::
+
+        sage: p1.monomials()
+        [0*a*b, 0*a, 0*b]
+
     Let us look at the different result for tropical curve and 3d graph
     of tropical polynomial in two variables when different algebra is used.
     First for the min-plus algebra::
@@ -543,6 +551,7 @@ class TropicalMPolynomial(MPolynomial_polydict):
 
         A subdivision with many faces, not all of which are triangles::
 
+            sage: # long time (:issue:`39569`)
             sage: T = TropicalSemiring(QQ)
             sage: R.<x,y> = PolynomialRing(T)
             sage: p3 = (R(8) + R(4)*x + R(2)*y + R(1)*x^2 + x*y + R(1)*y^2
@@ -578,6 +587,7 @@ class TropicalMPolynomial(MPolynomial_polydict):
 
         Dual subdivision of a tropical surface::
 
+            sage: # long time (:issue:`39569`)
             sage: T = TropicalSemiring(QQ)
             sage: R.<x,y,z> = PolynomialRing(T)
             sage: p1 = x + y + z + x^2 + R(1)

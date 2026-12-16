@@ -76,7 +76,7 @@ def IntegralLattice(data, basis=None):
 
     A lattice is a finitely generated free abelian group `L \cong \ZZ^r`
     equipped with a non-degenerate, symmetric bilinear form
-    `L \times L \colon \rightarrow \ZZ`. Here, lattices have an
+    `L \times L \to \ZZ`. Here, lattices have an
     ambient quadratic space `\QQ^n` and a distinguished basis.
 
     INPUT:
@@ -93,7 +93,7 @@ def IntegralLattice(data, basis=None):
       * the string ``'U'`` or ``'H'`` -- for hyperbolic lattices
 
     - ``basis`` -- (optional) a matrix whose rows form a basis of the
-      lattice,  or a list of module elements forming a basis
+      lattice, or a list of module elements forming a basis
 
     OUTPUT:
 
@@ -304,7 +304,7 @@ def IntegralLatticeDirectSum(Lattices, return_embeddings=False):
         [ 0  0  0  0  0  0  0 -1  2 -1  0]
         [ 0  0  0  0  0  0  0  0 -1  2 -1]
         [ 0  0  0  0  0  0  0  0  0 -1  2]
-        sage: [L, phi] = IntegralLatticeDirectSum([L1, L2, L3], True)
+        sage: L, phi = IntegralLatticeDirectSum([L1, L2, L3], True)
         sage: LL3 = L.sublattice(phi[2].image().basis_matrix())
         sage: L3.discriminant() == LL3.discriminant()
         True
@@ -325,7 +325,7 @@ def IntegralLatticeDirectSum(Lattices, return_embeddings=False):
 
         sage: L1 = IntegralLattice(2 * matrix.identity(2), [[1/2, 1/2]])
         sage: L2 = IntegralLattice("A3", [[1, 1, 2]])                                   # needs sage.graphs
-        sage: [L, phi] = IntegralLatticeDirectSum([L1, L2], True)                       # needs sage.graphs
+        sage: L, phi = IntegralLatticeDirectSum([L1, L2], True)                         # needs sage.graphs
         sage: L                                                                         # needs sage.graphs
         Lattice of degree 5 and rank 2 over Integer Ring
         Basis matrix:
@@ -345,7 +345,7 @@ def IntegralLatticeDirectSum(Lattices, return_embeddings=False):
     dims = [L_i.dimension() for L_i in Lattices]
     degrees = [L_i.degree() for L_i in Lattices]
     degree_tot = sum(degrees)
-    sum_degree = [sum(degrees[:i]) for i in range(N+1)]
+    sum_degree = [sum(degrees[:i]) for i in range(N + 1)]
     inner_product_list = [copy(L_i.inner_product_matrix()) for L_i in Lattices]
     IM = matrix.block_diagonal(inner_product_list)
     ambient = FreeQuadraticModule(ZZ,
@@ -448,7 +448,7 @@ def IntegralLatticeGluing(Lattices, glue, return_embeddings=False):
         sage: g1 = L1.discriminant_group().gens()[0]
         sage: g2 = L2.discriminant_group().gens()[0]
         sage: glue = [[g1, 2 * g2]]
-        sage: [V, phi] = IntegralLatticeGluing([L1, L2], glue, True)
+        sage: V, phi = IntegralLatticeGluing([L1, L2], glue, True)
         sage: V
         Lattice of degree 8 and rank 8 over Integer Ring
         Basis matrix:
@@ -541,7 +541,7 @@ def IntegralLatticeGluing(Lattices, glue, return_embeddings=False):
         sage: D5 = IntegralLattice("D5")
         sage: gA7 = A7.discriminant_group().gens()[0]
         sage: gD5 = D5.discriminant_group().gens()[0]
-        sage: [L, phi] = IntegralLatticeGluing([A7, A7, D5, D5],
+        sage: L, phi = IntegralLatticeGluing([A7, A7, D5, D5],
         ....:                          [[gA7, gA7, gD5, 2 * gD5],
         ....:                          [gA7, 7 * gA7, 2 * gD5, gD5]], True)
         sage: L.determinant()
@@ -555,9 +555,9 @@ def IntegralLatticeGluing(Lattices, glue, return_embeddings=False):
         sage: # needs sage.graphs
         sage: L1 = IntegralLattice("D4", [[1, 1, 0, 0], [0, 1, 1, 0]])
         sage: L2 = IntegralLattice("E6", [[0, 2, 0, 0, 0, 0], [0, 0, 0, 0, 1, 1]])
-        sage: [f1, f2] = L1.discriminant_group().gens()
-        sage: [g1, g2] = L2.discriminant_group().gens()
-        sage: [L, phi] = IntegralLatticeGluing([L1, L2],
+        sage: f1, f2 = L1.discriminant_group().gens()
+        sage: g1, g2 = L2.discriminant_group().gens()
+        sage: L, phi = IntegralLatticeGluing([L1, L2],
         ....:                                  [[f1, g1], [f2, 2 * g2]], True)
         sage: phi[0]
         Free module morphism defined by the matrix
@@ -593,7 +593,7 @@ def IntegralLatticeGluing(Lattices, glue, return_embeddings=False):
         sage: B * L.gram_matrix() * B.transpose() == L1.gram_matrix()
         True
     """
-    [direct_sum, phi] = IntegralLatticeDirectSum(Lattices, return_embeddings=True)
+    direct_sum, phi = IntegralLatticeDirectSum(Lattices, return_embeddings=True)
     N = len(Lattices)
     for g in glue:
         if not len(g) == N:
@@ -698,8 +698,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
         # check whether it is integral
         if other in ZZ or other.denominator() == 1:
             return self.sublattice(B.rows())
-        else:
-            return self.span(B.rows())
+        return self.span(B.rows())
 
     def _repr_(self):
         r"""
@@ -733,7 +732,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
         return s
 
     @cached_method
-    def is_even(self):
+    def is_even(self) -> bool:
         r"""
         Return whether the diagonal entries of the Gram matrix are even.
 
@@ -1265,34 +1264,45 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             [1 0]
             [0 1]
             )
+
+        We can handle the trivial sublattice::
+
+            sage: A1 = IntegralLattice("A1")
+            sage: L = A1.sublattice([])
+            sage: L.orthogonal_group()
+            Group of isometries with 1 generator ([1],)
         """
         from sage.categories.groups import Groups
         from sage.groups.matrix_gps.isometries import GroupOfIsometries
-        sig = self.signature_pair()
-        if gens is None:
+
+        if gens is None and self.rank() == 0: # trivial lattice
             gens = []
-            if sig[1] == 0 or sig[0] == 0:  # definite
-                from sage.quadratic_forms.quadratic_form import QuadraticForm
-                is_finite = True
-                # Compute transformation matrix to the ambient module.
-                L = self.overlattice(self.ambient_module().gens())
-                Orthogonal = L.orthogonal_complement(self)
-                B = self.basis_matrix().stack(Orthogonal.basis_matrix())
-                if sig[0] == 0:  # negative definite
-                    q = QuadraticForm(ZZ, -2*self.gram_matrix())
-                else:  # positive definite
-                    q = QuadraticForm(ZZ, 2*self.gram_matrix())
-                identity = matrix.identity(Orthogonal.rank())
-                for g in q.automorphism_group().gens():
-                    g = g.matrix().T
-                    # We continue g as identity on the orthogonal complement.
-                    g = matrix.block_diagonal([g, identity])
-                    g = B.inverse()*g*B
-                    gens.append(g)
-            else:  # indefinite
+            is_finite = True
+        if gens is None:
+            sig = self.signature_pair()
+            if not (sig[1] == 0 or sig[0] == 0):  # indefinite
                 raise NotImplementedError(
                     "currently, we can only compute generators "
                     "for orthogonal groups over definite lattices.")
+
+            # definite
+            from sage.quadratic_forms.quadratic_form import QuadraticForm
+            is_finite = True
+            # Compute transformation matrix to the ambient module.
+            L = self.overlattice(self.ambient_module().gens())
+            Orthogonal = L.orthogonal_complement(self)
+            direct_sum_basis = self.basis_matrix().stack(Orthogonal.basis_matrix())
+            if sig[0] == 0:  # negative definite
+                q = QuadraticForm(ZZ, -2*self.gram_matrix())
+            else:  # positive definite
+                q = QuadraticForm(ZZ, 2*self.gram_matrix())
+            identity = matrix.identity(Orthogonal.rank())
+            gens = []
+            for g in q.automorphism_group().gens():
+                # We lift the automorphism by living the orthogonal complement invariant
+                g_directsum = matrix.block_diagonal([g.matrix().T, identity])
+                g_on_L = direct_sum_basis.inverse()*g_directsum*direct_sum_basis
+                gens.append(g_on_L)
         deg = self.degree()
         base = self.ambient_vector_space().base_ring()
         inv_bil = self.inner_product_matrix()
@@ -1379,15 +1389,14 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
         if discard_basis:
             gram_matrix = self.gram_matrix().tensor_product(other.gram_matrix())
             return IntegralLattice(gram_matrix)
-        else:
-            inner_product_matrix = self.inner_product_matrix().tensor_product(other.inner_product_matrix())
-            basis_matrix = self.basis_matrix().tensor_product(other.basis_matrix())
-            n = self.degree()
-            m = other.degree()
-            ambient = FreeQuadraticModule(self.base_ring(), m * n, inner_product_matrix)
-            return FreeQuadraticModule_integer_symmetric(ambient=ambient,
-                                                         basis=basis_matrix,
-                                                         inner_product_matrix=ambient.inner_product_matrix())
+        inner_product_matrix = self.inner_product_matrix().tensor_product(other.inner_product_matrix())
+        basis_matrix = self.basis_matrix().tensor_product(other.basis_matrix())
+        n = self.degree()
+        m = other.degree()
+        ambient = FreeQuadraticModule(self.base_ring(), m * n, inner_product_matrix)
+        return FreeQuadraticModule_integer_symmetric(ambient=ambient,
+                                                     basis=basis_matrix,
+                                                     inner_product_matrix=ambient.inner_product_matrix())
 
     @cached_method
     def quadratic_form(self):
@@ -1505,7 +1514,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
 
         - ``n`` -- integer
         - further keyword arguments are passed on to
-          :meth:`sage.quadratic_forms.short_vector_list_up_to_length`
+          :meth:`~sage.quadratic_forms.quadratic_form.QuadraticForm.short_vector_list_up_to_length`
 
         OUTPUT: list `L` where ``L[k]`` is the list of vectors of lengths `k`
 
@@ -1516,6 +1525,15 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             [[(0, 0)], [], [(1, 1), (-1, -1), (0, 1), (0, -1), (1, 0), (-1, 0)]]
             sage: A2.short_vectors(3, up_to_sign_flag=True)                             # needs sage.graphs sage.libs.pari
             [[(0, 0)], [], [(1, 1), (0, 1), (1, 0)]]
+
+        TESTS:
+
+        Check that keyword arguments are passed to :meth:`~sage.quadratic_forms.quadratic_form.QuadraticForm.short_vector_list_up_to_length`
+        (:issue:`39848`)::
+
+            sage: A2 = IntegralLattice('A2')                                            # needs sage.graphs
+            sage: A2.short_vectors(3, up_to_sign_flag=False)                            # needs sage.graphs sage.libs.pari
+            [[(0, 0)], [], [(1, 1), (-1, -1), (0, 1), (0, -1), (1, 0), (-1, 0)]]
         """
         p, m = self.signature_pair()
         if p * m != 0:
@@ -1525,8 +1543,9 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             e = -2
         from sage.quadratic_forms.quadratic_form import QuadraticForm
         q = QuadraticForm(e * self.gram_matrix())
-        short = q.short_vector_list_up_to_length(n, *kwargs)
-        return [[self(v * self.basis_matrix()) for v in L] for L in short]
+        short = q.short_vector_list_up_to_length(n, **kwargs)
+        # (matrix(L)* B ).rows() is faster than [v * B for v in L]
+        return [[self(r, check=False) for r in matrix(L) * self.basis_matrix()] if L else [] for L in short]
 
     def _fplll_enumerate(self, target=None):
         r"""
@@ -1536,36 +1555,37 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
 
             sage: L = IntegralLattice('A4')
             sage: t = vector([1.2, -3/11, 5.5, -9.1])
-            sage: short = L.enumerate_short_vectors()   # implicit doctest
+            sage: short = L.enumerate_short_vectors()   # indirect doctest
             sage: vecs = [next(short) for _ in range(10)]
             sage: sorted(vecs, key=lambda v: (L(v).inner_product(L(v)), v))
             [(0, 0, 0, 1), (0, 0, 1, 0), (0, 0, 1, 1), (0, 1, 0, 0), (0, 1, 1, 0),
              (0, 1, 1, 1), (1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 1, 0), (1, 1, 1, 1)]
-            sage: close = L.enumerate_close_vectors(t)  # implicit doctest
+            sage: close = L.enumerate_close_vectors(t)  # indirect doctest
             sage: vecs = [next(close) for _ in range(10)]
             sage: sorted(vecs, key=lambda v: (L(v).inner_product(L(v)), v))
             [(1, 0, 6, -8), (1, 0, 5, -9), (2, 0, 5, -9), (1, -1, 5, -9), (2, 1, 6, -9),
              (1, 0, 6, -9), (2, 0, 6, -9), (1, 0, 5, -10), (1, -1, 6, -9), (1, -1, 5, -10)]
         """
+        from sage.modules.free_module_element import vector
         L = self.LLL()
         dim = L.dimension()
-        gram = L.gram_matrix()
         basis = L.basis_matrix()
 
         import fpylll
-        gmat = fpylll.IntegerMatrix(dim, dim)
-        for i in range(dim):
-            for j in range(dim):
-                gmat[i, j] = gram[i, j]
+        gmat = fpylll.IntegerMatrix.from_matrix(L.gram_matrix())
         gso = fpylll.GSO.Mat(gmat, gram=True)
         ok = gso.update_gso()
         assert ok
 
         coord = None
+        offset = 0
         if target is not None:
-            coord = basis.solve_left(target)
-            Mu = 1 + matrix([gso.get_mu(i, j) for j in range(dim)]
-                            for i in range(dim))
+            target = vector(target)
+            coord = L.gram_matrix().solve_right(basis * self.inner_product_matrix() * target)
+            shift = vector(ZZ, [c.round() for c in coord])
+            coord -= shift
+            offset = shift * basis
+            Mu = 1 + matrix([gso.get_mu(i, j) for j in range(dim)] for i in range(dim))
             coord *= Mu
 
         count = 8
@@ -1583,7 +1603,7 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             for length, comb in combs:
                 vec = sum(ZZ(c) * b for c, b in zip(comb, basis))
                 if tuple(vec) not in seen:
-                    yield vec
+                    yield vec + offset
                     seen.add(tuple(vec))
             count *= 2
 
@@ -1602,11 +1622,22 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             sage: L = IntegralLattice(4, [[1,2,3,4], [7,7,8,8], [1,-1,1,0]])
             sage: short = L.enumerate_short_vectors()
             sage: vecs = [next(short) for _ in range(20)]
-            sage: sorted(vecs, key=lambda v: (L(v).inner_product(L(v)), v))
+            sage: sorted(vecs, key=lambda v: (v * L.inner_product_matrix() * v, v))
             [(1, -1, 1, 0), (2, -2, 2, 0), (3, -3, 3, 0), (0, 3, 2, 4), (1, 2, 3, 4),
              (3, 2, -2, -4), (4, 4, 1, 0), (-1, 4, 1, 4), (3, 5, 0, 0), (4, 1, -1, -4),
              (2, 1, 4, 4), (2, 3, -3, -4), (5, 3, 2, 0), (2, 6, -1, 0), (5, 0, 0, -4),
              (-2, 5, 0, 4), (4, -4, 4, 0), (1, 4, -4, -4), (6, 2, 3, 0), (3, 0, 5, 4)]
+
+        There may be many distinct short lattice vectors of the same length::
+
+            sage: G = matrix([[2,-1,0,0], [-1,2,-1,-1], [0,-1,2,0], [0,-1,0,2]])
+            sage: L = IntegralLattice(G)
+            sage: short = L.enumerate_short_vectors()
+            sage: vecs = [next(short) for _ in range(50)]
+            sage: sorted(v * L.inner_product_matrix() * v for v in vecs)
+            [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,
+             4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+             6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6]
 
         This example demonstrates that the lattice inner product is used for the norm::
 
@@ -1615,10 +1646,50 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             sage: L = IntegralLattice(Q, basis=B)
             sage: short = L.enumerate_short_vectors()
             sage: vecs = [next(short) for _ in range(20)]
-            sage: sorted(vecs, key=lambda v: (L(v).inner_product(L(v)), v))
+            sage: sorted(vecs, key=lambda v: (v * L.inner_product_matrix() * v, v))
             [(0, -2), (0, -4), (0, -6), (0, -8), (0, -10), (0, -12), (0, -14), (0, -16),
             (0, -18), (0, -20), (0, -22), (0, -24), (0, -26), (0, -28), (0, -30), (-1, -1),
             (-1, 1), (-1, -3), (-1, 3), (0, -32)]
+
+        TESTS:
+
+        Only a Gram matrix (standard basis)::
+
+            sage: G = matrix([[2,5,3], [5,15,11], [3,11,13]])
+            sage: L = IntegralLattice(G)
+            sage: short = L.enumerate_short_vectors()
+            sage: vecs = [next(short) for _ in range(10)]
+            sage: sorted(v * L.inner_product_matrix() * v for v in vecs)
+            [2, 3, 3, 4, 5, 5, 6, 6, 7, 7]
+
+        Only a basis (standard inner product)::
+
+            sage: L = IntegralLattice(3, [[1,2,3], [4,5,6], [7,8,10]])
+            sage: short = L.enumerate_short_vectors()
+            sage: vecs = [next(short) for _ in range(10)]
+            sage: sorted(v * L.inner_product_matrix() * v for v in vecs)
+            [1, 2, 3, 3, 4, 5, 5, 6, 6, 6]
+
+        Non-standard basis and Gram matrix::
+
+            sage: G = matrix([[2,-1,0], [-1,2,-1], [0,-1,2]])
+            sage: L = IntegralLattice(G, basis=[[1,1,0], [0,2,1], [1,0,3]])
+            sage: short = L.enumerate_short_vectors()
+            sage: vecs = [next(short) for _ in range(10)]
+            sage: sorted(v * L.inner_product_matrix() * v for v in vecs)
+            [2, 6, 6, 8, 10, 10, 18, 18, 18, 18]
+
+        Non-full rank with a non-standard basis and a non-standard inner product::
+
+            sage: G = matrix([[2,-1,0], [-1,2,-1], [0,-1,2]])
+            sage: L = IntegralLattice(G, basis=[[1,0,1], [0,1,1]])
+            sage: L.gram_matrix()
+            [4 0]
+            [0 2]
+            sage: short = L.enumerate_short_vectors()
+            sage: vecs = [next(short) for _ in range(10)]
+            sage: sorted(v * L.inner_product_matrix() * v for v in vecs)
+            [2, 4, 6, 6, 8, 12, 12, 16, 18, 18]
         """
         yield from self._fplll_enumerate()
 
@@ -1636,11 +1707,112 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
 
             sage: L = IntegralLattice(4, [[1,2,3,4], [7,7,8,8], [1,-1,1,0]])
             sage: t = vector([1/2, -133/7, 123.44, -11])
+            sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
             sage: close = L.enumerate_close_vectors(t)
             sage: vecs = [next(close) for _ in range(10)]
-            sage: sorted(vecs, key=lambda v: (L(v).inner_product(L(v)), v))
-            [(-1, -16, 121, 148), (0, -17, 122, 148), (-3, -22, 122, 148), (1, -18, 123, 148), (-2, -23, 123, 148),
-             (2, -19, 124, 148), (3, -20, 125, 148), (4, -21, 126, 148), (-3, -19, 124, 152), (-2, -20, 125, 152)]
+            sage: sorted(vecs, key=dist)
+            [(36, -41, 66, 36), (35, -40, 65, 36), (37, -42, 67, 36), (34, -39, 64, 36), (39, -39, 64, 32),
+             (38, -43, 68, 36), (40, -40, 65, 32), (36, -44, 64, 32), (35, -43, 63, 32), (38, -38, 63, 32)]
+
+        A target vector inside the lattice is its own closest vector::
+
+            sage: L = IntegralLattice(3, [[1,2,3], [4,5,6], [7,8,10]])
+            sage: t = vector([5, 7, 9])
+            sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
+            sage: close = L.enumerate_close_vectors(t)
+            sage: vecs = [next(close) for _ in range(10)]
+            sage: dist(vecs[0])
+            0
+            sage: vecs[0] == t
+            True
+            sage: sorted(dist(v) for v in vecs)
+            [0, 1, 1, 2, 2, 3, 3, 3, 3, 4]
+
+        There may be many distinct close lattice vectors at the same distance::
+
+            sage: G = matrix([[2,-1,0,0], [-1,2,-1,-1], [0,-1,2,0], [0,-1,0,2]])
+            sage: L = IntegralLattice(G)
+            sage: t = vector([1, 1, 1/2, 1/2])
+            sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
+            sage: close = L.enumerate_close_vectors(t)
+            sage: vecs = [next(close) for _ in range(16)]
+            sage: sorted(vecs[:8])
+            [(0, 0, 0, 0), (1, 0, 0, 0), (1, 1, 0, 0), (1, 1, 0, 1),
+             (1, 1, 1, 0), (1, 1, 1, 1), (1, 2, 1, 1), (2, 2, 1, 1)]
+            sage: sorted(dist(v) for v in vecs)
+            [1, 1, 1, 1, 1, 1, 1, 1,
+             3, 3, 3, 3, 3, 3, 3, 3]
+
+        This example demonstrates that the lattice inner product is used for the distance::
+
+            sage: G = matrix([[2,-1,0], [-1,2,-1], [0,-1,2]])
+            sage: L = IntegralLattice(G, basis=[[1,0,1], [0,1,1]])
+            sage: t = vector([3/2, -1/3, 7])
+            sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
+            sage: close = L.enumerate_close_vectors(t)
+            sage: vecs = [next(close) for _ in range(10)]
+            sage: vecs[0]
+            (4, 3, 7)
+            sage: sorted(dist(v) for v in vecs)
+            [325/18, 331/18, 337/18, 343/18, 391/18, 403/18, 409/18, 421/18, 457/18, 463/18]
+
+        TESTS:
+
+        Only a Gram matrix (standard basis)::
+
+            sage: G = matrix([[2,5,3], [5,15,11], [3,11,13]])
+            sage: L = IntegralLattice(G)
+            sage: t = vector([7/3, -5/2, 11/4])
+            sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
+            sage: close = L.enumerate_close_vectors(t)
+            sage: vecs = [next(close) for _ in range(10)]
+            sage: vecs[0]
+            (3, -3, 3)
+            sage: sorted(dist(v) for v in vecs)
+            [53/144, 221/144, 317/144, 389/144, 413/144, 437/144, 461/144, 509/144, 533/144, 581/144]
+
+        Only a basis (standard inner product)::
+
+            sage: L = IntegralLattice(3, [[1,2,3], [4,5,6], [7,8,10]])
+            sage: t = vector([1/2, -17/3, 9])
+            sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
+            sage: close = L.enumerate_close_vectors(t)
+            sage: vecs = [next(close) for _ in range(10)]
+            sage: vecs[0]
+            (0, -6, 9)
+            sage: sorted(dist(v) for v in vecs)
+            [13/36, 49/36, 49/36, 73/36, 97/36, 97/36, 109/36, 109/36, 109/36, 133/36]
+            sage: next(L.enumerate_close_vectors(vector(RR, [0.5, -17/3, 9])))
+            (0, -6, 9)
+
+        Non-standard basis and Gram matrix::
+
+            sage: G = matrix([[2,-1,0], [-1,2,-1], [0,-1,2]])
+            sage: L = IntegralLattice(G, basis=[[1,1,0], [0,2,1], [1,0,3]])
+            sage: t = vector([3/2, -1/3, 7])
+            sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
+            sage: close = L.enumerate_close_vectors(t)
+            sage: vecs = [next(close) for _ in range(10)]
+            sage: vecs[0]
+            (1, -1, 6)
+            sage: sorted(dist(v) for v in vecs)
+            [25/18, 55/18, 67/18, 97/18, 103/18, 157/18, 163/18, 163/18, 169/18, 181/18]
+
+        Non-full rank with a non-standard basis and a non-standard inner product::
+
+            sage: G = matrix([[2,-1,0], [-1,2,-1], [0,-1,2]])
+            sage: L = IntegralLattice(G, basis=[[1,0,1], [0,1,1]])
+            sage: L.gram_matrix()
+            [4 0]
+            [0 2]
+            sage: t = vector([3/2, -1/3, 7])
+            sage: dist = lambda v: (t - v) * L.inner_product_matrix() * (t - v)
+            sage: close = L.enumerate_close_vectors(t)
+            sage: vecs = [next(close) for _ in range(10)]
+            sage: vecs[0]
+            (4, 3, 7)
+            sage: sorted(dist(v) for v in vecs)
+            [325/18, 331/18, 337/18, 343/18, 391/18, 403/18, 409/18, 421/18, 457/18, 463/18]
         """
         yield from self._fplll_enumerate(target)
 
@@ -1692,11 +1864,10 @@ class FreeQuadraticModule_integer_symmetric(FreeQuadraticModule_submodule_with_b
             raise ValueError("the scaling factor must be nonzero")
         if discard_basis:
             return IntegralLattice(s * self.gram_matrix())
-        else:
-            n = self.degree()
-            inner_product_matrix = s * self.inner_product_matrix()
-            ambient = FreeQuadraticModule(self.base_ring(), n, inner_product_matrix)
-            return FreeQuadraticModule_integer_symmetric(ambient=ambient, basis=self.basis(), inner_product_matrix=inner_product_matrix)
+        n = self.degree()
+        inner_product_matrix = s * self.inner_product_matrix()
+        ambient = FreeQuadraticModule(self.base_ring(), n, inner_product_matrix)
+        return FreeQuadraticModule_integer_symmetric(ambient=ambient, basis=self.basis(), inner_product_matrix=inner_product_matrix)
 
 
 def local_modification(M, G, p, check=True):

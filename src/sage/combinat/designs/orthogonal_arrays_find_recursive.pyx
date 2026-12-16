@@ -36,11 +36,7 @@ obtain an `OA(k,n)`.
 
 REFERENCES:
 
-.. [AC07] Concerning eight mutually orthogonal latin squares
-  Julian R. Abel, Nicholas Cavenagh
-  Journal of Combinatorial Designs
-  Vol. 15, n.3, pp. 255-261
-  2007
+- [AC07]_
 
 Functions
 ---------
@@ -292,9 +288,9 @@ cpdef find_construction_3_3(int k, int n):
         (11, 11, 16, 1)
         sage: find_construction_3_3(12,11)
     """
-    cdef int mm,nn,i
+    cdef int mm, nn, i
     for mm in range(k-1, n//2+1):
-        if not(is_available(k, mm) and is_available(k, mm + 1)):
+        if not (is_available(k, mm) and is_available(k, mm + 1)):
             continue
 
         for nn in range(2, n//mm+1):
@@ -799,7 +795,7 @@ cpdef find_brouwer_separable_design(int k, int n):
 from sage.combinat.designs.database import QDM as __QDM
 cdef dict _QDM = __QDM
 cdef dict ioa_indexed_by_n_minus_x = {}
-for x in _QDM.itervalues():
+for x in _QDM.values():
     for (n, _, _, u), (k, _) in x.items():
         if u > 1:
             if n not in ioa_indexed_by_n_minus_x:
@@ -960,7 +956,6 @@ cdef int is_available(int k, int n) except -1:
         return orthogonal_array(k,n,existence=True) is True
     if k <= _OA_cache[n].max_true:
         return True
-    elif k >= _OA_cache[n].min_unknown:
+    if k >= _OA_cache[n].min_unknown:
         return False
-    else:
-        return orthogonal_array(k,n,existence=True) is True
+    return orthogonal_array(k,n,existence=True) is True

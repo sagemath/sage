@@ -164,7 +164,7 @@ cdef class FrozenBitset:
 
     Try a random bitset::
 
-        sage: a = Bitset(randint(0, 1) for n in range(1, randint(1, 10^4)))
+        sage: a = Bitset(randint(0, 1) for n in range(randint(1, 10^4)))
         sage: b = FrozenBitset(a); c = FrozenBitset(b)
         sage: bitcmp(a, b, c)
         True
@@ -239,7 +239,7 @@ cdef class FrozenBitset:
 
     A random iterable, with all duplicate elements removed::
 
-        sage: L = [randint(0, 100) for n in range(1, randint(1, 10^4))]
+        sage: L = [randint(0, 100) for n in range(randint(1, 10^4))]
         sage: FrozenBitset(L) == FrozenBitset(list(set(L)))
         True
         sage: FrozenBitset(tuple(L)) == FrozenBitset(tuple(set(L)))
@@ -551,8 +551,7 @@ cdef class FrozenBitset:
         hash = bitset_hash(self._bitset)
         if hash == -1:
             return 0
-        else:
-            return hash
+        return hash
 
     cpdef bint isempty(self) noexcept:
         """
@@ -803,8 +802,7 @@ cdef class FrozenBitset:
         """
         if n < self._bitset.size:
             return bitset_in(self._bitset, n)
-        else:
-            return False
+        return False
 
     def __len__(self):
         """

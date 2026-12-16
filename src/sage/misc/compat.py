@@ -1,4 +1,6 @@
-"""Cross-platform compatibility routines and wrappers."""
+"""
+Cross-platform compatibility routines and wrappers.
+"""
 
 # *****************************************************************************
 #       Copyright (C) 2017 William Stein <wstein@gmail.com>
@@ -7,7 +9,7 @@
 # it under the terms of the GNU General Public License as published by
 # the Free Software Foundation, either version 2 of the License, or
 # (at your option) any later version.
-#                  http://www.gnu.org/licenses/
+#                  https://www.gnu.org/licenses/
 # *****************************************************************************
 
 import os
@@ -53,7 +55,7 @@ else:
     from ctypes.util import find_library as _find_library
 
 
-def find_library(name):
+def find_library(name: str) -> str | None:
     """
     Return the shared library filename for a given library.
 
