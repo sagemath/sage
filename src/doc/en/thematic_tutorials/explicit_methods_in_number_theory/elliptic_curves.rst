@@ -140,8 +140,7 @@ the :math:`5`-adic and :math:`997`-adic regulators of this curve.
 
 ::
 
-    sage: # needs eclib
-    sage: # needs database_cremona_mini_ellcurve
+    sage: # needs database_cremona_mini_ellcurve eclib
     sage: E = EllipticCurve('389a')
     sage: E.padic_regulator(5, 10)
     5^2 + 2*5^3 + 2*5^4 + 4*5^5 + 3*5^6 + 4*5^7 + 3*5^8 + 5^9 + O(5^11)
@@ -181,8 +180,7 @@ rank :math:`2`.
 
 ::
 
-    sage: # needs eclib
-    sage: # needs database_cremona_mini_ellcurve
+    sage: # needs database_cremona_mini_ellcurve eclib
     sage: E = EllipticCurve('389a')
     sage: L = E.padic_lseries(5)
     sage: L
@@ -231,8 +229,7 @@ and :math:`7` do not divide the Shafarevich-Tate group of our rank
 
 ::
 
-    sage: # needs eclib
-    sage: # needs database_cremona_mini_ellcurve
+    sage: # needs database_cremona_mini_ellcurve eclib
     sage: E = EllipticCurve('389a1')
     sage: sha = E.sha()
     sage: sha.p_primary_bound(5)  # iwasawa theory ==> 5 doesn't divide sha
@@ -286,8 +283,7 @@ the only free open source implementation available.
 
 ::
 
-    sage: # needs eclib
-    sage: # needs database_cremona_mini_ellcurve
+    sage: # needs database_cremona_mini_ellcurve eclib
     sage: E = EllipticCurve([1,2,5,7,17])
     sage: E.integral_points(both_signs=True)
     [(1 : -9 : 1), (1 : 3 : 1)]

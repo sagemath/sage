@@ -2195,8 +2195,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         ::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve("37a")
             sage: P = E.gens()[0]
             sage: x = P[0]
@@ -2323,8 +2322,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         ::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve("43a")
             sage: P = E.gens()[0]
             sage: x = P[0]

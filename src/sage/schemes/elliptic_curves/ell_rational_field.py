@@ -195,8 +195,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         right curve (see :issue:`10999`: the following used not to work when
         the large database was installed)::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('389a1')
             sage: [P.curve() is E for P in E.gens()]
             [True, True]
@@ -362,8 +361,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('5077a1')
             sage: E.rank()
             3
@@ -479,8 +477,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1')
             sage: E.mwrank() # random
             ...
@@ -822,8 +819,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('11a1')
             sage: EE = E.mwrank_curve()
             sage: EE
@@ -891,8 +887,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1')
             sage: E.two_descent(verbose=False)
             True
@@ -1151,8 +1146,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         TESTS::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1')
             sage: E.modular_symbol(implementation = 'eclib') is E.modular_symbol(implementation = 'eclib', normalize = 'L_ratio')
             True
@@ -1249,8 +1243,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1')
             sage: M = E.modular_symbol(); M
             Modular symbol with sign 1 over Rational Field attached to
@@ -1284,8 +1277,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         Different curves in an isogeny class have modular symbols
         which differ by a nonzero rational factor::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E1 = EllipticCurve('11a1')
             sage: M1 = E1.modular_symbol()
             sage: M1(0)

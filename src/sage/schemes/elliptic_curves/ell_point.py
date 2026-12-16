@@ -551,8 +551,7 @@ class EllipticCurvePoint_field(EllipticCurvePoint,
 
     Test pickling an elliptic curve that has known points on it::
 
-        sage: # needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: e = EllipticCurve([0, 0, 1, -1, 0]); g = e.gens(); loads(dumps(e)) == e
         True
 
@@ -1075,8 +1074,7 @@ class EllipticCurvePoint_field(EllipticCurvePoint,
 
         Example to show that bug :issue:`4820` is fixed::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: [type(c) for c in 2*EllipticCurve('37a1').gen(0)]
             [<... 'sage.rings.rational.Rational'>,
             <... 'sage.rings.rational.Rational'>,
@@ -1169,8 +1167,7 @@ class EllipticCurvePoint_field(EllipticCurvePoint,
 
         Example to show that bug :issue:`4820` is fixed::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: [type(c) for c in -EllipticCurve('37a1').gen(0)]
             [<... 'sage.rings.rational.Rational'>,
              <... 'sage.rings.rational.Rational'>,
@@ -2952,8 +2949,7 @@ class EllipticCurvePoint_number_field(EllipticCurvePoint_field):
 
     Test pickling an elliptic curve that has known points on it::
 
-        sage: # needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: e = EllipticCurve([0, 0, 1, -1, 0]); g = e.gens(); loads(dumps(e)) == e
         True
     """

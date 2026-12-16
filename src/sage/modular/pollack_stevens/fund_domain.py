@@ -1445,8 +1445,7 @@ class ManinRelations(PollackStevensModularDomain):
 
         EXAMPLES::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('11a')
             sage: phi = E.pollack_stevens_modular_symbol()
             sage: phi.values()
@@ -1517,8 +1516,7 @@ class ManinRelations(PollackStevensModularDomain):
 
         EXAMPLES::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('11a')
             sage: phi = E.pollack_stevens_modular_symbol()
             sage: phi.values()

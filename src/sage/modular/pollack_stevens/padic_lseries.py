@@ -46,8 +46,7 @@ class pAdicLseries(SageObject):
 
     EXAMPLES::
 
-        sage: # long time, needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
         sage: E = EllipticCurve('37a')
         sage: p = 5
         sage: prec = 4
@@ -59,8 +58,7 @@ class pAdicLseries(SageObject):
 
     ::
 
-        sage: # long time, needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
         sage: from sage.modular.pollack_stevens.padic_lseries import pAdicLseries
         sage: E = EllipticCurve('20a')
         sage: phi = E.pollack_stevens_modular_symbol()
@@ -96,8 +94,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
-            sage: # long time, needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: from sage.modular.pollack_stevens.padic_lseries import pAdicLseries
             sage: E = EllipticCurve('11a3')
             sage: phi = E.pollack_stevens_modular_symbol()
@@ -134,8 +131,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
-            sage: # long time, needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('14a5')
             sage: L = E.padic_lseries(7,implementation='pollackstevens',precision=5)
             sage: L[0]
@@ -178,8 +174,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
-            sage: # long time, needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('11a')
             sage: L = E.padic_lseries(11,implementation='pollackstevens',precision=6)
             sage: L == loads(dumps(L))  # indirect doctest
@@ -199,8 +194,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
-            sage: # long time, needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('11a')
             sage: L = E.padic_lseries(11,implementation='pollackstevens',precision=6)
             sage: L != L
@@ -214,8 +208,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
-            sage: # long time, needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: from sage.modular.pollack_stevens.padic_lseries import pAdicLseries
             sage: E = EllipticCurve('21a4')
             sage: phi = E.pollack_stevens_modular_symbol()
@@ -235,8 +228,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
-            sage: # long time, needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('19a')
             sage: L = E.padic_lseries(19, implementation='pollackstevens',precision=6)
             sage: L.prime()
@@ -250,8 +242,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: from sage.modular.pollack_stevens.padic_lseries import pAdicLseries
             sage: E = EllipticCurve('37a')
             sage: phi = E.pollack_stevens_modular_symbol()
@@ -268,8 +259,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
-            sage: # long time, needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('14a2')
             sage: L = E.padic_lseries(3, implementation='pollackstevens', precision=4)
             sage: L._repr_()
@@ -290,8 +280,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
-            sage: # long time, needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('14a2')
             sage: p = 3
             sage: prec = 6
@@ -299,8 +288,7 @@ class pAdicLseries(SageObject):
             sage: L.series(4)
             2*3 + 3^4 + 3^5 + O(3^6) + (2*3 + 3^2 + O(3^4))*T + (2*3 + O(3^2))*T^2 + (3 + O(3^2))*T^3 + O(T^4)
 
-            sage: # long time, needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve("15a3")
             sage: L = E.padic_lseries(5,implementation='pollackstevens',precision=15)
             sage: L.series(3)
@@ -384,8 +372,7 @@ class pAdicLseries(SageObject):
 
         EXAMPLES::
 
-            sage: # long time, needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: from sage.modular.pollack_stevens.padic_lseries import pAdicLseries
             sage: E = EllipticCurve('11a3')
             sage: L = E.padic_lseries(5, implementation='pollackstevens', precision=4)

@@ -4230,8 +4230,7 @@ class KolyvaginPoint(HeegnerPoint):
 
         EXAMPLES::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1'); P = E.kolyvagin_point(-67); P.index()
             6
         """
@@ -4284,8 +4283,7 @@ class KolyvaginPoint(HeegnerPoint):
 
         A rank 1 curve::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1'); P = E.kolyvagin_point(-67)
             sage: P.point_exact()
             (6 : -15 : 1)
@@ -4298,8 +4296,7 @@ class KolyvaginPoint(HeegnerPoint):
 
         A rank 0 curve::
 
-            sage: # needs eclib
-            sage: # needs database_cremona_mini_ellcurve
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('11a1'); P = E.kolyvagin_point(-7)
             sage: P.point_exact()
             (-1/2*sqrt_minus_7 + 1/2 : -2*sqrt_minus_7 - 2 : 1)
@@ -5805,15 +5802,13 @@ def kolyvagin_reduction_data(E, q, first_only=True):
 
     A rank 1 example::
 
-        sage: # needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: kolyvagin_reduction_data(EllipticCurve('37a1'), 3)
         (17, -7, 1, 52)
 
     A rank 3 example::
 
-        sage: # needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: kolyvagin_reduction_data(EllipticCurve('5077a1'), 3)
         (11, -47, 5, 4234)
         sage: H = heegner_points(5077, -47)
@@ -5837,8 +5832,7 @@ def kolyvagin_reduction_data(E, q, first_only=True):
 
     The first rank 2 example::
 
-        sage: # needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: kolyvagin_reduction_data(EllipticCurve('389a'), 3)
         (5, -7, 1, 130)
         sage: kolyvagin_reduction_data(EllipticCurve('389a'), 3, first_only=False)
@@ -5846,15 +5840,13 @@ def kolyvagin_reduction_data(E, q, first_only=True):
 
     A large `q = 7`::
 
-        sage: # needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: kolyvagin_reduction_data(EllipticCurve('1143c1'), 7, first_only=False)
         (13, 83, -59, 3, 1536, 10496)
 
     Additive reduction::
 
-        sage: # needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: kolyvagin_reduction_data(EllipticCurve('2350g1'), 5, first_only=False)
         (19, 239, -311, 19, 6480, 85680)
     """
@@ -6812,8 +6804,7 @@ def heegner_index(self, D, min_p=2, prec=5, descent_second_limit=12,
 
     ::
 
-        sage: # needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: EllipticCurve('675b').heegner_index(-11)
         3.0000?
 
@@ -6826,8 +6817,7 @@ def heegner_index(self, D, min_p=2, prec=5, descent_second_limit=12,
 
     The curve 681b returns the true index, which is `3`::
 
-        sage: # needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: E = EllipticCurve('681b')
         sage: I = E.heegner_index(-8); I
         3.0000?
@@ -6842,8 +6832,7 @@ def heegner_index(self, D, min_p=2, prec=5, descent_second_limit=12,
     which can be used to fine tune the 2-descent used to compute
     the regulator of the twist::
 
-        sage: # needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: E = EllipticCurve([1,-1,0,-1228,-16267])
         sage: E.heegner_index(-8)
         Traceback (most recent call last):
@@ -7018,8 +7007,7 @@ def heegner_index_bound(self, D=0, prec=5, max_height=None) -> tuple:
 
     EXAMPLES::
 
-        sage: # needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: E = EllipticCurve('11a1')
         sage: E.heegner_index_bound()
         ([2], -7, 2)
@@ -7238,8 +7226,7 @@ def heegner_sha_an(self, D, prec=53):
 
     An example where E has conductor 11::
 
-        sage: # long time, needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
         sage: E = EllipticCurve('11a')
         sage: E.heegner_sha_an(-7)
         1.00000000000000
@@ -7266,8 +7253,7 @@ def heegner_sha_an(self, D, prec=53):
     quadratic imaginary field `K`; however, there is no Sha for `E`
     over `\QQ` or for the quadratic twist of `E`::
 
-        sage: # long time, needs eclib
-        sage: # needs database_cremona_mini_ellcurve
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
         sage: E = EllipticCurve('37a')
         sage: E.heegner_sha_an(-40)
         4.00000000000000

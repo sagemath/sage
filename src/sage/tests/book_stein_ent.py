@@ -619,37 +619,28 @@ sage: T([-4,0])
 sage: T([-1386747, 368636886])
 (2, 8)
 sage: r = lambda v: EllipticCurve(v).rank()
-sage: # needs database_cremona_mini_ellcurve
-sage: r([-5,4])
+sage: r([-5,4])  # needs database_cremona_mini_ellcurve
 1
-sage: # needs database_cremona_mini_ellcurve
-sage: r([0,1])
+sage: r([0,1])  # needs database_cremona_mini_ellcurve
 0
-sage: # needs database_cremona_mini_ellcurve
-sage: r([-3024, 46224])
+sage: r([-3024, 46224])  # needs database_cremona_mini_ellcurve
 2
-sage: # needs database_cremona_mini_ellcurve
-sage: r([-112, 400])
+sage: r([-112, 400])  # needs database_cremona_mini_ellcurve
 3
-sage: # needs database_cremona_mini_ellcurve
-sage: r([-102627, 12560670])  # needs eclib
+sage: r([-102627, 12560670])  # needs database_cremona_mini_ellcurve eclib
 4
 sage: def cong(n):
 ....:     G = EllipticCurve([-n^2,0]).gens()
 ....:     if len(G) == 0: return False
 ....:     x,y,_ = G[0]
 ....:     return ((n^2-x^2)/y,-2*x*n/y,(n^2+x^2)/y)
-sage: # needs database_cremona_mini_ellcurve
-sage: cong(6)  # needs eclib
+sage: cong(6)  # needs database_cremona_mini_ellcurve eclib
 (3, 4, 5)
-sage: # needs database_cremona_mini_ellcurve
-sage: cong(5)  # needs eclib
+sage: cong(5)  # needs database_cremona_mini_ellcurve eclib
 (3/2, 20/3, 41/6)
-sage: # needs database_cremona_mini_ellcurve
-sage: cong(1)  # needs eclib
+sage: cong(1)  # needs database_cremona_mini_ellcurve eclib
 False
-sage: # needs database_cremona_mini_ellcurve
-sage: cong(13)  # needs eclib
+sage: cong(13)  # needs database_cremona_mini_ellcurve eclib
 (323/30, 780/323, 106921/9690)
 sage: (323/30 * 780/323)/2
 13
