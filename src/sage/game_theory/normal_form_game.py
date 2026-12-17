@@ -633,7 +633,7 @@ AUTHORS:
 # (at your option) any later version.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
-from typing import Any
+from typing import Any, Literal, overload
 from collections.abc import MutableMapping
 from itertools import product
 from .parser import Parser
@@ -2272,7 +2272,11 @@ class NormalFormGame(SageObject, MutableMapping):
         s += '\n'.join(_to_space_separated_string(r) for r in m2.rows())
         s += '\n'
         return s
-
+    
+    @overload
+    def is_degenerate(self, certificate: Literal[False] = False) -> bool: ...
+    @overload
+    def is_degenerate(self, certificate: Literal[True]) -> tuple[bool, Any]: ...
     def is_degenerate(self, certificate=False):
         """
         A function to check whether the game is degenerate or not.
