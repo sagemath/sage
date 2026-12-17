@@ -24,6 +24,7 @@ from __future__ import annotations
 # ****************************************************************************
 import builtins
 import math
+from typing import TYPE_CHECKING
 
 from sage.misc.lazy_import import lazy_import
 
@@ -33,6 +34,9 @@ lazy_import('sage.rings.complex_double', 'CDF')
 lazy_import('sage.rings.real_double', ['RDF', 'RealDoubleElement'])
 lazy_import('sage.rings.integer_ring', 'ZZ')
 lazy_import('sage.rings.integer', 'Integer')
+
+if TYPE_CHECKING:
+    from sage.rings.infinity import PlusInfinity
 
 ##############################################################################
 # There are many functions on elements of a ring, which mathematicians
