@@ -628,3 +628,38 @@ def test_tmatrix_full_matrices(n):
         n, _construct_cooper_wallis_smallcase, hadamard_matrix_cooper_wallis_smallcases
     )
     assert set(H.row(0)) == set(H.column(0)) == {1}
+
+
+@pytest.mark.parametrize("n", [2396, 2876, 2956])
+def test_hanson_hadamard_availability(n):
+    """Register the seeds without building a dense matrix."""
+    from sage.combinat.matrices.hadamard_matrix import (
+        hadamard_matrix,
+        hadamard_matrix_bordered_goethals_seidel,
+    )
+
+    assert hadamard_matrix_bordered_goethals_seidel(n, existence=True) is True
+    assert hadamard_matrix(n, existence=True, construction_name=True) == \
+        f"bordered Goethals-Seidel {n}"
+
+
+@pytest.mark.longlong
+@pytest.mark.parametrize("n, digest", [
+    (2396, "1641d7cbc89c8ecff2580dfaff763b26ad8d2caa39e20e7e664a54cb1e3c8c24"),
+    (2876, "80085484315433ba8d3ec5f913254d9ba803d5ee74c20e292b7f0c533dc5b7d2"),
+    (2956, "95ded5e9f23cd994030eed40d0732432aef7545a73a671009d3f4f6ac4a2ff2c"),
+])
+def test_hanson_hadamard_matrices(n, digest):
+    """Verify exact orthogonality and the published matrix ordering."""
+    from hashlib import sha256
+
+    from sage.combinat.matrices.hadamard_matrix import (
+        hadamard_matrix_bordered_goethals_seidel,
+    )
+
+    H = hadamard_matrix_bordered_goethals_seidel(n)
+    assert H.dimensions() == (n, n)
+    h = sha256()
+    for row in H:
+        h.update(bytes(x > 0 for x in row))
+    assert h.hexdigest() == digest

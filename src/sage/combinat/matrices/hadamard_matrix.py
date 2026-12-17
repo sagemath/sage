@@ -2136,6 +2136,11 @@ def hadamard_matrix_bordered_goethals_seidel(n, existence=False, check=True):
     corresponding rows or columns. Sage loads a precomputed copy of this
     array. The test suite verifies it against the construction.
 
+    Orders 2396, 2876 and 2956 use the constructions of [Hanson2026]_.
+    The first two have width-20 borders expanded on six subgroup cosets.
+    The last uses a width-four border and cores developed over
+    `C_2 \times C_3 \times C_3 \times C_{41}`.
+
     For a sequence `a` indexed by the development group, set
     `A_{x,y}=a_{y-x}`, and let `R` act by inversion in that group. The core is
 
@@ -2202,12 +2207,64 @@ def hadamard_matrix_bordered_goethals_seidel(n, existence=False, check=True):
     return _construct_bordered_goethals_seidel(n, existence=existence, check=check)
 
 
+def _hadamard_matrix_hanson(n, check):
+    r"""Develop Hanson's bordered array in the published ordering."""
+    from itertools import product
+
+    from sage.combinat.matrices.hadamard_matrix_hanson_data import (
+        HANSON_CORNER_20,
+        HANSON_LEFT_20,
+        HANSON_SEEDS,
+        HANSON_TOP_20,
+    )
+
+    def signs(row):
+        return [1 if sign == '+' else -1 for sign in row]
+
+    factors, seeds = HANSON_SEEDS[n]
+    differences = _group_difference_indices(factors)
+    m = len(differences)
+    core = _group_developed_goethals_seidel([signs(row) for row in seeds],
+                                           differences)
+    if n == 2956:
+        # The width-four construction uses one coset (the whole group).
+        K = matrix(ZZ, [signs(row) for row in ("+---", "-+--", "--+-", "---+")])
+        E = matrix(ZZ, [signs(row) for row in ("++++", "+-+-", "+--+", "++--")])
+        F = matrix(ZZ, [signs(row) for row in ("++++", "-++-", "--++", "-+-+")])
+        cosets = [0] * m
+        k = 1
+    else:
+        K = matrix(ZZ, [signs(row) for row in HANSON_CORNER_20])
+        E = matrix(ZZ, [signs(row) for row in HANSON_TOP_20])
+        F = matrix(ZZ, [signs(row) for row in HANSON_LEFT_20[n]])
+        # Coset maps for the two index-six subgroups in the certificates.
+        if n == 2396:
+            cosets = [3*a + c % 3 for a, _, c, _ in product(*map(range, factors))]
+        else:
+            cosets = [3*a + b for a, b, _, _ in product(*map(range, factors))]
+        k = 6
+    # Expand each compressed border on the cosets in all four core blocks.
+    labels = [k*i + coset for i in range(4) for coset in cosets]
+    H = block_matrix([[K, E.matrix_from_columns(labels)],
+                      [F.matrix_from_rows(labels), core]])
+    if check:
+        assert is_hadamard_matrix(H)
+    return H
+
+
 def _construct_bordered_goethals_seidel(n, existence=False, check=True):
     """Develop the bordered Goethals-Seidel array from the published seeds."""
     if n == 4792:
         if existence:
             return True
         return _hadamard_matrix_4792(check)
+
+    from sage.combinat.matrices.hadamard_matrix_hanson_data import HANSON_SEEDS
+
+    if n in HANSON_SEEDS:
+        if existence:
+            return True
+        return _hadamard_matrix_hanson(n, check)
 
     from sage.combinat.matrices.hadamard_matrix_data import (
         ALPOGE_BORDERED_DATA,
