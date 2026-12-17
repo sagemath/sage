@@ -2110,15 +2110,14 @@ def _hadamard_matrix_4792(check):
                          [S.tensor_product(J(ZZ, size, 1)), core]])
 
 
-def _hadamard_6876_seeds():
-    """Lift the four aligned pairs of [Lavi2026]_ to signs on C_9 x C_2 x C_95."""
-    from sage.combinat.matrices.hadamard_matrix_data import HADAMARD_6876_BASE
+def _hadamard_golay_9_seeds(base):
+    """Apply the width-nine lift of [Lavi2026]_ to four aligned pairs."""
 
     signs = {'+': 1, '-': -1, '0': 0}
     base = [[vector(ZZ, [signs[c] for c in row]) for row in pair]
-            for pair in HADAMARD_6876_BASE]
+            for pair in base]
     (u1, v1), (u2, v2), (u3, v3), (u4, v4) = base
-    # Reflection on C_95 fixes index 0.
+    # Reflection on the cyclic group fixes index 0.
     (u1r, v1r), (_, v2r), (u3r, v3r), (u4r, v4r) = [
         [row[:1].concatenate(row[:0:-1]) for row in pair] for pair in base
     ]
@@ -2147,26 +2146,30 @@ def _hadamard_6876_seeds():
             for us, vs in zip(u_layers, v_layers)]
 
 
-def _hadamard_matrix_6876(check):
-    """Construct the order-6876 array of [Lavi2026]_ in the published order."""
+def _hadamard_matrix_golay_9(n, check):
+    """Construct a bordered array using the width-nine lift of [Lavi2026]_."""
     from sage.combinat.matrices.hadamard_matrix_data import (
-        HADAMARD_6876_BORDER,
-        HADAMARD_6876_CORNER,
+        HADAMARD_6876_BASE,
+        HADAMARD_8028_BASE,
+        HADAMARD_GOLAY_9_BORDER,
+        HADAMARD_GOLAY_9_CORNER,
     )
 
-    width, subgroup_size = 9, 190
+    base = HADAMARD_6876_BASE if n == 6876 else HADAMARD_8028_BASE
+    m = len(base[0][0])
+    width, subgroup_size = 9, 2*m
     differences = _group_difference_indices((width,))
     corner, border = [
         _group_developed_goethals_seidel([[1 if c == '+' else -1 for c in row]
                                          for row in data], differences)
-        for data in (HADAMARD_6876_CORNER, HADAMARD_6876_BORDER)
+        for data in (HADAMARD_GOLAY_9_CORNER, HADAMARD_GOLAY_9_BORDER)
     ]
     # Both borders use the same 36 x 36 sign array. Its columns in the top
     # border and rows in the left border are repeated on subgroup cosets.
     top = border.tensor_product(J(ZZ, 1, subgroup_size), subdivide=False)
     left = border.tensor_product(J(ZZ, subgroup_size, 1), subdivide=False)
-    differences = _group_difference_indices((width, 2, 95))
-    a, b, c, d = _hadamard_6876_seeds()
+    differences = _group_difference_indices((width, 2, m))
+    a, b, c, d = _hadamard_golay_9_seeds(base)
     # The published upper off-diagonal blocks use a seed at x+y.
     # The group-developed array evaluates at -x-y in those positions.
     inverse = [row[0] for row in differences]
@@ -2207,7 +2210,10 @@ def hadamard_matrix_bordered_goethals_seidel(n, existence=False, check=True):
     Order 6876 uses the width-nine Golay lift of [Lavi2026]_ over
     `C_9 \times C_2 \times C_{95}`. The corner and both borders are themselves
     developed over `C_9`, with the border signs repeated on the 190-element
-    cosets of `C_2 \times C_{95}`.
+    cosets of `C_2 \times C_{95}`. Order 8028 applies the same lift to a
+    length-111 base derived from Tomasz Miller's order-2676 matrix, with
+    the same border signs now repeated on 222-element cosets. The default
+    :func:`hadamard_matrix` construction for order 8028 is still Paley II.
 
     For a sequence `a` indexed by the development group, set
     `A_{x,y}=a_{y-x}`, and let `R` act by inversion in that group. The core is
@@ -2262,6 +2268,10 @@ def hadamard_matrix_bordered_goethals_seidel(n, existence=False, check=True):
         True
         sage: matrix.hadamard(6876, existence=True, construction_name=True)
         'bordered Goethals-Seidel 6876'
+        sage: hadamard_matrix_bordered_goethals_seidel(8028, existence=True)
+        True
+        sage: matrix.hadamard(8028, existence=True, construction_name=True)
+        'paleyII 8028'
 
     TESTS::
 
@@ -2286,10 +2296,10 @@ def _construct_bordered_goethals_seidel(n, existence=False, check=True):
             return True
         return _hadamard_matrix_4792(check)
 
-    if n == 6876:
+    if n in (6876, 8028):
         if existence:
             return True
-        return _hadamard_matrix_6876(check)
+        return _hadamard_matrix_golay_9(n, check)
 
     from sage.combinat.matrices.hadamard_matrix_data import (
         ALPOGE_BORDERED_DATA,

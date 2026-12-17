@@ -112,23 +112,25 @@ def test_hadamard_alpoge_decoder_conventions(n, digest):
 
 
 @pytest.mark.longlong
-def test_hadamard_matrix_6876():
-    """Reconstruct the exact published order-6876 matrix."""
+@pytest.mark.parametrize(("n", "digest"), [
+    (6876, "a9f67047a301ba31ee78ad3d420bdf3a8e23a536dc9914403a182d30119d9708"),
+    (8028, "e0702e3152d40aeeb88520a83a6a886fdcde83320b84d08cdc799d97ee0498e5"),
+])
+def test_hadamard_matrix_golay_9(n, digest):
+    """Reconstruct both width-nine lifts in their reference ordering."""
     from hashlib import sha256
 
     from sage.combinat.matrices.hadamard_matrix import (
         hadamard_matrix_bordered_goethals_seidel,
     )
 
-    H = hadamard_matrix_bordered_goethals_seidel(6876, check=False)
-    assert H.dimensions() == (6876, 6876)
+    H = hadamard_matrix_bordered_goethals_seidel(n, check=False)
+    assert H.dimensions() == (n, n)
     fingerprint = sha256()
     signs = {-1: '-', 1: '+'}
     for row in H:
         fingerprint.update((''.join(signs[c] for c in row) + '\n').encode('ascii'))
-    assert fingerprint.hexdigest() == (
-        'a9f67047a301ba31ee78ad3d420bdf3a8e23a536dc9914403a182d30119d9708'
-    )
+    assert fingerprint.hexdigest() == digest
 
 
 @pytest.mark.parametrize("n", [0, -4, 10, 668, 1389])
