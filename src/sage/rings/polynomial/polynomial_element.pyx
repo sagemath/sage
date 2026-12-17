@@ -2540,14 +2540,14 @@ cdef class Polynomial(CommutativePolynomial):
             a^7 + a^2
 
         Also check that such computations can be interrupted. This is not working
-        reliabily because NTL's gcd and division of such large polynomials do not
-        check for interrupts, see :issue:`43351`::
+        reliably because NTL's gcd and division of such large polynomials do not
+        check for interrupts, see :issue:`43376`::
 
             sage: K.<a> = GF(2^8)
             sage: x = polygen(K)
             sage: pol = x^1000000 + x + a
             sage: from sage.doctest.util import ensure_interruptible_after
-            sage: with ensure_interruptible_after(0.5): pol.any_root()  # known bug (#43351)
+            sage: with ensure_interruptible_after(0.5): pol.any_root()  # known bug (#43376)
 
         Check root computation over large finite fields::
 
