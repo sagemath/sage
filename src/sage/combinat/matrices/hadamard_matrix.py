@@ -44,8 +44,8 @@ The list of unavailable skew orders below covers ``k=300``
     ....:                               is_skew_hadamard_matrix)
     sage: k = 20
     sage: unknown_hadamard = []
-    sage: unknown_skew_hadamard = [356, 404, 428, 476, 596, 612, 668, 708, 712, 716,
-    ....:                         764, 772, 804, 808, 820, 836, 856, 892, 900, 916,
+    sage: unknown_skew_hadamard = [404, 428, 476, 596, 612, 668, 708, 716,
+    ....:                         764, 772, 804, 808, 820, 836, 892, 900, 916,
     ....:                         932, 940, 952, 980, 996, 1004, 1012, 1028, 1036,
     ....:                         1044, 1060, 1076, 1100, 1108, 1132, 1140, 1148,
     ....:                         1156, 1180, 1192, 1196]
@@ -3865,6 +3865,72 @@ def skew_hadamard_matrix_from_good_matrices_smallcases(n, existence=False, check
 _skew_had_cache = {}
 
 
+def _skew_hadamard_matrix_russo_vincent(n):
+    r"""
+    Construct the skew Hadamard matrices of orders 356 and 856 from [RVHad]_.
+
+    Order 356 uses a Goethals--Seidel array. Order 856 uses a
+    Wallis--Whiteman bordered array over the cyclic group of order 213.
+
+    The inputs are the `order-356 certificate
+    <https://github.com/vxvware/goethals-seidel-challenge/blob/70b6a2f88aad926046618fdfd5985e61ae2c270e/quadruples/n89-355e2d80dd11b3ac970c.json>`_
+    and the `four rows for order 856 <https://hadamards.com/orders/skew-856.html>`_.
+    """
+    if n == 356:
+        rows = (
+            "+++++++++-+-+-+-++-++--++--+++--+-+--++++----++++----++-+-++---+"
+            "+--++--+--+-+-+-+--------",
+            "+-+-++---+-+++-++-+++-----++++++---++--+-+++---+--------+--++++-"
+            "++++-++-+-+-+--++-++--+-+",
+            "+---+++++++--+++-+--+++-+-+-+-++--+-+++++-++---+++++-++-++-+-++-"
+            "---++--++-++-+----+---++-",
+            "++++---++++-++--+-++-++-+++----+---++-+-++++-+-+++-----++-+--+-+"
+            "---+++-+++-+++-+++-++-+++",
+        )
+    elif n == 856:
+        rows = (
+            "++---------+-+-----++----+++++-++-+-+-+++-+---+-++-+--+-++++-+++"
+            "+---+-+++-+-+--+++-++++-++--++-++-+---++---+++--+++-+--+--++--+-"
+            "---+---++-+-+---+-+++----+----+-++-+--+-+++-+---+-+-+--+-----+++"
+            "+--+++++-+-+++++++++-",
+            "++---+++-+--+-+-+++++--+++--+++-++++--++----++-+-+---++--+--++--"
+            "+-------+-+-+-+-+--+--++-++--++++-+----++-++-+++---++--++--+-++-"
+            "++-+-----+----++--++-+++-++---+-++-+++++++----++-++-------++++++"
+            "--+++--+-++-+-+----++",
+            "---+-+-+-++++++++++-+--++-++++-+--++++--+--+++--+-----++++++++++"
+            "+---+--+++++---+--+-+-++--+---+-++----+-+-+--+--++-+----+++--++-"
+            "+-+--+-+++----++--++++-+-++-------++---+++-++-++--+-+--+---++-+-"
+            "-----+---++-++-+-+-++",
+            "+++-+----++-+++--+-+++---+--++-+-++--+++-+++-+---+++---++---++-+"
+            "-+-+++---++-+-+-+-+++-++---+-+---++++-++-+-+----++--+--+-+++---+"
+            "--+++++-++++--+--++-----+--+-++-+--+-++------+---+-+---++++-++--"
+            "-+-++-++-----+++-++++",
+        )
+    else:
+        raise ValueError("the order must be 356 or 856")
+
+    a, b, c, d = ([1 if x == "+" else -1 for x in row] for row in rows)
+    if n == 356:
+        return williamson_goethals_seidel_skew_hadamard_matrix(
+            a, b, c, d, check=False)
+
+    # The third block is back-circulant, unlike the other three.
+    m = len(c)
+    A, B, D = map(matrix.circulant, (a, b, d))
+    C = matrix(ZZ, m, m, lambda i, j: c[(i + j) % m])
+    core = block_matrix([[A, B, C, D],
+                         [-B.T, A.T, -D, C],
+                         [-C, D.T, A, -B.T],
+                         [-D.T, -C, B, A.T]])
+    corner = matrix(ZZ, [[1, -1, -1, -1],
+                         [1, 1, 1, -1],
+                         [1, -1, 1, 1],
+                         [1, 1, -1, 1]])
+    signs = [[-1, -1, -1, -1], [1, -1, 1, -1], [1, -1, -1, 1], [1, 1, -1, -1]]
+    border = matrix(ZZ, 4, 4*m, lambda i, j: signs[i][j//m])
+    return block_matrix([[corner, border], [-border.T, core]])
+
+
 def skew_hadamard_matrix(n, existence=False, skew_normalize=True, check=True,
                          construction_name=False):
     r"""
@@ -3932,12 +3998,11 @@ def skew_hadamard_matrix(n, existence=False, skew_normalize=True, check=True,
         92 x 92 dense matrix over Integer Ring...
         sage: skew_hadamard_matrix(816)     # long time
         816 x 816 dense matrix over Integer Ring...
-        sage: skew_hadamard_matrix(356)
-        Traceback (most recent call last):
-        ...
-        ValueError: A skew Hadamard matrix of order 356 is not yet implemented.
-        sage: skew_hadamard_matrix(356,existence=True)
-        Unknown
+        sage: [skew_hadamard_matrix(n).nrows() for n in (356, 856)]
+        [356, 856]
+        sage: all(skew_hadamard_matrix(n, existence=True) is True
+        ....:     for n in (712, 15664, 23968))
+        True
 
     Check that :issue:`28526` is fixed::
 
@@ -4004,6 +4069,11 @@ def skew_hadamard_matrix(n, existence=False, skew_normalize=True, check=True,
         if existence:
             return true(name)
         M = skew_hadamard_matrix_from_orthogonal_design(n, check=False)
+    elif n in (356, 856):
+        name = "Russo--Vincent"
+        if existence:
+            return true(name)
+        M = _skew_hadamard_matrix_russo_vincent(n)
     elif n % 8 == 0:
         if skew_hadamard_matrix(n//2, existence=True) is True:  # (Lemma 14.1.6 in [Ha83]_)
             name = "doubling"
