@@ -102,6 +102,7 @@ from sphinx.ext.autodoc import (
 )
 from sphinx.ext.autodoc.importer import get_class_members, import_module, import_object
 from sphinx.ext.autodoc.mock import ismock, mock, undecorate
+from sphinx.extension import Extension
 from sphinx.locale import _, __
 from sphinx.pycode import ModuleAnalyzer
 from sphinx.util import inspect, logging
@@ -4020,7 +4021,12 @@ def setup(app: Sphinx) -> ExtensionMetadata:
     )
     app.connect('autodoc-process-signature', record_typehints)
 
-    return {
+    metadata: ExtensionMetadata = {
         'version': sphinx.__display_version__,
         'parallel_read_safe': True,
     }
+    # This extension takes the place of sphinx.ext.autodoc
+    app.extensions['sphinx.ext.autodoc'] = Extension(
+        'sphinx.ext.autodoc', sys.modules[__name__], **metadata
+    )
+    return metadata
