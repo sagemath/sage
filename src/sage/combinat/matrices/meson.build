@@ -4,9 +4,17 @@ py.install_sources(
   'dancing_links.pyx',
   'dlxcpp.py',
   'hadamard_matrix.py',
+  'hadamard_matrix_data.py',
   'hadamard_matrix_test.py',
   'latin.py',
   subdir: 'sage/combinat/matrices',
+)
+
+install_subdir(
+  'hadamard_matrices',
+  install_dir: sage_install_dir / 'combinat/matrices',
+  install_tag: 'python-runtime',
+  exclude_directories: ['__pycache__'],
 )
 
 extension_data_cpp = {'dancing_links': files('dancing_links.pyx')}

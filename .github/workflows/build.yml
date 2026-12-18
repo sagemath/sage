@@ -3,45 +3,9 @@ name: Build & Test
 on:
   workflow_call:
 
-#
-# The three workflows:
-#
-#  - build.yml (with job test-long),
-#  - doc-build.yml,
-#  - doc-build-pdf.yml
-#
-# each build Sage:
-#
-#  - incrementally starting from a Docker image that ci-distro.yml
-#    publishes on each development release to ghcr.io,
-#  - orchestrated using a tox-generated Dockerfile,
-#  - using https://github.com/marketplace/actions/build-and-push-docker-images,
-#  - pushing the image to a local registry,
-#  - then executing a container loaded from that registry,
-#
-# and then run various tests or build the documentation.
-#
-# Without the use of a cache, this runs the same incremental rebuild of Sage
-# multiple times; there is no interaction between these workflow and jobs.
-#
-# This baseline is transparently improved by our use of the GH Actions cache,
-# see https://docs.docker.com/build/ci/github-actions/cache/#cache-backend-api.
-#
-# Job test-long builds Sage and runs tests;
-# but the workflows doc-build.yml and doc-build-pdf.yml are started independently.
-#
-#  - When nothing is cached and the 3 workflows are launched in parallel,
-#    they may each run the same incremental rebuild.
-#
-#  - When there's congestion that leads to the workflows to be run serially,
-#    the 2nd and 3rd workflow will be able to use the cache from the 1st workflow.
-#
-# This elasticity may be helpful in reducing congestion.
-#
-# There is a rather small per-project limit of 10 GB for this cache.
-# Use https://github.com/sagemath/sage/actions/caches to monitor the utilization
-# of the cache.
-#
+# test-long rebuilds the development release's Docker image incrementally,
+# pushes it to a local registry and runs the doctests against it.
+# release.yml runs the documentation builds separately, with HTML before PDF.
 
 env:
   # Adapted from docker.yml

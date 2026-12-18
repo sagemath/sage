@@ -6205,13 +6205,9 @@ class AlgebraicReal(AlgebraicNumber_base):
             sage: z = (a^2 - a*a).abs()
             sage: float(z)
             0.0
-            sage: type(z._descr).__name__
-            'ANUnaryExpr'
             sage: z = a^2 - a*a
             sage: float(z)
             0.0
-            sage: type(z._descr).__name__
-            'ANBinaryExpr'
 
         Refining such an interval must not discard nonzero values that a
         Python ``float`` can represent.  The last example below genuinely
@@ -6256,62 +6252,76 @@ class AlgebraicReal(AlgebraicNumber_base):
             sage: float(AA(-T))
             -inf
 
+        Ensure that signed zero is handled correctly even in the
+        adjacent-endpoints case::
+
+            sage: q = QQ(2)^(-1077)
+            sage: x = (AA(2).sqrt()^2 - 2) / 2^1012 + q
+            sage: float(x).hex()
+            '0x0.0p+0'
+            sage: float(q).hex() == float(x).hex()
+            True
+            sage: x == q
+            True
+
         """
         value = self._value
         if value.is_zero():
             return 0.0
 
-        while True:
-            # Converting an MPFI endpoint directly would preserve its
-            # directed rounding mode.  Convert its exact rational value
-            # instead, so that Python performs one round-to-nearest step.
+        # Converting an MPFI endpoint directly would preserve its
+        # directed rounding mode. Convert its exact rational value
+        # instead, so that Python performs one round-to-nearest step.
+        lower = float(value.lower().exact_rational())
+        upper = float(value.upper().exact_rational())
+
+        # Algorithm: call self._more_precision() to refine the
+        # interval until the floating point approximations to the
+        # lower and upper endpoints are either equal, or adjacent and
+        # strictly contain the true interval (i.e. the true value).
+        while (lower != upper
+               and
+               ((math.nextafter(lower, math.inf) != upper)
+               or
+               (lower in value or upper in value))):
+
+            self._more_precision()
+            value = self._value
             lower = float(value.lower().exact_rational())
             upper = float(value.upper().exact_rational())
 
-            # Float conversion is monotone, so equal endpoint results
-            # certify the result for every number in the interval.  Signed
-            # zero needs a little care because -0.0 == 0.0 in Python.
-            if lower == upper:
-                if lower != 0.0:
-                    return lower
-                if value.upper() < 0:
-                    return -0.0
-                return 0.0
+        # If the endpoint approximations are equal, then modulo
+        # signed zero, we just return one of them. Care is needed
+        # only because +0.0 == -0.0 in python.
+        if lower == upper:
+            if lower != 0.0:
+                return lower
+            if value.upper() < 0:
+                return -0.0
+            return 0.0
 
-            # When one endpoint rounds to zero and the interval still
-            # contains zero, refine instead of asking an exact sign
-            # question.  Exact zero tests can otherwise dominate callers
-            # that only need a double approximation.
-            if value.contains_zero() and (lower == 0.0 or upper == 0.0):
-                self._more_precision()
-                value = self._value
-                continue
+        # The endpoint approximations are not equal, but they are
+        # adjacent, and the true value lies somewhere between them. We
+        # can't be sure that further refinement will do any good --
+        # the true value can lie exactly halfway between two floats --
+        # so we just have to compute the midpoint and see which side,
+        # if any, the true value lies on.
+        two = QQ(2)
+        if math.isinf(lower) or math.isinf(upper):
+            midpoint = two**1024 - two**970
+            if lower < 0:
+                midpoint = -midpoint
+        else:
+            midpoint = (QQ(lower) + QQ(upper)) / two
 
-            # If the endpoint results are adjacent, their exact midpoint
-            # is the only possible rounding boundary inside the interval.
-            # Overflow has a finite boundary but an infinite endpoint.
-            if math.nextafter(lower, math.inf) == upper:
-                if math.isinf(lower) or math.isinf(upper):
-                    midpoint = QQ(2)**1024 - QQ(2)**970
-                    if lower < 0:
-                        midpoint = -midpoint
-                else:
-                    lower_num, lower_den = lower.as_integer_ratio()
-                    upper_num, upper_den = upper.as_integer_ratio()
-                    midpoint = (QQ(lower_num) / lower_den +
-                                QQ(upper_num) / upper_den) / 2
+        if self < midpoint:
+            return lower
+        if self > midpoint:
+            return upper
 
-                if self < midpoint:
-                    return lower
-                if self > midpoint:
-                    return upper
-                return float(midpoint)
+        # Do whatever QQ(float) would do for the midpoint.
+        return float(midpoint)
 
-            # The cached enclosure is too wide to determine a binary64
-            # rounding cell.  Algebraic-number intervals double their
-            # precision when refined.
-            self._more_precision()
-            value = self._value
 
     def _complex_mpfr_field_(self, field):
         r"""

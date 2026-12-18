@@ -1956,7 +1956,7 @@ class ClusterSeed(SageObject):
         """
         return self.quiver()._digraph.is_directed_acyclic()
 
-    def is_bipartite(self, return_bipartition=False):
+    def is_bipartite(self, return_bipartition=False) -> bool | tuple:
         r"""
         Return ``True`` iff ``self`` is bipartite (i.e., if the underlying
         quiver is bipartite).

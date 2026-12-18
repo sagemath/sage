@@ -242,7 +242,7 @@ class ShiftedPrimedTableau(ClonableArray,
         if not self.parent()._contains_tableau(self):
             raise ValueError("{} is not an element of Shifted Primed Tableaux".format(self))
 
-    def is_standard(self):
+    def is_standard(self) -> bool:
         r"""
         Return ``True`` if the entries of ``self`` are in bijection with
         positive primed integers `1', 1, 2', \ldots, n`.
@@ -1288,7 +1288,7 @@ class CrystalElementShiftedPrimedTableau(ShiftedPrimedTableau):
         T = [tuple(elmt for elmt in row if elmt is not None) for row in T]
         return type(self)(self.parent(), T, check=False, preprocessed=True)
 
-    def is_highest_weight(self, index_set=None):
+    def is_highest_weight(self, index_set=None) -> bool:
         r"""
         Return whether ``self`` is a highest weight element of the crystal.
 
@@ -1527,7 +1527,7 @@ class PrimedEntry(SageObject):
         """
         return self._entry >= PrimedEntry(other)._entry
 
-    def is_unprimed(self):
+    def is_unprimed(self) -> bool:
         """
         Check if ``self`` is an unprimed element.
 
@@ -1538,9 +1538,9 @@ class PrimedEntry(SageObject):
             sage: a.is_unprimed()
             False
         """
-        return self._entry % 2 == 0
+        return not self._entry % 2
 
-    def is_primed(self):
+    def is_primed(self) -> bool:
         """
         Check if ``self`` is a primed element.
 
@@ -1551,7 +1551,7 @@ class PrimedEntry(SageObject):
             sage: a.is_primed()
             True
         """
-        return self._entry % 2 == 1
+        return bool(self._entry % 2)
 
     def unprimed(self):
         """
