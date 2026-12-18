@@ -1272,11 +1272,11 @@ def random_unlabelled_cotree_shape(n, seed=None):
 
     ALGORITHM:
 
-    Run the critical Boltzmann sampler `\Gamma A(\rho)` (see
-    :func:`_gamma_A`) until it produces a tree with exactly `n` leaves.
-    Since the Boltzmann distribution is uniform on trees with a given number
-    of leaves, the output is uniform. An attempt is aborted as soon as it
-    exceeds `n` leaves. The acceptance probability is of order `n^{-3/2}`.
+    Run the critical Boltzmann sampler `\Gamma A(\rho)` until it produces a
+    tree with exactly `n` leaves. Since the Boltzmann distribution is uniform
+    on trees with a given number of leaves, the output is uniform. An attempt
+    is aborted as soon as it exceeds `n` leaves. The acceptance probability is
+    of order `n^{-3/2}`.
 
     EXAMPLES::
 
@@ -1353,8 +1353,8 @@ def random_unlabelled_cograph(n, seed=None, return_cotree=False,
 
     Section 6.2 of [Stu2021]_: draw the tree `A_n` with
     :func:`~sage.graphs.cographs.random_unlabelled_cotree_shape`, choose the
-    sign of the root by a fair coin flip, and apply the cotree-to-cograph
-    bijection (:func:`~sage.graphs.cographs.cotree_to_graph`).
+    sign of the root by a fair coin flip, and apply the tree-to-graph
+    bijection (:func:`~sage.graphs.cographs.tree_to_graph`).
     Unlabelled cographs with `n \geq 2` vertices are in `2 : 1` correspondence
     with unlabelled trees with `n` leaves, so the result is uniform.
 
