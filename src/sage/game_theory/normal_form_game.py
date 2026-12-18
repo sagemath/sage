@@ -2272,7 +2272,7 @@ class NormalFormGame(SageObject, MutableMapping):
         s += '\n'.join(_to_space_separated_string(r) for r in m2.rows())
         s += '\n'
         return s
-    
+
     @overload
     def is_degenerate(self, certificate: Literal[False] = False) -> bool: ...
     @overload
