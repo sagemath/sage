@@ -990,26 +990,20 @@ cdef class GraphicMatroid(Matroid):
         ::
 
             sage: M1 = Matroid(range(4), graphs.CycleGraph(4))
-            sage: M2 = Matroid(range(4), graphs.CompleteBipartiteGraph(2,2))
-            sage: M3 = matroids.Uniform(3,4)
-            sage: M1._is_isomorphic(M2)
-            True
-            sage: M1._is_isomorphic(M3)
-            True
+            sage: M2 = Matroid(range(4), graphs.CompleteBipartiteGraph(2, 2))
+            sage: M3 = matroids.Uniform(3, 4)
+            sage: assert M1._is_isomorphic(M2) and M1._is_isomorphic(M3)
 
         ::
 
-            sage: edgelist = [(0, 1, 'a'), (0, 2, 'b'), (0, 3, 'c'),
-            ....:             (1, 2, 'd'), (1, 3, 'e'), (2, 3, 'f')]
-            sage: M = Matroid(Graph(edgelist))
-            sage: N = Matroid(range(6), graphs.WheelGraph(4))
-            sage: M._is_isomorphic(N, certificate=True)
-            (True, ...)
-            sage: N._is_isomorphic(M, certificate=True)
-            (True, ...)
-            sage: O = Matroid(range(6), graphs.CycleGraph(6))
-            sage: M._is_isomorphic(O)
-            False
+            sage: G = Graph([
+            ....:     (0, 1, 'a'), (0, 2, 'b'), (0, 3, 'c'), (1, 2, 'd'),
+            ....:     (1, 4, 'e'), (3, 4, 'f'), (3, 5, 'g'), (4, 5, 'h')])
+            sage: M = Matroid(G)
+            sage: M_twist = M.twist(['a', 'b', 'c', 'd'])  # Whitney twist
+            sage: G_twist = M_twist.graph()
+            sage: assert not G.is_isomorphic(G_twist)
+            sage: assert M._is_isomorphic(M_twist)
 
         TESTS:
 
@@ -1017,18 +1011,22 @@ cdef class GraphicMatroid(Matroid):
 
             sage: edges = graphs.CompleteGraph(4).edges(labels=False, sort=True)
             sage: def multigraph(multiplicities):
-            ....:    return Graph([e for e, m in zip(edges, multiplicities)
-            ....:                  for _ in range(m)], multiedges=True)
+            ....:     return Graph([e for e, m in zip(edges, multiplicities)
+            ....:                   for _ in range(m)], multiedges=True)
+            sage: A = Matroid(multigraph([2, 1, 1, 1, 1, 1]))
+            sage: B = Matroid(multigraph([1, 1, 1, 1, 1, 1]))
+            sage: for M, N in [(A, B), (B, A)]:
+            ....:     assert M._is_isomorphic(N, True) == (False, None)
             sage: A = Matroid(multigraph([1, 1, 3, 3, 2, 2]))
             sage: B = Matroid(multigraph([2, 2, 3, 3, 1, 1]))
             sage: C = Matroid(multigraph([1, 2, 2, 3, 3, 1]))
             sage: for M1, M2, N in [(A, B, C), (B, A, C), (C, C, A)]:
-            ....:    assert (M1.rank(), M1.size()) == (3, 12)
-            ....:    assert M1.graph().degree_sequence() == [7, 6, 6, 5]
-            ....:    assert M1.graph().is_triconnected()
-            ....:    b, iso = M1.is_isomorphic(M2, True)
-            ....:    assert b and M1.relabel(iso).equals(M2)
-            ....:    assert M2.is_isomorphic(N, True) == (False, None)
+            ....:     assert (M1.rank(), M1.size()) == (3, 12)
+            ....:     assert M1.graph().degree_sequence() == [7, 6, 6, 5]
+            ....:     assert M1.graph().is_triconnected()
+            ....:     b, iso = M1._is_isomorphic(M2, True)
+            ....:     assert b and M1.relabel(iso).equals(M2)
+            ....:     assert M2._is_isomorphic(N, True) == (False, None)
         """
         if self.size() != other.size() or self.rank() != other.rank():
             return (False, None) if certificate else False
