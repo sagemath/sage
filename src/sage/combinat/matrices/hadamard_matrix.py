@@ -2189,7 +2189,7 @@ def hadamard_matrix_bordered_goethals_seidel(n, existence=False, check=True):
         sage: hadamard_matrix_bordered_goethals_seidel(4792, existence=True)
         True
         sage: matrix.hadamard(4792, existence=True, construction_name=True)
-        'bordered Goethals-Seidel 4792'
+        'doubling 4792'
 
     TESTS::
 

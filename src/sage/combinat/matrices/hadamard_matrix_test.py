@@ -256,8 +256,8 @@ def test_hadamard_eklo_seeds(n, digest):
     )
 
 
-def _check_precomputed_hadamard(n, build, load):
-    """Compare both public constructors with one independent construction."""
+def _check_precomputed_hadamard(n, build, load, *, check_default=True):
+    """Check the stored matrix and, if requested, its use by the default dispatcher."""
     from sage.combinat.matrices.hadamard_matrix import normalise_hadamard
     from sage.matrix.constructor import matrix
     from sage.rings.integer_ring import ZZ
@@ -269,10 +269,11 @@ def _check_precomputed_hadamard(n, build, load):
     assert stored == H
     assert stored.get_subdivisions() == H.get_subdivisions()
     _assert_hadamard_by_hamming(H)
-    normalized = matrix.hadamard(n)
-    assert normalized == normalise_hadamard(H)
-    assert normalized.get_subdivisions() == H.get_subdivisions()
-    assert set(normalized.row(0)) == set(normalized.column(0)) == {1}
+    if check_default:
+        normalized = matrix.hadamard(n)
+        assert normalized == normalise_hadamard(H)
+        assert normalized.get_subdivisions() == H.get_subdivisions()
+        assert set(normalized.row(0)) == set(normalized.column(0)) == {1}
     return stored
 
 
@@ -286,8 +287,10 @@ def test_hadamard_bordered_4792_matrix():
         hadamard_matrix_bordered_goethals_seidel,
     )
 
+    # The default constructor doubles the order-2396 matrix.
     H = _check_precomputed_hadamard(
-        4792, _construct_bordered_goethals_seidel, hadamard_matrix_bordered_goethals_seidel
+        4792, _construct_bordered_goethals_seidel,
+        hadamard_matrix_bordered_goethals_seidel, check_default=False,
     )
     digest = sha256()
     for i in range(H.nrows()):
