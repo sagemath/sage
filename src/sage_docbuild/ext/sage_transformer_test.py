@@ -1,4 +1,6 @@
-from .sage_transformer import DoctestTransformer
+import pytest
+
+from .sage_transformer import DoctestTransformer, InvalidFieldError
 
 
 def test_consume_field_simple():
@@ -70,11 +72,11 @@ def test_consume_fields_escaping_stars():
     ]
 
 
-# def test_consume_field_invalid_line_raises():
-#     lines = ["param -- missing leading dash"]
-#     dt = DoctestTransformer(lines)
-#     with pytest.raises(ValueError):
-#         dt._consume_field()
+def test_consume_field_invalid_line_raises():
+    lines = ["param -- missing leading dash"]
+    dt = DoctestTransformer(lines)
+    with pytest.raises(InvalidFieldError, match="missing leading dash"):
+        dt._consume_field()
 
 
 def test_consume_fields_simple():
@@ -177,6 +179,25 @@ def test_transform_input_section_followed_by_text_doesnot_convert_params():
     dt = DoctestTransformer(lines)
     result = dt.transform()
     assert result == ["", "some text", "- param1 -- value1", ""]
+
+
+def test_transform_raises_on_input_section_with_invalid_fields():
+    lines = [
+        "INPUT:",
+        "",
+        "- ``i`` - list of length 4 containing the",
+        "  invariants",
+        "- ``reduced`` -- boolean",
+        "",
+        "OUTPUT:",
+        "",
+        "a curve",
+    ]
+    dt = DoctestTransformer(lines, name="sage.foo.bar")
+    with pytest.raises(
+        InvalidFieldError, match=r"docstring of sage\.foo\.bar: invalid field line"
+    ):
+        dt.transform()
 
 
 def test_consume_fields_stops_at_section_header():

@@ -41,6 +41,10 @@ _enumerated_list_regex = re.compile(
 T = TypeVar("T")
 
 
+class InvalidFieldError(ValueError):
+    """A field line does not have the form ``- <name> -- <description>``."""
+
+
 class Deque(collections.deque[T]):
     """A subclass of deque that mimics ``pockets.iterators.modify_iter``.
 
@@ -156,35 +160,12 @@ class DoctestTransformer:
             _descs = [_desc, *self._dedent(self._consume_indented_block(indent))]
             _descs = self.__class__(_descs).transform()
             return _name, _descs
-        # TODO: In the future, throw an error in case of errors:
-        # for exception in (
-        #     "Input is similar to ``desolve`` command",
-        #     "See IPython documentation.",
-        #     "See the Jupyter documentation.",
-        #     "See :class:`SchemeHomset_generic`.",
-        #     "One of the following:",
-        #     "The :func:`matrix` command takes",
-        #     "The first two arguments specify the base ring",
-        #     "The constructor may be called in any of the following ways",
-        #     "Description of the set:",
-        #     "There are four input formats",
-        #     "There are several ways to construct an",
-        #     "- the inputs are the same as for",
-        #     "There are two ways to call this."
-        #     "The following keywords are used in most cases",
-        #     "The input can be either",
-        #     "Valid keywords are:",
-        #     "Two potential inputs are accepted",
-        #     "Something that defines an affine space",
-        #     "Can be one of the following",
-        #     "The following forms are all accepted",
-        #     "Three possibilities are offered",
-        # ):
-        #     if exception in line:
-        #         # Don't fail
-        #         return "", []
-        # raise ValueError(f"Invalid field line: {line}")
-        return "", []
+        location = self._get_location()
+        prefix = f"{location}: " if location else ""
+        raise InvalidFieldError(
+            f"{prefix}invalid field line {line.strip()!r}; "
+            "expected '- ``<name>`` -- <description>'"
+        )
 
     def _consume_fields(
         self, multiple: bool = False, content_has_to_start_with_hyphen: bool = False
