@@ -972,13 +972,10 @@ cdef class GraphicMatroid(Matroid):
         INPUT:
 
         - ``other`` -- matroid
-        - ``certificate`` -- boolean
+        - ``certificate`` -- boolean (default: ``False``)
 
-        OUTPUT:
-
-        - If ``certificate`` is ``False``, boolean
-        - If ``certificate`` is ``True``, a tuple containing a boolean and a dictionary
-          giving the isomorphism or None
+        OUTPUT: boolean, and, if ``certificate=True``, a dictionary giving the
+        isomorphism or ``None``
 
         EXAMPLES::
 
@@ -1018,14 +1015,22 @@ cdef class GraphicMatroid(Matroid):
 
         Check that :issue:`42556` is fixed::
 
-            sage: M = matroids.catalog.K4()
-            sage: G = Graph([(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3),
-            ....:            (0, 1)], multiedges=True)
-            sage: M2 = Matroid(G)
-            sage: M.is_isomorphic(M2) or M2.is_isomorphic(M)
-            False
+            sage: edges = graphs.CompleteGraph(4).edges(labels=False, sort=True)
+            sage: def multigraph(multiplicities):
+            ....:    return Graph([e for e, m in zip(edges, multiplicities)
+            ....:                  for _ in range(m)], multiedges=True)
+            sage: A = Matroid(multigraph([1, 1, 3, 3, 2, 2]))
+            sage: B = Matroid(multigraph([2, 2, 3, 3, 1, 1]))
+            sage: C = Matroid(multigraph([1, 2, 2, 3, 3, 1]))
+            sage: for M1, M2, N in [(A, B, C), (B, A, C), (C, C, A)]:
+            ....:    assert (M1.rank(), M1.size()) == (3, 12)
+            ....:    assert M1.graph().degree_sequence() == [7, 6, 6, 5]
+            ....:    assert M1.graph().is_triconnected()
+            ....:    b, iso = M1.is_isomorphic(M2, True)
+            ....:    assert b and M1.relabel(iso).equals(M2)
+            ....:    assert M2.is_isomorphic(N, True) == (False, None)
         """
-        if self.size() != other.size():
+        if self.size() != other.size() or self.rank() != other.rank():
             return (False, None) if certificate else False
 
         if isinstance(other, GraphicMatroid):
