@@ -1,3 +1,4 @@
+# sage.doctest: needs glpk
 """
 GLPK Backend
 

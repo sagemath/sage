@@ -1,4 +1,4 @@
-
+# sage.doctest: needs glpk
 """
 GLPK/exact Backend (simplex method in exact rational arithmetic)
 
