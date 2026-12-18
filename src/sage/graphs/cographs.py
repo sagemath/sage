@@ -900,8 +900,8 @@ def random_labelled_cograph(n, seed=None, return_cotree=False,
     .. NOTE::
 
         Tests for checking that the generator produces labelled cographs
-        uniformly at random are in
-        :meth:`~sage.graphs.generators.generators_test.test_random_cograph`.
+        uniformly at random are in method
+        ``sage.graphs.generators.generators_test.test_random_cograph``.
     """
     if seed is not None:
         set_random_seed(seed)
@@ -1297,8 +1297,8 @@ def random_unlabelled_cotree_shape(n, seed=None):
     .. NOTE::
 
         Tests for checking this method produces unlabelled cotrees
-        uniformly at random are in
-        :meth:`~sage.graphs.generators.generators_test.test_random_cograph`.
+        uniformly at random are in method
+        ``sage.graphs.generators.generators_test.test_random_cograph``.
     """
     if n < 1:
         raise ValueError("n must be a positive integer")
@@ -1389,8 +1389,8 @@ def random_unlabelled_cograph(n, seed=None, return_cotree=False,
     .. NOTE::
 
         Tests for checking that the generator produces unlabelled cographs
-        uniformly at random are in
-        :meth:`~sage.graphs.generators.generators_test.test_random_cograph`.
+        uniformly at random are in method
+        ``sage.graphs.generators.generators_test.test_random_cograph``.
     """
     if seed is not None:
         set_random_seed(seed)
@@ -1482,8 +1482,8 @@ def RandomCograph(n, labelled=True, seed=None, return_cotree=False,
     .. NOTE::
 
         Tests for checking that the generator produces (un)labelled cographs
-        uniformly at random are in
-        :meth:`~sage.graphs.generators.generators_test.test_random_cograph`.
+        uniformly at random are in method
+        ``sage.graphs.generators.generators_test.test_random_cograph``.
     """
     sampler = random_labelled_cograph if labelled else random_unlabelled_cograph
     return sampler(n, seed=seed, return_cotree=return_cotree, immutable=immutable)
