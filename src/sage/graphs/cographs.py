@@ -857,7 +857,7 @@ def random_labelled_cograph(n, seed=None, return_cotree=False,
     Lemma 5.1 of [Stu2021]_:
 
     1. draw the tree with
-       :func:`~sage/graphs.cographs.random_labelled_cotree_shape`, and label
+       :func:`~sage.graphs.cographs.random_labelled_cotree_shape`, and label
        its leaves by a uniform random permutation of `\{0, \ldots, n-1\}`;
 
     2. choose the sign of the root by a fair coin flip, the other signs
