@@ -9,6 +9,7 @@ from . import super_sfa
 from itertools import combinations, combinations_with_replacement
 from sage.misc.misc_c import prod
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
+from sage.combinat.partition import _Partitions
 
 class double_SupersymFunctionAlgebra_hom_el(super_sfa.SuperSymAlgebra_generic):
     r"""
@@ -111,6 +112,28 @@ class double_SupersymFunctionAlgebra_hom_el(super_sfa.SuperSymAlgebra_generic):
 
         return self.sum_of_terms((lam, (-1)**(sum(lam) % 2) * a)
                                     for lam, a in el)
+
+    def coproduct_on_generators(self, n):
+        r"""
+        Return the coproduct on `h_n`.
+
+        INPUT:
+
+        - ``n`` -- integer
+
+        EXAMPLES::
+
+            sage: from sage.combinat.super_sf.super_sf import SuperSymmetricFunctions
+            sage: s = SuperSymmetricFunctions(QQ)
+            sage: h = s.h()
+            sage: h.coproduct_on_generators(5)
+            h[] # h[5] + h[1] # h[4] + h[2] # h[3] + h[3] # h[2] + h[4] # h[1] + h[5] # h[]
+        """
+        def P(i):
+            return _Partitions([i]) if i else _Partitions([])
+
+        T = self.tensor_square()
+        return T.sum_of_monomials((P(j), P(n - j)) for j in range(n + 1))
 
     class Element(super_sfa.SuperSymAlgebra_generic.Element):
         def expand(self, n, m, l, alphabet_x='x', alphabet_y='y', alphabet_alpha='alpha'):
