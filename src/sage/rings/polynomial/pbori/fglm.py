@@ -1,12 +1,12 @@
 from sage.rings.polynomial.pbori.pbori import BooleSet, FGLMStrategy
-from sage.rings.polynomial.pbori.PyPolyBoRi import BoolePolynomialVector, Polynomial
+from sage.rings.polynomial.pbori.PyPolyBoRi import BooleanPolynomialVector, Polynomial
 
 
 def _fglm(I, from_ring, to_ring):
     r"""
     Unchecked variant of fglm
     """
-    vec = BoolePolynomialVector(I)
+    vec = BooleanPolynomialVector(I)
     return FGLMStrategy(from_ring, to_ring, vec).main()
 
 

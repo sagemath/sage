@@ -13,7 +13,7 @@ from sage.rings.polynomial.pbori.pbori import (
     interpolate_smallest_lex,
 )
 from sage.rings.polynomial.pbori.PyPolyBoRi import (
-    BoolePolynomialVector,
+    BooleanPolynomialVector,
 )
 from sage.rings.polynomial.pbori.randompoly import gen_random_poly
 
@@ -21,7 +21,7 @@ generator = Random()
 
 
 def add_up_poly_list(l, init):
-    v = BoolePolynomialVector()
+    v = BooleanPolynomialVector()
     for p in l:
         v.append(p)
     return add_up_polynomials(v, init)
@@ -60,7 +60,7 @@ def nf_lex_points(f, p):
 def gen_random_o_z(points, points_p):
     k = generator.randrange(len(points) + 1)
     ones = generator.sample(points, k)
-    vec = BoolePolynomialVector()
+    vec = BooleanPolynomialVector()
     for p in ones:
         vec.append(p)
     ones = add_up_polynomials(vec, Polynomial(points_p.ring().zero()))

@@ -100,8 +100,6 @@ def Ring(n, order='lp', names=None, blocks=None):
     return BooleanPolynomialRing(n, names=pbnames, order=order)
 
 
-BoolePolynomialVector = BooleanPolynomialVector
-
 
 # todo: PolyBoRi's original interface uses its WeakRingPtr here
 def WeakRingRef(ring):
@@ -114,10 +112,10 @@ _add_up_polynomials = add_up_polynomials
 def add_up_polynomials(polys, init):
     r"""
     Add up the polynomials in polys (which should be a
-    ``BoolePolynomialVector`` or a sequence of ???
+    ``BooleanPolynomialVector`` or a sequence of ???
     """
-    if not isinstance(polys, BoolePolynomialVector):
-        vec = BoolePolynomialVector
+    if not isinstance(polys, BooleanPolynomialVector):
+        vec = BooleanPolynomialVector
         for p in polys:
             vec.append(p)
         polys = vec
@@ -126,5 +124,5 @@ def add_up_polynomials(polys, init):
 
 
 def gauss_on_polys(l):
-    vec = BoolePolynomialVector(l)
+    vec = BooleanPolynomialVector(l)
     return list(_gauss_on_polys(vec))
