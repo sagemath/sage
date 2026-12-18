@@ -440,15 +440,16 @@ class RootSumFunction(BuiltinFunction):
 
         EXAMPLES::
 
-            sage: from sage.symbolic.rootsum import root_sum     # needs sympy
-            sage: var('r')                                        # needs sympy
-            r
-            sage: root_sum(r^5 - r + 1, r, sin(r))._sympy_()      # needs sympy
+            sage: # needs sympy
+            sage: from sage.symbolic.rootsum import root_sum
+            sage: r = SR.var('r')
+            sage: root_sum(r^5 - r + 1, r, sin(r))._sympy_()
             RootSum(r**5 - r + 1, Lambda(r, sin(r)))
 
         Coefficients may contain free parameters::
 
-            sage: a = var('a')
+            sage: # needs sympy
+            sage: a = SR.var('a')
             sage: rs = root_sum(r^5+a*r+1, r, sin(r))
             sage: rs._sympy_()._sage_().is_trivially_equal(rs)
             True
