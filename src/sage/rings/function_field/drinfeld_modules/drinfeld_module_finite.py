@@ -1124,11 +1124,11 @@ class DrinfeldModule_finite(DrinfeldModule):
     def maximal_rational_separable_torsion(self):
         r"""
         Return the largest element `g_\phi` in the function ring of the
-        Drinfeld module `\phi` such that, for any other `a` in the function
-        ring away from the characteristic (see
-        :meth:`~src/sage/categories/drinfeld_modules/DrinfeldModules.characteristic`),
-        the `a`-torsion is rational (i.e. contained in the base field of the
-        Drinfeld module) if and only if `a` divides `g_\phi`.
+        Drinfeld module `\phi` such that, for any other `a` in the
+        function ring away from the characteristic (see
+        :meth:`~sage.categories.drinfeld_modules.DrinfeldModules.ParentMethods.characteristic`),
+        the `a`-torsion is rational (i.e. contained in the base field of
+        the Drinfeld module) if and only if `a` divides `g_\phi`.
 
         OUTPUT: a monic element of the function ring of the Drinfeld module
 
@@ -1185,7 +1185,7 @@ class DrinfeldModule_finite(DrinfeldModule):
             sage: len(list(T_torsion))
             ...
             9
-        
+
         On the other hand, `T^2` does not divide `g_\phi`, so not all
         `T^2`-torsion points are rational::
 
@@ -1195,7 +1195,7 @@ class DrinfeldModule_finite(DrinfeldModule):
 
         The `p`-torsion (where `p` is the characteristic of the Drinfeld
         module, see
-        :meth:`~src/sage/categories/drinfeld_modules/DrinfeldModules.characteristic`)
+        :meth:`~sage.categories.drinfeld_modules.DrinfeldModules.ParentMethods.characteristic`)
         can be rational when `g_\phi` is a unit. Here `p=T` and
         `\phi_T(x)=(x^3+x)^3` (seen as a classical polynomial in `x`) has three
         distinct roots, all in the base field::
@@ -1296,7 +1296,7 @@ class DrinfeldModule_finite(DrinfeldModule):
         A = self.function_ring()
         T = A.gen()
 
-        # Helper function: 
+        # Helper function:
         def KT_to_FqT(pol):
             """
             If the input is a polynomial in K[T], return its coordinates as
@@ -1308,8 +1308,8 @@ class DrinfeldModule_finite(DrinfeldModule):
                 return {A(pol)}
             # General case:
             deg = pol.degree()
-            return set((sum(K(list(pol)[j]).vector()[i] * T**j for j in range(deg+1)) \
-                   for i in range(n)))
+            return {sum(K(list(pol)[j]).vector()[i] * T**j for j in range(deg+1)) \
+                   for i in range(n)}
 
         # We can now compute and return the gcd:
         coords_KT = self.anderson_motive()(t**n - 1)
