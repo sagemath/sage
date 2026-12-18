@@ -10,7 +10,7 @@ from sage.rings.polynomial.pbori.pbori import (
     top_index,
 )
 from sage.rings.polynomial.pbori.PyPolyBoRi import (
-    BoolePolynomialVector,
+    BooleanPolynomialVector,
     Ring,
 )
 from sage.rings.polynomial.pbori.rank import rank
@@ -130,7 +130,7 @@ def eliminate(polys, on_the_fly=False, prot=False, reduction_function=None,
 
 
 def construct_map_by_indices(to_ring, idx_mapping):
-    v = BoolePolynomialVector((max(idx_mapping.keys()) + 1) * [to_ring.zero()])
+    v = BooleanPolynomialVector((max(idx_mapping.keys()) + 1) * [to_ring.zero()])
     for (from_idx, to_idx) in idx_mapping.items():
         val = to_ring.variable(to_idx)
         v[from_idx] = val
@@ -264,8 +264,8 @@ class RingMap:
         for elt in common:
             from_map[to_indices[elt]] = from_vars[from_indices[elt]]
 
-        self.to_map = BoolePolynomialVector(to_map)
-        self.from_map = BoolePolynomialVector(from_map)
+        self.to_map = BooleanPolynomialVector(to_map)
+        self.from_map = BooleanPolynomialVector(from_map)
 
     def __call__(self, poly):
         r"""
