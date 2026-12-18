@@ -18,6 +18,7 @@ AUTHORS:
 #                   http://www.gnu.org/licenses/
 # *****************************************************************************
 
+from sage.arith.misc import gcd
 from sage.functions.log import logb
 from sage.functions.other import ceil, sqrt
 from sage.matrix.constructor import Matrix
@@ -1119,3 +1120,198 @@ class DrinfeldModule_finite(DrinfeldModule):
             True
         """
         return self.height() == 1
+
+    def maximal_rational_separable_torsion(self):
+        r"""
+        Return the largest element `g_\phi` in the function ring of the
+        Drinfeld module `\phi` such that, for any other `a` in the function
+        ring away from the characteristic (see
+        :meth:`~src/sage/categories/drinfeld_modules/DrinfeldModules.characteristic`),
+        the `a`-torsion is rational (i.e. contained in the base field of the
+        Drinfeld module) if and only if `a` divides `g_\phi`.
+
+        OUTPUT: a monic element of the function ring of the Drinfeld module
+
+        ALGORITHM:
+
+        The algorithm computes `g_\phi` as the monic gcd of the coefficients
+        of the Anderson motive (seen as a free-module with finite rank over
+        the function ring) of the Drinfeld module. See [LS2026]_, Section
+        5.2, for details.
+
+        EXAMPLES::
+
+            sage: Fq = GF(343)
+            sage: A.<T> = Fq[]
+            sage: K.<z6> = Fq.extension(2)
+            sage: phi = DrinfeldModule(A, [1, 0, z6])
+            sage: phi.maximal_rational_separable_torsion()
+            1
+
+        Here, the base field is an extension of degree `2`, and `g_\phi` is
+        such that `\phi_{g_\phi}` is (up to an invertible element) the
+        polynomial `\tau^2 - 1`, whose splitting field is exactly the base
+        field::
+
+            sage: Fq = GF(2)
+            sage: A.<T> = Fq[]
+            sage: K.<z> = Fq.extension(2)
+            sage: phi = DrinfeldModule(A, [z, 0, z + 1])
+            sage: g_phi = phi.maximal_rational_separable_torsion()
+            sage: g_phi
+            T + 1
+            sage: t = phi.ore_variable()
+            sage: phi(g_phi) == (z + 1) * (t^2 - 1)
+            True
+
+        A similar phenomenon happens here::
+
+            sage: Fq = GF(3)
+            sage: A.<T> = Fq[]
+            sage: K.<z> = Fq.extension(4)
+            sage: phi = DrinfeldModule(A, [K(1), 0, 2])
+            sage: g_phi = phi.maximal_rational_separable_torsion()
+            sage: g_phi
+            T^2 + T
+            sage: t = phi.ore_variable()
+            sage: phi(g_phi) == t^4 - 1
+            True
+
+        In particular, `T` divides `g_\phi = T^2 + T` and is coprime to the
+        characteristic `T + 2`. Therefore, all the nine `T`-torsion points are
+        rational::
+
+            sage: T_torsion = filter(lambda x: phi(T)(x) == 0, K)
+            sage: len(list(T_torsion))
+            ...
+            9
+        
+        On the other hand, `T^2` does not divide `g_\phi`, so not all
+        `T^2`-torsion points are rational::
+
+            sage: Tsquared_torsion = filter(lambda x: phi(T^2)(x) == 0, K)
+            sage: len(list(Tsquared_torsion))
+            9
+
+        The `p`-torsion (where `p` is the characteristic of the Drinfeld
+        module, see
+        :meth:`~src/sage/categories/drinfeld_modules/DrinfeldModules.characteristic`)
+        can be rational when `g_\phi` is a unit. Here `p=T` and
+        `\phi_T(x)=(x^3+x)^3` (seen as a classical polynomial in `x`) has three
+        distinct roots, all in the base field::
+
+            sage: K.<z> = GF(9, modulus=T^2 + 1)
+            sage: phi = DrinfeldModule(A, [K(0), 1, 1])
+            sage: p = phi.characteristic()
+            sage: p
+            T
+            sage: len(list(filter(lambda x: phi(p)(x) == 0, K)))
+            3
+            sage: g_phi = phi.maximal_rational_separable_torsion()
+            sage: g_phi
+            1
+            sage: g_phi.is_unit()
+            True
+
+        In some cases, no `a` in the function ring but zero has fully rational
+        torsion::
+
+            sage: Fq = GF(5)
+            sage: A.<T> = Fq[]
+            sage: K.<z> = Fq.extension(3)
+            sage: phi = DrinfeldModule(A, [z, 0, 1, z])
+            sage: phi.maximal_rational_separable_torsion()
+            1
+
+        For any Drinfeld module `\phi` over a finite field, `g_\phi` always
+        divides `\chi_\phi(1)`, where `\chi_\phi` is the characteristic
+        polynomial of the Frobenius endomorphism of `\phi`. This is because
+        `\chi_\phi(1)` is the product of the invariant factors of the module of
+        rational points of `\phi`, so that any point in the base field is of
+        `\chi_\phi(1)`-torsion::
+
+            sage: Fq = GF(25)
+            sage: A.<T> = Fq[]
+            sage: K.<z> = Fq.extension(6)
+            sage: w = (2*z^11 + 2*z^10 + z^9 + 3*z^8 + z^7 + 2*z^5 + 2*z^4 + 3*z^3 + z^2 + 2*z)
+            sage: phi = DrinfeldModule(A, [w, z^3, z^5])
+            sage: g_phi = phi.maximal_rational_separable_torsion()
+            sage: chi_phi = phi.frobenius_charpoly()
+            sage: g_phi.divides(chi_phi(1))
+            True
+
+        TESTS:
+
+        Verify that the returned polynomial is coprime to the characteristic
+        and divides the Frobenius characteristic polynomial evaluated at `1`::
+
+            sage: Fq = GF(2)
+            sage: A.<T> = Fq[]
+            sage: K.<z> = Fq.extension(6)
+            sage: phi = DrinfeldModule(A, [z, z, 1])
+            sage: g_phi = phi.maximal_rational_separable_torsion()
+            sage: g_phi
+            T + 1
+            sage: gcd(g_phi, phi.characteristic())
+            1
+            sage: g_phi.divides(phi.frobenius_charpoly()(1))
+            True
+
+        In the example over `\GF{3^4}`, compare divisibility by `g` with right
+        divisibility in the Ore polynomial ring. For `a` coprime to the
+        characteristic `p`, a polynomial of degree greater than two has
+        `\deg_\tau(\phi_a)>4`, so it suffices to check degrees at most two::
+
+            sage: Fq = GF(3)
+            sage: A.<T> = Fq[]
+            sage: K.<z> = Fq.extension(4)
+            sage: phi = DrinfeldModule(A, [K(1), 0, 2])
+            sage: g_phi = phi.maximal_rational_separable_torsion()
+            sage: p = phi.characteristic()
+            sage: gcd(g_phi, p)
+            1
+            sage: candidates = [a for a in A.polynomials(max_degree=2)
+            ....:               if a.is_monic() and gcd(a, p).is_one()]
+            sage: all(a.divides(g_phi) == (t^4 - 1).is_right_divisible_by(phi(a))
+            ....:     for a in candidates)
+            True
+
+        Check that the output is always monic. In the following example,
+        without forcing the output to be monic, the output would be equal to
+        ``2*T``::
+
+            sage: K.<z> = GF(9, modulus=T^2 + 1)
+            sage: phi = DrinfeldModule(A, [K(1), 0, 2])
+            sage: t = phi.ore_variable()
+            sage: phi.anderson_motive()(t^2 - 1)
+            (2*T, 0)
+            sage: phi.maximal_rational_separable_torsion()
+            T
+        """
+
+        # Context objects:
+        K = self.base_over_constants_field()
+        n = self._base_degree_over_constants
+        t = self.ore_variable()
+        A = self.function_ring()
+        T = A.gen()
+
+        # Helper function: 
+        def KT_to_FqT(pol):
+            """
+            If the input is a polynomial in K[T], return its coordinates as
+            a member of a free Fq[T]-module, with Fq[T]-basis canonically
+            given by the fixed Fq-basis of K.
+            """
+            # Case K=Fq:
+            if n == 1:
+                return {A(pol)}
+            # General case:
+            deg = pol.degree()
+            return set((sum(K(list(pol)[j]).vector()[i] * T**j for j in range(deg+1)) \
+                   for i in range(n)))
+
+        # We can now compute and return the gcd:
+        coords_KT = self.anderson_motive()(t**n - 1)
+        coords_FqT = set().union(*[KT_to_FqT(coord_KT) for coord_KT in coords_KT])
+        return gcd(coords_FqT).monic()
