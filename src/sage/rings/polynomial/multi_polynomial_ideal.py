@@ -377,7 +377,7 @@ class MPolynomialIdeal_magma_repr:
         else:
             mself = magma(list(self.gens()))  # PolynomialSequence converts to a Magma Ideal too, so we force a list
 
-        if get_verbose() >= 2:
+        if get_verbose() >= 2 and not prot:
             prot = True
 
         from sage.interfaces.magma import MagmaGBLogPrettyPrinter
@@ -396,7 +396,7 @@ class MPolynomialIdeal_magma_repr:
             else:
                 mgb = mself.GroebnerBasis()
 
-        if prot == "sage":
+        if prot == "sage" or prot == "magma":
             print()
             print("Highest degree reached during computation: %2d." % log_parser.max_deg)
 
