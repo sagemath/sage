@@ -10,16 +10,6 @@ associated with trivalent graphs, possibly with vertices colored by
 REFERENCES:
 
 - [BGM2026]_
-
-@misc{BGM2026,
-      title={Can one hear the shape of a lattice random walk?},
-      author={Pieter Belmans and Sergey Galkin and Swarnava Mukhopadhyay},
-      year={2026},
-      eprint={2610.08348},
-      archivePrefix={arXiv},
-      primaryClass={math.PR},
-      url={https://arxiv.org/abs/2610.08348},
-}
 """
 
 
