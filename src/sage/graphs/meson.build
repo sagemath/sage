@@ -94,6 +94,7 @@ py.install_sources(
   'partial_cube.py',
   'path_enumeration.pyx',
   'planarity.pyx',
+  'polytopes.py',
   'pq_trees.py',
   'print_graphs.py',
   'schnyder.py',
