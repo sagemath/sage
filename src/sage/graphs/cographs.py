@@ -899,9 +899,9 @@ def random_labelled_cograph(n, seed=None, return_cotree=False,
 
     .. NOTE::
 
-        Tests for checking that the generator produces unlabelled cographs
+        Tests for checking that the generator produces labelled cographs
         uniformly at random are in
-        :mod:`~sage.graphs.generators.generators_test`.
+        :meth:`~sage.graphs.generators.generators_test.test_random_cograph`.
     """
     if seed is not None:
         set_random_seed(seed)
@@ -951,7 +951,7 @@ def series_reduced_tree_counts(N):
         sage: from sage.graphs.cographs import series_reduced_tree_counts
         sage: series_reduced_tree_counts(12)
         [1, 1, 2, 5, 12, 33, 90, 261, 766, 2312, 7068, 21965]
-        sage: oeis("A000669").first_terms(12)
+        sage: oeis("A000669").first_terms(12)  # optional - internet                 # needs sage.modules
         (1, 1, 2, 5, 12, 33, 90, 261, 766, 2312, 7068, 21965)
 
     The number of unlabelled cographs with `n \geq 2` vertices is `2 a_n`::
@@ -1296,9 +1296,9 @@ def random_unlabelled_cotree_shape(n, seed=None):
 
     .. NOTE::
 
-        Tests for checking that the generator produces unlabelled cographs
+        Tests for checking this method produces unlabelled cotrees
         uniformly at random are in
-        :mod:`~sage.graphs.generators.generators_test`.
+        :meth:`~sage.graphs.generators.generators_test.test_random_cograph`.
     """
     if n < 1:
         raise ValueError("n must be a positive integer")
@@ -1390,7 +1390,7 @@ def random_unlabelled_cograph(n, seed=None, return_cotree=False,
 
         Tests for checking that the generator produces unlabelled cographs
         uniformly at random are in
-        :mod:`~sage.graphs.generators.generators_test`.
+        :meth:`~sage.graphs.generators.generators_test.test_random_cograph`.
     """
     if seed is not None:
         set_random_seed(seed)
@@ -1483,7 +1483,7 @@ def RandomCograph(n, labelled=True, seed=None, return_cotree=False,
 
         Tests for checking that the generator produces (un)labelled cographs
         uniformly at random are in
-        :mod:`~sage.graphs.generators.generators_test`.
+        :meth:`~sage.graphs.generators.generators_test.test_random_cograph`.
     """
     sampler = random_labelled_cograph if labelled else random_unlabelled_cograph
     return sampler(n, seed=seed, return_cotree=return_cotree, immutable=immutable)
