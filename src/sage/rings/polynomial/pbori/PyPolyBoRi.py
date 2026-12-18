@@ -80,6 +80,7 @@ from sage.rings.polynomial.pbori.pbori import (
     BooleanPolynomialVector,
     TermOrder_from_pb_order,
     add_up_polynomials,
+    gauss_on_polys as _gauss_on_polys
 )
 
 # The following imports are necessary to make these objects available for backward compatibility
@@ -87,7 +88,6 @@ from sage.rings.polynomial.pbori.pbori import Monomial as Monomial  # noqa: PLC0
 from sage.rings.polynomial.pbori.pbori import OrderCode as OrderCode  # noqa: PLC0414
 from sage.rings.polynomial.pbori.pbori import Polynomial as Polynomial  # noqa: PLC0414
 from sage.rings.polynomial.pbori.pbori import Variable as Variable  # noqa: PLC0414
-from sage.rings.polynomial.pbori.pbori import gauss_on_polys as _gauss_on_polys
 
 
 def Ring(n, order='lp', names=None, blocks=None):
