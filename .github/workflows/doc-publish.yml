@@ -2,7 +2,7 @@ name: Publish documentation
 
 on:
   workflow_run:
-    workflows: ["CI", "Sage CI", "Build documentation"]
+    workflows: ["CI"]
     types:
       - completed
 
@@ -22,33 +22,15 @@ permissions:
 # on push branch develop          https://doc-develop--NETLIFY_SITE
 #
 # where NETLIFY_SITE is presently sagemath.netlify.app for repo sagemath/sage.
-#
-# This workflow runs only if secrets NETLIFY_AUTH_TOKEN and NETLIFY_SITE_ID are set.
+
 
 jobs:
   publish-doc:
     runs-on: ubuntu-latest
-    if: github.event.workflow_run.conclusion != 'cancelled'
-    env:
-      CAN_DEPLOY: ${{ secrets.NETLIFY_AUTH_TOKEN != '' &&  secrets.NETLIFY_SITE_ID != '' }}
     steps:
-      # Another CI job may fail after documentation builds successfully.
-      # Only deploy if this run actually produced the documentation artifact.
-      - name: Check for documentation artifact
-        id: artifact
-        uses: actions/github-script@v9
-        if: env.CAN_DEPLOY == 'true'
-        with:
-          script: |
-            const artifacts = await github.paginate(github.rest.actions.listWorkflowRunArtifacts, {
-              ...context.repo, run_id: context.payload.workflow_run.id, per_page: 100,
-            });
-            core.setOutput('available', artifacts.some(a => a.name === 'doc' && !a.expired));
-
       - name: Resolve documentation preview destination
         id: source-run-info
         uses: actions/github-script@v9
-        if: steps.artifact.outputs.available == 'true'
         with:
           script: |
             const run = context.payload.workflow_run;
@@ -92,8 +74,7 @@ jobs:
             }
 
             if (matches.length === 0 && candidates.some(sameBranch)) {
-              core.notice(`Skipping preview for run ${run.id}: the PR is closed or its head has changed`);
-              return;
+              throw new Error(`Not deploying run ${run.id}: the PR is closed or its head has changed`);
             }
             if (matches.length !== 1 || !Number.isSafeInteger(matches[0].number) || matches[0].number < 1) {
               throw new Error(`Cannot identify a unique open PR for documentation run ${run.id}`);
@@ -111,11 +92,9 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
           run-id: ${{ github.event.workflow_run.id }}
-        if: steps.source-run-info.outputs.alias != ''
 
       - name: Extract doc
         run: unzip doc.zip -d doc
-        if: steps.download-doc.outcome == 'success'
 
       - name: Deploy to Netlify
         id: deploy-netlify
@@ -127,7 +106,6 @@ jobs:
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
           NETLIFY_MESSAGE:  ${{ steps.source-run-info.outputs.alias }}
           NETLIFY_ALIAS: ${{ steps.source-run-info.outputs.alias }}
-        if: steps.download-doc.outcome == 'success'
 
       # Add deployment as status check, PR comment and annotation we could use
       # the nwtgck/actions-netlify action for that, except for that it is not
@@ -141,7 +119,7 @@ jobs:
           message: |
             [Documentation preview for this PR](${{ steps.deploy-netlify.outputs.NETLIFY_URL }}/html/en) (built with commit ${{ steps.source-run-info.outputs.sourceHeadSha }}; [changes](${{ steps.deploy-netlify.outputs.NETLIFY_URL }}/CHANGES.html)) is ready! :tada:
             This preview will update shortly after each push to this PR.
-        if: steps.deploy-netlify.outcome == 'success' && steps.source-run-info.outputs.pullRequestNumber != ''
+        if: steps.source-run-info.outputs.pullRequestNumber != ''
 
       - name: Update deployment status PR check
         uses: myrotvorets/set-commit-status-action@v2.0.1
@@ -155,9 +133,8 @@ jobs:
           context: Deploy Documentation
           targetUrl: ${{ steps.deploy-netlify.outputs.NETLIFY_URL }}
           description: ${{ job.status == 'success' && env.DEPLOY_SUCCESS || env.DEPLOY_FAILURE }}
-        if: steps.download-doc.outcome == 'success'
+        if: ${{ !cancelled() && steps.source-run-info.outputs.alias != '' }}
 
       - name: Report deployment url
         run: |
           echo "::notice::The documentation has been deployed - ${{ steps.deploy-netlify.outputs.NETLIFY_URL }}"
-        if: steps.download-doc.outcome == 'success'
