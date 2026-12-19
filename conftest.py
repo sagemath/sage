@@ -292,22 +292,6 @@ def pytest_ignore_collect(
     if collection_path.name == "all.py":
         # all.py do not contain tests and may fail when imported twice / in the wrong order
         return True
-
-
-def pytest_addoption(parser):
-    # Add a command line option to run doctests
-    # (we don't use the built-in --doctest-modules option because then doctests are collected twice)
-    group = parser.getgroup("collect")
-    group.addoption(
-        "--doctest",
-        action="store_true",
-        default=False,
-        help="Run doctests in all .py modules",
-        dest="doctest",
-    )
-
-
-def pytest_ignore_collect(collection_path: Path):
     if (
         collection_path.parent.name == "manifolds"
         or collection_path.parent.parent.name == "manifolds"
@@ -340,6 +324,19 @@ def pytest_ignore_collect(collection_path: Path):
     if collection_path.name == "verbose.py":
         # Messes with the output stream
         return True
+
+
+def pytest_addoption(parser):
+    # Add a command line option to run doctests
+    # (we don't use the built-in --doctest-modules option because then doctests are collected twice)
+    group = parser.getgroup("collect")
+    group.addoption(
+        "--doctest",
+        action="store_true",
+        default=False,
+        help="Run doctests in all .py modules",
+        dest="doctest",
+    )
 
 
 # Monkey patch exception printing to replace the full qualified name of the exception by its short name
