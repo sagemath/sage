@@ -22,7 +22,7 @@ extension_data_cpp = {
 }
 
 foreach name, pyx : extension_data_cpp
-  deps = [py_dep, cysignals, ec, flint, gmp]
+  deps = [py_dep, cysignals, ec, flint, gmp, ntl]
   py.extension_module(
     name,
     sources: pyx,
@@ -51,4 +51,3 @@ foreach name, pyx : extension_data_cpp
     )
   endif
 endforeach
-

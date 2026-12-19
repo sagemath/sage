@@ -16,7 +16,7 @@ foreach name, pyx : extension_data
     subdir: 'sage/rings/polynomial/weil',
     install: true,
     include_directories: [inc_cpython, inc_flint, inc_rings, inc_src],
-    dependencies: deps,
+    dependencies: deps + [openmp],
   )
 
   all_deps_found = true

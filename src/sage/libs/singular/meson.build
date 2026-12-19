@@ -28,6 +28,10 @@ extension_data_cpp = {
 
 foreach name, pyx : extension_data_cpp
   deps = [py_dep, cysignals, givaro, gmp, singular]
+  if name == 'singular'
+    # cimports sage.rings.complex_double, which uses gsl headers
+    deps += [gsl]
+  endif
   py.extension_module(
     name,
     sources: pyx,
