@@ -78,7 +78,6 @@ def m_k_plus_one(completed_elements, variables):
 
         sage: # needs brial
         sage: from sage.rings.polynomial.pbori.pbori import *
-        sage: from sage.rings.polynomial.pbori.pbori import Monomial, OrderCode
         sage: from sage.rings.polynomial.pbori.fglm import m_k_plus_one
         sage: dp_asc = OrderCode.dp_asc
         sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
