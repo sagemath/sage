@@ -2582,17 +2582,27 @@ class PlanePartitions_SCPP(PlanePartitions):
         TESTS::
 
             sage: PP = PlanePartitions([3,4,5], symmetry='SCPP')
-            sage: len(set(PP)) == PP.cardinality()
+            sage: len(list(PP)) == len(set(PP)) == PP.cardinality()
             True
 
-            sage: all(len(set(PP)) == PP.cardinality()
+            sage: all(len(list(PP)) == len(set(PP)) == PP.cardinality()
             ....:     for b in cartesian_product([range(4)]*3)
             ....:     if is_even(prod(b)) and (PP := PlanePartitions(b, symmetry='SCPP')))
             True
+
+        Only the empty plane partition fits in a box with a side of length 0::
+
+            sage: list(PlanePartitions([0,2,2], symmetry='SCPP'))
+            [Plane partition []]
         """
         b = self._box[0]
         a = self._box[1]
         c = self._box[2]
+
+        if not b:
+            # The middle rows below have no row to go into
+            yield self.element_class(self, [])
+            return
 
         def Partitions_inside_lambda(la):
             """
@@ -2865,9 +2875,23 @@ class PlanePartitions_TCPP(PlanePartitions):
             sage: P = PlanePartitions([3,3,2], symmetry='TCPP')
             sage: P.cardinality()
             5
+
+        TESTS:
+
+        The empty plane partition is the only one in a box with sides of
+        length 0::
+
+            sage: PlanePartitions([0,0,2], symmetry='TCPP').cardinality()
+            1
+            sage: all(P.cardinality() == len(list(P))
+            ....:     for P in (PlanePartitions([a, a, c], symmetry='TCPP')
+            ....:               for a in range(4) for c in range(0, 5, 2)))
+            True
         """
         a = self._box[0]
         c = self._box[2]
+        if not a:
+            return Integer(1)
         return Integer(binomial(c // 2 + a - 1, a - 1)
                        * prod(c + i + j + 1
                               for j in range(1, a - 1) for i in range(1, 1 + j))
