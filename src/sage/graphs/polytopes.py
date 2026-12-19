@@ -82,12 +82,12 @@ def quantum_clebsch_gordan_polytope(self, coloring=None):
 
     signs = [[(u, v, u * v) for u in (-1, 1) for v in (-1, 1)],
               [(u, v, - u * v) for u in (-1, 1) for v in (-1, 1)]]
-    edges = {ed: i for i, ed in enumerate(self.edges(labels=use_labels))}
-    table = ((vertex,
-              [edges[ab]
-               for ab in self.edges_incident(vertex, labels=use_labels)])
-             for vertex in self)
-    space = FreeModule(ZZ, len(edges))
+
+    triplets = {u: [] for u in self}
+    for i, e in enumerate(self.edges(labels=use_labels)):
+        triplets[e[0]].append(i)
+        triplets[e[1]].append(i)
+    space = FreeModule(ZZ, self.n_edges())
     points = [space.sum_of_terms(zip(triplet, sigma))
-              for v, triplet in table for sigma in signs[colors[v]]]
+              for v, triplet in triplets.items() for sigma in signs[colors[v]]]
     return Polyhedron(points)
