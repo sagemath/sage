@@ -339,7 +339,7 @@ def FreeModule(base_ring, rank_or_basis_keys=None, sparse=False, inner_product_m
       or ``None``, in which case a free module without distinguished basis is
       created.
 
-    - further options may be accepted by various implementation classes
+    - ``**args`` -- further options may be accepted by various implementation classes
 
     OUTPUT: a free module
 

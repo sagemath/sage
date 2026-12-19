@@ -855,7 +855,7 @@ class MatrixSpace(UniqueRepresentation, Parent):
         r"""
         INPUT:
 
-        - ``base_ring``
+        - ``base_ring`` -- a ring
 
         - ``nrows`` -- positive integer; the number of rows
 

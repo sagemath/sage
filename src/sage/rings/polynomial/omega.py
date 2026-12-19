@@ -87,8 +87,8 @@ def MacMahonOmega(var, expression, denominator=None, op=operator.ge,
 
       At the moment only ``operator.ge`` is implemented.
 
-    - ``Factorization_sort`` (default: ``False``) and
-      ``Factorization_simplify`` (default: ``True``) -- are passed on to
+    - ``Factorization_sort``, ``Factorization_simplify`` -- (default:
+      ``False`` and ``True``, respectively) are passed on to
       :class:`sage.structure.factorization.Factorization` when creating
       the result
 

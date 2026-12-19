@@ -2289,9 +2289,9 @@ class DrinfeldModule(Parent, UniqueRepresentation):
 
         INPUT:
 
-        - ``dual`` - a boolean (default: ``False``)
+        - ``dual`` -- a boolean (default: ``False``)
 
-        - ``names`` - a string of a list of strings (default: ``None``),
+        - ``names`` -- a string of a list of strings (default: ``None``),
           the names of the vector of the canonical basis; if ``None``,
           elements are represented as row vectors
 

@@ -1441,7 +1441,7 @@ cdef class Matrix_double_dense(Matrix_numpy_dense):
           eigenvalue problem; if ``None``, an ordinary eigenvalue problem is
           solved
 
-        - ``algorithm`` (default: ``None``); for compatibility with
+        - ``algorithm`` -- (default: ``None``) for compatibility with
           :meth:`sage.matrix.matrix2.Matrix.eigenvectors_left`, supported options
           are ``None`` (select automatically) or ``'scipy'``
 

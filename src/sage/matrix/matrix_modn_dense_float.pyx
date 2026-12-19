@@ -163,12 +163,12 @@ cdef class Matrix_modn_dense_float(Matrix_modn_dense_template):
 
         INPUT:
 
-        - ``iDst`` - the row to be copied to in ``self``.
-        - ``jDst`` - the column to be copied to in ``self``.
-        - ``src`` - the matrix to copy from. Should be a Matrix_modn_dense_float
+        - ``iDst`` -- the row to be copied to in ``self``.
+        - ``jDst`` -- the column to be copied to in ``self``.
+        - ``src`` -- the matrix to copy from. Should be a Matrix_modn_dense_float
                     with the same base ring as ``self``.
-        - ``iSrc``  - the row to be copied from in ``src``.
-        - ``jSrc`` - the column to be copied from in ``src``.
+        - ``iSrc`` -- the row to be copied from in ``src``.
+        - ``jSrc`` -- the column to be copied from in ``src``.
 
         TESTS::
 

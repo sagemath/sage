@@ -301,12 +301,12 @@ cdef class Matrix_rational_dense(Matrix_dense):
 
         INPUT:
 
-        - ``iDst`` - the row to be copied to in ``self``.
-        - ``jDst`` - the column to be copied to in ``self``.
-        - ``src`` - the matrix to copy from. Should be a Matrix_rational_dense
+        - ``iDst`` -- the row to be copied to in ``self``.
+        - ``jDst`` -- the column to be copied to in ``self``.
+        - ``src`` -- the matrix to copy from. Should be a Matrix_rational_dense
                     with the same base ring as ``self``.
-        - ``iSrc``  - the row to be copied from in ``src``.
-        - ``jSrc`` - the column to be copied from in ``src``.
+        - ``iSrc`` -- the row to be copied from in ``src``.
+        - ``jSrc`` -- the column to be copied from in ``src``.
 
         TESTS::
 
@@ -1381,12 +1381,12 @@ cdef class Matrix_rational_dense(Matrix_dense):
 
         - ``right`` -- matrix over QQ
 
-        - ``algorithm``
+        - ``algorithm`` -- one of the following:
 
-           - 'default': use whatever is the default for A\*B when A, B
-             are over ZZ.
+          - 'default': use whatever is the default for A\*B when A, B
+            are over ZZ.
 
-           - 'multimodular': use a multimodular algorithm
+          - 'multimodular': use a multimodular algorithm
 
         EXAMPLES::
 

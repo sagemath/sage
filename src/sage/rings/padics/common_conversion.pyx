@@ -71,7 +71,7 @@ cdef long get_ordp(x, PowComputer_class prime_pow) except? -10000:
       Integer, Rational, an element of Zp or Qp with the same prime, a
       PARI `p`-adic element, a list, a tuple, or an IntegerMod.
 
-    - a PowComputer associated to a `p`-adic ring, which determines
+    - ``prime_pow`` -- a PowComputer associated to a `p`-adic ring, which determines
       the prime and the ramification degree.
 
     OUTPUT:

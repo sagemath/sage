@@ -735,12 +735,12 @@ cdef class Matrix(sage.structure.element.Matrix):
 
         INPUT:
 
-        - ``iDst`` - the row to be copied to in ``self``.
-        - ``jDst`` - the column to be copied to in ``self``.
-        - ``src`` - the matrix to copy from. Should be the same type as
+        - ``iDst`` -- the row to be copied to in ``self``.
+        - ``jDst`` -- the column to be copied to in ``self``.
+        - ``src`` -- the matrix to copy from. Should be the same type as
                     ``self`` with the same base ring.
-        - ``iSrc``  - the row to be copied from in ``src``.
-        - ``jSrc`` - the column to be copied from in ``src``.
+        - ``iSrc`` -- the row to be copied from in ``src``.
+        - ``jSrc`` -- the column to be copied from in ``src``.
         """
         cdef Matrix _src = <Matrix>src
         self.set_unsafe(iDst, jDst, _src.get_unsafe(iSrc, jSrc))
@@ -844,7 +844,7 @@ cdef class Matrix(sage.structure.element.Matrix):
 
         INPUT:
 
-        - ``key``- tuple (i,j) where i, j can be integers, slices or lists
+        - ``key`` -- tuple (i,j) where i, j can be integers, slices or lists
 
         USAGE:
 

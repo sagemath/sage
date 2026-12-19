@@ -5009,7 +5009,7 @@ class GrowthGroupFactory(UniqueFactory):
 
     - ``specification`` -- string
 
-    - keyword arguments are passed on to the growth group
+    - ``**kwds`` -- keyword arguments are passed on to the growth group
       constructor.
       If the keyword ``ignore_variables`` is not specified, then
       ``ignore_variables=('e',)`` (to ignore ``e`` as a variable name)

@@ -2155,7 +2155,7 @@ cdef class FreeModuleElement(Vector):   # abstract base class
 
         INPUT:
 
-        - ``self`` A vector with coefficients in `Integers(n)`.
+        - ``self`` -- A vector with coefficients in `Integers(n)`.
 
         OUTPUT:
 

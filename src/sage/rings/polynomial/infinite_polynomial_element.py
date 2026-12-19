@@ -1915,10 +1915,12 @@ class InfinitePolynomial_sparse(InfinitePolynomial):
 
         INPUT:
 
-        - a monomial (element of the parent of ``self``) or
-        - a dictionary that describes a monomial (the keys
-          are variables of the parent of ``self``, the values
-          are the corresponding exponents)
+        - ``x`` -- one of the following:
+
+          - a monomial (element of the parent of ``self``) or
+          - a dictionary that describes a monomial (the keys
+            are variables of the parent of ``self``, the values
+            are the corresponding exponents)
 
         EXAMPLES:
 
@@ -2349,10 +2351,12 @@ class InfinitePolynomial_dense(InfinitePolynomial):
 
         INPUT:
 
-        - a monomial (element of the parent of ``self``) or
-        - a dictionary that describes a monomial (the keys
-          are variables of the parent of ``self``, the values
-          are the corresponding exponents)
+        - ``monomial`` -- one of the following:
+
+          - a monomial (element of the parent of ``self``) or
+          - a dictionary that describes a monomial (the keys
+            are variables of the parent of ``self``, the values
+            are the corresponding exponents)
 
         EXAMPLES:
 
