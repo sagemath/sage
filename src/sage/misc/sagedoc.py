@@ -794,8 +794,8 @@ def _search_src_or_doc(what, string, extra1='', extra2='', extra3='',
 
     - ``what`` -- either ``'src'`` or ``'doc'``, according to whether you
       are searching the documentation or source code
-    - the rest of the input is the same as :func:`search_src`,
-      :func:`search_doc`, and :func:`search_def`
+    The rest of the input is the same as :func:`search_src`,
+    :func:`search_doc`, and :func:`search_def`.
 
     OUTPUT:
 

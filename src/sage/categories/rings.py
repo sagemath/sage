@@ -835,8 +835,8 @@ class Rings(CategoryWithAxiom):
 
             INPUT:
 
-            - ``x``, an object to multiply with.
-            - ``switch_sides`` (optional bool): If ``False``,
+            - ``x`` -- an object to multiply with.
+            - ``switch_sides`` -- boolean (default: ``False``); if ``False``,
               the product is ``self*x``; if ``True``, the
               product is ``x*self``.
 
@@ -1014,7 +1014,7 @@ class Rings(CategoryWithAxiom):
               Usually a subclass of :class:`~sage.rings.ideal.Ideal_generic` or
               :class:`~sage.rings.noncommutative_ideals.Ideal_nc`.
 
-            - Further named arguments (such as ``side`` in the case of
+            - ``**kwds`` -- further named arguments (such as ``side`` in the case of
               non-commutative rings) are forwarded to the ideal class.
 
             The keyword ``side`` can be one of ``'twosided'``,
@@ -1162,7 +1162,7 @@ class Rings(CategoryWithAxiom):
             - ``names`` -- (optional) names of the generators of the quotient (if
               there are multiple generators, you can specify a single character
               string and the generators are named in sequence starting with 0).
-            - further named arguments that may be passed to the
+            - ``**kwds`` -- further named arguments that may be passed to the
               quotient ring constructor.
 
             EXAMPLES:
@@ -1296,7 +1296,7 @@ class Rings(CategoryWithAxiom):
               there are multiple generators, you can specify a single character
               string and the generators are named in sequence starting with 0.)
 
-            - further named arguments that may be passed to the quotient ring
+            - ``**kwds`` -- further named arguments that may be passed to the quotient ring
               constructor.
 
             OUTPUT: ``R/I`` -- the quotient ring of `R` by the ideal `I`
@@ -1739,7 +1739,7 @@ class Rings(CategoryWithAxiom):
 
             INPUT:
 
-            - either no integer, one integer or two integers
+            - ``*args`` -- either no integer, one integer or two integers
 
             The integer is chosen uniformly from the closed interval
             ``[-2,2]``, ``[-a,a]`` or ``[a,b]`` according to the

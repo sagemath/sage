@@ -261,10 +261,6 @@ class PHC_Object:
         Its not as crazy as it sounds; the keys are the types of solutions as
         classified by phcpack: regular vs. singular, complex vs. real
 
-        INPUT:
-
-        - None
-
         OUTPUT: a dictionary of lists of dictionaries of solutions
 
         EXAMPLES::
@@ -775,8 +771,8 @@ class PHC:
           be 1, not 0.
         - ``polys`` -- list of multivariate polynomials (elements of a multivariate
           polynomial ring).
-        - input_ring: for coercion of the variables into the desired ring.
-        - path_track_file: whether to save path-tracking information
+        - ``input_ring`` -- for coercion of the variables into the desired ring.
+        - ``path_track_file`` -- whether to save path-tracking information
         - ``verbose`` -- print lots of verbose information about what this function does
 
         OUTPUT: a solution in the form of a PHCObject

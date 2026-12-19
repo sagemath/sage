@@ -805,7 +805,7 @@ class MaximaAbstract(ExtraTabCompletion, Interface):
         - ``f`` -- string representing a function (such as
           f="sin(x)") [var, min, max]
 
-        - ``args`` should be of the form '[x, xmin, xmax]', '[y, ymin, ymax]',
+        - ``*args`` -- should be of the form '[x, xmin, xmax]', '[y, ymin, ymax]',
           '[grid, nx, ny]', options
 
         EXAMPLES::

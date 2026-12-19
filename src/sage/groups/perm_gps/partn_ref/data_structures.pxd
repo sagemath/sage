@@ -149,7 +149,7 @@ cdef inline int OP_merge_list_perm(OrbitPartition *OP, int *gamma) noexcept:
 
     INPUT:
 
-    - ``gamma`` - an integer array representing ``i -> gamma[i]``.
+    - ``gamma`` -- an integer array representing ``i -> gamma[i]``.
 
     OUTPUT:
 

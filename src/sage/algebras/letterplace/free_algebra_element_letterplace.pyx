@@ -61,7 +61,7 @@ cdef class FreeAlgebraElement_letterplace(AlgebraElement):
         """
         INPUT:
 
-        - ``A`` - a free associative unital algebra in letterplace implementation
+        - ``A`` -- a free associative unital algebra in letterplace implementation
         - ``x`` -- a homogeneous polynomial that can be coerced into the currently
           used polynomial ring of `A`
         - ``check`` -- boolean (default: ``True``); do not attempt the

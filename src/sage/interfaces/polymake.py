@@ -812,8 +812,8 @@ class PolymakeAbstract(ExtraTabCompletion, Interface):
 
         INPUT:
 
-        - ``name`` of a polymake class (potentially templated), as string.
-        - further positional or named arguments, to be passed to the constructor.
+        - ``name`` -- name of a polymake class (potentially templated), as string.
+        - ``*args``, ``**kwds`` -- further positional or named arguments, to be passed to the constructor.
 
         EXAMPLES::
 

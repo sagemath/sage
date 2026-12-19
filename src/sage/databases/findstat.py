@@ -473,9 +473,9 @@ def _submit(args, url):
 
     INPUT:
 
-    - args, a dictionary whose keys are the form fields
+    - ``args`` -- a dictionary whose keys are the form fields
 
-    - url, the goal of the post request
+    - ``url`` -- the goal of the post request
 
     EXAMPLES::
 
@@ -566,7 +566,7 @@ def _data_from_iterable(iterable, mapping=False, domain=None,
 
     INPUT:
 
-    - iterable, a pair of lists of the same size, or an iterable of
+    - ``iterable`` -- a pair of lists of the same size, or an iterable of
       pairs, such that every pair consists of two iterables of the
       same size, or a single element and a single value.  Every
       object must be a :class:`SageObject`.

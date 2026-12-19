@@ -851,7 +851,7 @@ class EnumeratedSetFromIterator_method_decorator:
     - ``name`` -- (optional) string (which may contains substitution rules from
       argument) or a function ``(args,kwds) -> string``
 
-    - any option accepted by :class:`EnumeratedSetFromIterator`.
+    - ``**options`` -- any option accepted by :class:`EnumeratedSetFromIterator`.
 
     EXAMPLES::
 

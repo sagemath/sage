@@ -581,7 +581,7 @@ class rename_keyword:
         - ``deprecation`` -- integer; the github issue number where the
           deprecation was introduced
 
-        - the rest of the arguments is a list of keyword arguments in the
+        - ``**renames`` -- the rest of the arguments is a list of keyword arguments in the
           form ``renamed_option='existing_option'``.  This will have the
           effect of renaming ``renamed_option`` so that the function only
           sees ``existing_option``.  If both ``renamed_option`` and

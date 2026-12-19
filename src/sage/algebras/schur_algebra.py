@@ -152,7 +152,7 @@ def schur_representative_from_index(i0, i1):
 
     INPUT:
 
-    - A pair of tuples of length `r` with elements in `\{1,\dots,n\}`
+    - ``i0``, ``i1`` -- a pair of tuples of length `r` with elements in `\{1,\dots,n\}`
 
     OUTPUT: the corresponding pair of tuples ordered correctly
 

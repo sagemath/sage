@@ -1892,7 +1892,7 @@ def _H_3_cayley_graph(L, immutable=False):
 
     INPUT:
 
-    - the list of words for the generating set in the format ["abc",...,"xyz"] for
+    - ``L`` -- the list of words for the generating set in the format ["abc",...,"xyz"] for
       a,b,...,z being integers between 0 and 4.
 
     - ``immutable`` -- boolean (default: ``False``); whether to return an

@@ -79,7 +79,7 @@ class DrinfeldModularForms(Parent, UniqueRepresentation):
     - ``base_ring`` -- the fraction field of a univariate polynomial
       ring over `\mathbb{F}_q`
 
-    - ``rank`` integer (default: ``None``); the rank of the ring. If
+    - ``rank`` -- integer (default: ``None``); the rank of the ring. If
       the rank is ``None``, then the names of the generators must be
       specified.
 

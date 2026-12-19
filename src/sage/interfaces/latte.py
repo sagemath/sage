@@ -33,7 +33,7 @@ def count(arg, ehrhart_polynomial=False, multivariate_generating_function=False,
 
     - ``raw_output`` -- if ``True`` then return directly the output string from LattE
 
-    - For all other options of the count program, consult the LattE manual
+    - ``**kwds`` -- for all other options of the count program, consult the LattE manual
 
     OUTPUT:
 
@@ -231,7 +231,7 @@ def integrate(arg, polynomial=None, algorithm='triangulate', raw_output=False, v
 
     - ``verbose`` -- if ``True`` then return directly verbose output from LattE
 
-    - For all other options of the integrate program, consult the LattE manual
+    - ``**kwds`` -- for all other options of the integrate program, consult the LattE manual
 
     OUTPUT: either a string (if ``raw_output`` if set to ``True``) or a rational
 

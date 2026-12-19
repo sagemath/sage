@@ -261,7 +261,7 @@ cdef class SemidefiniteProgram(SageObject):
       - If ``solver=None`` (default), the default solver is used (see
         :func:`default_sdp_solver`)
 
-    - ``maximization``
+    - ``maximization`` -- whether to maximize or minimize the objective function.
 
       - When set to ``True`` (default), the ``SemidefiniteProgram``
         is defined as a maximization.
@@ -308,7 +308,7 @@ cdef class SemidefiniteProgram(SageObject):
           - If ``solver=None`` (default), the default solver is used (see
            ``default_sdp_solver`` method.
 
-        - ``maximization``
+        - ``maximization`` -- whether to maximize or minimize the objective function.
 
           - When set to ``True`` (default), the ``SemidefiniteProgram``
             is defined as a maximization.
@@ -319,7 +319,7 @@ cdef class SemidefiniteProgram(SageObject):
           the SDP variables. Used to enable the ``sdp.<x> =
           SemidefiniteProgram()`` syntax.
 
-        - other keyword arguments are passed to the solver.
+        - ``**kwds`` -- other keyword arguments are passed to the solver.
 
         .. SEEALSO::
 
@@ -692,7 +692,7 @@ cdef class SemidefiniteProgram(SageObject):
 
         INPUT:
 
-        - Any instance of :class:`SDPVariable` (or one of its elements),
+        - ``*lists`` -- any instance of :class:`SDPVariable` (or one of its elements),
           or lists of them.
 
         OUTPUT:
