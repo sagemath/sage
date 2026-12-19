@@ -537,9 +537,6 @@ class _Abort(Exception):
     then starts a new attempt (rejection sampling with early abort).
     """
 
-# -------------
-# Small helpers
-# -------------
 
 def _poisson_at_least(lam, k0):
     r"""
@@ -611,7 +608,7 @@ def _poisson_at_least(lam, k0):
     return k
 
 
-def to_cotree(tree, root_sign, labels=None):
+def _to_cotree(tree, root_sign, labels=None):
     r"""
     Return the :class:`~sage.graphs.cographs.CoTree` corresponding to a tree
     shape.
@@ -644,28 +641,28 @@ def to_cotree(tree, root_sign, labels=None):
     The cotree of `K_1 + (K_1 \cup K_1)`, which is the third cotree listed by
     ``graphs.cographs(3, as_graph=False)``::
 
-        sage: from sage.graphs.cographs import to_cotree
-        sage: to_cotree(((), ((), ())), '+')
+        sage: from sage.graphs.cographs import _to_cotree
+        sage: _to_cotree(((), ((), ())), '+')
         [ J ( 0 ) [ U ( 1 ) ( 2 ) ] ]
-        sage: to_cotree(((), ((), ())), '-')
+        sage: _to_cotree(((), ((), ())), '-')
         [ U ( 0 ) [ J ( 1 ) ( 2 ) ] ]
 
     Shared subtrees are expanded::
 
         sage: s = ((), ())
-        sage: to_cotree((s, s), '-')
+        sage: _to_cotree((s, s), '-')
         [ U [ J ( 0 ) ( 1 ) ] [ J ( 2 ) ( 3 ) ] ]
 
     Custom labels::
 
-        sage: to_cotree(((), ()), '+', labels=['a', 'b'])
+        sage: _to_cotree(((), ()), '+', labels=['a', 'b'])
         [ J ( a ) ( b ) ]
 
     TESTS::
 
-        sage: to_cotree((), '+')
+        sage: _to_cotree((), '+')
         [ J ( 0 ) ]
-        sage: to_cotree(((), ()), '*')
+        sage: _to_cotree(((), ()), '*')
         Traceback (most recent call last):
         ...
         ValueError: root_sign must be '+' or '-'
@@ -833,7 +830,7 @@ def random_labelled_cograph(n, seed=None, return_cotree=False,
 
     Every labelled cograph on `n` vertices is returned with the same
     probability. The number of such graphs is `1, 2, 8, 52, 472, \ldots`
-    (twice OEIS :oeis:`A000311` for `n \geq 2`).
+    (twice :oeis:`A000311` for `n \geq 2`).
 
     INPUT:
 
@@ -863,9 +860,8 @@ def random_labelled_cograph(n, seed=None, return_cotree=False,
     2. choose the sign of the root by a fair coin flip, the other signs
        alternating with the depth;
 
-    3. apply the cotree-to-cograph bijection, with
-       :func:`~sage.graphs.cographs.tree_to_graph` or
-       :func:`~sage.graphs.cographs.to_cotree`
+    3. return either the corresponding cograph or its
+       :class:`~sage.graphs.cographs.CoTree`.
 
     EXAMPLES::
 
@@ -910,7 +906,7 @@ def random_labelled_cograph(n, seed=None, return_cotree=False,
     labels = list(range(n))
     shuffle(labels)  # uniform labelling of the leaves
     sign = '+' if random() < 0.5 else '-'
-    T = to_cotree(tree, sign, labels)
+    T = _to_cotree(tree, sign, labels)
     return T if return_cotree else tree_to_graph(T, immutable=immutable)
 
 # ---------------------------------------------------------------------------
@@ -921,7 +917,7 @@ def series_reduced_tree_counts(N):
     r"""
     Return the list `[a_1, \ldots, a_N]` where `a_n` is the number of
     unlabelled rooted trees with `n` leaves whose internal nodes have
-    outdegree at least `2` (OEIS :oeis:`A000669`).
+    outdegree at least `2` (:oeis:`A000669`).
 
     INPUT:
 
@@ -1258,7 +1254,7 @@ def random_unlabelled_cotree_shape(n, seed=None):
     internal nodes have outdegree at least `2`.
 
     This is the random Pólya tree `A_n` of Section 6 of [Stu2021]_: each of
-    the `a_n` (OEIS :oeis:`A000669`) isomorphism classes of such trees is
+    the `a_n` (:oeis:`A000669`) isomorphism classes of such trees is
     returned with the same probability.
 
     INPUT:
@@ -1329,9 +1325,9 @@ def random_unlabelled_cograph(n, seed=None, return_cotree=False,
 
     Each isomorphism class of cographs with `n` vertices is obtained with the
     same probability. The number of such classes is
-    `1, 2, 4, 10, 24, 66, \ldots` (twice OEIS :oeis:`A000669` for
-    `n \geq 2`). The returned graph has vertex set `\{0, \ldots, n-1\}`, but
-    only its isomorphism class is meaningful.
+    `1, 2, 4, 10, 24, 66, \ldots` (twice :oeis:`A000669` for `n \geq 2`).
+    The returned graph has vertex set `\{0, \ldots, n-1\}`, but only its
+    isomorphism class is meaningful.
 
     INPUT:
 
@@ -1397,7 +1393,7 @@ def random_unlabelled_cograph(n, seed=None, return_cotree=False,
 
     tree = random_unlabelled_cotree_shape(n)
     sign = '+' if random() < 0.5 else '-'
-    T = to_cotree(tree, sign, None)
+    T = _to_cotree(tree, sign, None)
     return T if return_cotree else tree_to_graph(T, immutable=immutable)
 
 
@@ -1412,13 +1408,13 @@ def RandomCograph(n, labelled=True, seed=None, return_cotree=False,
 
     When ``labelled`` is ``True``, every labelled cograph on `n` vertices is
     returned with the same probability. The number of such graphs is
-    `1, 2, 8, 52, 472, \ldots` (twice OEIS :oeis:`A000311` for `n \geq 2`).
+    `1, 2, 8, 52, 472, \ldots` (twice :oeis:`A000311` for `n \geq 2`).
 
     When ``labelled`` is ``False``, each isomorphism class of cographs with `n`
     vertices is obtained with the same probability. The number of such classes
-    is `1, 2, 4, 10, 24, 66, \ldots` (twice OEIS :oeis:`A000669` for
-    `n \geq 2`). The returned graph has vertex set `\{0, \ldots, n-1\}`, but
-    only its isomorphism class is meaningful.
+    is `1, 2, 4, 10, 24, 66, \ldots` (twice :oeis:`A000669` for `n \geq 2`).
+    The returned graph has vertex set `\{0, \ldots, n-1\}`, but only its
+    isomorphism class is meaningful.
 
     INPUT:
 

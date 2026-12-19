@@ -496,7 +496,9 @@ def test_random_cograph():
     assert all(abs(f - N / 24) < 70 for f in c.values())
 
     # Check the frequency of P_3 among labelled and unlabelled cographs on 3
-    # vertices
+    # vertices. We have that the uniform labelled cograph on 3 vertices is the
+    # path P_3 with probability 3/8, while the uniform unlabelled one is P_3
+    # with probability 1/4.
     P3 = graphs.PathGraph(3)
     N = 8000
     a = sum(RandomCograph(3, labelled=True).is_isomorphic(P3) for _ in range(N))
