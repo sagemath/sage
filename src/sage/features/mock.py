@@ -7,7 +7,7 @@ class MockConstructor(type):
     _name: str
 
     def __new__(cls, name: str, bases: tuple[type, ...], attrs: dict[str, Any], module: str | None = None):
-        print(f"Constructor: __new__")
+        print("Constructor: __new__")
         attrs["_name"] = name
         attrs["_module"] = module
         return super().__new__(cls, name, bases, attrs)
@@ -15,7 +15,7 @@ class MockConstructor(type):
         # if len(args) == 3 and isinstance(args[1], tuple):
         #     super().__new__(cls, *args)
         # return cls
-    
+
     # def __init__(self, *args, name: str, **kwargs):
     #     self._name = name
 
@@ -85,7 +85,7 @@ class MockInstance:#(metaclass=Mock):
 
     # def __mro_entries__(self, bases):
     #     """
-    #     In case someone tries to inherit from this class, we substitute the bases with 
+    #     In case someone tries to inherit from this class, we substitute the bases with
     #     a Wrapper.
     #     See https://docs.python.org/3/reference/datamodel.html#object.__mro_entries__
     #     """
@@ -99,7 +99,7 @@ class MockInstance:#(metaclass=Mock):
 #         return self
 
     def __repr__(self):
-        print(f"__repr__")
+        print("__repr__")
         return f"<Mock name='{self._name}' module='{self._module}'>"
         #return super().__repr__()
         #self.raise_error()
@@ -107,11 +107,11 @@ class MockInstance:#(metaclass=Mock):
 #     def __eq__(self, value: object) -> bool:
 #         print(f"__eq__ {value}")
 #         return super().__eq__(value)
-    
+
 #     def __subclasscheck__(self, subclass: type) -> bool:
 #         print(f"__subclasscheck__ {subclass}")
 #         return True
-    
+
 #     def __instancecheck__(self, instance: object) -> bool:
 #         print(f"__instancecheck__ {instance}")
 #         return True
@@ -152,7 +152,7 @@ class MockInstance:#(metaclass=Mock):
 
     def __mro_entries__(self, bases):
         """
-        In case someone tries to inherit from this class, we substitute the bases with 
+        In case someone tries to inherit from this class, we substitute the bases with
         a Wrapper.
         See https://docs.python.org/3/reference/datamodel.html#object.__mro_entries__
         """
@@ -180,11 +180,11 @@ class MockInstance:#(metaclass=Mock):
 #     def __eq__(self, value: object) -> bool:
 #         print(f"__eq__ {value}")
 #         return super().__eq__(value)
-    
+
 #     def __subclasscheck__(self, subclass: type) -> bool:
 #         print(f"__subclasscheck__ {subclass}")
 #         return True
-    
+
 #     def __instancecheck__(self, instance: object) -> bool:
 #         print(f"__instancecheck__ {instance}")
 #         return True
