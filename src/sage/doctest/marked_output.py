@@ -25,7 +25,7 @@ Helper for attaching metadata to doctest output.
 
 from typing import TypedDict
 
-from typing_extensions import NotRequired, Unpack
+from typing import NotRequired, Unpack
 
 
 class MarkedOutputType(TypedDict):
