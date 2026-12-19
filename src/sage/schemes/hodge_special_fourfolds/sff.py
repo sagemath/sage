@@ -2832,13 +2832,13 @@ class Hodge_special_fourfold(Embedded_projective_variety):
         source: 5-dimensional variety of degree 5 in PP^8 cut out by 5 hypersurfaces of degree 2
         target: quadric hypersurface in PP^5
 
-    Analogously, we can compute Hodge-associated Castelnuovo surfaces for rational complete intersections of three quadrics in ``PP^7``.
+    Analogously, we can compute Hodge-associated Horikawa surfaces for rational complete intersections of three quadrics in ``PP^7``.
 
     ::
 
         sage: X = fourfold(surface(1,ambient=7)); X
         Complete intersection of three quadrics in PP^7 of discriminant 31 containing a plane in PP^7
-        sage: T = X.Castelnuovo(verbose=False, building=True); T                                              # optional - macaulay2
+        sage: T = X.Horikawa(verbose=False, building=True); T                                                 # optional - macaulay2
         surface in PP^4 of degree 9 and sectional genus 9 cut out by 4 hypersurfaces of degrees (3, 4, 4, 4)
         sage: building = T.building() # a tuple of 4 objects obtained in the construction of T                # optional - macaulay2
         sage: building[0] # the first of which is the Fano map                                                # optional - macaulay2
@@ -3379,7 +3379,7 @@ class Hodge_special_fourfold(Embedded_projective_variety):
         Return the Hodge-associated surface via Macaulay2.
 
         The surface is a K3 surface for rational cubic fourfolds and rational
-        Gushel-Mukai fourfolds, or a Castelnuovo surface for rational complete
+        Gushel-Mukai fourfolds, or a Horikawa surface for rational complete
         intersections of three quadrics in PP^7.
 
         INPUT:
@@ -3406,7 +3406,7 @@ class Hodge_special_fourfold(Embedded_projective_variety):
                 print("-- running Macaulay2 computation... --")
             # keep a reference: the Macaulay2 variable X is cleared when this object is deleted
             X = macaulay2(self,'X')  # noqa: F841
-            s = "E = associatedK3surface" if not isinstance(self,_Intersection_of_three_quadrics_in_P7) else "E = associatedCastelnuovoSurface"
+            s = "E = associatedK3surface" if not isinstance(self,_Intersection_of_three_quadrics_in_P7) else "E = associatedHorikawaSurface"
             s = s + "(X,Verbose=>true);" if verbose else s + "(X,Verbose=>false);"
             _print_partial_M2_output(s) if verbose else macaulay2.eval(s)
             E = macaulay2('E')
@@ -3563,9 +3563,9 @@ class _Intersection_of_three_quadrics_in_P7(Hodge_special_fourfold):
             self._ambient_fivefold = self.random(2,2)
             return self._ambient_fivefold
 
-    def Castelnuovo(self, verbose=None, building=False):
+    def Horikawa(self, verbose=None, building=False):
         r"""
-        Compute the Castelnuovo surface associated to a rational complete intersection of three quadrics in ``PP^7``.
+        Compute the Horikawa surface associated to a rational complete intersection of three quadrics in ``PP^7``.
 
         INPUT:
 
@@ -3576,7 +3576,7 @@ class _Intersection_of_three_quadrics_in_P7(Hodge_special_fourfold):
 
         OUTPUT:
 
-        :class:`Embedded_projective_variety`, the Castelnuovo surface associated to ``self``.
+        :class:`Embedded_projective_variety`, the Horikawa surface associated to ``self``.
 
         See :class:`Hodge_special_fourfold` for usage examples.
         """
@@ -3612,7 +3612,7 @@ class _Virtual_intersection_of_three_quadrics_in_P7(_Intersection_of_three_quadr
         r"""Not implemented."""
         raise NotImplementedError
 
-    def Castelnuovo(self, verbose=None):
+    def Horikawa(self, verbose=None):
         r"""Not implemented."""
         raise NotImplementedError
 
@@ -4596,7 +4596,7 @@ def _update_macaulay2_packages(directory=None, base_url=None, packages=None):
         raise TypeError("expected a list of package names")
     # keep in sync with updatePackage in SpecialFanoFourfolds/utils.m2
     aux_files = {
-        "SpecialFanoFourfolds": ["AssociatedSurfaces", "CubicFourfolds", "DSCF", "FanoMaps", "HodgeSpecialFourfolds", "IntersectionOfThreeQuadrics", "tests", "Congruences", "docs", "examples", "GushelMukai", "HodgeSpecialSurfaces", "mirrorFourfolds", "contractionMaps", "LatticePolarizations", "LatticePolarizedK3", "utils", "LatexTables", "VerraFourfolds"],
+        "SpecialFanoFourfolds": ["AssociatedSurfaces", "CubicFourfolds", "DSCF", "FanoMaps", "HodgeSpecialFourfolds", "IntersectionOfThreeQuadrics", "tests", "Congruences", "docs", "examples", "GushelMukai", "mirrorFourfolds", "contractionMaps", "LatticePolarizations", "LatticePolarizedK3", "utils", "LatexTables", "VerraFourfolds", "Bidegree22Fourfolds"],
         "Cremona": ["examples", "documentation", "tests"],
         "CoincidentRootLoci": ["equationsCRL", "equationsDualCRL", "documentation", "tests"]
     }
