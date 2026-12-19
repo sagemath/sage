@@ -326,31 +326,31 @@ class Polyhedron_ZZ(Polyhedron_QQ):
         - ``variable`` -- string (default: ``'t'``); the variable in which the
           Ehrhart polynomial should be expressed
 
-        - When the ``engine`` is 'latte' or None, the additional input values are:
+        When the ``engine`` is 'latte' or None, the additional input values are:
 
-          * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
-            whole output of the LattE command.
+        * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
+          whole output of the LattE command.
 
-          The following options are passed to the LattE command, for details
-          consult `the LattE documentation
-          <https://www.math.ucdavis.edu/~latte/software/packages/latte_current/>`__:
+        The following options are passed to the LattE command, for details
+        consult `the LattE documentation
+        <https://www.math.ucdavis.edu/~latte/software/packages/latte_current/>`__:
 
-          * ``dual`` -- boolean; triangulate and signed-decompose in the dual
-            space
-          * ``irrational_primal`` -- boolean; triangulate in the dual space,
-            signed-decompose in the primal space using irrationalization.
-          * ``irrational_all_primal`` -- boolean; triangulate and signed-decompose
-            in the primal space using irrationalization.
-          * ``maxdet`` -- integer; decompose down to an index (determinant) of
-            ``maxdet`` instead of index 1 (unimodular cones).
-          * ``no_decomposition`` -- boolean; do not signed-decompose
-            simplicial cones.
-          * ``compute_vertex_cones`` -- string; either 'cdd' or 'lrs' or '4ti2'
-          * ``smith_form`` -- string; either 'ilio' or 'lidia'
-          * ``dualization`` -- string; either 'cdd' or '4ti2'
-          * ``triangulation`` -- string; 'cddlib', '4ti2' or 'topcom'
-          * ``triangulation_max_height`` -- integer; use a uniform distribution of
-            height from 1 to this number
+        * ``dual`` -- boolean; triangulate and signed-decompose in the dual
+          space
+        * ``irrational_primal`` -- boolean; triangulate in the dual space,
+          signed-decompose in the primal space using irrationalization.
+        * ``irrational_all_primal`` -- boolean; triangulate and signed-decompose
+          in the primal space using irrationalization.
+        * ``maxdet`` -- integer; decompose down to an index (determinant) of
+          ``maxdet`` instead of index 1 (unimodular cones).
+        * ``no_decomposition`` -- boolean; do not signed-decompose
+          simplicial cones.
+        * ``compute_vertex_cones`` -- string; either 'cdd' or 'lrs' or '4ti2'
+        * ``smith_form`` -- string; either 'ilio' or 'lidia'
+        * ``dualization`` -- string; either 'cdd' or '4ti2'
+        * ``triangulation`` -- string; 'cddlib', '4ti2' or 'topcom'
+        * ``triangulation_max_height`` -- integer; use a uniform distribution of
+          height from 1 to this number
 
         OUTPUT:
 

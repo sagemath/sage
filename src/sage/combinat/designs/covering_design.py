@@ -169,7 +169,7 @@ class CoveringDesign(SageObject):
 
     - ``points`` -- list of points (default: `[0, ..., v-1]`)
 
-    - ``blocks``
+    - ``blocks`` -- list of blocks, each a list of `k` points
 
     - ``low_bd`` -- integer; lower bound for such a design
 

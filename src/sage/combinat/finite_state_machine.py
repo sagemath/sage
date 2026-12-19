@@ -944,8 +944,8 @@ def full_group_by(l, key=None):
 
     INPUT:
 
-    - iterable ``l``
-    - key function ``key``
+    - ``l`` -- iterable
+    - ``key`` -- key function
 
     OUTPUT:
 
@@ -5341,7 +5341,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``state`` can be a :class:`FSMState` or a label of a state.
+        - ``state`` -- can be a :class:`FSMState` or a label of a state.
 
         OUTPUT: boolean
 
@@ -5363,7 +5363,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``transition`` has to be a :class:`FSMTransition`.
+        - ``transition`` -- has to be a :class:`FSMTransition`.
 
         OUTPUT: boolean
 
@@ -5389,7 +5389,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``state`` can be a :class:`FSMState` or a label.
+        - ``state`` -- can be a :class:`FSMState` or a label.
 
         OUTPUT: boolean
 
@@ -5424,7 +5424,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``state`` can be a :class:`FSMState` or a label.
+        - ``state`` -- can be a :class:`FSMState` or a label.
 
         OUTPUT: boolean
 
@@ -6220,7 +6220,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``state`` is either an instance of
+        - ``state`` -- either an instance of
           :class:`FSMState` or,
           otherwise, a label of a state.
 
@@ -6395,7 +6395,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``function`` may return a tuple (new_state, output_word) or a
+        - ``function`` -- may return a tuple (new_state, output_word) or a
           list of such tuples
 
         - ``initial_states`` -- if no initial states are given, the
@@ -7326,7 +7326,7 @@ class FiniteStateMachine(SageObject):
         - ``other`` -- a finite state machine (for `d=2`) or a list
           (or iterable) of `d-1` finite state machines
 
-        - ``function`` has to accept `d` transitions from `A_j` to `B_j`
+        - ``function`` -- has to accept `d` transitions from `A_j` to `B_j`
           for `j\in\{1, \ldots, d\}` and returns a pair ``(word_in, word_out)``
           which is the label of the transition `A=(A_1, \ldots, A_d)` to `B=(B_1,
           \ldots, B_d)`. If there is no transition from `A` to `B`,
@@ -8747,7 +8747,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``classes`` is a list of equivalence classes of states.
+        - ``classes`` -- a list of equivalence classes of states.
 
         OUTPUT: a finite state machine
 

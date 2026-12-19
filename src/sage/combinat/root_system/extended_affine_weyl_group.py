@@ -1868,7 +1868,7 @@ class ExtendedAffineWeylGroup_Class(UniqueRepresentation, Parent):
 
                 INPUT:
 
-                - An element ``self`` of the extended affine Weyl group.
+                - ``self`` -- an element of the extended affine Weyl group.
 
                 OUTPUT:
 

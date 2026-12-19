@@ -2899,12 +2899,6 @@ class _BijectionistMILP:
         Add constraints corresponding to the given intertwining
         relations.
 
-        INPUT:
-
-        - origins, a list of triples `((\pi/\rho, p,
-          (p_1,\dots,p_k))`, where `p` is the block of
-          `\rho(s(a_1),\dots, s(a_k))`, for any `a_i\in p_i`.
-
         This adds the constraints imposed by
         :meth:`set_intertwining_relations`,
 

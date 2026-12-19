@@ -241,7 +241,7 @@ class HyperbolicModel(Parent, UniqueRepresentation, BindableClass):
 
         INPUT:
 
-        - any object that can converted into a complex number
+        - ``p`` -- any object that can converted into a complex number
 
         OUTPUT: boolean
 
@@ -279,7 +279,7 @@ class HyperbolicModel(Parent, UniqueRepresentation, BindableClass):
 
         INPUT:
 
-        - any object that can converted into a complex number
+        - ``p`` -- any object that can converted into a complex number
 
         OUTPUT: boolean
 
@@ -361,7 +361,7 @@ class HyperbolicModel(Parent, UniqueRepresentation, BindableClass):
 
         INPUT:
 
-        - a point in hyperbolic space or on the ideal boundary
+        - ``coordinates`` -- a point in hyperbolic space or on the ideal boundary
 
         OUTPUT: a :class:`~sage.geometry.hyperbolic_space.hyperbolic_point.HyperbolicPoint`
 

@@ -744,7 +744,7 @@ class PolyhedralComplex(GenericCellComplex):
           to every maximal cell; otherwise, passed on to
           :meth:`~sage.geometry.polyhedron.base6.Polyhedron_base6.plot`.
 
-        - other keyword arguments are passed on to
+        - ``**kwds`` -- other keyword arguments are passed on to
           :meth:`~sage.geometry.polyhedron.base6.Polyhedron_base6.plot`.
 
         EXAMPLES::
@@ -2542,7 +2542,7 @@ def exploded_plot(polyhedra, *,
       color to every maximal cell and every vertex; otherwise, passed on to
       :meth:`~sage.geometry.polyhedron.base6.Polyhedron_base6.plot`
 
-    - other keyword arguments are passed on to
+    - ``**kwds`` -- other keyword arguments are passed on to
       :meth:`~sage.geometry.polyhedron.base6.Polyhedron_base6.plot`
 
     EXAMPLES::

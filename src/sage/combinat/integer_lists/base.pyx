@@ -310,7 +310,7 @@ cdef class Envelope():
       considered as the function ``f(i)=f[i]``, completed for larger
       `i` with ``f(i)=max_part``.
 
-    - ``min_part``, ``max_part``, ``min_slope``, ``max_slope``, ...
+    - ``min_part``, ``max_part``, ``min_slope``, ``max_slope``, ``min_length``, ``max_length`` --
       as for :class:`IntegerListsLex` (please consult for details).
 
     - ``sign`` -- (+1 or -1) multiply the input values with ``sign``

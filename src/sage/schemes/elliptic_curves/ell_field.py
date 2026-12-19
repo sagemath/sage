@@ -1485,8 +1485,9 @@ class EllipticCurve_field(ell_generic.EllipticCurve_generic, ProjectivePlaneCurv
           field to the `n`-division field (:meth:`division_field`)
           prior to computing the `n`-torsion subgroup.
 
-        - ``args``, ``kwds``: Further arguments and keyword arguments
+        - ``*args``, ``**kwds`` -- further arguments and keyword arguments
           to be passed on to one of the following methods:
+
           - :meth:`sage.schemes.elliptic_curves.ell_finite_field.EllipticCurve_finite_field.torsion_subgroup()`
           - :meth:`sage.schemes.elliptic_curves.ell_number_field.EllipticCurve_number_field.torsion_subgroup()`
           - :meth:`sage.schemes.elliptic_curves.ell_field.EllipticCurve_field.torsion_subgroup()`

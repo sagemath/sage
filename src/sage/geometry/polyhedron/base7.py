@@ -378,7 +378,7 @@ class Polyhedron_base7(Polyhedron_base6):
         - ``verbose`` -- if ``True`` then return directly verbose output from
           LattE
 
-        - For all other options, consult the LattE manual.
+        - ``**kwargs`` -- for all other options, consult the LattE manual.
 
         OUTPUT: a rational value, or a string if ``raw_output`` if set to ``True``
 

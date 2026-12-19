@@ -116,8 +116,8 @@ cdef class ToricLatticeElement(Vector_integer_dense):
 
     INPUT:
 
-    - same as for
-      :class:`~sage.modules.vector_integer_dense.Vector_integer_dense`.
+    Same as for
+    :class:`~sage.modules.vector_integer_dense.Vector_integer_dense`.
 
     OUTPUT: element of a toric lattice
 
@@ -343,7 +343,7 @@ cdef class ToricLatticeElement(Vector_integer_dense):
 
         INPUT:
 
-        - any options for toric plots (see :func:`toric_plotter.options
+        - ``**options`` -- any options for toric plots (see :func:`toric_plotter.options
           <sage.geometry.toric_plotter.options>`), none are mandatory.
 
         OUTPUT: a plot

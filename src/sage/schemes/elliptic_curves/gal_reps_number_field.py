@@ -1297,7 +1297,7 @@ def Billerey_B_bound(E, max_l=200, num_l=8, small_prime_bound=0, debug=False):
 
     - ``max_l`` -- integer (default: 200); maximum size of primes l to check
 
-    - ``num_l`` integer (default: 8); maximum number of primes l to check
+    - ``num_l`` -- integer (default: 8); maximum number of primes l to check
 
     - ``small_prime_bound`` -- integer (default: 0); remove primes less
       than this from the output

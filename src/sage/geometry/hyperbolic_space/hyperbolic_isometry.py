@@ -627,7 +627,7 @@ class HyperbolicIsometryUHP(HyperbolicIsometry):
 
     INPUT:
 
-    - a matrix in `GL(2, \RR)`
+    - ``A`` -- a matrix in `GL(2, \RR)`
 
     EXAMPLES::
 
@@ -888,7 +888,7 @@ class HyperbolicIsometryPD(HyperbolicIsometry):
 
     INPUT:
 
-    - a matrix in `PU(1,1)`
+    - ``A`` -- a matrix in `PU(1,1)`
 
     EXAMPLES::
 

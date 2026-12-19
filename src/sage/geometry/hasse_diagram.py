@@ -49,7 +49,7 @@ def lattice_from_incidences(atom_to_coatoms, coatom_to_atoms,
     - ``key`` -- any hashable value (default: ``None``); it is passed down
       to :class:`~sage.combinat.posets.posets.FinitePoset`
 
-    - all other keyword arguments will be passed to ``face_constructor`` on
+    - ``**kwds`` -- all other keyword arguments will be passed to ``face_constructor`` on
       each call
 
     OUTPUT:

@@ -1059,7 +1059,7 @@ class FiniteWords(AbstractLanguage):
         - ``length`` -- (optional) the length of the word; if not set, will use
           a uniformly random number between 0 and 10
 
-        - all other argument are transmitted to the random generator of the
+        - ``*args``, ``**kwds`` -- all other argument are transmitted to the random generator of the
           alphabet
 
         EXAMPLES::
@@ -2177,7 +2177,7 @@ class Words_n(Parent):
         r"""
         INPUT:
 
-        - all arguments are sent directly to the underlying set of finite words.
+        - ``data``, ``*args``, ``**kwds`` -- all arguments are sent directly to the underlying set of finite words.
           See the documentation there for the actual input.
 
         TESTS::

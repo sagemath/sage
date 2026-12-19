@@ -103,7 +103,7 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - ``P`` and ``Q`` points on ``self`` in the same residue disc
+        - ``P``, ``Q`` -- points on ``self`` in the same residue disc
 
         OUTPUT:
 
@@ -434,9 +434,9 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - F a list of functions `f_i`
-        - P a point on self
-        - Q a point on self (in the same residue disc as P)
+        - ``F`` -- a list of functions `f_i`
+        - ``P`` -- a point on self
+        - ``Q`` -- a point on self (in the same residue disc as P)
 
         OUTPUT:
 
@@ -506,8 +506,8 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - P a point on self
-        - Q a point on self (in the same residue disc as P)
+        - ``P`` -- a point on self
+        - ``Q`` -- a point on self (in the same residue disc as P)
 
         OUTPUT:
 
@@ -585,9 +585,9 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - P point on self
-        - Q point on self
-        - algorithm (optional) = None (uses Frobenius) or teichmuller (uses Teichmuller points)
+        - ``P`` -- point on self
+        - ``Q`` -- point on self
+        - ``algorithm`` -- (optional) None (uses Frobenius) or teichmuller (uses Teichmuller points)
 
         OUTPUT:
 
@@ -797,10 +797,10 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - ``w`` differential (if one of P,Q is Weierstrass, w must be odd)
-        - ``P`` point on self
-        - ``Q`` point on self
-        - algorithm (optional) = None (uses Frobenius) or teichmuller (uses Teichmuller points)
+        - ``w`` -- differential (if one of P,Q is Weierstrass, w must be odd)
+        - ``P`` -- point on self
+        - ``Q`` -- point on self
+        - ``algorithm`` -- (optional) None (uses Frobenius) or teichmuller (uses Teichmuller points)
 
         OUTPUT:
 
@@ -1132,7 +1132,7 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - deg: the degree of the ramified extension
+        - ``deg`` -- the degree of the ramified extension
 
         OUTPUT:
 
@@ -1175,8 +1175,8 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - curve_over_extn: self over a totally ramified extension
-        - P: Weierstrass point
+        - ``curve_over_extn`` -- self over a totally ramified extension
+        - ``P`` -- Weierstrass point
 
         OUTPUT:
 
@@ -1213,8 +1213,8 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - ``P``: finite Weierstrass point
-        - ``S``: point in disc of ``P``
+        - ``P`` -- finite Weierstrass point
+        - ``S`` -- point in disc of ``P``
 
         OUTPUT:
 
@@ -1255,9 +1255,9 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - ``w``: differential
-        - ``P``: Weierstrass point
-        - ``S``: point in the same disc of ``P`` (``S`` is defined over an extension of `\QQ_p`; coordinates
+        - ``w`` -- differential
+        - ``P`` -- Weierstrass point
+        - ``S`` -- point in the same disc of ``P`` (``S`` is defined over an extension of `\QQ_p`; coordinates
           of ``S`` are given in terms of uniformizer `a`)
 
         OUTPUT:
@@ -1302,8 +1302,8 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - ``S``: a point with coordinates in an extension of `\QQ_p` (with unif. `a`)
-        - ``Q``: a non-Weierstrass point defined over `\QQ_p`
+        - ``S`` -- a point with coordinates in an extension of `\QQ_p` (with unif. `a`)
+        - ``Q`` -- a non-Weierstrass point defined over `\QQ_p`
 
         OUTPUT:
 
@@ -1393,9 +1393,9 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - ``w``: a differential
-        - ``S``: a point with coordinates in an extension of `\QQ_p`
-        - ``Q``: a non-Weierstrass point defined over `\QQ_p`
+        - ``w`` -- a differential
+        - ``S`` -- a point with coordinates in an extension of `\QQ_p`
+        - ``Q`` -- a non-Weierstrass point defined over `\QQ_p`
 
         OUTPUT:
 
@@ -1447,10 +1447,10 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - ``w``: a differential
-        - ``P``: a Weierstrass point
-        - ``Q``: a non-Weierstrass point
-        - ``d``: degree of extension where coordinates of boundary point lie
+        - ``w`` -- a differential
+        - ``P`` -- a Weierstrass point
+        - ``Q`` -- a non-Weierstrass point
+        - ``d`` -- degree of extension where coordinates of boundary point lie
 
         OUTPUT:
 

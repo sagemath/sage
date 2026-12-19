@@ -1051,7 +1051,7 @@ class IntegralRayCollection(SageObject, Hashable, Iterable):
 
         INPUT:
 
-        - any options for toric plots (see :func:`toric_plotter.options
+        - ``**options`` -- any options for toric plots (see :func:`toric_plotter.options
           <sage.geometry.toric_plotter.options>`), none are mandatory.
 
         OUTPUT: a plot
@@ -1698,7 +1698,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - anything. An attempt will be made to convert all arguments into a
+        - ``*args`` -- anything. An attempt will be made to convert all arguments into a
           single element of the ambient space of ``self``. If it fails,
           ``False`` will be returned.
 
@@ -1771,7 +1771,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - anything. An attempt will be made to convert all arguments into a
+        - ``*args`` -- anything. An attempt will be made to convert all arguments into a
           single element of the ambient space of ``self``. If it fails,
           ``False`` will be returned.
 
@@ -2160,7 +2160,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - anything. An attempt will be made to convert all arguments into a
+        - ``*args`` -- anything. An attempt will be made to convert all arguments into a
           single element of the ambient space of ``self``. If it fails,
           ``False`` will be returned.
 
@@ -3420,7 +3420,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - any options for toric plots (see :func:`toric_plotter.options
+        - ``**options`` -- any options for toric plots (see :func:`toric_plotter.options
           <sage.geometry.toric_plotter.options>`), none are mandatory
 
         OUTPUT: a plot
@@ -3697,7 +3697,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - either nothing or something that can be turned into an element of
+        - ``*args``, ``**kwds`` -- either nothing or something that can be turned into an element of
           this lattice.
 
         OUTPUT:
@@ -3766,7 +3766,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - either nothing or something that can be turned into an element of
+        - ``*args``, ``**kwds`` -- either nothing or something that can be turned into an element of
           this lattice.
 
         OUTPUT:
@@ -3817,7 +3817,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - either nothing or something that can be turned into an element of
+        - ``*args``, ``**kwds`` -- either nothing or something that can be turned into an element of
           this lattice.
 
         OUTPUT:
@@ -3873,7 +3873,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - either nothing or something that can be turned into an element of
+        - ``*args``, ``**kwds`` -- either nothing or something that can be turned into an element of
           this lattice.
 
         OUTPUT:

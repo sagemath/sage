@@ -332,7 +332,7 @@ class ToricLattice_generic(FreeModule_generic_pid):
 
         INPUT:
 
-        - anything that can be interpreted as coordinates, except for elements
+        - ``*args``, ``**kwds`` -- anything that can be interpreted as coordinates, except for elements
           of other lattices.
 
         OUTPUT: :class:`~sage.geometry.toric_lattice_element.ToricLatticeElement`
@@ -974,7 +974,7 @@ class ToricLattice_ambient(ToricLattice_generic, FreeModule_ambient_pid):
 
         INPUT:
 
-        - any options for toric plots (see :func:`toric_plotter.options
+        - ``**options`` -- any options for toric plots (see :func:`toric_plotter.options
           <sage.geometry.toric_plotter.options>`), none are mandatory.
 
         OUTPUT: a plot
@@ -1105,7 +1105,7 @@ class ToricLattice_sublattice_with_basis(ToricLattice_generic,
 
         INPUT:
 
-        - any options for toric plots (see :func:`toric_plotter.options
+        - ``**options`` -- any options for toric plots (see :func:`toric_plotter.options
           <sage.geometry.toric_plotter.options>`), none are mandatory.
 
         OUTPUT: a plot
@@ -1189,7 +1189,7 @@ class ToricLattice_quotient_element(FGP_Element):
 
     INPUT:
 
-    - same as for :class:`~sage.modules.fg_pid.fgp_element.FGP_Element`.
+    Same as for :class:`~sage.modules.fg_pid.fgp_element.FGP_Element`.
 
     OUTPUT: element of a toric lattice quotient
 
@@ -1425,7 +1425,7 @@ class ToricLattice_quotient(FGP_Module_class):
 
         INPUT:
 
-        - element of a compatible toric object (lattice, sublattice, quotient)
+        - ``*x``, ``**kwds`` -- element of a compatible toric object (lattice, sublattice, quotient)
           or something that defines such an element (list, generic vector,
           etc.).
 

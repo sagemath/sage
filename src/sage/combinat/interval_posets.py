@@ -3374,7 +3374,7 @@ class TamariIntervalPosets(UniqueRepresentation, Parent):
 
         INPUT:
 
-        - ``B``: a blossoming tree of type
+        - ``B`` -- a blossoming tree of type
           :class:`~sage.combinat.tamari_blossoming_tree.TamariBlossomingTree`,
           which is in bijection with an interval in the Tamari lattice. See
           [FFN2025]_ and the documentation of

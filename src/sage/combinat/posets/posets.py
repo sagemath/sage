@@ -1976,7 +1976,7 @@ class FinitePoset(UniqueRepresentation, Parent):
 
         INPUT:
 
-        - Options to change element look:
+        - ``**kwds`` -- options to change element look:
 
           * ``element_colors`` -- dictionary where keys are colors and values
             are lists of elements
@@ -1990,7 +1990,7 @@ class FinitePoset(UniqueRepresentation, Parent):
           * ``element_labels`` (default: ``None``); a dictionary where keys
             are elements and values are labels to show
 
-        - Options to change cover relation look:
+          options to change cover relation look:
 
           * ``cover_colors`` -- dictionary where keys are colors and values
             are lists of cover relations given as pairs of elements
@@ -2005,7 +2005,7 @@ class FinitePoset(UniqueRepresentation, Parent):
             relations. The default is "white". To achieve a transparent
             background use "transparent".
 
-        - Options to change overall look:
+          options to change overall look:
 
           * ``figsize`` -- (default: 8) size of the whole plot
           * ``title`` -- a title for the plot
@@ -3519,7 +3519,7 @@ class FinitePoset(UniqueRepresentation, Parent):
           ``self`` such that ``b`` covers ``a`` and returning elements
           in a totally ordered set.
 
-        - ``return_raising_chains`` (optional; default: ``False``) if
+        - ``return_raising_chains`` -- (optional; default: ``False``) if
           ``True``, returns the set of all raising chains in ``self``,
           if possible.
 

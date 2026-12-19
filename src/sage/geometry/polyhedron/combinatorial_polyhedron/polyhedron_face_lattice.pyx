@@ -85,7 +85,7 @@ cdef class PolyhedronFaceLattice:
 
     INPUT:
 
-    - :class:`~sage.geometry.polyhedron.combinatorial_polyhedron.base.CombinatorialPolyhedron`
+    - ``C`` -- a :class:`~sage.geometry.polyhedron.combinatorial_polyhedron.base.CombinatorialPolyhedron`
 
     .. SEEALSO::
 

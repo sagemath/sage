@@ -34,16 +34,9 @@ def LyndonWords(e=None, k=None):
 
     INPUT:
 
-    - no input at all
-
-    or
-
-    - ``e`` -- integer; size of alphabet
-    - ``k`` -- integer; length of the words
-
-    or
-
-    - ``e`` -- a weak composition
+    - ``e`` -- (optional) integer; size of alphabet, or a weak composition
+    - ``k`` -- (optional) integer; length of the words, required if ``e`` is
+      an integer
 
     OUTPUT: a combinatorial class of Lyndon words
 
