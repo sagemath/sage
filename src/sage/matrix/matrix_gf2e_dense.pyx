@@ -93,7 +93,8 @@ from sage.rings.finite_rings.element_base cimport Cache_base
 from sage.rings.finite_rings.finite_field_constructor import FiniteField as GF
 from sage.misc.randstate cimport randstate, current_randstate
 
-from sage.matrix.matrix_mod2_dense cimport Matrix_mod2_dense
+from sage.matrix.matrix_mod2_dense cimport (Matrix_mod2_dense,
+                                            m4ri_sig_block, m4ri_sig_unblock)
 from sage.matrix.args cimport SparseEntry, MatrixArgs_init
 from sage.matrix.matrix_utils cimport check_matrix_multiplication_sizes
 
@@ -541,7 +542,9 @@ cdef class Matrix_gf2e_dense(matrix_dense.Matrix_dense):
             return
 
         sig_on()
+        m4ri_sig_block()
         self._entries = mzed_mul(self._entries, _left._entries, _right._entries)
+        m4ri_sig_unblock()
         sig_off()
 
     cpdef Matrix_gf2e_dense _multiply_newton_john(Matrix_gf2e_dense self, Matrix_gf2e_dense right):
@@ -648,7 +651,9 @@ cdef class Matrix_gf2e_dense(matrix_dense.Matrix_dense):
             return ans
 
         sig_on()
+        m4ri_sig_block()
         ans._entries = mzed_mul_karatsuba(ans._entries, self._entries, (<Matrix_gf2e_dense>right)._entries)
+        m4ri_sig_unblock()
         sig_off()
         return ans
 
@@ -862,7 +867,9 @@ cdef class Matrix_gf2e_dense(matrix_dense.Matrix_dense):
         try:
             sig_on()
             try:
+                m4ri_sig_block()
                 rank = mzed_ple(B._entries, P, Q)
+                m4ri_sig_unblock()
             finally:
                 sig_off()
 
@@ -1159,12 +1166,16 @@ cdef class Matrix_gf2e_dense(matrix_dense.Matrix_dense):
 
         elif algorithm == 'ple':
             sig_on()
+            m4ri_sig_block()
             r = mzed_echelonize_ple(self._entries, full)
+            m4ri_sig_unblock()
             sig_off()
 
         elif algorithm == 'heuristic':
             sig_on()
+            m4ri_sig_block()
             r = mzed_echelonize(self._entries, full)
+            m4ri_sig_unblock()
             sig_off()
 
         elif algorithm == 'builtin':
@@ -1857,7 +1868,9 @@ cdef class Matrix_gf2e_dense(matrix_dense.Matrix_dense):
         cdef mzp_t * Q = mzp_init(m)
 
         sig_on()
+        m4ri_sig_block()
         cdef int r = mzed_ple(A, P, Q)
+        m4ri_sig_unblock()
         sig_off()
 
         self.cache('rank', r)
