@@ -771,7 +771,7 @@ class PHC:
           be 1, not 0.
         - ``polys`` -- list of multivariate polynomials (elements of a multivariate
           polynomial ring).
-        - ``input_ring`` -- for coercion of the variables into the desired ring.
+        - ``input_ring`` -- for coercion of the variables into the desired ring
         - ``path_track_file`` -- whether to save path-tracking information
         - ``verbose`` -- print lots of verbose information about what this function does
 

@@ -1618,8 +1618,8 @@ class GenericGraph(GenericGraph_pyx):
           ``'dot'``, ``'edgelist'``, ``'gexf'``, ``'gml'``, ``'graphml'``,
           ``'multiline_adjlist'``, ``'pajek'``.
 
-        - ``**kwds`` -- all other arguments are forwarded to the subfunction. For more
-          information, see their respective documentation:
+        - ``**kwds`` -- all other arguments are forwarded to the subfunction.
+          For more information, see their respective documentation:
 
           .. csv-table::
               :class: contentstable

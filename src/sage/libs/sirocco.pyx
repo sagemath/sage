@@ -170,15 +170,16 @@ cpdef list[list] contpath(int deg, list values, double y0r, double y0i) noexcept
 
     - ``deg`` -- an integer, representing the degree of the polynomial
 
-    - ``values`` -- a list of floating point numbers. Each four consecutive elements
-      of this list represent the interval corresponding to a coefficient.
-      Coefficients are listed in increasing deglex order, and inside each
-      coefficients, the four numbers represent the lower real, upper real,
-      lower imaginary and real imaginary limits of the interval.
+    - ``values`` -- a list of floating point numbers. Each four consecutive
+      elements of this list represent the interval corresponding to a
+      coefficient. Coefficients are listed in increasing deglex order, and
+      inside each coefficients, the four numbers represent the lower real, upper
+      real, lower imaginary and real imaginary limits of the interval.
 
-    - ``y0r`` -- a float representing the real part of the initial root approximation
+    - ``y0r`` -- a float representing the real part of the initial root
+      approximation
 
-    - ``y0i`` -- a float representing the imaginary part of the initial root.
+    - ``y0i`` -- a float representing the imaginary part of the initial root
 
     OUTPUT:
 
@@ -223,15 +224,16 @@ cpdef list[list] contpath_comps(int deg, list values, double y0r, double y0i, li
 
     - ``deg`` -- an integer, representing the degree of the polynomial
 
-    - ``values`` -- a list of floating point numbers. Each four consecutive elements
-      of this list represent the interval corresponding to a coefficient.
-      Coefficients are listed in increasing deglex order, and inside each
-      coefficients, the four numbers represent the lower real, upper real,
-      lower imaginary and real imaginary limits of the interval.
+    - ``values`` -- a list of floating point numbers. Each four consecutive
+      elements of this list represent the interval corresponding to a
+      coefficient. Coefficients are listed in increasing deglex order, and
+      inside each coefficients, the four numbers represent the lower real, upper
+      real, lower imaginary and real imaginary limits of the interval.
 
-    - ``y0r`` -- a float representing the real part of the initial root approximation
+    - ``y0r`` -- a float representing the real part of the initial root
+      approximation
 
-    - ``y0i`` -- a float representing the imaginary part of the initial root.
+    - ``y0i`` -- a float representing the imaginary part of the initial root
 
     OUTPUT:
 

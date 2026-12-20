@@ -868,8 +868,8 @@ class BruhatTitsTree(SageObject, UniqueRepresentation):
 
         - ``v`` -- a 2x2 matrix representing a vertex
 
-        - ``boundary`` -- a list of matrices (default: ``None``); if omitted, finds the
-          geodesic from ``v`` to the central vertex
+        - ``boundary`` -- a list of matrices (default: ``None``); if omitted,
+          finds the geodesic from ``v`` to the central vertex
 
         OUTPUT:
 
@@ -2408,8 +2408,8 @@ class BruhatTitsQuotient(SageObject, UniqueRepresentation):
 
         INPUT:
 
-        - ``amount`` -- Integer (default: 1). The amount by which to
-          increase the precision.
+        - ``amount`` -- Integer (default: 1); the amount by which to
+          increase the precision
 
         EXAMPLES::
 

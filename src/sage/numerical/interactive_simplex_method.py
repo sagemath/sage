@@ -1221,8 +1221,9 @@ class InteractiveLPProblem(SageObject):
 
         INPUT:
 
-        - ``*x`` -- (optional) anything that can be interpreted as a valid solution for
-          this problem, i.e. a sequence of values for all decision variables
+        - ``*x`` -- (optional) anything that can be interpreted as a valid
+          solution for this problem, i.e. a sequence of values for all decision
+          variables
 
         OUTPUT:
 
@@ -2438,8 +2439,8 @@ class InteractiveLPProblemStandardForm(InteractiveLPProblem):
 
         INPUT:
 
-        - ``*x_B`` -- basic variables for the dictionary to be constructed; if not given,
-          :meth:`slack_variables` will be used, perhaps with the
+        - ``*x_B`` -- basic variables for the dictionary to be constructed; if
+          not given, :meth:`slack_variables` will be used, perhaps with the
           :meth:`auxiliary_variable` to give a feasible dictionary
 
         OUTPUT: a :class:`revised dictionary <LPRevisedDictionary>`

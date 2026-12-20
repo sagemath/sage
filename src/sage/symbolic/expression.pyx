@@ -7881,9 +7881,8 @@ cdef class Expression(Expression_abc):
         INPUT:
 
         - ``self`` -- a symbolic expression that may contain rational functions,
-          powers, factorials, gamma function terms, binomial
-          coefficients, and Pochhammer symbols that are rational-linear
-          in their arguments
+          powers, factorials, gamma function terms, binomial coefficients, and
+          Pochhammer symbols that are rational-linear in their arguments
 
         - ``*args`` -- the main variable and, optionally, summation limits
 
