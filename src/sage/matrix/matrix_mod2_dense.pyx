@@ -169,13 +169,13 @@ cdef int m4ri_interrupt_pending() noexcept nogil:
     # m4ri_interrupt_check() jumps back to sig_on().
     return m4ri_can_interrupt() and sage_interrupt_received(&cysigs)
 
-cdef inline void m4ri_sig_block() noexcept nogil:
+cdef void m4ri_sig_block() noexcept nogil:
     global m4ri_sig_blocked
     if M4RI_HAVE_INTERRUPT_CHECK:
         sig_block()
         m4ri_sig_blocked = True
 
-cdef inline void m4ri_sig_unblock() noexcept nogil:
+cdef void m4ri_sig_unblock() noexcept nogil:
     global m4ri_sig_blocked
     if M4RI_HAVE_INTERRUPT_CHECK:
         m4ri_sig_blocked = False
