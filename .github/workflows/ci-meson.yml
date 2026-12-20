@@ -129,13 +129,13 @@ jobs:
           # Use --no-deps and pip check below to verify that the environment file installs all necessary dependencies
           pip install --no-build-isolation --no-deps --config-settings=builddir=builddir ${{ matrix.editable && '--editable' || '' }} . -v
 
-      - name: Check update-meson
+      - name: Check update_meson
         # this step must be after build, because meson.build creates a number of __init__.py files
-        # that is needed to make tools/update-meson.py run correctly
+        # that is needed to make tools/update_meson.py run correctly
         shell: bash -l {0}
         if: matrix.tests == 'all' && matrix.python == '3.14'
         run: |
-          python tools/update-meson.py
+          python tools/update_meson.py
           if ! ./tools/test-git-no-uncommitted-changes; then
             git add --intent-to-add .  # also show newly created files in git diff
             git status
