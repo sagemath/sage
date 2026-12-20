@@ -353,7 +353,6 @@ class EllipticCurve_number_field(EllipticCurve_field):
 
             sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('389a1')
-            sage: E = EllipticCurve('389a1')
             sage: P, Q = E.point([-1,1,1]), E.point([0,-1,1])
             sage: E.height_pairing_matrix([P,Q])
             [0.686667083305587 0.268478098806726]

@@ -527,12 +527,14 @@ class Animation(WithEqualityById, SageObject):
 
         Modify the default arrangement of array::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: g = a.graphics_array(); print(g)                                      # needs sage.schemes
             Graphics Array of size 1 x 3
             sage: g.show(figsize=[6,3])                                                 # needs sage.schemes
 
         Specify different arrangement of array and save it with a given file name::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: g = a.graphics_array(ncols=2); print(g)                               # needs sage.schemes
             Graphics Array of size 2 x 2
             sage: f = tmp_filename(ext='.png'); print(f)                                # needs sage.schemes

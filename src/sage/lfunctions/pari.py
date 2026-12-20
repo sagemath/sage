@@ -342,8 +342,8 @@ def lfun_elliptic_curve(E):
 
     EXAMPLES::
 
-        sage: # needs database_cremona_mini_ellcurve
         sage: from sage.lfunctions.pari import lfun_elliptic_curve, LFunction
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('11a1')
         sage: L = LFunction(lfun_elliptic_curve(E))
         sage: L(3)
@@ -704,10 +704,10 @@ class LFunction(SageObject):
 
         EXAMPLES::
 
-            sage: # needs database_cremona_mini_ellcurve
             sage: from sage.lfunctions.pari import *
             sage: L = LFunction(lfun_number_field(QQ)); L.conductor
             1
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a')
             sage: L = LFunction(lfun_number_field(E)); L.conductor
             11

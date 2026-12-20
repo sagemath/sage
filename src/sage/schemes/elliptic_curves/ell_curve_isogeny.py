@@ -978,9 +978,9 @@ class EllipticCurveIsogeny(EllipticCurveHom):
     The following example shows how to specify an isogeny from domain
     and codomain::
 
+        sage: R.<x> = QQ[]
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('11a1')
-        sage: R.<x> = QQ[]
         sage: f = x^2 - 21*x + 80
         sage: phi = E.isogeny(f)
         sage: E2 = phi.codomain()
@@ -996,6 +996,7 @@ class EllipticCurveIsogeny(EllipticCurveHom):
     However, only cyclic normalized isogenies can be constructed this way.
     The non-cyclic multiplication-by-`3` isogeny won't be found::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E.isogeny(None, codomain=E, degree=9)
         Traceback (most recent call last):
         ...
@@ -1003,6 +1004,7 @@ class EllipticCurveIsogeny(EllipticCurveHom):
 
     Non-normalized isogeny also won't be found::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E2.isogeny(None, codomain=E, degree=5)
         Traceback (most recent call last):
         ...

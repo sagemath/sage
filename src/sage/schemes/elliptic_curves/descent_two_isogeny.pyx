@@ -1155,8 +1155,8 @@ def two_descent_by_two_isogeny(E,
 
     EXAMPLES::
 
-        sage: # needs database_cremona_mini_ellcurve
         sage: from sage.schemes.elliptic_curves.descent_two_isogeny import two_descent_by_two_isogeny
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('14a')
         sage: n1, n2, n1_prime, n2_prime = two_descent_by_two_isogeny(E)
         sage: log(n1,2) + log(n1_prime,2) - 2 # the rank
@@ -1217,8 +1217,8 @@ def two_descent_by_two_isogeny(E,
     for rational points which do not exist, and by setting global_limit_large
     to a very high bound, it will still be working when we simulate a ``CTRL-C``::
 
-        sage: # needs database_cremona_mini_ellcurve
         sage: from sage.schemes.elliptic_curves.descent_two_isogeny import two_descent_by_two_isogeny
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('960d'); E
         Elliptic Curve defined by y^2 = x^3 - x^2 - 900*x - 10098 over Rational Field
         sage: E.sha().an()

@@ -157,7 +157,7 @@ nontrivial computational challenge. Now in Sage computing the
 
 ::
 
-    sage: # needs eclib
+    sage: # needs database_cremona_mini_ellcurve eclib
     sage: E.padic_regulator(100003,5)  # a couple of seconds
     42582*100003^2 + 35250*100003^3 + 12790*100003^4 + 64078*100003^5 + O(100003^6)
 
@@ -249,7 +249,7 @@ number in general!
 
 ::
 
-    sage: # needs eclib
+    sage: # needs database_cremona_mini_ellcurve eclib
     sage: E.sha().an()
     1.00000000000000
 
@@ -382,6 +382,7 @@ where :math:`E` is still the rank :math:`2` curve 389a.
 
 ::
 
+    sage: # needs database_cremona_mini_ellcurve
     sage: L.zeros(10)
     [0.000000000, 0.000000000, 2.87609907, 4.41689608, 5.79340263,
      6.98596665, 7.47490750, 8.63320525, 9.63307880, 10.3514333]

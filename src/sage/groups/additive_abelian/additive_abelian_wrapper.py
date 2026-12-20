@@ -30,6 +30,7 @@ TESTS:
 
 We check that ridiculous operations are being avoided::
 
+    sage: # needs database_cremona_mini_ellcurve
     sage: from sage.misc.verbose import set_verbose
     sage: set_verbose(2, 'additive_abelian_wrapper.py')
     sage: 300001 * M.0                                                                  # needs sage.schemes

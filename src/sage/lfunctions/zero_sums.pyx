@@ -83,6 +83,7 @@ cdef class LFunctionZeroSum_abstract(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: Z.ncpus(0)
             sage: Z.ncpus()            # random
             4
@@ -255,6 +256,7 @@ cdef class LFunctionZeroSum_abstract(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: Z.digamma(3,include_constant_term=False)
             1.5
             sage: Z.digamma(6,include_constant_term=False)
@@ -632,6 +634,7 @@ cdef class LFunctionZeroSum_abstract(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: Z._zerosum_sincsquared(Delta=1,tau=0) # tol 1.0e-13
             1.0103840698356257
 

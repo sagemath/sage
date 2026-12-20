@@ -348,13 +348,13 @@ def prove_BSD(E, verbosity=0, two_desc='mwrank', proof=None, secs_hi=5,
 
     We know nothing with proof=True::
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: E.prove_BSD()
         Set of all prime numbers: 2, 3, 5, 7, ...
 
     We (think we) know everything with proof=False::
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: E.prove_BSD(proof=False)
         []
 
