@@ -12,8 +12,10 @@ def easy_linear_polynomials(p):
     EXAMPLES::
 
         sage: # needs brial
-        sage: from sage.rings.polynomial.pbori.frontend import x
+        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
+        sage: from sage.rings.polynomial.pbori.pbori import VariableFactory
         sage: from sage.rings.polynomial.pbori.easy_polynomials import easy_linear_polynomials
+        sage: x = VariableFactory(Ring(10000))
         sage: easy_linear_polynomials(x(1)*x(2) + 1)
         [x(1) + 1, x(2) + 1]
         sage: easy_linear_polynomials(x(1)*x(2) + 0)
@@ -37,8 +39,10 @@ def easy_linear_polynomials_via_interpolation(p):
     TESTS::
 
         sage: # needs brial
-        sage: from sage.rings.polynomial.pbori.frontend import x
+        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
+        sage: from sage.rings.polynomial.pbori.pbori import VariableFactory
         sage: from sage.rings.polynomial.pbori.easy_polynomials import easy_linear_polynomials_via_interpolation
+        sage: x = VariableFactory(Ring(10000))
         sage: easy_linear_polynomials_via_interpolation(x(1)*x(2) + 1)
         [x(1) + 1, x(2) + 1]
         sage: easy_linear_polynomials_via_interpolation(x(1)*x(2) + 0)
