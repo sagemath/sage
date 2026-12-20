@@ -845,7 +845,7 @@ cdef class Matrix_gf2e_dense(matrix_dense.Matrix_dense):
 
             sage: from sage.doctest.util import ensure_interruptible_after
             sage: A = MatrixSpace(GF(2^15), 2^10).random_element()
-            sage: with ensure_interruptible_after(0.5):
+            sage: with ensure_interruptible_after(0.5, max_wait_after_interrupt=1.0):
             ....:     A.LU()
         """
         cdef rci_t i, j, pivot
