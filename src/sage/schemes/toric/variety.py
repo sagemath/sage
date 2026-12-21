@@ -705,7 +705,7 @@ class ToricVariety_field(AmbientSpace):
         INPUT:
 
         - ``*args``, ``**kwds`` -- same as for
-          :class:`~sage.schemes.generic.homset.SchemeHomset_points_toric_field`.
+          :class:`~sage.schemes.generic.homset.SchemeHomset_points_toric_field`
 
         OUTPUT:
 
@@ -766,7 +766,7 @@ class ToricVariety_field(AmbientSpace):
         INPUT:
 
         - ``*args``, ``**kwds`` -- same as for
-          :class:`~sage.schemes.generic.morphism.SchemeMorphism_point_toric_field`.
+          :class:`~sage.schemes.generic.morphism.SchemeMorphism_point_toric_field`
 
         OUTPUT: :class:`~sage.schemes.generic.morphism.SchemeMorphism_point_toric_field`
 
@@ -1476,8 +1476,9 @@ class ToricVariety_field(AmbientSpace):
 
         INPUT:
 
-        - ``**options`` -- any options for toric plots (see :func:`toric_plotter.options
-          <sage.geometry.toric_plotter.options>`), none are mandatory.
+        - ``**options`` -- any options for toric plots (see
+          :func:`toric_plotter.options <sage.geometry.toric_plotter.options>`),
+          none are mandatory
 
         OUTPUT: a plot
 
@@ -1718,8 +1719,8 @@ class ToricVariety_field(AmbientSpace):
 
         INPUT:
 
-        - ``**kwds`` -- this function accepts only keyword arguments. See :meth:`resolve`
-          for documentation.
+        - ``**kwds`` -- this function accepts only keyword arguments. See
+          :meth:`resolve` for documentation.
 
         OUTPUT: a :class:`toric variety <ToricVariety_field>`
 

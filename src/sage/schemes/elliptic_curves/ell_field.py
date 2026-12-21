@@ -1480,11 +1480,9 @@ class EllipticCurve_field(ell_generic.EllipticCurve_generic, ProjectivePlaneCurv
         INPUT:
 
         - ``n`` -- integer
-
         - ``extend`` -- boolean (default: ``False``): Extend the base
           field to the `n`-division field (:meth:`division_field`)
           prior to computing the `n`-torsion subgroup.
-
         - ``*args``, ``**kwds`` -- further arguments and keyword arguments
           to be passed on to one of the following methods:
 

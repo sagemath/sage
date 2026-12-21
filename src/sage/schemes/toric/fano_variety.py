@@ -1130,7 +1130,6 @@ class CPRFanoToricVariety_field(ToricVariety_field):
         - ``new_points`` -- list of integers, indices of boundary points of
           :meth:`Delta_polar`, which should be added as rays to the
           subdividing fan
-
         - ``**kwds`` -- all other arguments will be passed to
           :meth:`~sage.schemes.toric.variety.ToricVariety_field.resolve`
           method of (general) toric varieties; see its documentation for

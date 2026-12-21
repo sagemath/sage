@@ -743,9 +743,8 @@ class PolyhedralComplex(GenericCellComplex):
         - ``color`` -- (default: ``None``) if ``'rainbow'``, assign a different color
           to every maximal cell; otherwise, passed on to
           :meth:`~sage.geometry.polyhedron.base6.Polyhedron_base6.plot`.
-
         - ``**kwds`` -- other keyword arguments are passed on to
-          :meth:`~sage.geometry.polyhedron.base6.Polyhedron_base6.plot`.
+          :meth:`~sage.geometry.polyhedron.base6.Polyhedron_base6.plot`
 
         EXAMPLES::
 
@@ -2522,26 +2521,20 @@ def exploded_plot(polyhedra, *,
 
     - ``polyhedra`` -- an iterable of
       :class:`~sage.geometry.polyhedron.base.Polyhedron_base` objects
-
     - ``center`` -- (default: ``None``, denoting the origin) the center of
       explosion
-
     - ``explosion_factor`` -- (default: 1) a nonnegative number; translate
       polyhedra by this factor of the distance from ``center`` to their center
-
     - ``sticky_vertices`` -- (default: ``False``) boolean or dict; whether to
       draw line segments between shared vertices of the given polyhedra. A dict
       gives options for :func:`sage.plot.line.line`.
-
     - ``sticky_center`` -- (default: ``True``) boolean or dict. When ``center``
       is a vertex of some of the polyhedra, whether to draw line segments
       connecting the ``center`` to the shifted copies of these vertices. A dict
       gives options for :func:`sage.plot.line.line`.
-
     - ``color`` -- (default: ``None``) if ``'rainbow'``, assign a different
       color to every maximal cell and every vertex; otherwise, passed on to
       :meth:`~sage.geometry.polyhedron.base6.Polyhedron_base6.plot`
-
     - ``**kwds`` -- other keyword arguments are passed on to
       :meth:`~sage.geometry.polyhedron.base6.Polyhedron_base6.plot`
 

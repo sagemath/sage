@@ -551,7 +551,8 @@ class HyperbolicPointUHP(HyperbolicPoint):
 
     INPUT:
 
-    - ``coordinates`` -- the coordinates of a point in the unit disk in the complex plane `\CC`
+    - ``coordinates`` -- the coordinates of a point in the unit disk in the
+      complex plane `\CC`
 
     EXAMPLES::
 

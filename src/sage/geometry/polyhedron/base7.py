@@ -367,18 +367,14 @@ class Polyhedron_base7(Polyhedron_base6):
         INPUT:
 
         - ``arg`` -- a cdd or LattE description string
-
         - ``algorithm`` -- (default: ``'triangulate'``) the integration method;
           use 'triangulate' for polytope triangulation or 'cone-decompose' for
           tangent cone decomposition method
-
         - ``raw_output`` -- if ``True`` then return directly the output string
           from LattE
-
         - ``verbose`` -- if ``True`` then return directly verbose output from
           LattE
-
-        - ``**kwargs`` -- for all other options, consult the LattE manual.
+        - ``**kwargs`` -- for all other options, consult the LattE manual
 
         OUTPUT: a rational value, or a string if ``raw_output`` if set to ``True``
 

@@ -164,15 +164,10 @@ class CoveringDesign(SageObject):
     INPUT:
 
     - ``v``, ``k``, ``t`` -- integer parameters of the covering design
-
     - ``size`` -- integer
-
     - ``points`` -- list of points (default: `[0, ..., v-1]`)
-
     - ``blocks`` -- list of blocks, each a list of `k` points
-
     - ``low_bd`` -- integer; lower bound for such a design
-
     - ``method``, ``creator``, ``timestamp`` -- database information
     """
 

@@ -309,10 +309,9 @@ cdef class Envelope():
     - ``f`` -- a function, list, or tuple; if ``f`` is a list, it is
       considered as the function ``f(i)=f[i]``, completed for larger
       `i` with ``f(i)=max_part``.
-
-    - ``min_part``, ``max_part``, ``min_slope``, ``max_slope``, ``min_length``, ``max_length`` --
-      as for :class:`IntegerListsLex` (please consult for details).
-
+    - ``min_part``, ``max_part``, ``min_slope``, ``max_slope``,
+      ``min_length``, ``max_length`` -- as for :class:`IntegerListsLex`
+      (please consult for details)
     - ``sign`` -- (+1 or -1) multiply the input values with ``sign``
       and multiply the output with ``sign``. Setting this to `-1` can
       be used to implement a lower envelope.

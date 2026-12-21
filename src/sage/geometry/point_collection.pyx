@@ -211,7 +211,7 @@ cdef class PointCollection(SageObject):
 
         INPUT:
 
-        - ``*args`` -- a list of integers (as a single or many arguments).
+        - ``*args`` -- a list of integers (as a single or many arguments)
 
         OUTPUT: a :class:`point collection <PointCollection>`
 
@@ -357,10 +357,9 @@ cdef class PointCollection(SageObject):
         INPUT:
 
         - ``left`` -- a :class:`point collection <PointCollection>`
-
-        - ``right`` -- something that can
-          act both on ``self.module().zero()`` and either ``self.matrix()`` from
-          the right or ``self.column_matrix()`` from the left.
+        - ``right`` -- something that can act both on ``self.module().zero()``
+          and either ``self.matrix()`` from the right or
+          ``self.column_matrix()`` from the left
 
         OUTPUT:
 

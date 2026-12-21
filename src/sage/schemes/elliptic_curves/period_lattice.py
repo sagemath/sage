@@ -678,11 +678,10 @@ class PeriodLattice_ell(PeriodLattice):
 
         - ``prec`` -- integer or ``None`` (default); floating point
           precision (in bits). If ``None``, use the default precision.
-
-        - ``algorithm`` -- string (default: ``'sage'``); choice of implementation between
+        - ``algorithm`` -- string (default: ``'sage'``); choice of
+          implementation between
 
           - ``'pari'`` -- use the PARI library
-
           - ``'sage'`` -- use a native Sage implementation (with the same underlying algorithm)
 
         OUTPUT:

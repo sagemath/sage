@@ -361,7 +361,8 @@ class HyperbolicModel(Parent, UniqueRepresentation, BindableClass):
 
         INPUT:
 
-        - ``coordinates`` -- a point in hyperbolic space or on the ideal boundary
+        - ``coordinates`` -- a point in hyperbolic space or on the ideal
+          boundary
 
         OUTPUT: a :class:`~sage.geometry.hyperbolic_space.hyperbolic_point.HyperbolicPoint`
 

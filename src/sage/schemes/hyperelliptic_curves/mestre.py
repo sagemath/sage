@@ -50,17 +50,18 @@ def HyperellipticCurve_from_invariants(
     INPUT:
 
     - ``i`` -- list or tuple of length 4 containing the four Igusa-Clebsch
-      invariants: I2,I4,I6,I10.
-    - ``reduced`` -- Boolean (default = True) If True, tries to reduce the
-      polynomial defining the hyperelliptic curve using the function
-      ``reduce_polynomial`` (see the ``reduce_polynomial`` documentation
-      for more details).
-    - ``precision`` -- integer (default = None) Which precision for real and
-      complex numbers should the reduction use. This only affects the
-      reduction, not the correctness. If None, the algorithm uses the default
-      53 bit precision.
-    - ``algorithm`` -- ``'default'`` or ``'magma'``. If set to ``'magma'``, uses
-      Magma to parameterize Mestre's conic (needs Magma to be installed).
+      invariants: I2,I4,I6,I10
+    - ``reduced`` -- boolean (default: ``True``); if ``True``, tries to reduce
+      the polynomial defining the hyperelliptic curve using the function
+      ``reduce_polynomial`` (see the ``reduce_polynomial`` documentation for
+      more details)
+    - ``precision`` -- integer (default: ``None``); the precision for real and
+      complex numbers that the reduction should use. This only affects the
+      reduction, not the correctness. If ``None``, the algorithm uses the
+      default 53 bit precision.
+    - ``algorithm`` -- string (default: ``'default'``); either ``'default'`` or
+      ``'magma'``. If set to ``'magma'``, uses Magma to parameterize Mestre's
+      conic (needs Magma to be installed).
 
     OUTPUT:
 
@@ -277,9 +278,10 @@ def Mestre_conic(i, xyz=False, names="u,v,w"):
 
     - ``i`` -- list or tuple of length 4 containing the four Igusa-Clebsch
       invariants: I2, I4, I6, I10
-    - ``xyz`` -- Boolean (default: False) if True, the algorithm also
+    - ``xyz`` -- boolean (default: ``False``); if ``True``, the algorithm also
       returns three invariants x,y,z used in Mestre's algorithm
-    - ``names`` -- (default: 'u,v,w') the variable names for the conic
+    - ``names`` -- string (default: ``'u,v,w'``); the variable names for the
+      conic
 
     OUTPUT:
 

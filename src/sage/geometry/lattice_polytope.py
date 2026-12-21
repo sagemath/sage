@@ -3726,7 +3726,8 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
 
         INPUT:
 
-        - ``*args``, ``**kwds`` -- any arguments given will be passed on to the returned object.
+        - ``*args``, ``**kwds`` -- any arguments given will be passed on to the
+          returned object
 
         OUTPUT: a :class:`point collection <PointCollection>`
 
@@ -4207,7 +4208,8 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
 
         INPUT:
 
-        - ``*args``, ``**kwds`` -- any arguments given will be passed on to the returned object.
+        - ``*args``, ``**kwds`` -- any arguments given will be passed on to the
+          returned object
 
         OUTPUT: a :class:`point collection <PointCollection>`
 

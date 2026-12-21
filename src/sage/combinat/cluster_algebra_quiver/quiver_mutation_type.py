@@ -227,11 +227,8 @@ class QuiverMutationTypeFactory(SageObject):
         INPUT:
 
         - ``finite`` -- boolean or ``None``; whether the samples are finite
-
         - ``affine`` -- boolean or ``None``; whether the samples are affine
-
         - ``elliptic`` -- boolean or ``None``; whether the samples are elliptic
-
         - ``mutation_finite`` -- boolean or ``None``; whether the samples are
           mutation finite
 
