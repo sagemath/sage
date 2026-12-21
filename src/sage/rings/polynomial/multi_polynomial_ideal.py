@@ -925,8 +925,8 @@ class MPolynomialIdeal_singular_repr(
         INPUT:
 
         - ``**kwds`` -- keyword arguments are passed on to
-          :meth:`complete_primary_decomposition`; in this way you can
-          specify the algorithm to use.
+          :meth:`complete_primary_decomposition`; in this way you can specify
+          the algorithm to use
 
         EXAMPLES::
 

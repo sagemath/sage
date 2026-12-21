@@ -1716,18 +1716,15 @@ class IntegerModRing_generic(quotient_ring.QuotientRing_generic, sage.rings.abc.
         INPUT:
 
         - ``f`` -- a polynomial defined over this ring
-
-        - ``ring`` -- the ring to find roots in.  Control flow elsewhere
-          ensures that the only cases we need to handle are ``self`` and
-          ``None``.  Otherwise we raise ``NotImplementedError``.
-
-        - ``multiplicities`` -- bool (default: ``True``). If ``True``, return
+        - ``ring`` -- the ring to find roots in. Control flow elsewhere ensures
+          that the only cases we need to handle are ``self`` and ``None``.
+          Otherwise we raise ``NotImplementedError``.
+        - ``multiplicities`` -- boolean (default: ``True``); if ``True``, return
           list of pairs `(r, n)`, where `r` is a root and `n` is its
           multiplicity. If ``False``, just return the unique roots, with no
-          information about multiplicities. Multiplicities are only defined
-          over fields, and this method raises ``NotImplementedError`` if this
-          is ``True`` but the ring is not a field.
-
+          information about multiplicities. Multiplicities are only defined over
+          fields, and this method raises ``NotImplementedError`` if this is
+          ``True`` but the ring is not a field.
         - ``algorithm`` -- ignored
 
         ALGORITHM:

@@ -185,12 +185,11 @@ cdef class PowerSeries_poly(PowerSeries):
         INPUT:
 
         - ``*x`` -- a tuple of elements the first of which can be meaningfully
-          substituted in ``self``, with the remainder used for substitution
-          in the coefficients of ``self``.
-
-        - ``**kwds`` -- a dictionary for kwds:value pairs. If the variable name of
-          ``self`` is a keyword it is substituted for.  Other keywords
-          are used for substitution in the coefficients of ``self``.
+          substituted in ``self``, with the remainder used for substitution in
+          the coefficients of ``self``
+        - ``**kwds`` -- a dictionary for kwds:value pairs. If the variable name
+          of ``self`` is a keyword it is substituted for. Other keywords are
+          used for substitution in the coefficients of ``self``.
 
         OUTPUT: the value of ``self`` after substitution
 

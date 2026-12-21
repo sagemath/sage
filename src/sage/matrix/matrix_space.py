@@ -856,15 +856,11 @@ class MatrixSpace(UniqueRepresentation, Parent):
         INPUT:
 
         - ``base_ring`` -- a ring
-
         - ``nrows`` -- positive integer; the number of rows
-
         - ``ncols`` -- positive integer (default: ``nrows``); the number of
           columns
-
         - ``sparse`` -- boolean (default: ``False``); whether or not matrices
           are given a sparse representation
-
         - ``implementation`` -- (optional) string or matrix class; a possible
           implementation. Depending on the base ring the string can be
 

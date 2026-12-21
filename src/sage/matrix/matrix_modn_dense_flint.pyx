@@ -1903,7 +1903,6 @@ cdef class Matrix_modn_dense_flint(Matrix_dense):
         INPUT:
 
         - ``nrows`` -- integer
-
         - ``ncols`` -- integer
 
         OUTPUT:
@@ -1947,8 +1946,8 @@ cdef class Matrix_modn_dense_flint(Matrix_dense):
 
         INPUT:
 
-        - ``X`` -- a nonempty list of matrices of the same size mod a
-          single modulus `n`
+        - ``X`` -- a nonempty list of matrices of the same size mod a single
+          modulus `n`
 
         OUTPUT: A single matrix mod ``p`` whose ``i``-th row is ``X[i].list()``.
 

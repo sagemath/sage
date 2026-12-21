@@ -1785,7 +1785,8 @@ class PolynomialRing_commutative(PolynomialRing_generic):
 
         - ``f`` -- either a polynomial in ``self``, or a principal
           ideal of ``self``
-        - ``**kwds`` -- further named arguments that are passed to the quotient constructor
+        - ``**kwds`` -- further named arguments that are passed to the quotient
+          constructor
 
         EXAMPLES::
 
@@ -3688,7 +3689,6 @@ def polygen(ring_or_element, name='x'):
     INPUT:
 
     - ``ring_or_element`` -- a ring or a ring element
-
     - ``name`` -- string (default: ``'x'``); the name of the indeterminate
 
     If the first input is a ring, return a polynomial generator over

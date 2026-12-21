@@ -2033,7 +2033,8 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
         INPUT:
 
         - ``x`` -- list of elements in ``self.parent()``
-        - ``**kwds`` -- alternatively, dictionary of ``variable-name:value`` pairs
+        - ``**kwds`` -- alternatively, dictionary of ``variable-name:value``
+          pairs
 
         EXAMPLES::
 
@@ -5736,7 +5737,8 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
         INPUT:
 
         - ``codomain`` -- the parent where the images live
-        - ``im_gens`` -- list or tuple with the images of the generators of this ring
+        - ``im_gens`` -- list or tuple with the images of the generators of this
+          ring
 
         EXAMPLES::
 
