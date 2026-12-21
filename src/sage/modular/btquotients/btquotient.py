@@ -867,7 +867,6 @@ class BruhatTitsTree(SageObject, UniqueRepresentation):
         INPUT:
 
         - ``v`` -- a 2x2 matrix representing a vertex
-
         - ``boundary`` -- a list of matrices (default: ``None``); if omitted,
           finds the geodesic from ``v`` to the central vertex
 

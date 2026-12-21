@@ -765,15 +765,16 @@ class PHC:
 
         INPUT:
 
-        - ``start_filename_or_string`` -- the filename for a phcpack start system,
-          or the contents of such a file as a string.  Variable names must match
-          the inputring variables.  The value of the homotopy variable t should
-          be 1, not 0.
-        - ``polys`` -- list of multivariate polynomials (elements of a multivariate
-          polynomial ring).
+        - ``start_filename_or_string`` -- the filename for a phcpack start
+          system, or the contents of such a file as a string. Variable names
+          must match the inputring variables. The value of the homotopy variable
+          t should be 1, not 0.
+        - ``polys`` -- list of multivariate polynomials (elements of a
+          multivariate polynomial ring)
         - ``input_ring`` -- for coercion of the variables into the desired ring
         - ``path_track_file`` -- whether to save path-tracking information
-        - ``verbose`` -- print lots of verbose information about what this function does
+        - ``verbose`` -- print lots of verbose information about what this
+          function does
 
         OUTPUT: a solution in the form of a PHCObject
 
