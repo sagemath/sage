@@ -2014,6 +2014,10 @@ class EllipticCurveIsogeny(EllipticCurveHom):
                to Elliptic Curve defined by y^2 = x^3 + 80816485163488178037199320944019099858815874115367810482828676054000067654558381377552245721755005198633191074893*x + 301497584865165444049833326660609767433467459033532853758006118022998267706948164646650354324860226263546558337993
                   over Finite Field of size 461742260113997803268895001173557974278278194575766957660028841364655249961609425998827452443620996655395008156411
         """
+        # Cast the elements to access the methods of points on the
+        # curve that do not exist for elements of the torsion subgroup
+        kernel_gens = [self._domain(P) for P in kernel_gens]
+
         if self.__check:
             for P in kernel_gens:
                 if not P.has_finite_order():
