@@ -172,8 +172,9 @@ call individually::
 """
 
 from cypari2 import Pari
-
 from sage.ext.memory import init_memory_functions
+
+from sage.env import get_pari_data_dir
 
 
 def _get_pari_instance():
@@ -190,6 +191,11 @@ def _get_pari_instance():
     # pari_init_opts() overrides MPIR's memory allocation functions,
     # so we need to reset them.
     init_memory_functions()
+
+    # Also support released cypari2 versions that predate the data wheels.
+    data_dir = get_pari_data_dir()
+    if data_dir is not None:
+        P.default("datadir", data_dir)
 
     # PARI sets debugmem=1 by default but we do not want those warning
     # messages in Sage.

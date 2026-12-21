@@ -109,6 +109,7 @@ py.install_sources(
   'all_cmdline.py',
   'all_test.py',
   'env.py',
+  'env_test.py',
   'version.py',
   subdir: 'sage',
 )

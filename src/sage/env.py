@@ -51,6 +51,36 @@ def join(*args) -> str | None:
     return os.path.join(*args)
 
 
+def get_pari_data_dir() -> str | None:
+    """
+    Return the data directory supplied by the ``cypari2-*`` data wheels.
+
+    An explicit ``GP_DATA_DIR`` takes precedence. Without data wheels, return
+    ``None`` so that PARI keeps the directory configured by its distributor.
+    This lookup does not import the compiled cypari2 extension, and also works
+    with cypari2 releases predating the separate data wheels.
+
+    All data wheels must be installed together in one Python environment:
+    PARI accepts one data directory and cannot combine namespace portions.
+    """
+    if 'GP_DATA_DIR' in os.environ:
+        return os.environ['GP_DATA_DIR']
+
+    from importlib.util import find_spec
+
+    spec = find_spec('cypari2_data')
+    if spec is None or spec.submodule_search_locations is None:
+        return None
+    directories = {
+        os.path.realpath(os.path.join(path, 'pari'))
+        for path in spec.submodule_search_locations
+        if os.path.isdir(os.path.join(path, 'pari'))
+    }
+    if len(directories) > 1:
+        raise RuntimeError('Install all cypari2 data wheels in one Python environment')
+    return next(iter(directories), None)
+
+
 def var(key: str, *fallbacks: Optional[str], force: bool = False) -> Optional[str]:
     """
     Set ``SAGE_ENV[key]`` and return the value.
