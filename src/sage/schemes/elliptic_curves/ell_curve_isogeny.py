@@ -1102,6 +1102,17 @@ class EllipticCurveIsogeny(EllipticCurveHom):
               over Rational function field in t over Rational Field
            to Elliptic Curve defined by y^2 = x^3 + (-t^2)*x
               over Rational function field in t over Rational Field
+
+    Check that an element of the torsion subgroup is accepted as a kernel generator (:issue:`28146`)::
+
+        sage: E = EllipticCurve('11a')
+        sage: P = E.torsion_subgroup().gens()[0]
+        sage: EllipticCurveIsogeny(E, kernel=P)
+        Isogeny of degree 5
+         from Elliptic Curve defined by y^2 + y = x^3 - x^2 - 10*x - 20
+              over Rational Field
+           to Elliptic Curve defined by y^2 + y = x^3 - x^2 - 7820*x - 263580
+              over Rational Field
     """
 
     ####################
