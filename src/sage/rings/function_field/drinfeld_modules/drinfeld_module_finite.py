@@ -1141,6 +1141,77 @@ class DrinfeldModule_finite(DrinfeldModule):
 
         EXAMPLES::
 
+        Check the case where the base field coincides with the field
+        of constants::
+
+            sage: Fq = GF(3)
+            sage: A.<T> = Fq[]
+            sage: phi = DrinfeldModule(A, [Fq(0), 1])
+            sage: phi.maximal_rational_separable_torsion()
+            T + 2
+
+        Over the same field, consider a Drinfeld module of rank two::
+
+            sage: phi = DrinfeldModule(A, [Fq(0), 0, 1])
+            sage: phi.maximal_rational_separable_torsion()
+            1
+
+        Check the case where `\phi_T = \tau`. In this case,
+        `g_\phi = T^n - 1`, where `n` is the degree of the base field
+        over the field of constants::
+
+            sage: Fq = GF(3)
+            sage: A.<T> = Fq[]
+            sage: K.<z> = Fq.extension(4)
+            sage: phi = DrinfeldModule(A, [K(0), 1])
+            sage: g_phi = phi.maximal_rational_separable_torsion()
+            sage: g_phi == T^4 - 1
+            True
+            sage: t = phi.ore_variable()
+            sage: phi(g_phi) == t^4 - 1
+            True
+
+        Check the case where `\phi_T = \tau^r` and `r` divides the
+        degree of the base field over the field of constants::
+
+            sage: phi = DrinfeldModule(A, [K(0), 0, 1])
+            sage: phi.maximal_rational_separable_torsion()
+            T^2 + 1
+
+        Check the case where `r` does not divide this degree::
+
+            sage: phi = DrinfeldModule(A, [K(0), 0, 0, 1])
+            sage: phi.maximal_rational_separable_torsion()
+            1
+
+        Check the case where the rank is equal to the degree of the
+        base field over the field of constants::
+
+            sage: phi = DrinfeldModule(A, [K(0), 0, 0, 0, 1])
+            sage: phi.maximal_rational_separable_torsion()
+            T + 1
+
+        Check the case where the rank is strictly greater than this
+        degree::
+
+            sage: phi = DrinfeldModule(A, [K(0), 0, 0, 0, 0, 1])
+            sage: phi.maximal_rational_separable_torsion()
+            1
+
+        Check that the method also works over a nonprime field of
+        constants and with a different name for the generator of the
+        function ring::
+
+            sage: Fq = GF(4)
+            sage: A.<U> = Fq[]
+            sage: K.<z> = Fq.extension(3)
+            sage: phi = DrinfeldModule(A, [K(0), 1])
+            sage: g_phi = phi.maximal_rational_separable_torsion()
+            sage: g_phi
+            U^3 + 1
+            sage: g_phi.parent() is A
+            True
+
             sage: Fq = GF(343)
             sage: A.<T> = Fq[]
             sage: K.<z6> = Fq.extension(2)
