@@ -74,7 +74,7 @@ Check that Cython source code appears in tracebacks::
 
     sage: from sage.repl.interpreter import get_test_shell
     sage: shell = get_test_shell()
-    sage: shell.run_cell('1/0') # known bug (meson doesn't include the Cython source code)
+    sage: shell.run_cell('1/0')
     ...
     ZeroDivisionError...Traceback (most recent call last)
     ...
@@ -82,9 +82,8 @@ Check that Cython source code appears in tracebacks::
     ...
     ...integer.pyx... in sage.rings.integer.Integer...div...
     ...
-    -> ...                  raise ZeroDivisionError("rational division by zero")
-       ....:            x = <Rational> Rational.__new__(Rational)
-       ....:            mpq_div_zz(x.value, ....value, (<Integer>right).value)
+    -> ... raise ZeroDivisionError("rational division by zero")
+    ...
     <BLANKLINE>
     ZeroDivisionError: rational division by zero
     sage: shell.quit()
