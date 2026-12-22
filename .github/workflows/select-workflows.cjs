@@ -62,6 +62,9 @@ module.exports = async ({github, context, core}) => {
       }
     }
   }
+  if (selected.has('doc_pdf')) {
+    add('doc_html');
+  }
   // Publish to PyPI from release tags and manual runs, never from PRs or branch pushes.
   const publish = eventName === 'workflow_dispatch' ||
     (eventName === 'push' && ref.startsWith('refs/tags/'));
