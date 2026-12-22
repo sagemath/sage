@@ -1124,12 +1124,16 @@ class DrinfeldModule_finite(DrinfeldModule):
     def maximal_rational_separable_torsion(self):
         r"""
         Return the largest element `g_\phi` in the function ring of the
-        Drinfeld module `\phi` such that, for any other `a` in the
-        function ring away from the characteristic (see
-        :meth:`~sage.categories.drinfeld_modules.DrinfeldModules.ParentMethods.characteristic`),
-        the `a`-torsion is rational (i.e. contained in the base field of
-        the Drinfeld module) if and only if `a` divides `g_\phi`.
+        Drinfeld module `\phi` such that `g_\phi` is coprime to the
+        characteristic (see
+        :meth:`~sage.categories.drinfeld_modules.DrinfeldModules.ParentMethods.characteristic`)
+        and the `g_\phi` torsion is rational (i.e. contained in the base
+        field of the Drinfeld module).
 
+        In particular, for an element `a` in the function ring, coprime
+        to the characteristic, the `a`-torsion if rational if and only
+        if `a` divides `g_\phi`.
+        
         OUTPUT: a monic element of the function ring of the Drinfeld module
 
         ALGORITHM:
@@ -1310,6 +1314,7 @@ class DrinfeldModule_finite(DrinfeldModule):
             deg = pol.degree()
             return {sum(K(list(pol)[j]).vector()[i] * T**j for j in range(deg+1)) \
                    for i in range(n)}
+            return map(A, zip(*[K(c).vector() for c in pol])) 
 
         # We can now compute and return the gcd:
         coords_KT = self.anderson_motive()(t**n - 1)
