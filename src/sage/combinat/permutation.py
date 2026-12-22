@@ -245,6 +245,7 @@ import operator
 from typing import TYPE_CHECKING
 
 from sage.arith.misc import factorial, falling_factorial, multinomial
+from sage.categories.enumerated_sets import EnumeratedSets
 from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
 from sage.categories.finite_permutation_groups import FinitePermutationGroups
 from sage.categories.finite_weyl_groups import FiniteWeylGroups
@@ -6867,6 +6868,14 @@ class Permutations_msetk(Permutations_mset):
     represented by a list of length `k` whose entries are
     elements of `M`, appearing in the list with a multiplicity
     not higher than their respective multiplicity in `M`.
+
+    EXAMPLES::
+
+        sage: P = Permutations([1,1,1,2,3], 3)
+        sage: P.rank(P([1,1,1]))
+        0
+        sage: P.unrank(P.rank(P([1,1,2])))
+        [1, 1, 2]
     """
     @staticmethod
     def __classcall__(cls, mset, k):
@@ -6951,29 +6960,10 @@ class Permutations_msetk(Permutations_mset):
             yield self.element_class(self, [lmset[x] for x in ktuple],
                                      check=False)
 
-    def rank(self, x):
-        """
-        The rank of an element of ``self``.
-
-        EXAMPLES::
-
-            sage: P = Permutations([1,1,1,2,3], 3)
-            sage: P.rank(P([1,1,1]))
-            0
-        """
-        return self._rank_from_iterator(x)
-
-    def unrank(self, r):
-        """
-        The element of ``self`` with rank ``r``.
-
-        EXAMPLES::
-
-            sage: P = Permutations([1,1,1,2,3], 3)
-            sage: P.unrank(P.rank(P([1,1,2])))
-            [1, 1, 2]
-        """
-        return self._unrank_from_iterator(r)
+    # Permutations_mset ranks all permutations of the multiset, so use the
+    # generic methods, which follow the iterator
+    rank = EnumeratedSets.ParentMethods._rank_from_iterator
+    unrank = EnumeratedSets.ParentMethods._unrank_from_iterator
 
 
 class Permutations_setk(Permutations_set):
@@ -9355,6 +9345,40 @@ class CyclicPermutations(Permutations_mset):
          (0, 3, 2, 1)]
         sage: CyclicPermutations([1,1,1]).list()                                        # needs sage.combinat
         [(1, 1, 1)]
+
+    The rank of a cyclic permutation is its position in this enumeration::
+
+        sage: CP = CyclicPermutations([1,1,1,2,2,2])
+        sage: CP.list()
+        [(1, 1, 1, 2, 2, 2),
+         (1, 1, 2, 1, 2, 2),
+         (1, 1, 2, 2, 1, 2),
+         (1, 2, 1, 2, 1, 2)]
+        sage: CP.rank((1,2,1,2,1,2))
+        3
+        sage: CP.unrank(3)
+        (1, 2, 1, 2, 1, 2)
+        sage: CP[3]
+        (1, 2, 1, 2, 1, 2)
+
+    TESTS::
+
+        sage: [CP.rank(p) for p in CP] == list(range(4))
+        True
+        sage: [CP.unrank(i) for i in range(4)] == CP.list()
+        True
+        sage: CP.unrank(4)
+        Traceback (most recent call last):
+        ...
+        ValueError: the rank must be in the range from 0 to 3
+        sage: CP.random_element() in CP.list()                                          # needs sage.libs.pari
+        True
+
+    Other rotations of a listed cyclic permutation are not in the
+    enumeration, so they have no rank::
+
+        sage: CP.rank((2,1,2,1,2,1)) is None
+        True
     """
     @staticmethod
     def __classcall_private__(cls, mset):
@@ -9436,66 +9460,10 @@ class CyclicPermutations(Permutations_mset):
         """
         return self._necklaces().cardinality()
 
-    def rank(self, p):
-        """
-        Return the position of ``p`` in the enumeration of ``self``.
-
-        INPUT:
-
-        - ``p`` -- a cyclic permutation, starting at the same element as in
-          the enumeration of ``self``
-
-        EXAMPLES::
-
-            sage: CP = CyclicPermutations([1,1,1,2,2,2])
-            sage: CP.list()
-            [(1, 1, 1, 2, 2, 2),
-             (1, 1, 2, 1, 2, 2),
-             (1, 1, 2, 2, 1, 2),
-             (1, 2, 1, 2, 1, 2)]
-            sage: CP.rank((1,2,1,2,1,2))
-            3
-
-        TESTS::
-
-            sage: CP.rank([1,1,2,2,1,2])
-            2
-            sage: CP.rank((2,1,2,1,2,1))
-            Traceback (most recent call last):
-            ...
-            ValueError: (2, 1, 2, 1, 2, 1) is not in the enumeration of Cyclic permutations of [1, 1, 1, 2, 2, 2]
-        """
-        p = tuple(p)
-        r = self._rank_from_iterator(p)
-        if r is None:
-            raise ValueError(f"{p} is not in the enumeration of {self}")
-        return r
-
-    def unrank(self, r):
-        """
-        Return the cyclic permutation at position ``r`` in the enumeration of
-        ``self``.
-
-        EXAMPLES::
-
-            sage: CP = CyclicPermutations([1,1,1,2,2,2])
-            sage: CP.unrank(3)
-            (1, 2, 1, 2, 1, 2)
-            sage: CP[3]
-            (1, 2, 1, 2, 1, 2)
-
-        TESTS::
-
-            sage: [CP.unrank(i) for i in range(4)] == CP.list()
-            True
-            sage: CP.unrank(4)
-            Traceback (most recent call last):
-            ...
-            ValueError: the rank must be in the range from 0 to 3
-            sage: CP.random_element() in CP.list()                                      # needs sage.libs.pari
-            True
-        """
-        return self._unrank_from_iterator(r)
+    # Permutations_mset ranks all permutations of the multiset, so use the
+    # generic methods, which follow the iterator
+    rank = EnumeratedSets.ParentMethods._rank_from_iterator
+    unrank = EnumeratedSets.ParentMethods._unrank_from_iterator
 
     def __iter__(self, distinct=False):
         """
