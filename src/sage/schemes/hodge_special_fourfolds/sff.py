@@ -9,7 +9,7 @@ For more computational details, see the paper at [Stagliano2024]_ and references
 
 .. NOTE::
 
-    For some of the functions provided, you must have ``Macaulay2`` with the package ``SpecialFanoFourfolds`` (version 2.8.1 or later)
+    For some of the functions provided, you must have ``Macaulay2`` with the package ``SpecialFanoFourfolds`` (version 2.8.2 or later)
     installed on your computer; see https://macaulay2.com/doc/Macaulay2/share/doc/Macaulay2/SpecialFanoFourfolds/html/index.html.
 
 AUTHORS:
@@ -4633,8 +4633,8 @@ def _set_macaulay2_():
         return
     macaulay2('needsPackage "SpecialFanoFourfolds"')
     sff_version = macaulay2('SpecialFanoFourfolds.Options.Version').sage()
-    if tuple(int(a) for a in re.findall(r'\d+', sff_version)) < (2, 8, 1):
-        raise RuntimeError("the Macaulay2 package SpecialFanoFourfolds version 2.8.1 or later is required (found version " + sff_version + "); update it with _update_macaulay2_packages() or upgrade Macaulay2 to version 1.26.11 or later")
+    if tuple(int(a) for a in re.findall(r'\d+', sff_version)) < (2, 8, 2):
+        raise RuntimeError("the Macaulay2 package SpecialFanoFourfolds version 2.8.2 or later is required (found version " + sff_version + "); update it with _update_macaulay2_packages()")
     macaulay2.options.after_print = True
     macaulay2('importFrom_MultiprojectiveVarieties {"coordinates"}')
     macaulay2('importFrom_SpecialFanoFourfolds {"eulerCharacteristic", "numberNodes", "fanoMap", "recognize", "imageOfAssociatedMap", "latticeIntersectionMatrix3x3", "latticeMatrix"}')
