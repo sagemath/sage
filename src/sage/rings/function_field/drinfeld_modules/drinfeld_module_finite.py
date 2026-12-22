@@ -1127,7 +1127,7 @@ class DrinfeldModule_finite(DrinfeldModule):
         Drinfeld module `\phi` such that `g_\phi` is coprime to the
         characteristic (see
         :meth:`~sage.categories.drinfeld_modules.DrinfeldModules.ParentMethods.characteristic`)
-        and the `g_\phi` torsion is rational (i.e. contained in the base
+        and the `g_\phi`-torsion is rational (i.e. contained in the base
         field of the Drinfeld module).
 
         In particular, for an element `a` in the function ring, coprime
@@ -1311,9 +1311,6 @@ class DrinfeldModule_finite(DrinfeldModule):
             if n == 1:
                 return {A(pol)}
             # General case:
-            deg = pol.degree()
-            return {sum(K(list(pol)[j]).vector()[i] * T**j for j in range(deg+1)) \
-                   for i in range(n)}
             return map(A, zip(*[K(c).vector() for c in pol])) 
 
         # We can now compute and return the gcd:
