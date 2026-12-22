@@ -1175,7 +1175,7 @@ class DrinfeldModule_finite(DrinfeldModule):
             T^2 + T
             sage: t = phi.ore_variable()
             sage: phi(g_phi)
-            t^4 - 1
+            t^4 + 2
 
         In particular, `T` divides `g_\phi = T^2 + T` and is coprime to the
         characteristic `T + 2`. Therefore, all the nine `T`-torsion points are
