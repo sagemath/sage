@@ -8873,14 +8873,25 @@ class RegularPartitions_bounded(RegularPartitions):
             sage: P = Partitions(regular=1, max_part=3)
             sage: list(P)
             [[]]
+
+        TESTS:
+
+        The maximal part may be a Python ``int``, and the empty partition
+        has no part larger than `0`::
+
+            sage: [Partitions(regular=2, max_part=k).cardinality() for k in range(4)]
+            [1, 2, 4, 8]
+            sage: list(Partitions(regular=3, max_part=0))
+            [[]]
         """
         k = self.k
-        for n in reversed(range(k*(k+1)/2 * self._ell)):
+        # Each part from 1 to k appears at most ell - 1 times.
+        for n in reversed(range((self._ell - 1) * k * (k + 1) // 2 + 1)):
             for p in self._fast_iterator(n, k):
                 yield self.element_class(self, p)
 
 
-class RegularPartitions_n(RegularPartitions, Partitions_n):
+class RegularPartitions_n(RegularPartitions):
     r"""
     The class of `\ell`-regular partitions of `n`.
 
@@ -8895,7 +8906,7 @@ class RegularPartitions_n(RegularPartitions, Partitions_n):
     """
 
     def __init__(self, n, ell):
-        """
+        r"""
         Initialize ``self``.
 
         EXAMPLES::
@@ -8907,9 +8918,32 @@ class RegularPartitions_n(RegularPartitions, Partitions_n):
 
             sage: P = Partitions(5, regular=1)
             sage: TestSuite(P).run()
+
+        TESTS:
+
+        The first, last, next and random elements are `\ell`-regular
+        partitions::
+
+            sage: P = Partitions(4, regular=2)
+            sage: P.list()
+            [[4], [3, 1]]
+            sage: P.first(), P.last()
+            ([4], [3, 1])
+            sage: P.next([4])
+            [3, 1]
+            sage: all(P.random_element() in P for _ in range(20))
+            True
+            sage: P = Partitions(2, regular=2)
+            sage: P.an_element()
+            [2]
+            sage: TestSuite(P).run()
+            sage: Partitions(5, regular=1).an_element()
+            Traceback (most recent call last):
+            ...
+            EmptySetError
         """
         RegularPartitions.__init__(self, ell)
-        Partitions_n.__init__(self, n)
+        self.n = n
 
     def _repr_(self):
         """
@@ -8982,33 +9016,29 @@ class RegularPartitions_n(RegularPartitions, Partitions_n):
             0
         """
         if self._ell > self.n:
-            return Partitions_n.cardinality(self)
+            return Partitions_n(self.n).cardinality()
         return ZZ.sum(1 for x in self)
 
-    def _an_element_(self):
-        """
-        Return a partition in ``self``.
+    def random_element(self):
+        r"""
+        Return a random `\ell`-regular partition of `n`.
+
+        When `\ell > n`, every partition of `n` is `\ell`-regular, and
+        this draws a uniformly random partition of `n` directly,
+        instead of enumerating them.
 
         EXAMPLES::
 
             sage: P = Partitions(5, regular=2)
-            sage: P._an_element_()
-            [4, 1]
-
-            sage: P = Partitions(0, regular=1)
-            sage: P._an_element_()
-            []
-
-            sage: P = Partitions(5, regular=1)
-            sage: P._an_element_()
-            Traceback (most recent call last):
-            ...
-            EmptySetError
+            sage: P.random_element() in P
+            True
+            sage: P = Partitions(40, regular=41)
+            sage: P.random_element() in P                                   # needs sage.libs.flint
+            True
         """
-        if self._ell == 1 and self.n > 0:
-            from sage.categories.sets_cat import EmptySetError
-            raise EmptySetError
-        return Partitions_n._an_element_(self)
+        if self._ell > self.n:
+            return self.element_class(self, Partitions_n(self.n).random_element())
+        return self._random_element_from_unrank()
 
 
 ######################
@@ -9709,7 +9739,7 @@ class RestrictedPartitions_all(RestrictedPartitions_generic):
             n += 1
 
 
-class RestrictedPartitions_n(RestrictedPartitions_generic, Partitions_n):
+class RestrictedPartitions_n(RestrictedPartitions_generic):
     r"""
     The class of `\ell`-restricted partitions of `n`.
 
@@ -9724,16 +9754,41 @@ class RestrictedPartitions_n(RestrictedPartitions_generic, Partitions_n):
     """
 
     def __init__(self, n, ell):
-        """
+        r"""
         Initialize ``self``.
 
         EXAMPLES::
 
             sage: P = Partitions(5, restricted=3)
             sage: TestSuite(P).run()
+
+        TESTS:
+
+        The first, last, next and random elements are `\ell`-restricted
+        partitions::
+
+            sage: P = Partitions(4, restricted=2)
+            sage: P.list()
+            [[2, 1, 1], [1, 1, 1, 1]]
+            sage: P.first(), P.last()
+            ([2, 1, 1], [1, 1, 1, 1])
+            sage: P.next([2, 1, 1])
+            [1, 1, 1, 1]
+            sage: all(P.random_element() in P for _ in range(20))
+            True
+            sage: P = Partitions(2, restricted=2)
+            sage: P.an_element()
+            [1, 1]
+            sage: TestSuite(P).run()
+            sage: Partitions(0, restricted=3).an_element()
+            []
+            sage: Partitions(5, restricted=1).an_element()
+            Traceback (most recent call last):
+            ...
+            EmptySetError
         """
         RestrictedPartitions_generic.__init__(self, ell)
-        Partitions_n.__init__(self, n)
+        self.n = n
 
     def _repr_(self):
         """
@@ -9791,25 +9846,29 @@ class RestrictedPartitions_n(RestrictedPartitions_generic, Partitions_n):
             True
         """
         if self._ell > self.n:
-            return Partitions_n.cardinality(self)
+            return Partitions_n(self.n).cardinality()
         return ZZ.sum(ZZ.one() for x in self)
 
-    def _an_element_(self):
-        """
-        Return an element of ``self``.
+    def random_element(self):
+        r"""
+        Return a random `\ell`-restricted partition of `n`.
+
+        When `\ell > n`, every partition of `n` is `\ell`-restricted, and
+        this draws a uniformly random partition of `n` directly,
+        instead of enumerating them.
 
         EXAMPLES::
 
-            sage: P = Partitions(5, restricted=3)
-            sage: P.an_element()
-            [2, 1, 1, 1]
-
-            sage: Partitions(0, restricted=3).an_element()
-            []
-            sage: Partitions(1, restricted=3).an_element()
-            [1]
+            sage: P = Partitions(5, restricted=2)
+            sage: P.random_element() in P
+            True
+            sage: P = Partitions(40, restricted=41)
+            sage: P.random_element() in P                                   # needs sage.libs.flint
+            True
         """
-        return self.element_class(self, Partitions_n._an_element_(self).conjugate())
+        if self._ell > self.n:
+            return self.element_class(self, Partitions_n(self.n).random_element())
+        return self._random_element_from_unrank()
 
 
 #########################################################################
