@@ -53,32 +53,43 @@ def join(*args) -> str | None:
 
 def get_pari_data_dir() -> str | None:
     """
-    Return the data directory supplied by the ``cypari2-*`` data wheels.
+    Return the data directory registered by PARI data providers.
 
-    An explicit ``GP_DATA_DIR`` takes precedence. Without data wheels, return
+    An explicit ``GP_DATA_DIR`` takes precedence. Without providers, return
     ``None`` so that PARI keeps the directory configured by its distributor.
     This lookup does not import the compiled cypari2 extension, and also works
     with cypari2 releases predating the separate data wheels.
 
-    All data wheels must be installed together in one Python environment:
-    PARI accepts one data directory and cannot combine namespace portions.
+    Providers in the ``cypari2.pari_data`` entry-point group are no-argument
+    functions returning an existing absolute directory. Data wheels share a
+    directory, while distributors can register their existing system data.
+    All providers must return the same directory because PARI accepts only
+    one. Providers must not import the compiled cypari2 extension.
     """
     if 'GP_DATA_DIR' in os.environ:
         return os.environ['GP_DATA_DIR']
 
-    from importlib.util import find_spec
+    from importlib.metadata import entry_points
+    from pathlib import Path
 
-    spec = find_spec('cypari2_data')
-    if spec is None or spec.submodule_search_locations is None:
-        return None
-    directories = {
-        os.path.realpath(os.path.join(path, 'pari'))
-        for path in spec.submodule_search_locations
-        if os.path.isdir(os.path.join(path, 'pari'))
-    }
+    directories = set()
+    for entry_point in entry_points(group='cypari2.pari_data'):
+        try:
+            directory = Path(entry_point.load()())
+        except (ImportError, AttributeError, TypeError, ValueError, OSError) as error:
+            raise RuntimeError(f'Cannot load PARI data provider {entry_point.name!r}') from error
+        if not directory.is_absolute() or not directory.is_dir():
+            raise RuntimeError(
+                f'PARI data provider {entry_point.name!r} must return an existing absolute directory'
+            )
+        directories.add(directory.resolve())
     if len(directories) > 1:
-        raise RuntimeError('Install all cypari2 data wheels in one Python environment')
-    return next(iter(directories), None)
+        raise RuntimeError(
+            'PARI data providers returned different directories. '
+            'Install the cypari2-* data packages together in one environment, '
+            'or set GP_DATA_DIR to a complete PARI data directory.'
+        )
+    return str(directories.pop()) if directories else None
 
 
 def var(key: str, *fallbacks: Optional[str], force: bool = False) -> Optional[str]:
