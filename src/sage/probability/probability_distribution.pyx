@@ -1096,6 +1096,14 @@ cdef class GeneralDiscreteDistribution(ProbabilityDistribution):
         Traceback (most recent call last):
         ...
         ValueError: The distribution probabilities must be nonnegative
+
+    The list of probabilities must not be empty (this used to give a
+    distribution whose :meth:`get_random_element` crashed Sage)::
+
+        sage: GeneralDiscreteDistribution([])
+        Traceback (most recent call last):
+        ...
+        ValueError: the list of probabilities must not be empty
     """
     cdef const gsl_rng_type * T
     cdef gsl_rng * r
@@ -1148,6 +1156,8 @@ cdef class GeneralDiscreteDistribution(ProbabilityDistribution):
 
         cdef int n
         n = len(P)
+        if not n:
+            raise ValueError("the list of probabilities must not be empty")
 
         s = sum(P)
         if s != 1:
