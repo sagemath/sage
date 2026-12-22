@@ -245,7 +245,6 @@ import operator
 from typing import TYPE_CHECKING
 
 from sage.arith.misc import factorial, falling_factorial, multinomial
-from sage.categories.enumerated_sets import EnumeratedSets
 from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
 from sage.categories.finite_permutation_groups import FinitePermutationGroups
 from sage.categories.finite_weyl_groups import FiniteWeylGroups
@@ -6860,7 +6859,7 @@ class Permutations_set(Permutations):
         return self.element_class(self, x, check=False)
 
 
-class Permutations_msetk(Permutations_mset):
+class Permutations_msetk(Permutations):
     """
     Length-`k` partial permutations of a multiset.
 
@@ -6898,8 +6897,9 @@ class Permutations_msetk(Permutations_mset):
             sage: P = Permutations([1,2,2,3], 2)
             sage: TestSuite(P).run()                                                    # needs sage.libs.gap
         """
-        Permutations_mset.__init__(self, mset)
+        self.mset = mset
         self._k = k
+        Permutations.__init__(self, category=FiniteEnumeratedSets())
 
     def __contains__(self, x):
         """
@@ -6924,6 +6924,8 @@ class Permutations_msetk(Permutations_mset):
             else:
                 return False
         return True
+
+    Element = Permutations_mset.Element
 
     def _repr_(self):
         """
@@ -6959,11 +6961,6 @@ class Permutations_msetk(Permutations_mset):
         for ktuple in indices:
             yield self.element_class(self, [lmset[x] for x in ktuple],
                                      check=False)
-
-    # Permutations_mset ranks all permutations of the multiset, so use the
-    # generic methods, which follow the iterator
-    rank = EnumeratedSets.ParentMethods._rank_from_iterator
-    unrank = EnumeratedSets.ParentMethods._unrank_from_iterator
 
 
 class Permutations_setk(Permutations_set):
@@ -9325,7 +9322,7 @@ def to_standard(p, key=None):
 
 ##########################################################
 
-class CyclicPermutations(Permutations_mset):
+class CyclicPermutations(Permutations):
     """
     Return the class of all cyclic permutations of ``mset`` in cycle notation.
     These are the same as necklaces.
@@ -9405,6 +9402,58 @@ class CyclicPermutations(Permutations_mset):
         """
         return super().__classcall__(cls, tuple(mset))
 
+    def __init__(self, mset):
+        """
+        TESTS::
+
+            sage: CyclicPermutations([1,2,3,3]).mset
+            (1, 2, 3, 3)
+        """
+        self.mset = mset
+        Permutations.__init__(self, category=FiniteEnumeratedSets())
+
+    def __contains__(self, x) -> bool:
+        """
+        Return whether ``x`` is one of the cyclic permutations of ``self``.
+
+        A cyclic permutation is listed by only one of its rotations, the one
+        that comes first when the elements are compared by where they first
+        occur in the multiset. The other rotations are not in ``self``.
+
+        EXAMPLES::
+
+            sage: CP = CyclicPermutations([1,1,1,2,2,2])
+            sage: (1,2,1,2,1,2) in CP
+            True
+            sage: [1,1,2,2,1,2] in CP
+            True
+            sage: (2,1,2,1,2,1) in CP
+            False
+            sage: (1,1,2,2,2) in CP
+            False
+            sage: (1,1,1,2,2,3) in CP
+            False
+            sage: 1 in CP
+            False
+            sage: () in CyclicPermutations([])
+            False
+
+        TESTS::
+
+            sage: all((p in C) == (p in C.list())                                       # needs sage.libs.pari
+            ....:     for n in range(6) for w in cartesian_product_iterator([range(3)] * n)
+            ....:     for C in [CyclicPermutations(w)] for p in map(tuple, Permutations(w)))
+            True
+        """
+        try:
+            word = [self.mset.index(a) for a in x]
+        except (TypeError, ValueError):
+            return False
+        # The empty multiset has no cyclic permutation, as in ``list()``
+        if not word or sorted(word) != sorted(map(self.mset.index, self.mset)):
+            return False
+        return all(word <= word[i:] + word[:i] for i in range(1, len(word)))
+
     def _repr_(self):
         """
         TESTS::
@@ -9459,11 +9508,6 @@ class CyclicPermutations(Permutations_mset):
             True
         """
         return self._necklaces().cardinality()
-
-    # Permutations_mset ranks all permutations of the multiset, so use the
-    # generic methods, which follow the iterator
-    rank = EnumeratedSets.ParentMethods._rank_from_iterator
-    unrank = EnumeratedSets.ParentMethods._unrank_from_iterator
 
     def __iter__(self, distinct=False):
         """
