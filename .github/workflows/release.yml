@@ -21,7 +21,6 @@ on:
         default: standard
         options:
           - standard
-          - build
           - distro
           - meson
           - minimal
@@ -34,14 +33,6 @@ on:
           - docker
           - release
           - types
-      platform:
-        description: Platform for build
-        type: string
-        default: ubuntu-resolute-standard
-      docker_tag:
-        description: Docker tag for build
-        type: string
-        default: dev
       packages:
         description: Comma-separated package list (required for optional)
         type: string
@@ -82,7 +73,6 @@ jobs:
     needs: lint
     runs-on: ubuntu-26.04
     outputs:
-      build: ${{ steps.select.outputs.build }}
       distro: ${{ steps.select.outputs.distro }}
       meson: ${{ steps.select.outputs.meson }}
       minimal: ${{ steps.select.outputs.minimal }}
@@ -107,11 +97,6 @@ jobs:
           script: |
             const select = require('./.github/workflows/select-workflows.cjs');
             await select({github, context, core});
-
-  build:
-    needs: [lint, select]
-    if: needs.select.outputs.build == 'true'
-    uses: ./.github/workflows/build.yml
 
   distro:
     needs: [lint, select]

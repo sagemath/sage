@@ -749,3 +749,16 @@ ignore = ["E501", "E741"]
 no-build-isolation-package = ["sagemath"]
 # Build these packages from source instead of installing pre-built wheels.
 no-binary-package = ["cypari2", "pplpy", "primecountpy"]
+
+[tool.coverage.run]
+concurrency = ["multiprocessing", "thread"]
+disable_warnings = [
+  "module-not-measured",
+  "no-data-collected",
+]
+parallel = true
+source = ["src/sage"]
+
+[tool.coverage.report]
+ignore_errors = true
+skip_empty = true
