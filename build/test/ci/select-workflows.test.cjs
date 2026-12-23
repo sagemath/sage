@@ -56,11 +56,12 @@ const cases = [
   ['tag with slash', 'push', {ref: 'refs/tags/test/1'}, []],
   ['scheduled Docker build', 'schedule', {}, ['docker']],
   ['manual standard', 'workflow_dispatch', {}, [...regular, ...docs, 'distro', 'uv']],
+  ['manual PDF includes its HTML prerequisite', 'workflow_dispatch', {inputs: {target: 'doc_pdf'}}, docs],
 ];
 for (const tag of ['11.0', '11.0.1', '11.0.beta5', '11.0.rc1', '11.0.1.beta2', '11.0.1.rc2']) {
   cases.push([`release ${tag}`, 'push', {ref: `refs/tags/${tag}`}, ['livedoc', 'docker', 'release']]);
 }
-for (const target of [...regular, ...docs, 'distro', 'uv', 'livedoc', 'docker', 'release', 'optional']) {
+for (const target of [...regular, 'doc_html', 'distro', 'uv', 'livedoc', 'docker', 'release', 'optional']) {
   cases.push([`manual ${target}`, 'workflow_dispatch', {inputs: {target, packages: 'foo,bar'}}, [target]]);
 }
 for (const [name, event, options, expected] of cases) {

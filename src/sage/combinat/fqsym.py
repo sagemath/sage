@@ -1344,7 +1344,7 @@ class FQSymBases(Category_realization_of_parent):
                 return Family(self._indices, self.monomial)
             return Family(Permutations(degree), self.monomial)
 
-        def is_field(self, proof=True):
+        def is_field(self, proof=True) -> bool:
             """
             Return whether this `FQSym` is a field.
 
