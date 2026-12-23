@@ -26,6 +26,7 @@ from sage.structure.list_clone import ClonableArray
 from sage.structure.unique_representation import UniqueRepresentation
 from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
 from sage.categories.infinite_enumerated_sets import InfiniteEnumeratedSets
+from sage.categories.sets_cat import EmptySetError
 from sage.misc.inherit_comparison import InheritComparisonClasscallMetaclass
 from sage.misc.cachefunc import cached_method
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
@@ -839,6 +840,19 @@ class GelfandTsetlinPatterns(UniqueRepresentation, Parent):
              [[1]],
              [[2]],
              [[3]]]
+
+        There are no strict patterns of width `n` with entries smaller
+        than `n - 1`::
+
+            sage: list(GelfandTsetlinPatterns(3, 1, strict=True))
+            []
+            sage: GelfandTsetlinPatterns(3, 1, strict=True).cardinality()
+            0
+
+        The pattern ``[[0]]`` is listed also without a maximum value::
+
+            sage: GelfandTsetlinPatterns(1)[:3]
+            [[[0]], [[1]], [[2]]]
         """
         # Special cases
         if self._n is None:
@@ -875,7 +889,7 @@ class GelfandTsetlinPatterns(UniqueRepresentation, Parent):
                 for x in range(self._k+1):
                     yield self.element_class(self, [[x]])
             else:
-                k = 1
+                k = 0
                 while True:
                     yield self.element_class(self, [[k]])
                     k += 1
@@ -896,15 +910,15 @@ class GelfandTsetlinPatterns(UniqueRepresentation, Parent):
             True
             sage: type(L[0])
             <class 'list'>
+            sage: list(GelfandTsetlinPatterns(4, 2, strict=True)._list_iter(4))
+            []
         """
         # Setup the first row
         iters = [None] * n
         ret = [None] * n
         iters[0] = self._top_row_iter(n)
-        ret[0] = next(iters[0])
         min_pos = 0
-        iters[1] = self._row_iter(ret[0])
-        pos = 1
+        pos = 0
         while pos >= min_pos:
             try:
                 ret[pos] = next(iters[pos])
@@ -1156,12 +1170,19 @@ class GelfandTsetlinPatterns(UniqueRepresentation, Parent):
             sage: x.check()
             sage: x.is_strict()
             True
+
+        TESTS::
+
+            sage: GelfandTsetlinPatterns(3, 1, strict=True).random_element()
+            Traceback (most recent call last):
+            ...
+            EmptySetError: cannot sample from empty set
         """
         if self._n is not None and self._k is not None:
             if self._strict and self._k + 1 < self._n:
-                raise ValueError('cannot sample from empty set')
+                raise EmptySetError('cannot sample from empty set')
             elif self._k < 0:
-                raise ValueError('cannot sample from empty set')
+                raise EmptySetError('cannot sample from empty set')
             else:
                 return self.element_class(self, self._cftp(0))
         else:
@@ -1383,8 +1404,43 @@ class GelfandTsetlinPatternsTopRow(GelfandTsetlinPatterns):
             sage: x.is_strict()
             True
             sage: x.check()
+
+        TESTS:
+
+        The random element has the given top row also when the top row ends
+        with zeros::
+
+            sage: g = GelfandTsetlinPatterns(top_row=[2, 1, 0])
+            sage: S = {g.random_element() for _ in range(200)}
+            sage: all(x in g and x.parent() is g for x in S)
+            True
+            sage: GelfandTsetlinPatterns(top_row=[0, 0]).random_element()
+            [[0, 0], [0]]
+            sage: GelfandTsetlinPatterns(top_row=[]).random_element()
+            []
+
+        There are no strict patterns if two entries of the top row are equal::
+
+            sage: g = GelfandTsetlinPatterns(top_row=[3, 1, 1], strict=True)
+            sage: g.cardinality()
+            0
+            sage: g.random_element()
+            Traceback (most recent call last):
+            ...
+            EmptySetError: cannot sample from empty set
+
+        ::
+
+            sage: TestSuite(GelfandTsetlinPatterns(top_row=[3, 1, 0])).run()
+            sage: TestSuite(GelfandTsetlinPatterns(top_row=[3, 1, 0], strict=True)).run()
         """
         if self._strict:
-            return self._cftp(1)
+            if any(self._row[i] == self._row[i + 1] for i in range(self._n - 1)):
+                raise EmptySetError('cannot sample from empty set')
+            return self.element_class(self, list(self._cftp(1)))
+        if self._n == 0:
+            return self.element_class(self, [])
+        # A tableau does not record the zeros at the end of the top row, so
+        # the conversion back has to know the width of the pattern.
         l = [i for i in self._row if i > 0]
-        return SemistandardTableaux(l, max_entry=self._n).random_element().to_Gelfand_Tsetlin_pattern()  # type:ignore
+        return self(SemistandardTableaux(l, max_entry=self._n).random_element())
