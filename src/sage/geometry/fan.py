@@ -3009,9 +3009,8 @@ class RationalPolyhedralFan(IntegralRayCollection, Callable, Container):
 
         INPUT:
 
-        - ``**options`` -- any options for toric plots (see
-          :func:`toric_plotter.options <sage.geometry.toric_plotter.options>`),
-          none are mandatory
+        - ``**options`` -- (optional); any options for toric plots (see
+          :func:`toric_plotter.options <sage.geometry.toric_plotter.options>`)
 
         OUTPUT: a plot
 

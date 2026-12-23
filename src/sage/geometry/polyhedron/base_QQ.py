@@ -428,7 +428,7 @@ class Polyhedron_QQ(Polyhedron_base):
           * ``'normaliz'``; use the Normaliz program (requires optional package
             'pynormaliz'). The backend of ``self`` must be set to 'normaliz'.
 
-        When the ``engine`` is 'latte', the additional input values are:
+        When the ``engine`` is ``'latte'``, the additional input values are:
 
         * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
           whole output of the LattE command

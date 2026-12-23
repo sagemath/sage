@@ -974,9 +974,8 @@ class ToricLattice_ambient(ToricLattice_generic, FreeModule_ambient_pid):
 
         INPUT:
 
-        - ``**options`` -- any options for toric plots (see
-          :func:`toric_plotter.options <sage.geometry.toric_plotter.options>`),
-          none are mandatory
+        - ``**options`` -- (optional); any options for toric plots (see
+          :func:`toric_plotter.options <sage.geometry.toric_plotter.options>`)
 
         OUTPUT: a plot
 
@@ -1106,9 +1105,8 @@ class ToricLattice_sublattice_with_basis(ToricLattice_generic,
 
         INPUT:
 
-        - ``**options`` -- any options for toric plots (see
-          :func:`toric_plotter.options <sage.geometry.toric_plotter.options>`),
-          none are mandatory
+        - ``**options`` -- (optional); any options for toric plots (see
+          :func:`toric_plotter.options <sage.geometry.toric_plotter.options>`)
 
         OUTPUT: a plot
 

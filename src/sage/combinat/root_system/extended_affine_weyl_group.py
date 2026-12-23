@@ -1866,10 +1866,6 @@ class ExtendedAffineWeylGroup_Class(UniqueRepresentation, Parent):
                 r"""
                 Return a signed alcove walk for ``self``.
 
-                INPUT:
-
-                - ``self`` -- an element of the extended affine Weyl group
-
                 OUTPUT:
 
                 - A 3-tuple (`g`, ``rw``, ``signs``).

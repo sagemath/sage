@@ -326,7 +326,8 @@ class Polyhedron_ZZ(Polyhedron_QQ):
         - ``variable`` -- string (default: ``'t'``); the variable in which the
           Ehrhart polynomial should be expressed
 
-        When the ``engine`` is 'latte' or None, the additional input values are:
+        When the ``engine`` is ``'latte'`` or ``None``, the additional input
+        values are:
 
         * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
           whole output of the LattE command

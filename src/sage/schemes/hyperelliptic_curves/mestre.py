@@ -52,9 +52,9 @@ def HyperellipticCurve_from_invariants(
     - ``i`` -- list or tuple of length 4 containing the four Igusa-Clebsch
       invariants: I2,I4,I6,I10
     - ``reduced`` -- boolean (default: ``True``); if ``True``, tries to reduce
-      the polynomial defining the hyperelliptic curve using the function
-      ``reduce_polynomial`` (see the ``reduce_polynomial`` documentation for
-      more details)
+      the polynomial defining the hyperelliptic curve. Reduction is not yet
+      implemented (see :issue:`14755` and :issue:`14756`), so unless the base
+      field is finite this raises a :exc:`NotImplementedError`.
     - ``precision`` -- integer (default: ``None``); the precision for real and
       complex numbers that the reduction should use. This only affects the
       reduction, not the correctness. If ``None``, the algorithm uses the
