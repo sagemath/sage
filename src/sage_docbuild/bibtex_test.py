@@ -353,7 +353,8 @@ def test_bibliography_edit_after_inventory_build(manual, tmp_path):
 
 
 def test_citation_scanner_loads_all_bibliography_files(tmp_path):
-    from sage_docbuild.sphinxbuild import _documentation_citation_labels
+    # Use the collected source package even when sage-docbuild is not installed.
+    from .sphinxbuild import _documentation_citation_labels
 
     directory = tmp_path / 'references'
     directory.mkdir()

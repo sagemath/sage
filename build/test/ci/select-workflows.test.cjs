@@ -25,7 +25,7 @@ async function run(eventName, {paths = [], ref = '', inputs = {}} = {}) {
       info: message => { logged.push(message); },
     },
   });
-  const {publish_to_pypi: publish, ...workflows} = output;
+  const {publish_to_pypi: publish, check_pixi_dependencies: checkPixiDependencies, ...workflows} = output;
   assert.equal(Object.keys(workflows).length, 13);
   assert.equal(typeof publish, 'boolean');
   const selected = Object.keys(workflows).filter(key => workflows[key]).sort();
@@ -33,7 +33,7 @@ async function run(eventName, {paths = [], ref = '', inputs = {}} = {}) {
     `Selected workflows: ${selected.join(', ') || 'none'}`,
     `Publish to PyPI: ${publish}`,
   ]);
-  return {selected, publish};
+  return {selected, publish, checkPixiDependencies};
 }
 
 async function selection(eventName, options) {
@@ -87,3 +87,18 @@ for (const [name, event, options, expected] of [
 ]) {
   test(`publish to PyPI: ${name}`, async () => assert.equal((await run(event, options)).publish, expected));
 }
+
+test('check Pixi dependency generation when its inputs change or on develop', async () => {
+  for (const [event, options, expected] of [
+    ['pull_request', {paths: ['src/sage/arith/misc.py']}, false],
+    ['pull_request', {paths: ['pyproject.toml']}, true],
+    ['pull_request', {paths: ['tools/update_pixi.py']}, true],
+    ['pull_request', {paths: ['tools/environment_dependencies.py']}, true],
+    ['pull_request', {paths: [{filename: 'other.toml', previous_filename: 'pyproject.toml'}]}, true],
+    ['pull_request', {paths: Array(3000).fill('README.md')}, true],
+    ['push', {ref: 'refs/heads/develop'}, true],
+    ['push', {ref: 'refs/heads/master'}, false],
+  ]) {
+    assert.equal((await run(event, options)).checkPixiDependencies, expected);
+  }
+});
