@@ -165,7 +165,7 @@ class InternalRealInterval(UniqueRepresentation, Parent):
                 raise ValueError('interval cannot be closed at +oo')
             # TODO: take care of the empty set case.
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         """
         Return whether the interval is empty.
 
@@ -182,7 +182,7 @@ class InternalRealInterval(UniqueRepresentation, Parent):
         """
         return (self._lower == self._upper) and not (self._lower_closed and self._upper_closed)
 
-    def is_point(self):
+    def is_point(self) -> bool:
         """
         Return whether the interval consists of a single point.
 
@@ -551,7 +551,7 @@ class InternalRealInterval(UniqueRepresentation, Parent):
         if self._upper != infinity:
             yield self._upper
 
-    def is_connected(self, other):
+    def is_connected(self, other) -> bool:
         """
         Test whether two intervals are connected.
 
@@ -1391,7 +1391,7 @@ class RealSet(UniqueRepresentation, Parent, Set_base,
                 return infinity
         return n
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         r"""
         Return whether the set is empty.
 
@@ -1408,7 +1408,7 @@ class RealSet(UniqueRepresentation, Parent, Set_base,
         """
         return len(self._intervals) == 0
 
-    def is_universe(self):
+    def is_universe(self) -> bool:
         r"""
         Return whether the set is the ambient space (the real line).
 
@@ -2323,7 +2323,7 @@ class RealSet(UniqueRepresentation, Parent, Set_base,
 
     __contains__ = contains
 
-    def is_subset(self, *other):
+    def is_subset(self, *other) -> bool:
         r"""
         Return whether ``self`` is a subset of ``other``.
 
@@ -2386,7 +2386,7 @@ class RealSet(UniqueRepresentation, Parent, Set_base,
             return i.upper()
         return (i.lower() + i.upper()) / ZZ(2)
 
-    def is_open(self):
+    def is_open(self) -> bool:
         """
         Return whether ``self`` is an open set.
 
@@ -2407,7 +2407,7 @@ class RealSet(UniqueRepresentation, Parent, Set_base,
                    and not i.upper_closed()
                    for i in self._intervals)
 
-    def is_closed(self):
+    def is_closed(self) -> bool:
         """
         Return whether ``self`` is a closed set.
 
@@ -2531,7 +2531,7 @@ class RealSet(UniqueRepresentation, Parent, Set_base,
             return RealSet(InternalRealInterval(lower, lower_closed, upper, upper_closed))
         return RealSet()
 
-    def is_connected(self):
+    def is_connected(self) -> bool:
         """
         Return whether ``self`` is a connected set.
 
@@ -2560,7 +2560,7 @@ class RealSet(UniqueRepresentation, Parent, Set_base,
         """
         return self.n_components() == 1
 
-    def is_disjoint(self, *other):
+    def is_disjoint(self, *other) -> bool:
         """
         Test whether the two sets are disjoint.
 
