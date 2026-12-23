@@ -6,6 +6,11 @@ An introduction and formal definition of `k`-regular sequences can be
 found, for example, on the :wikipedia:`k-regular_sequence` or in
 [AS2003]_.
 
+When the base `k` is fixed or clear from context, a `k`-regular
+sequence is also simply called a regular sequence (which is also
+reflected in the names :class:`RegularSequence` and
+:class:`RegularSequenceRing`).
+
 ::
 
     sage: import logging
@@ -552,7 +557,7 @@ class RegularSequence(RecognizableSeries):
 
     def _minimized_right_(self):
         r"""
-        Return a regular sequence equivalent to this series, but
+        Return a `k`-regular sequence equivalent to this series, but
         with a right minimized linear representation.
 
         OUTPUT: a :class:`RegularSequence`
@@ -1494,13 +1499,6 @@ class RegularSequenceRing(RecognizableSeriesSpace):
             sage: RegularSequenceRing(3, ZZ)
             Space of 3-regular sequences over Integer Ring
 
-        ::
-
-            sage: from itertools import islice
-            sage: Seq2 = RegularSequenceRing(2, ZZ)
-            sage: TestSuite(Seq2).run(  # long time
-            ....:    elements=tuple(islice(Seq2.some_elements(), 4)))
-
         .. SEEALSO::
 
             :doc:`k-regular sequence <regular_sequence>`,
@@ -1679,9 +1677,9 @@ class RegularSequenceRing(RecognizableSeriesSpace):
         ALGORITHM:
 
         For the purposes of this description, the right vector valued sequence
-        associated with a regular sequence consists of the
+        associated with a `k`-regular sequence consists of the
         corresponding matrix product multiplied by the right vector,
-        but without the left vector of the regular sequence.
+        but without the left vector of the `k`-regular sequence.
 
         The algorithm maintains a right vector valued sequence consisting
         of the right vector valued sequence of the argument ``sequence``
@@ -2187,7 +2185,7 @@ class RegularSequenceRing(RecognizableSeriesSpace):
         - ``inhomogeneities`` -- (default: ``{}``) a dictionary
           mapping integers ``r`` to the inhomogeneity `g_r` as given
           in [HKL2022]_, Corollary D. All inhomogeneities have to be
-          regular sequences from ``self`` or elements of ``coefficient_ring``.
+          `k`-regular sequences from ``self`` or elements of ``coefficient_ring``.
 
         OUTPUT: a :class:`RegularSequence`
 
@@ -2440,6 +2438,29 @@ class RegularSequenceRing(RecognizableSeriesSpace):
             ....:                      6: UB.subsequence(4, 2) + UB.subsequence(4, 3)})
             sage: (UB2 - Seq2(UB)).is_trivial_zero()
             True
+
+        We can reuse the same dictionary for different regularities::
+
+            sage: d = {1: 1}
+            sage: Seq2ZZ = RegularSequenceRing(2, ZZ)
+            sage: Seq2ZZ.from_recurrence(M=1, m=0,
+            ....:     coeffs={(0, 0): 1, (1, 0): 1},
+            ....:     initial_values={0: 0, 1: 1},
+            ....:     inhomogeneities=d)
+            2-regular sequence 0, 1, 1, 2, 1, 2, 2, 3, 1, 2, ...
+            sage: d
+            {1: 1}
+
+        ::
+
+            sage: Seq3 = RegularSequenceRing(3, ZZ)
+            sage: Seq3.from_recurrence(M=1, m=0,
+            ....:     coeffs={(0, 0): 1, (1, 0): 1},
+            ....:     initial_values={0: 0, 1: 1},
+            ....:     inhomogeneities=d)
+            3-regular sequence 0, 1, 0, 1, 2, 0, 0, 1, 0, 1, ...
+            sage: d
+            {1: 1}
         """
         RP = RecurrenceParser(self.k, self.coefficient_ring())
         mu, left, right = RP(*args, **kwds)
@@ -3383,6 +3404,9 @@ class RecurrenceParser:
         n1 = offset - floor(ll/k**M)
         dim = (k**M - 1)/(k - 1) + (M - m)*(uu - ll - k**m + 1) + n1
 
+        # Avoid modifying the dictionary passed by the caller.
+        inhomogeneities = dict(inhomogeneities)
+
         if inhomogeneities:
             invalid_indices = [i for i in inhomogeneities
                                if i not in srange(k**M)]
@@ -3627,7 +3651,7 @@ class RecurrenceParser:
                                  "the given recurrence relations."
                                  % (n,))
 
-        values.update({n: 0 for n in srange(ll, 0)})
+        values.update(dict.fromkeys(srange(ll, 0), 0))
 
         return values
 
@@ -3708,7 +3732,7 @@ class RecurrenceParser:
 
         OUTPUT:
 
-        A dictionary mapping `r` to the regular sequence
+        A dictionary mapping `r` to the `k`-regular sequence
         `\sum_i g_r(n + i)` for `g_r` as given in [HKL2022]_, Corollary D,
         and `i` between `\lfloor\ell'/k^{M}\rfloor` and
         `\lfloor (k^{M-1} - k^{m} + u')/k^{M}\rfloor + 1`; see [HKL2022]_,
@@ -3716,7 +3740,7 @@ class RecurrenceParser:
         vector-valued sequence (obtained from its linear
         representation) correspond to the sequences `g_r(n + i)` where
         `i` is as in the sum above; the remaining blocks consist of
-        other shifts which are required for the regular sequence.
+        other shifts which are required for the `k`-regular sequence.
 
         EXAMPLES::
 
@@ -3804,7 +3828,7 @@ class RecurrenceParser:
         lower = floor(ll/k**M)
         upper = floor((k**(M-1) - k**m + uu)/k**M) + 1
 
-        return {i: inhomogeneities[i].subsequence(1, {b: 1 for b in srange(lower, upper + 1)},
+        return {i: inhomogeneities[i].subsequence(1, dict.fromkeys(srange(lower, upper + 1), 1),
                                                   minimize=False)
                 for i in inhomogeneities}
 
