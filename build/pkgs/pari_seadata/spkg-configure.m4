@@ -1,3 +1,3 @@
 SAGE_SPKG_CONFIGURE([pari_seadata], [
- SAGE_CHECK_PARI_DEP([pari_seadata])
+  SAGE_PYTHON_PACKAGE_CHECK([pari_seadata])
 ])

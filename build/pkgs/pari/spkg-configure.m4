@@ -41,46 +41,9 @@ SAGE_SPKG_CONFIGURE([pari], [
             AC_MSG_NOTICE([Otherwise Sage will build its own pari/GP.])
             sage_spkg_install_pari=yes
         fi
-        AC_MSG_CHECKING([is pari_elldata installed? ])
-        gp_ell_check=`echo "r=ellinit(\"11a1\"); r[[11]]" | $GP -qf 2>> config.log`
-        if test x$gp_ell_check = x20008; then
-            AC_MSG_RESULT([yes])
-        else
-            AC_MSG_RESULT([no; cannot use system pari/GP without elldata package])
-            AC_MSG_NOTICE([Install elldata package and reconfigure.])
-            AC_MSG_NOTICE([Otherwise Sage will build its own pari/GP.])
-            sage_spkg_install_pari=yes
-        fi
-        AC_MSG_CHECKING([is pari_galdata installed? ])
-        gp_gal_check=`echo "polgalois(x^8-2)[[1]]" | $GP -qf 2>> config.log`
-        if test x$gp_gal_check = x16; then
-            AC_MSG_RESULT([yes])
-        else
-            AC_MSG_RESULT([no; cannot use system pari/GP without galdata package])
-            AC_MSG_NOTICE([Install galdata package and reconfigure.])
-            AC_MSG_NOTICE([Otherwise Sage will build its own pari/GP.])
-            sage_spkg_install_pari=yes
-        fi
-        AC_MSG_CHECKING([is pari_galpol installed? ])
-        gp_galp_check=`echo "galoisgetname(12,1) == \"C3 : C4\"" |  $GP -qf 2>> config.log`
-        if test x$gp_galp_check = x1; then
-            AC_MSG_RESULT([yes])
-        else
-            AC_MSG_RESULT([no; cannot use system pari/GP without galpol package])
-            AC_MSG_NOTICE([Install galpol package and reconfigure.])
-            AC_MSG_NOTICE([Otherwise Sage will build its own pari/GP.])
-            sage_spkg_install_pari=yes
-        fi
-        AC_MSG_CHECKING([is pari_seadata installed? ])
-        gp_seadat_check=`echo "poldegree(ellmodulareqn(211)[[1]])" | $GP -qf 2>> config.log`
-        if test x$gp_seadat_check = x212; then
-            AC_MSG_RESULT([yes])
-        else
-            AC_MSG_RESULT([no; cannot use system pari/GP without seadata package])
-            AC_MSG_NOTICE([Install seadata package and reconfigure.])
-            AC_MSG_NOTICE([Otherwise Sage will build its own pari/GP.])
-            sage_spkg_install_pari=yes
-        fi
+        dnl PARI data are independent Python packages. Their availability is
+        dnl checked by the corresponding pari_* SPKGs, not by the native
+        dnl library probe. Sage supplies their directory at runtime.
 
     fi dnl end GP test
 

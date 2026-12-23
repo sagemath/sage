@@ -645,6 +645,21 @@ fi
 
 if [ "$1" = '-gp' -o "$1" = '--gp' ]; then
     shift
+    if [ "${GP_DATA_DIR+x}" != x ]; then
+        # Older or not-yet-built Sage installations may lack this helper.
+        _sage_gp_data_dir=$(python3 -c '
+try:
+    from sage.env import get_pari_data_dir
+except ImportError:
+    pass
+else:
+    print(get_pari_data_dir() or "")
+') || exit $?
+        if [ -n "$_sage_gp_data_dir" ]; then
+            export GP_DATA_DIR="$_sage_gp_data_dir"
+        fi
+        unset _sage_gp_data_dir
+    fi
     exec gp "$@"
 fi
 

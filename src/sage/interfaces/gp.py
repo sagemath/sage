@@ -258,6 +258,14 @@ class Gp(ExtraTabCompletion, Expect):
 
     def _start(self, alt_message=None, block_during_init=True):
         Expect._start(self, alt_message, block_during_init)
+        if self._server is None:
+            from json import dumps
+
+            from sage.env import get_pari_data_dir
+
+            data_dir = get_pari_data_dir()
+            if data_dir is not None:
+                self._eval_line(f'default(datadir,{dumps(data_dir, ensure_ascii=False)});')
         # disable memory debugging: those warnings can only confuse our
         # interface
         self._eval_line('default(debugmem,0);')
@@ -1073,7 +1081,15 @@ def gp_console():
     if not get_display_manager().is_in_terminal():
         raise RuntimeError('Can use the console only in the terminal. '
                            'Try %%gp magics instead.')
-    os.system('gp')
+    import subprocess
+
+    from sage.env import get_pari_data_dir
+
+    env = dict(os.environ)
+    data_dir = get_pari_data_dir()
+    if data_dir is not None:
+        env['GP_DATA_DIR'] = data_dir
+    subprocess.call(['gp'], env=env)
 
 
 def gp_version():

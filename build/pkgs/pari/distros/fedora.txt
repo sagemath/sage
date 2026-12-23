@@ -5,8 +5,3 @@ pari-devel
 # "dnf --setopt=tsflags= install pari-gp" is a way to force docs installation,
 # see https://bugzilla.redhat.com/show_bug.cgi?id=2419686
 pari-gp
-# spkg-configure checks for data
-pari-galdata
-pari-galpol
-pari-seadata
-pari-elldata
