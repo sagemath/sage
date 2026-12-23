@@ -544,7 +544,7 @@ class BinaryQF(SageObject):
         # is worth the instance variable.
         # This could use cached_method maybe.
         if self._poly is None:
-            self._poly = self(polygens(ZZ, ['x, y']))
+            self._poly = self(polygens(ZZ, ['x', 'y']))
         return self._poly
 
     @staticmethod
