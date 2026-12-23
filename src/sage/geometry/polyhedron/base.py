@@ -223,7 +223,7 @@ class Polyhedron_base(Polyhedron_base7):
 
         Same example with a specific floating point solver::
 
-            sage: lp, x = p.to_linear_program(return_variable=True, solver='GLPK')
+            sage: lp, x = p.to_linear_program(return_variable=True, solver='Highs')
             sage: lp.set_objective(x[0] + x[1] + x[2])
             sage: lp.solve()                                               # tol 1e-8
             1.3090169943749475
@@ -400,7 +400,7 @@ class Polyhedron_base(Polyhedron_base7):
         """
         return self.radius_square().sqrt()
 
-    def is_inscribed(self, certificate=False):
+    def is_inscribed(self, certificate=False) -> bool | tuple:
         """
         This function tests whether the vertices of the polyhedron are
         inscribed on a sphere.
@@ -747,7 +747,7 @@ class Polyhedron_base(Polyhedron_base7):
 
         return FaceFan(self)
 
-    def is_minkowski_summand(self, Y):
+    def is_minkowski_summand(self, Y) -> bool:
         r"""
         Test whether ``Y`` is a Minkowski summand.
 

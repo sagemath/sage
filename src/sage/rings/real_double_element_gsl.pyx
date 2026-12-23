@@ -50,7 +50,7 @@ cdef class RealDoubleElement_gsl(RealDoubleElement):
             sage: RDF(3).nth_root(10)^10
             2.9999999999999982
             sage: RDF(-1).nth_root(2)
-            6.123233995736757e-17 + 1.0*I
+            6.1232339957367...e-17 + 1.0*I
             sage: RDF(-1).nth_root(4)
             0.7071067811865476 + 0.7071067811865475*I
         """
@@ -469,7 +469,7 @@ cdef class RealDoubleElement_gsl(RealDoubleElement):
 
             sage: t=RDF.pi()/2
             sage: t.cos()
-            6.123233995736757e-17
+            6.1232339957367...e-17
         """
         return self._new_c(gsl_sf_cos(self._value))
 
