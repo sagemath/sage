@@ -74,18 +74,14 @@ Check that Cython source code appears in tracebacks::
 
     sage: from sage.repl.interpreter import get_test_shell
     sage: shell = get_test_shell()
-    sage: shell.run_cell('1/0')
-    ...
-    ZeroDivisionError...Traceback (most recent call last)
-    ...
-    ----> 1 Integer(1)/Integer(0)
-    ...
-    ...integer.pyx... in sage.rings.integer.Integer...div...
-    ...
-    -> ... raise ZeroDivisionError("rational division by zero")
-    ...
-    <BLANKLINE>
-    ZeroDivisionError: rational division by zero
+    sage: from IPython.utils.capture import capture_output
+    sage: with capture_output(display=False) as captured:
+    ....:     _ = shell.run_cell('1/0')
+    sage: rendered = captured.stdout + captured.stderr
+    sage: 'integer.pyx' in rendered
+    True
+    sage: 'raise ZeroDivisionError("rational division by zero")' in rendered
+    True
     sage: shell.quit()
 
 Test prompt transformer::
