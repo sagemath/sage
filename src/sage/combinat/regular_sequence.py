@@ -777,12 +777,13 @@ class RegularSequence(RecognizableSeries):
             2-regular sequence 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...
         """
         from itertools import chain
+
         from sage.rings.integer_ring import ZZ
 
-        zero = ZZ(0)
+        zero = ZZ.zero()
         a = ZZ(a)
         if not isinstance(b, dict):
-            b = {ZZ(b): ZZ(1)}
+            b = {ZZ(b): ZZ.one()}
 
         if a == 0:
             return sum(c_j * self[b_j] * self.parent().one_hadamard()

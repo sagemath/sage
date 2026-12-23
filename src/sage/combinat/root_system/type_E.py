@@ -41,7 +41,7 @@ class AmbientSpace(ambient_space.AmbientSpace):
             sage: [e.weyl_dimension(v) for v in e.fundamental_weights()]
             [3875, 147250, 6696000, 6899079264, 146325270, 2450240, 30380, 248]
         """
-        v = ZZ(1)/ZZ(2)
+        v = ZZ.one() / ZZ(2)
         self.rank = root_system.cartan_type().rank()
         ambient_space.AmbientSpace.__init__(self, root_system, baseRing)
         if self.rank == 6:
@@ -375,7 +375,7 @@ class AmbientSpace(ambient_space.AmbientSpace):
             sage: e.rho()
             (0, 1, 2, 3, 4, 5, 6, 23)
         """
-        v = ZZ(1)/ZZ(2)
+        v = ZZ.one() / ZZ(2)
         # Note that
         if not hasattr(self, 'PosRoots'):
             if self.rank == 6:
@@ -405,8 +405,8 @@ class AmbientSpace(ambient_space.AmbientSpace):
             sage: e.fundamental_weights()
             Finite family {1: (0, 0, 0, 0, 0, -2/3, -2/3, 2/3), 2: (1/2, 1/2, 1/2, 1/2, 1/2, -1/2, -1/2, 1/2), 3: (-1/2, 1/2, 1/2, 1/2, 1/2, -5/6, -5/6, 5/6), 4: (0, 0, 1, 1, 1, -1, -1, 1), 5: (0, 0, 0, 1, 1, -2/3, -2/3, 2/3), 6: (0, 0, 0, 0, 1, -1/3, -1/3, 1/3)}
         """
-        v2 = ZZ(1)/ZZ(2)
-        v3 = ZZ(1)/ZZ(3)
+        v2 = ZZ.one() / ZZ(2)
+        v3 = ZZ.one() / ZZ(3)
         if self.rank == 6:
             return Family({ 1: 2*v3*self.root(7,6,5,p2=1,p3=1),
                             2: v2*self.root(0,1,2,3,4,5,6,7,p6=1,p7=1),

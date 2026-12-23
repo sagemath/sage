@@ -1045,7 +1045,7 @@ class ExtendedAffineWeylGroup_Class(UniqueRepresentation, Parent):
         if self._general_linear:
             r = ZZ(Mod(ispecial, self._n))
             weight = self.lattice().from_vector(vector([ZZ((ispecial-r)/self._n)]*self._n))
-            if r != ZZ(0):
+            if r != ZZ.zero():
                 weight = weight + self.lattice_basis()[r]
                 wo = W.from_reduced_word(self.fundamental_group().reduced_word(r))
             else:

@@ -75,7 +75,7 @@ class GenericCombinatorialSpecies(SageObject):
             sage: P._max
             4
         """
-        self._weight = weight if weight is not None else QQ(1)
+        self._weight = weight if weight is not None else QQ.one()
         self._min = min
         self._max = max
 

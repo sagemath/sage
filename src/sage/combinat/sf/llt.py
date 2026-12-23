@@ -237,7 +237,7 @@ class LLT_class(UniqueRepresentation):
         EXAMPLES::
 
             sage: L3 = SymmetricFunctions(FractionField(QQ['t'])).llt(3)
-            sage: f = lambda skp,mu,level: QQ(1)
+            sage: f = lambda skp,mu,level: QQ.one()
             sage: L3._llt_generic([3,2,1],f)
             m[1, 1] + m[2]
             sage: L3._llt_generic([[2,1],[1],[2]],f)
@@ -254,8 +254,10 @@ class LLT_class(UniqueRepresentation):
 
         elif isinstance(skp, list) and skp[0] in sage.combinat.skew_partition.SkewPartitions():
             #skp is a list of skew partitions
-            skp2 = [Partition(core=[], quotient=[skp[i][0] for i in range(len(skp))])]
-            skp2 += [Partition(core=[], quotient=[skp[i][1] for i in range(len(skp))])]
+            skp2 = [Partition(core=[],
+                              quotient=[skp[i][0] for i in range(len(skp))])]
+            skp2 += [Partition(core=[],
+                               quotient=[skp[i][1] for i in range(len(skp))])]
             mu = Partitions(ZZ((skp2[0].size()-skp2[1].size()) / self.level()))
             skp = skp2
         elif isinstance(skp, list) and skp[0] in _Partitions:
