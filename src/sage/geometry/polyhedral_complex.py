@@ -170,8 +170,9 @@ class PolyhedralComplex(GenericCellComplex):
       if ``True``, then the constructor checks whether the cells
       are face-to-face, and it raises a :exc:`ValueError` if they are not
 
-    - ``immutable`` -- boolean (default: ``False``); set ``immutable=True`` to
-      make this polyhedral complex immutable
+    - ``is_mutable``, ``is_immutable`` -- boolean (default: ``False`` and
+      ``False`` respectively); set ``is_mutable=False`` or ``is_immutable=True``
+      to make this polyhedral complex immutable
 
     - ``backend`` -- string (optional); the name of the backend used for
       computations on Sage polyhedra; if it is not given, then each cell has
