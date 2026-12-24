@@ -633,7 +633,7 @@ AUTHORS:
 # (at your option) any later version.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
-
+from typing import Any, Literal, overload
 from collections.abc import MutableMapping
 from itertools import product
 from .parser import Parser
@@ -781,7 +781,7 @@ class NormalFormGame(SageObject, MutableMapping):
             game = generator
             self._gambit_game(game)
 
-    def __delitem__(self, key):
+    def __delitem__(self, key: tuple[int, ...]) -> None:
         r"""
         This method is one of a collection that aims to make a game
         instance behave like a dictionary which can be used if a game
@@ -802,7 +802,7 @@ class NormalFormGame(SageObject, MutableMapping):
         """
         self.utilities.pop(key, None)
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: tuple[int, ...]):
         r"""
         This method is one of a collection that aims to make a game
         instance behave like a dictionary which can be used if a game
@@ -845,7 +845,7 @@ class NormalFormGame(SageObject, MutableMapping):
         """
         return iter(self.utilities)
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key: tuple[int, ...], value: list[Any]) -> None:
         r"""
         This method is one of a collection that aims to make a game
         instance behave like a dictionary which can be used if a game
@@ -876,7 +876,7 @@ class NormalFormGame(SageObject, MutableMapping):
         """
         self.utilities[key] = value
 
-    def __len__(self):
+    def __len__(self) -> int:
         r"""
         Return the length of the game to be the length of the utilities.
 
@@ -1262,7 +1262,7 @@ class NormalFormGame(SageObject, MutableMapping):
             m2[strategy_profile] = self[strategy_profile][1]
         return m1, m2
 
-    def add_player(self, num_strategies):
+    def add_player(self, num_strategies: int) -> None:
         r"""
         Add a player to a NormalFormGame.
 
@@ -1284,7 +1284,7 @@ class NormalFormGame(SageObject, MutableMapping):
         self.players.append(_Player(num_strategies))
         self._generate_utilities(True)
 
-    def _generate_utilities(self, replacement):
+    def _generate_utilities(self, replacement: bool) -> None:
         r"""
         Create all the required keys for ``self.utilities``.
 
@@ -1338,7 +1338,7 @@ class NormalFormGame(SageObject, MutableMapping):
             if profile not in self.utilities.keys():
                 self.utilities[profile] = [False] * len(self.players)
 
-    def add_strategy(self, player):
+    def add_strategy(self, player: int) -> None:
         r"""
         Add a strategy to a player, will not affect already completed
         strategy profiles.
@@ -2276,7 +2276,11 @@ class NormalFormGame(SageObject, MutableMapping):
         s += '\n'
         return s
 
-    def is_degenerate(self, certificate=False) -> bool:
+    @overload
+    def is_degenerate(self, certificate: Literal[False] = False) -> bool: ...
+    @overload
+    def is_degenerate(self, certificate: Literal[True]) -> tuple[bool, Any]: ...
+    def is_degenerate(self, certificate=False):
         """
         A function to check whether the game is degenerate or not.
 
@@ -2666,7 +2670,7 @@ class NormalFormGame(SageObject, MutableMapping):
 
 
 class _Player:
-    def __init__(self, num_strategies):
+    def __init__(self, num_strategies: int) -> None:
         r"""
         TESTS::
 
@@ -2677,7 +2681,7 @@ class _Player:
         """
         self.num_strategies = num_strategies
 
-    def add_strategy(self):
+    def add_strategy(self) -> None:
         r"""
         TESTS::
 
