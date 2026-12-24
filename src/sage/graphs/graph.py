@@ -6034,6 +6034,18 @@ class Graph(GenericGraph):
             True
             sage: g.topological_minor(K4, immutable=False).is_immutable()
             False
+
+        Check that the branch vertices are labelled with the vertices of `H`
+        (:issue:`43342`)::
+
+            sage: # needs sage.numerical.mip
+            sage: K4 = graphs.CompleteGraph(4)
+            sage: m = graphs.PetersenGraph().topological_minor(K4)
+            sage: branch = [v for v in m if m.get_vertex(v) is not None]
+            sage: sorted(m.get_vertex(v) for v in branch) == sorted(K4)
+            True
+            sage: all(m.degree(v) == 3 for v in branch)
+            True
         """
         self._scream_if_not_simple()
         H._scream_if_not_simple()
@@ -6173,7 +6185,7 @@ class Graph(GenericGraph):
         for g in minor:
             if is_repr[g]:
                 for h in H:
-                    if v_repr[h, v]:
+                    if v_repr[h, g]:
                         minor.set_vertex(g, h)
                         break
 
