@@ -344,6 +344,12 @@ information. You can use the existing functions of Sage as templates.
 
    2. Mention the default values of the input arguments when applicable.
 
+   3. Arguments with the same type and description can be documented together,
+      for example as ``x, y``. Make any differences in their defaults clear.
+
+   4. For ``*args`` and ``**kwargs``, keep the stars in the argument name and
+      describe the accepted arguments or keyword options.
+
    .. CODE-BLOCK:: rest
 
        INPUT:
