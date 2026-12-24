@@ -428,8 +428,10 @@ class Embedded_projective_variety(AlgebraicScheme_subscheme_projective):
         r"""
         Return the topological Euler characteristic of the variety.
 
-        The variety is assumed to be smooth; this is not checked, and for a singular
-        variety the output is in general different from its topological Euler characteristic.
+        The variety is assumed to be smooth; this is not checked. If the variety is not smooth,
+        the output is the degree of its Chern-Fulton class, which in general differs from its
+        topological Euler characteristic (for a quadric cone it is 4 instead of 3); this is the
+        value used by :meth:`discriminant`.
 
         .. WARNING::
 
@@ -2984,6 +2986,17 @@ class Hodge_special_fourfold(Embedded_projective_variety):
             sage: X = fourfold(S)
             sage: X.discriminant(verbose=False)
             14
+
+        A quadric cone has topological Euler characteristic 3, but the formula above needs
+        the degree of its Chern-Fulton class, which is 4 (as for a smooth quadric surface)::
+
+            sage: from sage.schemes.hodge_special_fourfolds.sff import projective_variety
+            sage: x = P.coordinate_ring().gens()
+            sage: C = projective_variety([x[4], x[5], x[0]*x[1] - x[2]^2])
+            sage: fourfold(C).discriminant()
+            8
+            sage: C.topological_euler_characteristic()
+            4
         """
         try:
             return self.__lattice_intersection_Matrix
