@@ -2465,6 +2465,9 @@ class ModulesWithBasis(CategoryWithAxiom_over_base_ring):
             resulting polynomial will be over the same ring as ``self``. Set
             ``new_base_ring`` to override this behaviour.
 
+            For matrices and vectors, ``apply_map`` applies a callable to
+            every entry, including zero entries.
+
             An error is raised if the coefficients cannot be
             converted to the new base ring.
 
@@ -2624,6 +2627,9 @@ class ModulesWithBasis(CategoryWithAxiom_over_base_ring):
             Return a new element of ``self.parent()`` obtained by
             applying the function `f` to all items ``(index, coeff)`` of
             ``self``.
+
+            For matrices and vectors, if only the entries need to change,
+            ``apply_map`` also handles zero entries.
 
             EXAMPLES::
 
