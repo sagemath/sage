@@ -141,7 +141,7 @@ cdef m4ri_word poly_to_word(f) except? -1:
     propagated::
 
         sage: from sage.doctest.util import ensure_interruptible_after
-        sage: A = MatrixSpace(GF(2^8), 2^10).random_element()
+        sage: A = MatrixSpace(GF(2^8), 2^12).random_element()
         sage: with ensure_interruptible_after(0.5):
         ....:     A.echelonize(algorithm='builtin')
     """
