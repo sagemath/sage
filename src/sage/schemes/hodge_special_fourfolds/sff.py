@@ -63,7 +63,16 @@ from sage.libs.singular.function_factory import singular_function
 _minbase = singular_function('minbase')
 
 
-_HAS_MACAULAY2 = Macaulay2().is_present()
+_HAS_MACAULAY2 = None
+
+
+def _has_macaulay2():
+    r"""Return whether the Macaulay2 interface is available, checking it only on first use."""
+    global _HAS_MACAULAY2
+    if _HAS_MACAULAY2 is None:
+        _HAS_MACAULAY2 = bool(Macaulay2().is_present())
+    return _HAS_MACAULAY2
+
 
 _MACAULAY2_IS_INITIALIZED = False
 
@@ -419,6 +428,9 @@ class Embedded_projective_variety(AlgebraicScheme_subscheme_projective):
         r"""
         Return the topological Euler characteristic of the variety.
 
+        The variety is assumed to be smooth; this is not checked, and for a singular
+        variety the output is in general different from its topological Euler characteristic.
+
         .. WARNING::
 
             This uses a probabilistic approach which could give wrong answers
@@ -447,7 +459,7 @@ class Embedded_projective_variety(AlgebraicScheme_subscheme_projective):
                 raise TypeError("expected True or False")
             if algorithm not in (None, 'macaulay2', 'sage'):
                 raise ValueError("keyword algorithm must be 'macaulay2' or 'sage'")
-            if algorithm == 'macaulay2' or (algorithm is None and min(self.degrees_generators()) != max(self.degrees_generators()) and _HAS_MACAULAY2):
+            if algorithm == 'macaulay2' or (algorithm is None and min(self.degrees_generators()) != max(self.degrees_generators()) and _has_macaulay2()):
                 if verbose:
                     print("--topological_euler_characteristic(): transferring computation to Macaulay2...")
                 return self._topological_Euler_characteristic_macaulay2(verbose=verbose)
@@ -2686,6 +2698,13 @@ class _Virtual_projective_surface(Embedded_projective_variety):
 
         :class:`_Virtual_projective_surface`, the projection of ``self`` from ``i`` general points of multiplicity 1, ``j`` general
         points of multiplicity 2, ``k`` general points of multiplicity 3, and so on until the last integer in the given tuple.
+
+        EXAMPLES::
+
+            sage: S = surface(3,4, virtual=True).projection(1); S
+            virtual rational surface in PP^4 of degree 4 and sectional genus 1 cut out by at least 2 hypersurfaces of degree 2
+            sage: S.materialize()
+            rational surface in PP^4 of degree 4 and sectional genus 1 cut out by 2 hypersurfaces of degree 2 (the image of the plane via the linear system [3, 5])
         """
         v = args
         for i in v:
@@ -2704,6 +2723,10 @@ class _Virtual_projective_surface(Embedded_projective_variety):
             S._minimal_model = self
         if hasattr(self, "_class_surfaces"):
             S._class_surfaces = self._class_surfaces
+        if hasattr(self, "_input_tuple"):
+            S._input_tuple = list(self._input_tuple) + [0] * (len(v) + 1 - len(self._input_tuple))
+            for i, r in enumerate(v, start=1):
+                S._input_tuple[i] += r
         return S
 
     def materialize(self):
@@ -3328,7 +3351,7 @@ class Hodge_special_fourfold(Embedded_projective_variety):
             -- running Macaulay2 function parameterCount()... --
             -- S: surface in PP^5 cut out by 6 hypersurfaces of degree 2
             -- X: smooth cubic hypersurface in PP^5
-            -- (assumption: dim Ext^1(I_{S,P^5},O_S) = 0)
+            -- (assumption: h^1(N_{S,P^5}) = 0)
             -- h^0(N_{S,P^5}) = 29
             -- h^1(O_S(3)) = 0, and h^0(I_{S,P^5}(3)) = 28 = h^0(O_(P^5)(3)) - χ(O_S(3));
             -- in particular, h^0(I_{S,P^5}(3)) is minimal
@@ -3399,9 +3422,7 @@ class Hodge_special_fourfold(Embedded_projective_variety):
         """
         if verbose is None:
             verbose = get_verbose() >= 1
-        try:
-            return self._hodge_associated_surface_data
-        except AttributeError:
+        if not hasattr(self, '_hodge_associated_surface_data') or (building and not hasattr(self, '_macaulay2_associated_surface_construction')):
             if verbose:
                 print("-- running Macaulay2 computation... --")
             # keep a reference: the Macaulay2 variable X is cleared when this object is deleted
@@ -3430,13 +3451,14 @@ class Hodge_special_fourfold(Embedded_projective_variety):
                 f = _from_macaulay2map_to_sagemap(B[3].removeUnderscores(),Sage_Source=U)
                 assert f.source() is U and f.image().dimension() == 2
                 self._macaulay2_associated_surface_construction = (mu, U, (L,C), f)
-                self._hodge_associated_surface_data = f.image()
+                if not hasattr(self, '_hodge_associated_surface_data'):
+                    self._hodge_associated_surface_data = f.image()
                 self._hodge_associated_surface_data.building = lambda : self._macaulay2_associated_surface_construction
             else:
                 T = B[3].image().removeUnderscores()
                 self._hodge_associated_surface_data = _from_macaulay2_to_sage(T,ProjectiveSpace(T.ambient().ring().sage()))
                 self._hodge_associated_surface_data.building = lambda : print("surface was computed using building=False")
-            return self._hodge_associated_surface_data
+        return self._hodge_associated_surface_data
 
     def _detect_congruence_using_macaulay2(self, Degree=None, verbose=None):
         r"""Detect and return a congruence of secant curves using ``Macaulay2``."""
@@ -4627,7 +4649,7 @@ def _update_macaulay2_packages(directory=None, base_url=None, packages=None):
 def _set_macaulay2_():
     r"""Initialize Macaulay2 and define auxiliary functions."""
     global _MACAULAY2_IS_INITIALIZED
-    if not _HAS_MACAULAY2:
+    if not _has_macaulay2():
         raise RuntimeError("Macaulay2 interface not available")
     if _MACAULAY2_IS_INITIALIZED:
         return
@@ -4726,10 +4748,10 @@ removeUnderscores HodgeSpecialFourfold := X -> (
 
 
 if __name__ == "__main__":
-    if _HAS_MACAULAY2:
+    if _has_macaulay2():
         _set_macaulay2_()
     print("""┌─────────────────────────────────────┐
  sff.py version 1.1, date: 2026-11-25""" +
-("\n with SpecialFanoFourfolds.m2 v. " + macaulay2('SpecialFanoFourfolds.Options.Version').sage() if _HAS_MACAULAY2 else "\n Macaulay2 not present") +
+("\n with SpecialFanoFourfolds.m2 v. " + macaulay2('SpecialFanoFourfolds.Options.Version').sage() if _has_macaulay2() else "\n Macaulay2 not present") +
 """
 └─────────────────────────────────────┘""")
