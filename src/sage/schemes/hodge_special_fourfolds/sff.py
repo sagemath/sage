@@ -431,7 +431,7 @@ class Embedded_projective_variety(AlgebraicScheme_subscheme_projective):
         The variety is assumed to be smooth; this is not checked. If the variety is not smooth,
         the output is the degree of its Chern-Fulton class, which in general differs from its
         topological Euler characteristic (for a quadric cone it is 4 instead of 3); this is the
-        value used by :meth:`discriminant`.
+        value used by :meth:`Hodge_special_fourfold.discriminant`.
 
         .. WARNING::
 
