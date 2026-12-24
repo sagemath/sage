@@ -255,7 +255,7 @@ class DyckPath(PathTableau):
 
         return result
 
-    def is_skew(self):
+    def is_skew(self) -> bool:
         r"""
         Return ``True`` if ``self`` is skew and ``False`` if not.
 
@@ -267,7 +267,7 @@ class DyckPath(PathTableau):
             sage: path_tableaux.DyckPath([1,0,1,2,1]).is_skew()
             True
         """
-        return self[0] != 0
+        return bool(self[0])
 
     @combinatorial_map(name='to Dyck word')
     def to_DyckWord(self):

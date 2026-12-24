@@ -18,7 +18,7 @@ class Polyhedron_QQ(Polyhedron_base):
         A 0-dimensional polyhedron in QQ^2 defined as the convex hull of 1 vertex
         sage: TestSuite(p).run()
     """
-    def _is_zero(self, x):
+    def _is_zero(self, x) -> bool:
         """
         Test whether ``x`` is zero.
 
@@ -38,7 +38,7 @@ class Polyhedron_QQ(Polyhedron_base):
         """
         return x == 0
 
-    def _is_nonneg(self, x):
+    def _is_nonneg(self, x) -> bool:
         """
         Test whether ``x`` is nonnegative.
 
@@ -58,7 +58,7 @@ class Polyhedron_QQ(Polyhedron_base):
         """
         return x >= 0
 
-    def _is_positive(self, x):
+    def _is_positive(self, x) -> bool:
         """
         Test whether ``x`` is positive.
 
@@ -150,7 +150,7 @@ class Polyhedron_QQ(Polyhedron_base):
             ....:     x = lp.new_variable(nonnegative=True)
             ....:     lp.add_constraint(lp.sum(fibonacci(i+3)*x[i] for i in range(d)) <= b)
             ....:     return lp.polyhedron(backend=backend)
-            sage: fibonacci_knapsack(20, 12).integral_points_count()  # does not finish with preprocess=False           # needs sage.combinat
+            sage: fibonacci_knapsack(20, 12).integral_points_count()  # does not finish with preprocess=False
             33
 
         TESTS:
@@ -947,7 +947,7 @@ class Polyhedron_QQ(Polyhedron_base):
 
         Here is an example for the square::
 
-            sage: # optional - pynormaliz, needs sage.groups
+            sage: # optional - pynormaliz
             sage: p = polytopes.hypercube(2, backend='normaliz'); p
             A 2-dimensional polyhedron in ZZ^2 defined as the convex hull of 4 vertices
             sage: aut_p = p.restricted_automorphism_group(
@@ -962,9 +962,9 @@ class Polyhedron_QQ(Polyhedron_base):
         TESTS::
 
             sage: P = Polyhedron(vertices=[[1, 1]], rays=[[1, 1]])
-            sage: aut_P = P.restricted_automorphism_group(output='permutation')         # needs sage.groups
-            sage: conj_list = aut_P.conjugacy_classes_representatives()                 # needs sage.groups
-            sage: P.fixed_subpolytopes(conj_list)                                       # needs sage.groups
+            sage: aut_P = P.restricted_automorphism_group(output='permutation')
+            sage: conj_list = aut_P.conjugacy_classes_representatives()
+            sage: P.fixed_subpolytopes(conj_list)
             Traceback (most recent call last):
             ...
             NotImplementedError: unbounded polyhedra are not supported
@@ -1145,7 +1145,7 @@ class Polyhedron_QQ(Polyhedron_base):
         """
         raise TypeError("the backend of the polyhedron should be 'normaliz'")
 
-    def is_effective(self, Hstar, Hstar_as_lin_comb):
+    def is_effective(self, Hstar, Hstar_as_lin_comb) -> bool:
         r"""
         Test for the effectiveness of the ``Hstar`` series of this polytope.
 
@@ -1220,7 +1220,7 @@ class Polyhedron_QQ(Polyhedron_base):
             return self._is_effective_normaliz(Hstar, Hstar_as_lin_comb)
         raise TypeError("the backend of the polyhedron should be 'normaliz'")
 
-    def _is_effective_normaliz(self, Hstar, Hstar_as_lin_comb):
+    def _is_effective_normaliz(self, Hstar, Hstar_as_lin_comb) -> bool:
         r"""
         Test for the effectiveness of the ``Hstar`` series of this polytope.
 

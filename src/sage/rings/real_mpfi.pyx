@@ -246,8 +246,7 @@ specified if given a non-interval and an interval::
 TESTS::
 
     sage: import numpy                                                                  # needs numpy
-    sage: if int(numpy.version.short_version[0]) > 1:                                   # needs numpy
-    ....:     _ = numpy.set_printoptions(legacy="1.25")                                     # needs numpy
+    sage: _ = numpy.set_printoptions(legacy="1.25")                                     # needs numpy
     sage: RIF(2) == numpy.int8('2')                                                     # needs numpy
     True
     sage: numpy.int8('2') == RIF(2)                                                     # needs numpy
@@ -4107,8 +4106,8 @@ cdef class RealIntervalFieldElement(RingElement):
             (-1.00000000000000, 1.00000000000000)
             sage: RIF(-1, 1).min(RIF(-100, 100)).endpoints()
             (-100.000000000000, 1.00000000000000)
-            sage: RIF(-1, 1).min(RIF(-100, 0)).endpoints()
-            (-100.000000000000, 0.000000000000000)
+            sage: RIF(-1, 1).min(RIF(-100, 0)).endpoints() == (-100, 0)
+            True
             sage: RIF(-1, 1).min(RIF(-100, 2), RIF(-200, -3)).endpoints()
             (-200.000000000000, -3.00000000000000)
 
