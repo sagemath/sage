@@ -1701,7 +1701,7 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
 
         INPUT:
 
-        - an attempt will be made to convert all arguments into a
+        - ``*args`` -- an attempt will be made to convert all arguments into a
           single element of the ambient space of ``self``; if it fails,
           ``False`` will be returned
 
@@ -3729,7 +3729,8 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
 
         INPUT:
 
-        - any arguments given will be passed on to the returned object.
+        - ``*args``, ``**kwds`` -- any arguments given will be passed on to the
+          returned object
 
         OUTPUT: a :class:`point collection <PointCollection>`
 
@@ -4210,7 +4211,8 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
 
         INPUT:
 
-        - any arguments given will be passed on to the returned object.
+        - ``*args``, ``**kwds`` -- any arguments given will be passed on to the
+          returned object
 
         OUTPUT: a :class:`point collection <PointCollection>`
 

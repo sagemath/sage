@@ -1922,9 +1922,10 @@ class RationalPolyhedralFan(IntegralRayCollection, Callable, Container):
 
         INPUT:
 
-        - either one or more indices of rays of ``self``, or one or more
-          objects representing points of the ambient space of ``self``, or a
-          list of such objects (you CANNOT give a list of indices).
+        - ``*points`` -- either one or more indices of rays of ``self``, or one
+          or more objects representing points of the ambient space of
+          ``self``, or a list of such objects (you CANNOT give a list of
+          indices)
 
         OUTPUT:
 
@@ -2959,8 +2960,8 @@ class RationalPolyhedralFan(IntegralRayCollection, Callable, Container):
 
         INPUT:
 
-        - this functions accepts only keyword arguments. See :meth:`subdivide`
-          for documentation.
+        - ``**kwds`` -- this function accepts only keyword arguments. See
+          :meth:`subdivide` for documentation.
 
         OUTPUT:
 
@@ -3019,8 +3020,8 @@ class RationalPolyhedralFan(IntegralRayCollection, Callable, Container):
 
         INPUT:
 
-        - any options for toric plots (see :func:`toric_plotter.options
-          <sage.geometry.toric_plotter.options>`), none are mandatory.
+        - ``**options`` -- (optional); any options for toric plots (see
+          :func:`toric_plotter.options <sage.geometry.toric_plotter.options>`)
 
         OUTPUT: a plot
 
@@ -3285,7 +3286,7 @@ class RationalPolyhedralFan(IntegralRayCollection, Callable, Container):
 
         INPUT:
 
-        - A polynomial ring in ``self.n_rays()`` variables.
+        - ``ring`` -- a polynomial ring in ``self.n_rays()`` variables
 
         OUTPUT: the Stanley-Reisner ideal in the given polynomial ring
 
@@ -3307,7 +3308,7 @@ class RationalPolyhedralFan(IntegralRayCollection, Callable, Container):
 
         INPUT:
 
-        - A polynomial ring in ``self.n_rays()`` variables.
+        - ``ring`` -- a polynomial ring in ``self.n_rays()`` variables
 
         OUTPUT:
 
