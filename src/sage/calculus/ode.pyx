@@ -379,7 +379,7 @@ class ode_solver():
         - ``interpolate`` -- whether to interpolate between the points of the
           discretized solution
 
-        - additional keywords are passed to the graphics primitive
+        - ``**kwds`` -- additional keywords are passed to the graphics primitive
 
         EXAMPLES::
 

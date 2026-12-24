@@ -1618,8 +1618,8 @@ class GenericGraph(GenericGraph_pyx):
           ``'dot'``, ``'edgelist'``, ``'gexf'``, ``'gml'``, ``'graphml'``,
           ``'multiline_adjlist'``, ``'pajek'``.
 
-        - All other arguments are forwarded to the subfunction. For more
-          information, see their respective documentation:
+        - ``**kwds`` -- all other arguments are forwarded to the subfunction.
+          For more information, see their respective documentation:
 
           .. csv-table::
               :class: contentstable
@@ -23603,7 +23603,7 @@ class GenericGraph(GenericGraph_pyx):
           display the graph, either ``'matplotlib'``, or ``'js'`` to visualize
           it in a browser using `d3.js <http://d3js.org/>`_.
 
-        - Any other argument supported by the drawing functions:
+        - ``**kwds`` -- any other argument supported by the drawing functions:
 
           - ``'matplotlib'`` -- see :meth:`GenericGraph.plot
             <sage.graphs.generic_graph.GenericGraph.plot>` and
@@ -27523,7 +27523,8 @@ def tachyon_vertex_plot(g, bgcolor=(1, 1, 1),
 
     - ``pos3d`` -- a 3D layout of the vertices
 
-    - various rendering options
+    - ``bgcolor``, ``vertex_colors``, ``vertex_size``, ``**kwds`` -- various
+      rendering options
 
     EXAMPLES::
 

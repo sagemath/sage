@@ -1771,7 +1771,7 @@ class ModularSymbolsSpace(HeckeModule_free_module):
 
         INPUT:
 
-        - (integer) sign (must be -1, 0 or 1)
+        - ``sign`` -- integer (must be -1, 0 or 1)
 
         OUTPUT: none
 
