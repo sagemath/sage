@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: CI workflow to run after lint
+        description: CI workflow to run
         type: choice
         default: standard
         options:
@@ -79,7 +79,6 @@ jobs:
 
   select:
     name: Select CI workflows
-    needs: lint
     runs-on: ubuntu-26.04
     outputs:
       build: ${{ steps.select.outputs.build }}
@@ -107,6 +106,11 @@ jobs:
           script: |
             const select = require('./.github/workflows/select-workflows.cjs');
             await select({github, context, core});
+
+  types:
+    needs: select
+    if: needs.select.outputs.types == 'true'
+    uses: ./.github/workflows/types.yml
 
   build:
     needs: [lint, select]
@@ -178,11 +182,6 @@ jobs:
     if: needs.select.outputs.docker == 'true'
     uses: ./.github/workflows/push_to_docker_hub.yml
     secrets: inherit
-
-  types:
-    needs: [lint, select]
-    if: needs.select.outputs.types == 'true'
-    uses: ./.github/workflows/types.yml
 
 
   release_dist:
@@ -331,8 +330,8 @@ jobs:
     # though the tag points at the same commit. So we post the result of the
     # release jobs as a commit status.
     name: Report release result on the commit
-    needs: [select, release_dist, sdists, release]
-    if: always() && github.ref_type == 'tag' && needs.select.outputs.release == 'true'
+    needs: [lint, select, release_dist, sdists, release]
+    if: always() && needs.lint.result == 'success' && github.ref_type == 'tag' && needs.select.outputs.release == 'true'
     runs-on: ubuntu-26.04
     permissions:
       statuses: write
