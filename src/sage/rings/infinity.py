@@ -1049,21 +1049,15 @@ class InfinityRing_class(Singleton, Ring):
             ...
             IndexError: n must be 0 or 1
         """
-        try:
-            if n == 0:
-                return self._gen0
-            if n == 1:
-                return self._gen1
-            raise IndexError("n must be 0 or 1")
-        except AttributeError:
-            if n == 0:
+        if n == 0:
+            if self._gen0 is None:
                 self._gen0 = PlusInfinity()
-                return self._gen0
-            if n == 1:
+            return self._gen0
+        if n == 1:
+            if self._gen1 is None:
                 self._gen1 = MinusInfinity()
             return self._gen1
-        else:
-            raise IndexError("n must be 0 or 1")
+        raise IndexError("n must be 0 or 1")
 
     def gens(self) -> tuple[PlusInfinity, MinusInfinity]:
         """
