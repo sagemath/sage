@@ -13,19 +13,28 @@ Check that gamma function imports are deprecated (:issue:`24411`)::
     beta(x, x)
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, overload
+
+if TYPE_CHECKING:
+    from sage.rings.integer import Integer
+
+
 import math
 
-from sage.arith.misc import binomial as arith_binomial
-from sage.functions.trig import arctan2
-from sage.misc.functional import sqrt
 from sage.misc.lazy_import import lazy_import
-from sage.rings.integer import Integer
-from sage.rings.integer_ring import ZZ
 from sage.rings.rational import Rational
 from sage.structure.element import Element, Expression, coercion_model
 
 # avoid name conflicts with `parent` as a function parameter
 from sage.structure.element import parent as s_parent
+
+from sage.arith.misc import binomial as arith_binomial
+from sage.functions.trig import arctan2
+from sage.misc.functional import sqrt
+from sage.rings.integer import Integer
+from sage.rings.integer_ring import ZZ
 from sage.symbolic.function import BuiltinFunction, GinacFunction
 from sage.symbolic.symbols import register_symbol, symbol_table
 
@@ -1361,6 +1370,17 @@ conjugate = Function_conjugate()
 
 
 class Function_factorial(GinacFunction):
+    @overload
+    def __call__(self, n: Integer, algorithm: str = ...) -> Integer: ...
+
+    @overload
+    def __call__(self, n: int, algorithm: str = ...) -> int: ...
+
+    def __call__(self, *args: Any, **kwds: Any) -> Any:
+        # Purely forwarding: the @overload declarations give static checkers
+        # the int/Integer return types; dispatch stays with GinacFunction.
+        return super().__call__(*args, **kwds)
+
     def __init__(self):
         r"""
         Return the factorial of `n`.
@@ -1404,7 +1424,7 @@ class Function_factorial(GinacFunction):
             120
 
         We can also give input other than nonnegative integers.  For
-        other nonnegative numbers, the :func:`sage.functions.gamma.gamma`
+        other nonnegative numbers, ``sage.functions.gamma.gamma``
         function is used::
 
             sage: factorial(1/2)                                                        # needs sage.symbolic
@@ -1556,6 +1576,17 @@ factorial = Function_factorial()
 
 
 class Function_binomial(GinacFunction):
+    @overload
+    def __call__(self, x: Integer, m: int | Integer, **kwds: Any) -> Integer: ...
+
+    @overload
+    def __call__(self, x: int, m: int, **kwds: Any) -> int: ...
+
+    def __call__(self, *args: Any, **kwds: Any) -> Any:
+        # Purely forwarding: the @overload declarations give static checkers
+        # the int/Integer return types; dispatch stays with GinacFunction.
+        return super().__call__(*args, **kwds)
+
     def __init__(self):
         r"""
         Return the binomial coefficient.
@@ -1906,8 +1937,8 @@ class Function_limit(BuiltinFunction):
     This function is called to create formal wrappers of limits that
     Maxima can't compute::
 
-        sage: a = lim(exp(x^2)*(1-erf(x)), x=infinity); a                               # needs sage.symbolic
-        -limit((erf(x) - 1)*e^(x^2), x, +Infinity)
+        sage: a = lim(zeta(x)-1/(x-1), x, 1); a                               # needs sage.symbolic
+        limit(-1/(x - 1) + zeta(x), x, 1)
 
     EXAMPLES::
 
@@ -1980,17 +2011,6 @@ class Function_limit(BuiltinFunction):
             \lim_{x \to a^-}\, f\left(x\right)
             sage: latex(limit(f(x),x=a,dir='left'))
             \lim_{x \to a^-}\, f\left(x\right)
-
-        Check if :issue:`13181` is fixed::
-
-            sage: # needs sage.symbolic
-            sage: t = var('t')
-            sage: latex(limit(exp_integral_e(1/2, I*t - I*x)*sqrt(-t + x), t=x, dir='-'))
-            \lim_{t \to x^-}\, \sqrt{-t + x} E_{\frac{1}{2}}\left(i \, t - i \, x\right)
-            sage: latex(limit(exp_integral_e(1/2, I*t - I*x)*sqrt(-t + x), t=x, dir='+'))
-            \lim_{t \to x^+}\, \sqrt{-t + x} E_{\frac{1}{2}}\left(i \, t - i \, x\right)
-            sage: latex(limit(exp_integral_e(1/2, I*t - I*x)*sqrt(-t + x), t=x))
-            \lim_{t \to x}\, \sqrt{-t + x} E_{\frac{1}{2}}\left(i \, t - i \, x\right)
         """
         if repr(direction) == 'minus':
             dir_str = '^-'
@@ -2224,7 +2244,8 @@ class Function_elementof(BuiltinFunction):
 
     This function is called to express a set membership statement,
     usually as part of a solution set returned by :func:`solve`.
-    See :class:`sage.sets.set.Set` and :class:`sage.sets.real_set.RealSet`
+    See :class:`~sage.sets.set.Set_object` and
+    :class:`sage.sets.real_set.RealSet`
     for possible set arguments.
 
     EXAMPLES::

@@ -35,6 +35,8 @@ AUTHORS:
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+from collections.abc import Iterator
+
 import sage.rings.infinity
 from sage.categories.enumerated_sets import EnumeratedSets
 from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
@@ -696,7 +698,7 @@ class Set_object(Set_generic, Set_base, Set_boolean_operators, Set_add_sub_opera
 
         return super().cardinality()
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         """
         Return boolean representing emptiness of the set.
 
@@ -730,7 +732,7 @@ class Set_object(Set_generic, Set_base, Set_boolean_operators, Set_add_sub_opera
         """
         return not self
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         """
         Return ``True`` if ``self`` is finite.
 
@@ -774,7 +776,7 @@ class Set_object(Set_generic, Set_base, Set_boolean_operators, Set_add_sub_opera
 
     def subsets(self, size=None):
         """
-        Return the :class:`Subsets` object representing the subsets of a set.
+        Return the :func:`~sage.combinat.subset.Subsets` object representing the subsets of a set.
         If size is specified, return the subsets of that size.
 
         EXAMPLES::
@@ -858,7 +860,25 @@ class Set_object_enumerated(Set_object):
             sage: print(latex(S))
             \left\{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18\right\}
             sage: TestSuite(S).run()
+
+        TESTS::
+
+            sage: from sage.sets.set import Set_object_enumerated
+            sage: a = Set_object_enumerated(i for i in range(3))
+            sage: a
+            {0, 1, 2}
+            sage: a
+            {0, 1, 2}
+            sage: Set_object_enumerated([0, 1, 2])
+            {0, 1, 2}
+            sage: Set_object_enumerated({0, 1, 2})
+            {0, 1, 2}
+            sage: from sage.sets.finite_enumerated_set import FiniteEnumeratedSet
+            sage: Set_object_enumerated(FiniteEnumeratedSet([0, 1, 2]))
+            {0, 1, 2}
         """
+        if isinstance(X, Iterator):
+            X = tuple(X)
         Set_object.__init__(self, X, category=FiniteEnumeratedSets().or_subcategory(category))
 
     def random_element(self):
@@ -876,7 +896,7 @@ class Set_object_enumerated(Set_object):
             # TODO: this very slow!
             return choice(self.list())
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return ``True`` as this is a finite set.
 
@@ -1004,7 +1024,7 @@ class Set_object_enumerated(Set_object):
 
             FIXME: What should be the order of the result?
             That of ``self.object()``? Or the order given by
-            ``set(self.object())``? Note that :meth:`__getitem__` is
+            ``set(self.object())``? Note that ``__getitem__`` is
             currently implemented in term of this list method, which
             is really inefficient ...
         """
@@ -1107,7 +1127,7 @@ class Set_object_enumerated(Set_object):
             return rich_to_bool(op, 0)
         return rich_to_bool(op, -1)
 
-    def isdisjoint(self, other):
+    def isdisjoint(self, other) -> bool:
         """
         Return whether ``self`` and ``other`` are disjoint.
 
@@ -1131,7 +1151,7 @@ class Set_object_enumerated(Set_object):
 
     is_disjoint = isdisjoint
 
-    def issubset(self, other):
+    def issubset(self, other) -> bool:
         r"""
         Return whether ``self`` is a subset of ``other``.
 
@@ -1159,7 +1179,7 @@ class Set_object_enumerated(Set_object):
 
     is_subset = issubset
 
-    def issuperset(self, other):
+    def issuperset(self, other) -> bool:
         r"""
         Return whether ``self`` is a superset of ``other``.
 
@@ -1447,7 +1467,7 @@ class Set_object_union(Set_object_binary):
             category = category.Finite()
         Set_object_binary.__init__(self, X, Y, "union", "\\cup", category=category)
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return whether this set is finite.
 
@@ -1645,7 +1665,7 @@ class Set_object_intersection(Set_object_binary):
             category = category.Enumerated()
         Set_object_binary.__init__(self, X, Y, "intersection", "\\cap", category=category)
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return whether this set is finite.
 
@@ -1817,7 +1837,7 @@ class Set_object_difference(Set_object_binary):
             category = category.Infinite()
         Set_object_binary.__init__(self, X, Y, "difference", "-", category=category)
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return whether this set is finite.
 
@@ -1994,7 +2014,7 @@ class Set_object_symmetric_difference(Set_object_binary):
             category = category.Enumerated()
         Set_object_binary.__init__(self, X, Y, "symmetric difference", "\\bigtriangleup", category=category)
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return whether this set is finite.
 

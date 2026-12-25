@@ -158,8 +158,8 @@ following code is equivalent to ``tau = findstat(397)``::
     sage: bij.set_statistics((lambda a: a.size(), lambda b: b.number_of_nodes()-1))
     sage: from sage.combinat.cyclic_sieving_phenomenon import orbit_decomposition
     sage: bij.set_constant_blocks(orbit_decomposition(A, theta))
-    sage: list(bij.solutions_iterator())
-    []
+    sage: len(list(bij.solutions_iterator()))
+    0
 
 Next we demonstrate how to search for a bijection.  To do so, we identify `s`
 and `S`::
@@ -356,10 +356,10 @@ Value restrictions::
     sage: A = B = [permutation for n in range(4) for permutation in Permutations(n)]
     sage: tau = Permutation.longest_increasing_subsequence_length
     sage: bij = Bijectionist(A, B, tau, value_restrictions=((Permutation([1, 2]), [4, 5]),))
-    sage: next(bij.solutions_iterator())
     Traceback (most recent call last):
     ...
-    ValueError: no possible values found for singleton block [[1, 2]]
+    ValueError: the value restriction for element [1, 2] is empty:
+    none of the given values [4, 5] lie in Z = {0, 1, 2, 3}
 """
 # ****************************************************************************
 #       Copyright (C) 2020 Martin Rubey <martin.rubey at tuwien.ac.at>
@@ -1021,9 +1021,30 @@ class Bijectionist(SageObject):
             {[]: 0, [1]: 1, [1, 2]: 1, [2, 1]: 2, [1, 2, 3]: 3, [1, 3, 2]: 2, [2, 1, 3]: 2, [2, 3, 1]: 1, [3, 1, 2]: 2, [3, 2, 1]: 2}
             {[]: 0, [1]: 1, [1, 2]: 1, [2, 1]: 2, [1, 2, 3]: 3, [1, 3, 2]: 2, [2, 1, 3]: 2, [2, 3, 1]: 2, [3, 1, 2]: 1, [3, 2, 1]: 2}
 
-        However, an error occurs if the set of possible values is
-        empty.  In this example, the image of `\tau` under any
-        legal bijection is disjoint to the specified values.
+        A :exc:`ValueError` is raised immediately if the restriction for an
+        element `a` is empty (i.e., none of the specified values appear in
+        `Z`).  This allows catching typos early, before calling
+        :meth:`solutions_iterator`. ::
+
+            sage: A = [1, 2, 3]
+            sage: b = Bijectionist(A, A)
+            sage: b.set_value_restrictions((1, [4]))
+            Traceback (most recent call last):
+            ...
+            ValueError: the value restriction for element 1 is empty:
+            none of the given values [4] lie in Z = {1, 2, 3}
+
+        The same check applies when the elements are iterables
+        (this catches the common mistake of passing a tuple instead of
+        a list of allowed values)::
+
+            sage: A = [(1, 2), (3, 4)]
+            sage: b = Bijectionist(A, A)
+            sage: b.set_value_restrictions(((1, 2), (3, 4)))
+            Traceback (most recent call last):
+            ...
+            ValueError: the value restriction for element (1, 2) is empty:
+            none of the given values [3, 4] lie in Z = {(1, 2), (3, 4)}
 
         TESTS::
 
@@ -1031,20 +1052,20 @@ class Bijectionist(SageObject):
             sage: tau = Permutation.longest_increasing_subsequence_length
             sage: bij = Bijectionist(A, B, tau)
             sage: bij.set_value_restrictions((Permutation([1, 2]), [4, 5]))
-            sage: bij._compute_possible_block_values()
             Traceback (most recent call last):
             ...
-            ValueError: no possible values found for singleton block [[1, 2]]
+            ValueError: the value restriction for element [1, 2] is empty:
+            none of the given values [4, 5] lie in Z = {0, 1, 2, 3}
 
             sage: A = B = [permutation for n in range(4) for permutation in Permutations(n)]
             sage: tau = Permutation.longest_increasing_subsequence_length
             sage: bij = Bijectionist(A, B, tau)
             sage: bij.set_constant_blocks([[permutation for permutation in Permutations(n)] for n in range(4)])
             sage: bij.set_value_restrictions((Permutation([1, 2]), [4, 5]))
-            sage: bij._compute_possible_block_values()
             Traceback (most recent call last):
             ...
-            ValueError: no possible values found for block [[1, 2], [2, 1]]
+            ValueError: the value restriction for element [1, 2] is empty:
+            none of the given values [4, 5] lie in Z = {0, 1, 2, 3}
 
             sage: A = B = [permutation for n in range(4) for permutation in Permutations(n)]
             sage: tau = Permutation.longest_increasing_subsequence_length
@@ -1060,10 +1081,16 @@ class Bijectionist(SageObject):
         # set_statistics
         self._bmilp = None
         set_Z = set(self._Z)
-        self._restrictions_possible_values = {a: set_Z for a in self._A}
+        self._restrictions_possible_values = dict.fromkeys(self._A, set_Z)
         for a, values in value_restrictions:
             assert a in self._A, f"element {a} was not found in A"
-            self._restrictions_possible_values[a] = self._restrictions_possible_values[a].intersection(values)
+            restricted = self._restrictions_possible_values[a].intersection(values)
+            if not restricted:
+                raise ValueError(
+                    f"the value restriction for element {a!r} is empty:\n"
+                    f"none of the given values {list(values)} lie in Z = {set_Z}"
+                )
+            self._restrictions_possible_values[a] = restricted
 
     def _compute_possible_block_values(self):
         r"""
@@ -1074,16 +1101,22 @@ class Bijectionist(SageObject):
         It raises a :exc:`ValueError`, if the restrictions on a
         block are contradictory.
 
-        TESTS::
+        TESTS:
+
+        The ``_compute_possible_block_values`` method can still raise
+        :exc:`ValueError` if conflicting statistics reduce a block's
+        possible values to the empty set (bypassing the early check in
+        :meth:`set_value_restrictions`).  Here we set the internal
+        ``_restrictions_possible_values`` directly to reproduce that path::
 
             sage: A = B = [permutation for n in range(4) for permutation in Permutations(n)]
             sage: tau = Permutation.longest_increasing_subsequence_length
             sage: bij = Bijectionist(A, B, tau)
-            sage: bij.set_value_restrictions((Permutation([1, 2]), [4, 5]))
+            sage: bij._restrictions_possible_values = {a: set() for a in bij._A}
             sage: bij._compute_possible_block_values()
             Traceback (most recent call last):
             ...
-            ValueError: no possible values found for singleton block [[1, 2]]
+            ValueError: no possible values found for singleton block [[]]
         """
         self._possible_block_values = {}  # P -> Power(Z)
         for p, block in self._P.root_to_elements_dict().items():
@@ -1106,7 +1139,7 @@ class Bijectionist(SageObject):
 
         INPUT:
 
-        - one or more pairs of `(\tilde A, \tilde Z)`, where `\tilde
+        - ``elements_distributions`` -- one or more pairs of `(\tilde A, \tilde Z)`, where `\tilde
           A\subseteq A` and `\tilde Z` is a list of values in `Z` of
           the same size as `\tilde A`
 
@@ -2274,14 +2307,14 @@ class Bijectionist(SageObject):
         EXAMPLES::
 
             sage: A = B = 'abc'
-            sage: bij = Bijectionist(A, B, lambda x: B.index(x) % 2, solver='GLPK')
-            sage: next(bij.solutions_iterator())
-            {'a': 0, 'b': 1, 'c': 0}
+            sage: bij = Bijectionist(A, B, lambda x: B.index(x) % 2)
+            sage: sorted(next(bij.solutions_iterator()).values())
+            [0, 0, 1]
 
-            sage: list(bij.solutions_iterator())
-            [{'a': 0, 'b': 1, 'c': 0},
-             {'a': 1, 'b': 0, 'c': 0},
-             {'a': 0, 'b': 0, 'c': 1}]
+            sage: sorted(bij.solutions_iterator(), key=lambda s: tuple(s[a] for a in A))
+            [{'a': 0, 'b': 0, 'c': 1},
+             {'a': 0, 'b': 1, 'c': 0},
+             {'a': 1, 'b': 0, 'c': 0}]
 
             sage: N = 4
             sage: A = B = [permutation for n in range(N) for permutation in Permutations(n)]
@@ -2303,7 +2336,7 @@ class Bijectionist(SageObject):
 
             sage: P = [list(a) for n in range(N) for a in Permutations(n).conjugacy_classes()]
 
-            sage: bij = Bijectionist(A, B, tau, solver='GLPK')
+            sage: bij = Bijectionist(A, B, tau)
             sage: bij.set_statistics((len, len))
             sage: bij.set_constant_blocks(P)
             sage: for solution in bij.solutions_iterator():
@@ -2532,7 +2565,7 @@ class _BijectionistMILP:
         EXAMPLES::
 
             sage: A = B = ["a", "b", "c"]
-            sage: bij = Bijectionist(A, B, lambda x: A.index(x) % 2, solver='GLPK')
+            sage: bij = Bijectionist(A, B, lambda x: A.index(x) % 2)
             sage: bij.set_constant_blocks([["a", "b"]])
             sage: next(bij.solutions_iterator())
             {'a': 0, 'b': 0, 'c': 1}
@@ -2636,19 +2669,22 @@ class _BijectionistMILP:
         TESTS::
 
             sage: A = B = 'abc'
-            sage: bij = Bijectionist(A, B, lambda x: B.index(x) % 2, solver='GLPK')
+            sage: bij = Bijectionist(A, B, lambda x: B.index(x) % 2)
             sage: from sage.combinat.bijectionist import _BijectionistMILP
             sage: bmilp = _BijectionistMILP(bij)
             sage: it = bmilp.solutions_iterator(False, [])
             sage: it2 = bmilp.solutions_iterator(False, [bmilp._x[('c', 1)] == 1])
-            sage: next(it)
-            {'a': 0, 'b': 1, 'c': 0}
+            sage: s1 = next(it)
             sage: next(it2)
             {'a': 0, 'b': 0, 'c': 1}
-            sage: next(it)
-            {'a': 0, 'b': 0, 'c': 1}
-            sage: next(it)
-            {'a': 1, 'b': 0, 'c': 0}
+            sage: s2 = next(it)
+            sage: s3 = next(it)
+            sage: sorted([s1, s2, s3], key=lambda s: tuple(s[a] for a in A))
+            [{'a': 0, 'b': 0, 'c': 1},
+             {'a': 0, 'b': 1, 'c': 0},
+             {'a': 1, 'b': 0, 'c': 0}]
+            sage: list(it), list(it2)
+            ([], [])
         """
         i = 0  # the first unconsidered element of _solution_cache
         while True:
@@ -2863,12 +2899,6 @@ class _BijectionistMILP:
         r"""
         Add constraints corresponding to the given intertwining
         relations.
-
-        INPUT:
-
-        - origins, a list of triples `((\pi/\rho, p,
-          (p_1,\dots,p_k))`, where `p` is the block of
-          `\rho(s(a_1),\dots, s(a_k))`, for any `a_i\in p_i`.
 
         This adds the constraints imposed by
         :meth:`set_intertwining_relations`,
