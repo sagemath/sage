@@ -255,7 +255,7 @@ foreach name, pyx : extension_data_cpp
   if name == 'braiding'
     deps += [braiding]
   elif name == 'sirocco'
-    deps += [sirocco]
+    deps += [sirocco, mpfr]
   endif
   py.extension_module(
     name,
