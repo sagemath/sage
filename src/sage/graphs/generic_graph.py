@@ -1618,8 +1618,8 @@ class GenericGraph(GenericGraph_pyx):
           ``'dot'``, ``'edgelist'``, ``'gexf'``, ``'gml'``, ``'graphml'``,
           ``'multiline_adjlist'``, ``'pajek'``.
 
-        - All other arguments are forwarded to the subfunction. For more
-          information, see their respective documentation:
+        - ``**kwds`` -- all other arguments are forwarded to the subfunction.
+          For more information, see their respective documentation:
 
           .. csv-table::
               :class: contentstable
@@ -1813,7 +1813,7 @@ class GenericGraph(GenericGraph_pyx):
                 message = "this graph is immutable and so cannot be changed"
             raise TypeError(message)
 
-    def networkx_graph(self, weight_function=None):
+    def networkx_graph(self, weight_function=None, check_weight=True):
         """
         Return a new ``NetworkX`` graph from the Sage graph.
 
@@ -1821,6 +1821,9 @@ class GenericGraph(GenericGraph_pyx):
 
         - ``weight_function`` -- function (default: ``None``); a function that
           takes as input an edge ``(u, v, l)`` and outputs its weight
+
+        - ``check_weight`` -- boolean (default: ``True``); if ``True``,
+          check that ``weight_function`` outputs a number for each edge
 
         EXAMPLES::
 
@@ -1844,7 +1847,7 @@ class GenericGraph(GenericGraph_pyx):
                                   (2, 3, {'weight': 3}), (3, 4, {'weight': 5}),
                                   (3, 4, {'weight': 4})])
         """
-        if weight_function is not None:
+        if weight_function is not None and check_weight:
             self._check_weight_function(weight_function)
         import networkx
         if self._directed and self.allows_multiple_edges():
@@ -5287,6 +5290,24 @@ class GenericGraph(GenericGraph_pyx):
             sage: E = G.min_spanning_tree(algorithm='Filter_Kruskal', by_weight=True)
             sage: E = G.min_spanning_tree(algorithm='Boruvka', by_weight=True)
             sage: E = G.min_spanning_tree(algorithm='NetworkX', by_weight=True)         # needs networkx
+
+        On a weighted multigraph every algorithm returns a minimum spanning
+        tree, not an arbitrary parallel edge (:issue:`43217`)::
+
+            sage: G = Graph([(0, 1, 10), (0, 1, 1), (1, 2, 5), (0, 2, 7)],
+            ....:           multiedges=True, weighted=True)
+            sage: sum(w for _, _, w in G.min_spanning_tree(by_weight=True))
+            6
+            sage: sum(w for _, _, w in G.min_spanning_tree(by_weight=True, algorithm='Kruskal_Boost'))
+            6
+            sage: sum(w for _, _, w in G.min_spanning_tree(by_weight=True, algorithm='Prim_fringe'))
+            6
+            sage: sum(w for _, _, w in G.min_spanning_tree(by_weight=True, algorithm='NetworkX'))  # needs networkx
+            6
+            sage: H = Graph([(0, 1, 1), (0, 1, 10), (1, 2, 5), (0, 2, 7)],
+            ....:           multiedges=True, weighted=True)
+            sage: sum(w for _, _, w in H.min_spanning_tree(by_weight=True))
+            6
         """
         if not self.order():
             return []
@@ -5329,10 +5350,17 @@ class GenericGraph(GenericGraph_pyx):
                 v = starting_vertex
             tree = set([v])
             edges = []
-            # Initialize fringe_list with v's neighbors. Fringe_list
-            # contains fringe_vertex: (weight, vertex_in_tree) for each
-            # fringe vertex.
-            fringe_list = {e[0] if e[0] != v else e[1]: (wfunction_float(e), v) for e in self.edges_incident(v)}
+            # fringe vertex -> (weight, vertex_in_tree, label)
+            # Keep the lightest parallel edge. ``edge_label`` on a multigraph
+            # is the list of all labels (:issue:`43217`).
+            fringe_list = {}
+            for e in self.edges_incident(v):
+                neighbor = e[0] if e[0] != v else e[1]
+                if neighbor == v:
+                    continue
+                w = wfunction_float(e)
+                if neighbor not in fringe_list or w < fringe_list[neighbor][0]:
+                    fringe_list[neighbor] = (w, v, e[2])
 
             def cmp_fun(x):
                 return fringe_list[x][0]
@@ -5341,20 +5369,21 @@ class GenericGraph(GenericGraph_pyx):
                 # find the smallest-weight fringe vertex
                 u = min(fringe_list, key=cmp_fun)
                 x = fringe_list[u][1]
+                label = fringe_list[u][2]
                 if hash(u) < hash(x):
-                    edges.append((u, x, self.edge_label(u, x)))
+                    edges.append((u, x, label))
                 else:
-                    edges.append((x, u, self.edge_label(x, u)))
+                    edges.append((x, u, label))
                 tree.add(u)
                 fringe_list.pop(u)
                 # update fringe list
                 for e in self.edges_incident(u):
                     neighbor = e[0] if e[0] != u else e[1]
-                    if neighbor in tree:
+                    if neighbor in tree or neighbor == u:
                         continue
                     w = wfunction_float(e)
                     if neighbor not in fringe_list or fringe_list[neighbor][0] > w:
-                        fringe_list[neighbor] = (w, u)
+                        fringe_list[neighbor] = (w, u, e[2])
             return edges
 
         if algorithm == "Prim_edge":
@@ -5391,10 +5420,30 @@ class GenericGraph(GenericGraph_pyx):
 
         if algorithm == "NetworkX":
             import networkx
-            G = networkx.Graph([(e[0], e[1], {'weight': wfunction_float(e)}) for e in self.edge_iterator()])
+            # NetworkX ``Graph`` keeps one edge per pair. Retain the lightest
+            # parallel edge, and its own label rather than ``edge_label``
+            # (a list on multigraphs). See :issue:`43217`.
+            best = {}
+            for e in self.edge_iterator():
+                u, v, label = e[0], e[1], e[2]
+                if u == v:
+                    continue
+                w = wfunction_float(e)
+                key = frozenset((u, v))
+                prev = best.get(key)
+                if prev is None or w < prev[0]:
+                    best[key] = (w, label)
+            G = networkx.Graph((tuple(key)[0], tuple(key)[1], {'weight': w})
+                               for key, (w, _) in best.items())
             E = networkx.minimum_spanning_edges(G, data=False)
-            return [(u, v, self.edge_label(u, v)) if hash(u) < hash(v) else (v, u, self.edge_label(u, v))
-                    for u, v in E]
+            edges = []
+            for u, v in E:
+                label = best[frozenset((u, v))][1]
+                if hash(u) < hash(v):
+                    edges.append((u, v, label))
+                else:
+                    edges.append((v, u, label))
+            return edges
         raise NotImplementedError("minimum spanning tree algorithm '%s' is not implemented" % algorithm)
 
     def number_of_spanning_trees(self, root_vertex=None):
@@ -5637,6 +5686,17 @@ class GenericGraph(GenericGraph_pyx):
             ....:           multiedges=True, immutable=True)
             sage: G.cycle_basis()
             [[3, 2], [4, 1, 2, 3], [4, 1, 2, 3]]
+
+        Multigraphs with isolated vertices or order one (:issue:`43286`)::
+
+            sage: Graph(1, multiedges=True).cycle_basis()
+            []
+            sage: G = Graph([(0, 1), (0, 1)], multiedges=True)
+            sage: G.add_vertex(2)
+            sage: G.cycle_basis()
+            [[1, 0]]
+            sage: Graph([(0, 0, 'a')], multiedges=True, loops=True).cycle_basis(output='edge')
+            [[(0, 0, 'a')]]
         """
         if output not in ['vertex', 'edge']:
             raise ValueError('output must be either vertex or edge')
@@ -5651,7 +5711,8 @@ class GenericGraph(GenericGraph_pyx):
                            [])
 
             from sage.graphs.graph import Graph
-            T = Graph(self.min_spanning_tree(), multiedges=True, format='list_of_edges')
+            T = Graph([self, self.min_spanning_tree()],
+                      format='vertices_and_edges', multiedges=True)
             H = self.copy(immutable=False)
             H.delete_edges(T.edge_iterator())
             root = next(T.vertex_iterator())
@@ -6961,9 +7022,11 @@ class GenericGraph(GenericGraph_pyx):
 
         .. NOTE::
 
-            ``embedding`` is an ordered list based on the hash order of the
-            vertices of graph. To avoid confusion, it might be best to set the
-            rot_sys based on a 'nice_copy' of the graph.
+            When ``embedding`` is not provided, starting edges for tracing faces
+            are chosen deterministically using standard comparison when vertex
+            labels are comparable, and otherwise using the iteration order of
+            vertices in the graph.
+
 
         .. SEEALSO::
 
@@ -7020,6 +7083,18 @@ class GenericGraph(GenericGraph_pyx):
             sage: F = g.faces()
             sage: hasattr(g, '_embedding')
             False
+
+        Check that :issue:`35902` is fixed for graphs with incomparable vertex
+        labels::
+
+            sage: g = Graph([('A', 1)])
+            sage: len(g.faces())
+            1
+            sage: set(g.faces()[0]) == {('A', 1), (1, 'A')}
+            True
+            sage: g = Graph([('A', 1), (1, 'B'), ('B', 'A'), (1, 2)])
+            sage: sorted(len(f) for f in g.faces())
+            [3, 5]
         """
         if not self.order() or not self.size():
             return []
@@ -7048,7 +7123,16 @@ class GenericGraph(GenericGraph_pyx):
 
         # Storage for face paths
         faces = []
-        minedge = min(edgeset)
+        try:
+            minedge = min(edgeset)
+            key = None
+        except TypeError:
+            vertex_order = {v: i for i, v in enumerate(self)}
+
+            def key(e):
+                return (vertex_order[e[0]], vertex_order[e[1]])
+
+            minedge = min(edgeset, key=key)
         path = [minedge]
         edgeset.discard(minedge)
 
@@ -7060,14 +7144,16 @@ class GenericGraph(GenericGraph_pyx):
             e = (v, next_node)
             if e == path[0]:
                 faces.append(path)
-                minedge = min(edgeset)
+                minedge = min(edgeset, key=key)
                 path = [minedge]
                 edgeset.discard(minedge)
             else:
                 path.append(e)
                 edgeset.discard(e)
+
         if path:
             faces.append(path)
+
         return faces
 
     def n_faces(self, embedding=None):
@@ -7433,7 +7519,9 @@ class GenericGraph(GenericGraph_pyx):
 
           * ``'Roskind-Tarjan'`` -- use the algorithm proposed by Roskind and
             Tarjan [RT1985]_ for finding edge-disjoint spanning-trees in
-            undirected simple graphs in time `O(m\log{m} + k^2n^2)`.
+            undirected graphs in time `O(m\log{m} + k^2n^2)`. Graphs with loops
+            and multiple edges are supported: loops are ignored and each
+            parallel copy counts as a distinct edge.
 
           * ``'MILP'`` -- use a mixed integer linear programming
             formulation. Graphs with loops and multiple edges are supported:
@@ -7471,8 +7559,8 @@ class GenericGraph(GenericGraph_pyx):
         - ``labels`` -- boolean (default: ``False``); whether the edges of the
           returned trees carry the labels of the corresponding input edges, so
           that parallel edges of a graph with multiple edges remain
-          distinguishable in the output. Only supported by the ``'Gabow'`` and
-          ``'MILP'`` algorithms.
+          distinguishable in the output. The trees returned by
+          ``'Roskind-Tarjan'`` always carry these labels.
 
         ALGORITHM:
 
@@ -7609,6 +7697,20 @@ class GenericGraph(GenericGraph_pyx):
             ....:  for k in range(1, 8)]
             [0, 1, 2, 3, 4, 5, 6]
 
+        The Desrosiers-Langevin constraints of the MILP formulation are not
+        used for the pairs of vertices that contain the root, as they would
+        forbid a vertex adjacent to the root to be at depth `n - 1`. For
+        instance, the two spanning trees of `K_4` are paths, and the root is
+        an end of one of them::
+
+            sage: K4 = graphs.CompleteGraph(4)
+            sage: len(K4.edge_disjoint_spanning_trees(2, algorithm='MILP'))             # needs sage.numerical.mip
+            2
+            sage: D = DiGraph([(0, 1), (0, 2), (0, 3), (1, 0), (1, 3), (2, 0), (2, 1),
+            ....:              (3, 0), (3, 2)])
+            sage: len(D.edge_disjoint_spanning_trees(2, root=0, algorithm='MILP'))      # needs sage.numerical.mip
+            2
+
         The ``'Gabow'`` algorithm packs edge-disjoint spanning arborescences
         in directed graphs::
 
@@ -7653,9 +7755,9 @@ class GenericGraph(GenericGraph_pyx):
             sage: DiGraph().edge_disjoint_spanning_trees(algorithm='Gabow')
             []
 
-        The ``'Gabow'`` and ``'MILP'`` algorithms support multiple edges, each
-        parallel copy counting as a distinct edge. With ``labels=True``, both
-        keep the copies distinguishable in the output::
+        All three algorithms support multiple edges, each parallel copy
+        counting as a distinct edge. With ``labels=True``, they keep the copies
+        distinguishable in the output::
 
             sage: D = DiGraph([(0, 1, 'a'), (0, 1, 'b'), (1, 0, 'c'), (1, 0, 'd')],
             ....:             multiedges=True)
@@ -7671,26 +7773,17 @@ class GenericGraph(GenericGraph_pyx):
             sage: trees = G.edge_disjoint_spanning_trees(2, algorithm='MILP', labels=True)
             sage: len(set(e[2] for T in trees for e in T.edge_iterator()))
             4
-            sage: graphs.CompleteGraph(4).edge_disjoint_spanning_trees(labels=True)
-            Traceback (most recent call last):
-            ...
-            ValueError: labels is only supported with the "Gabow" and "MILP" algorithms
+            sage: trees = G.edge_disjoint_spanning_trees(labels=True)
+            sage: sorted(e[2] for T in trees for e in T.edge_iterator())
+            ['a', 'b', 'c', 'd', 'e', 'f']
         """
         if self.is_directed() and algorithm is None:
             algorithm = "Gabow"
 
-        if algorithm == "Roskind-Tarjan" or algorithm is None:
-            # the Roskind-Tarjan implementation requires a simple graph, while
-            # the Gabow and MILP backends support loops and multiple edges
-            self._scream_if_not_simple()
         from sage.categories.sets_cat import EmptySetError
         from sage.graphs.digraph import DiGraph
         from sage.graphs.graph import Graph
         from sage.numerical.mip import MIPSolverException, MixedIntegerLinearProgram
-
-        if labels and algorithm not in ("Gabow", "MILP"):
-            raise ValueError('labels is only supported with the "Gabow" and '
-                             '"MILP" algorithms')
 
         if self.is_directed():
             if algorithm is not None and algorithm not in ("MILP", "Gabow"):
@@ -7820,13 +7913,16 @@ class GenericGraph(GenericGraph_pyx):
 
             # We use the Miller-Tucker-Zemlin subtour elimination constraints
             # combined with the Desrosiers-Langevin strengthening constraints
-            # (only when n is large enough to avoid corner cases). A tree uses
-            # at most one of the parallel arcs from u to v, so the sum of their
-            # variables plays the role of the variable of a simple graph.
+            # (only when n is large enough to avoid corner cases). The latter
+            # are not used for the pairs of vertices that contain the root:
+            # they would forbid a vertex adjacent to the root to be at depth
+            # n - 1 in a tree. A tree uses at most one of the parallel arcs
+            # from u to v, so the sum of their variables plays the role of the
+            # variable of a simple graph.
             for (u, v), parallel in arcs_between.items():
                 uv = p.sum(edge[a, c] for a in parallel)
                 back = arcs_between.get((v, u))
-                if n > 3 and back:
+                if n > 3 and back and root not in (u, v):
                     # DL
                     vu = p.sum(edge[a, c] for a in back)
                     p.add_constraint(pos[u, c] + (n - 1)*uv + (n - 3)*vu
@@ -12394,7 +12490,7 @@ class GenericGraph(GenericGraph_pyx):
 
         INPUT:
 
-        - ``*args`` and ``**kwds`` -- arguments to be passed down to the
+        - ``*args``, ``**kwds`` -- arguments to be passed down to the
           :meth:`vertex_iterator` method
 
         EXAMPLES:
@@ -12475,7 +12571,7 @@ class GenericGraph(GenericGraph_pyx):
 
         INPUT:
 
-        - ``*args`` and ``**kwds`` -- arguments to be passed down to the
+        - ``*args``, ``**kwds`` -- arguments to be passed down to the
           :meth:`edge_iterator` method
 
         EXAMPLES:
@@ -15056,10 +15152,37 @@ class GenericGraph(GenericGraph_pyx):
             [3, 4, 5]
             sage: h.get_vertices()
             {3: 'v3', 4: 'v4', 5: 'v5'}
+
+        Check that subclasses overriding ``__init__`` work with
+        :meth:`subgraph` and :meth:`plot` (:issue:`34913`)::
+
+            sage: class GraphSubclass(Graph):
+            ....:     def __init__(self, a_param):
+            ....:         super().__init__()
+            ....:         self.a_param = a_param
+            sage: g = GraphSubclass(1)
+            sage: g.add_edge(0, 1)
+            sage: g.subgraph([0])
+            Subgraph of (): Graph on 1 vertex
+            sage: _ = g.plot()                                                       # needs sage.plot
         """
-        G = self.__class__(weighted=self._weighted, loops=self.allows_loops(),
-                           multiedges=self.allows_multiple_edges())
+        try:
+            G = self.__class__(weighted=self._weighted,
+                               loops=self.allows_loops(),
+                               multiedges=self.allows_multiple_edges())
+        except TypeError:
+            if self.is_directed():
+                from sage.graphs.digraph import DiGraph
+                G = DiGraph(weighted=self._weighted,
+                            loops=self.allows_loops(),
+                            multiedges=self.allows_multiple_edges())
+            else:
+                from sage.graphs.graph import Graph
+                G = Graph(weighted=self._weighted,
+                          loops=self.allows_loops(),
+                          multiedges=self.allows_multiple_edges())
         G.name("Subgraph of (%s)" % self.name())
+
         if edges is None and edge_property is None:
             self._backend.subgraph_given_vertices(G._backend, vertices)
         else:
@@ -16871,6 +16994,16 @@ class GenericGraph(GenericGraph_pyx):
             False
             sage: D.edges(sort=True, labels=False)
             [(0, 1), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1)]
+
+        An edgeless digraph is not a cycle, and neither is a directed
+        cycle plus an isolated vertex (:issue:`43193`)::
+
+            sage: DiGraph(2).is_cycle(directed_cycle=False)
+            False
+            sage: D = digraphs.Circuit(3)
+            sage: D.add_vertex(3)
+            sage: D.is_cycle(directed_cycle=False)
+            False
         """
         if not self.order():
             # The empty graph is not a cycle
@@ -16884,10 +17017,12 @@ class GenericGraph(GenericGraph_pyx):
             if directed_cycle:
                 return g.order() == g.size() and g.is_strongly_connected()
 
-            # We make a copy of self ignoring the direction of edges
+            # We make a copy of self ignoring the direction of edges.
+            # Passing the vertices keeps isolated vertices (:issue:`43193`).
             from sage.graphs.graph import Graph
-            g = Graph(multiedges=True, loops=True)
-            g.add_edges(self.edge_iterator(labels=False))
+            g = Graph([self, self.edge_iterator(labels=False)],
+                      format="vertices_and_edges",
+                      multiedges=True, loops=True)
 
         return g.is_regular(k=2) and g.is_connected()
 
@@ -18497,6 +18632,36 @@ class GenericGraph(GenericGraph_pyx):
             ....:                 algorithm='Dijkstra_Bid_NetworkX')
             [0, 1, 2, 3]
 
+        Weighted shortest paths on a multigraph must preserve parallel edges
+        so NetworkX can use the lightest one (:issue:`43317`)::
+
+            sage: G_multi = Graph([(0, 1, 5), (0, 1, 1), (1, 2, 1), (0, 2, 3)], multiedges=True)
+            sage: G_multi.shortest_path(0, 2, by_weight=True,                     # needs networkx
+            ....:                 algorithm='Dijkstra_NetworkX')
+            [0, 1, 2]
+            sage: G_multi.shortest_path(0, 2, by_weight=True,                     # needs networkx
+            ....:                 algorithm='Dijkstra_Bid_NetworkX')
+            [0, 1, 2]
+            sage: G_multi.shortest_path_length(0, 2, by_weight=True,              # needs networkx
+            ....:                        algorithm='Dijkstra_NetworkX')
+            2
+            sage: G_multi.shortest_path_length(0, 2, by_weight=True,              # needs networkx
+            ....:                        algorithm='Dijkstra_Bid_NetworkX')
+            2
+            sage: G_multi.shortest_paths(0, by_weight=True,                       # needs networkx
+            ....:                   algorithm='Dijkstra_NetworkX')
+            {0: [0], 1: [0, 1], 2: [0, 1, 2]}
+            sage: G_multi.shortest_path_lengths(0, by_weight=True,                # needs networkx
+            ....:                         algorithm='Dijkstra_NetworkX')
+            {0: 0, 1: 1, 2: 2}
+            sage: D_multi = DiGraph([(0, 1, 5), (0, 1, 1), (1, 2, 1), (0, 2, 3)], multiedges=True)
+            sage: D_multi.shortest_path(0, 2, by_weight=True,                    # needs networkx
+            ....:                 algorithm='Dijkstra_Bid_NetworkX')
+            [0, 1, 2]
+            sage: D_multi.shortest_path_length(0, 2, by_weight=True,              # needs networkx
+            ....:                        algorithm='Dijkstra_NetworkX')
+            2
+
         TESTS:
 
         If the algorithm is not implemented::
@@ -18572,11 +18737,7 @@ class GenericGraph(GenericGraph_pyx):
             return self._backend.bidirectional_dijkstra(u, v, weight_function)
         if algorithm == "Dijkstra_Bid_NetworkX":
             import networkx
-            if self.is_directed():
-                G = networkx.DiGraph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
-            else:
-                G = networkx.Graph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
-            G.add_nodes_from(self)
+            G = self.networkx_graph(weight_function=weight_function, check_weight=False)
             try:
                 return networkx.bidirectional_dijkstra(G, u, v)[1]
             except networkx.NetworkXNoPath:
@@ -18757,11 +18918,7 @@ class GenericGraph(GenericGraph_pyx):
             return self._backend.bidirectional_dijkstra(u, v, weight_function, distance_flag=True)
         if algorithm == "Dijkstra_Bid_NetworkX":
             import networkx
-            if self.is_directed():
-                G = networkx.DiGraph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
-            else:
-                G = networkx.Graph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
-            G.add_nodes_from(self)
+            G = self.networkx_graph(weight_function=weight_function, check_weight=False)
             try:
                 return networkx.bidirectional_dijkstra(G, u, v)[0]
             except networkx.NetworkXNoPath:
@@ -19075,10 +19232,7 @@ class GenericGraph(GenericGraph_pyx):
             if self.order() == 1 and self.has_vertex(u):
                 return {u: [u]}
             if by_weight:
-                if self.is_directed():
-                    G = networkx.DiGraph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
-                else:
-                    G = networkx.Graph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
+                G = self.networkx_graph(weight_function=weight_function, check_weight=False)
             # Needed to remove labels.
             elif self.is_directed():
                 G = networkx.DiGraph(list(self.edges(labels=False, sort=False)))
@@ -19269,6 +19423,12 @@ class GenericGraph(GenericGraph_pyx):
             sage: d4 = g.shortest_path_lengths((0,0), algorithm='Bellman-Ford_Boost')
             sage: d1 == d2 == d3 == d4                                                  # needs networkx
             True
+
+        Single-vertex graphs return a length of 0, not a path list
+        (see :issue:`43186`)::
+
+            sage: Graph(1).shortest_path_lengths(0, algorithm='Dijkstra_NetworkX')      # needs networkx
+            {0: 0}
         """
         by_weight, weight_function = self._get_weight_function(by_weight=by_weight,
                                                                weight_function=weight_function,
@@ -19286,12 +19446,9 @@ class GenericGraph(GenericGraph_pyx):
             import networkx
             # If this is not present, an error might be raised by NetworkX
             if self.n_vertices() == 1 and next(self.vertex_iterator()) == u:
-                return {u: [u]}
+                return {u: 0}
             if by_weight:
-                if self.is_directed():
-                    G = networkx.DiGraph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
-                else:
-                    G = networkx.Graph([(e[0], e[1], {'weight': weight_function(e)}) for e in self.edge_iterator()])
+                G = self.networkx_graph(weight_function=weight_function, check_weight=False)
             # Needed to remove labels.
             elif self.is_directed():
                 G = networkx.DiGraph(list(self.edges(labels=False, sort=False)))
@@ -19518,7 +19675,7 @@ class GenericGraph(GenericGraph_pyx):
              {0: {0: None, 1: 0, 2: 1}, 1: {1: None, 2: 1}, 2: {2: None}})
             sage: g.shortest_path_all_pairs(algorithm='Dijkstra_NetworkX')              # needs networkx
             ({0: {0: 0, 1: 1, 2: 2}, 1: {1: 0, 2: 1}, 2: {2: 0}},
-             {0: {0: None, 1: 1, 2: 1}, 1: {1: None, 2: 2}, 2: {2: None}})
+             {0: {0: None, 1: 0, 2: 1}, 1: {1: None, 2: 1}, 2: {2: None}})
             sage: g.shortest_path_all_pairs(algorithm='Dijkstra_Boost')
             ({0: {0: 0, 1: 1, 2: 2}, 1: {1: 0, 2: 1}, 2: {2: 0}},
              {0: {0: None, 1: 0, 2: 1}, 1: {1: None, 2: 1}, 2: {2: None}})
@@ -19576,6 +19733,17 @@ class GenericGraph(GenericGraph_pyx):
             Traceback (most recent call last):
             ...
             RuntimeError: Dijkstra algorithm does not work with negative weights, use Bellman-Ford instead
+
+        Predecessors with ``Dijkstra_NetworkX`` agree with other algorithms
+        (:issue:`43288`)::
+
+            sage: G = graphs.PathGraph(4)
+            sage: _, pred_bfs = G.shortest_path_all_pairs(algorithm='BFS')
+            sage: _, pred_nx = G.shortest_path_all_pairs(algorithm='Dijkstra_NetworkX')  # needs networkx
+            sage: pred_nx == pred_bfs                                                    # needs networkx
+            True
+            sage: pred_nx[0]                                                             # needs networkx
+            {0: None, 1: 0, 2: 1, 3: 2}
         """
         from sage.rings.infinity import Infinity
 
@@ -19658,17 +19826,12 @@ class GenericGraph(GenericGraph_pyx):
             return dist, pred
 
         if algorithm == "Dijkstra_NetworkX":
-            dist = dict()
-            pred = dict()
+            from networkx import dijkstra_predecessor_and_distance
+            gnx = self.networkx_graph(weight_function=weight_function)
+            dist, pred = {}, {}
             for u in self:
-                paths = self.shortest_paths(u, by_weight=by_weight,
-                                            algorithm=algorithm,
-                                            weight_function=weight_function)
-                dist[u] = {v: self._path_length(p, by_weight=by_weight,
-                                                weight_function=weight_function)
-                           for v, p in paths.items()}
-                pred[u] = {v: None if len(p) <= 1 else p[1]
-                           for v, p in paths.items()}
+                pred_u, dist[u] = dijkstra_predecessor_and_distance(gnx, u)
+                pred[u] = {v: p[0] if p else None for v, p in pred_u.items()}
             return dist, pred
 
         if algorithm != "Floyd-Warshall-Python":
@@ -23440,7 +23603,7 @@ class GenericGraph(GenericGraph_pyx):
           display the graph, either ``'matplotlib'``, or ``'js'`` to visualize
           it in a browser using `d3.js <http://d3js.org/>`_.
 
-        - Any other argument supported by the drawing functions:
+        - ``**kwds`` -- any other argument supported by the drawing functions:
 
           - ``'matplotlib'`` -- see :meth:`GenericGraph.plot
             <sage.graphs.generic_graph.GenericGraph.plot>` and
@@ -27360,7 +27523,8 @@ def tachyon_vertex_plot(g, bgcolor=(1, 1, 1),
 
     - ``pos3d`` -- a 3D layout of the vertices
 
-    - various rendering options
+    - ``bgcolor``, ``vertex_colors``, ``vertex_size``, ``**kwds`` -- various
+      rendering options
 
     EXAMPLES::
 

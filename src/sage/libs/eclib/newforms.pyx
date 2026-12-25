@@ -1,3 +1,4 @@
+# sage.doctest: needs eclib
 """
 Modular symbols using eclib newforms
 """
@@ -132,7 +133,7 @@ cdef class ECModularSymbol:
 
         INPUT:
 
-        - ``E``- an elliptic curve defined over Q.
+        - ``E`` -- an elliptic curve defined over Q
 
         - ``sign`` -- integer; 0 or +1.  If +1, only plus modular symbols
          of this sign are available.  If 0, modular symbols of both

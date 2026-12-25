@@ -904,6 +904,16 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
                 return new_MP(self, _p)
             elif base_ring.has_coerce_map_from(element.parent()._mpoly_base_ring(self.variable_names())):
                 return self(element._mpoly_dict_recursive(self.variable_names(), base_ring))
+            elif set(element.parent().variable_names()).issubset(set(self.variable_names())):
+                # conversion by name: the coefficients may involve further
+                # target variable names, which _mpoly_dict_recursive
+                # resolves recursively (issue 23629, converse direction)
+                try:
+                    return self(element._mpoly_dict_recursive(self.variable_names(), base_ring))
+                except (TypeError, ValueError, ArithmeticError):
+                    # e.g. polynomial fraction field coefficients that the
+                    # string fallback below can evaluate
+                    pass
             else:
                 variable_names_s = element.parent().variable_names()
                 variable_names_t = self.variable_names()
@@ -940,6 +950,15 @@ cdef class MPolynomialRing_libsingular(MPolynomialRing_base):
         elif isinstance(element, polynomial_element.Polynomial):
             if base_ring.has_coerce_map_from(element.parent()._mpoly_base_ring(self.variable_names())):
                 return self(element._mpoly_dict_recursive(self.variable_names(), base_ring))
+            elif element.variable_name() in self.variable_names():
+                # conversion by name; _mpoly_dict_recursive interprets the
+                # coefficients, including their variables, in base_ring
+                try:
+                    return self(element._mpoly_dict_recursive(self.variable_names(), base_ring))
+                except (TypeError, ValueError, ArithmeticError):
+                    # e.g. polynomial fraction field coefficients that the
+                    # string fallback below can evaluate
+                    pass
 
         elif isinstance(element, dict):
             if not element:
@@ -2014,7 +2033,8 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
         INPUT:
 
         - ``x`` -- list of elements in ``self.parent()``
-        - or ``**kwds`` -- dictionary of ``variable-name:value`` pairs
+        - ``**kwds`` -- alternatively, dictionary of ``variable-name:value``
+          pairs
 
         EXAMPLES::
 
@@ -5131,7 +5151,7 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
         INPUT:
 
         - ``right`` -- polynomial
-        - ``algorithm``
+        - ``algorithm`` -- one of the following
           - ``'ezgcd'`` -- EZGCD algorithm
           - ``'modular'`` -- multi-modular algorithm (default)
         - ``**kwds`` -- ignored
@@ -5716,8 +5736,9 @@ cdef class MPolynomial_libsingular(MPolynomial_libsingular_base):
         """
         INPUT:
 
-        - ``codomain``
-        - ``im_gens``
+        - ``codomain`` -- the parent where the images live
+        - ``im_gens`` -- list or tuple with the images of the generators of this
+          ring
 
         EXAMPLES::
 

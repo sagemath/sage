@@ -35,7 +35,7 @@ def have_dot2tex() -> bool:
         return False
 
 
-def assert_have_dot2tex():
+def assert_have_dot2tex() -> None:
     """
     Test whether ``dot2tex`` >= 2.8.7 and graphviz are installed and
     functional, and raises an error otherwise.
@@ -68,7 +68,7 @@ for installation instructions.
             raise RuntimeError(check_error_string)
 
 
-def quoted_latex(x):
+def quoted_latex(x: object) -> str:
     r"""
     Strips the latex representation of ``x`` to make it suitable for a
     ``dot2tex`` string.
@@ -81,7 +81,7 @@ def quoted_latex(x):
     return re.sub("\"|\r|(%[^\n]*)?\n", "", latex(x))
 
 
-def quoted_str(x):
+def quoted_str(x: object) -> str:
     r"""
     Strip the string representation of ``x`` to make it suitable for
     a ``dot2tex`` string, and especially a node label.

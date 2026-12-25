@@ -3,7 +3,7 @@ Dyck words
 
 A class of an object enumerated by the
 :func:`Catalan numbers<sage.combinat.combinat.catalan_number>`,
-see [Sta-EC2]_, [StaCat98]_ for details.
+see [EnumComb2]_, [StaCat98]_ for details.
 
 AUTHORS:
 
@@ -27,7 +27,7 @@ AUTHORS:
 
 REFERENCES:
 
-- [Sta-EC2]_
+- [EnumComb2]_
 
 - [StaCat98]_
 
@@ -2011,7 +2011,7 @@ class DyckWord_complete(DyckWord):
             [3, 4, 2, 1]
         """
         if not self:
-            return Permutation([])  # type:ignore
+            return Permutation([])
         alist = self.to_area_sequence()
         m = max(alist)
         p1 = Word([m - alist[-i - 1]
@@ -2170,7 +2170,7 @@ class DyckWord_complete(DyckWord):
         """
         n = self.semilength()
         if n == 0:
-            return Permutation([])  # type:ignore
+            return Permutation([])
         D, touch_sequence = pealing(self, return_touches=True)
         pi = list(range(1, n + 1))
         while touch_sequence:
@@ -2271,7 +2271,7 @@ class DyckWord_complete(DyckWord):
                 v = min(v for v in values if v > n - i - area[n - i - 1])
                 pi.append(v)
                 values.remove(v)
-        return Permutation(pi)  # type:ignore
+        return Permutation(pi)
 
     def to_permutation(self, map) -> Permutation:
         r"""
@@ -2422,7 +2422,7 @@ class DyckWord_complete(DyckWord):
         The Catalan code of a Dyck word is example (x) in Richard Stanley's
         exercises on combinatorial interpretations for Catalan objects.
         The code in this example is the reverse of the description provided
-        there. See [Sta-EC2]_ and [StaCat98]_.
+        there. See [EnumComb2]_ and [StaCat98]_.
 
         EXAMPLES::
 
@@ -3829,7 +3829,7 @@ class CompleteDyckWords(DyckWords):
         The Catalan code of a Dyck word is example (x) in Richard Stanley's
         exercises on combinatorial interpretations for Catalan objects.
         The code in this example is the reverse of the description provided
-        there. See [Sta-EC2]_ and [StaCat98]_.
+        there. See [EnumComb2]_ and [StaCat98]_.
 
         EXAMPLES::
 

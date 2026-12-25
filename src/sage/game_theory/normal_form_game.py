@@ -633,7 +633,7 @@ AUTHORS:
 # (at your option) any later version.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
-
+from typing import Any, Literal, overload
 from collections.abc import MutableMapping
 from itertools import product
 from .parser import Parser
@@ -781,7 +781,7 @@ class NormalFormGame(SageObject, MutableMapping):
             game = generator
             self._gambit_game(game)
 
-    def __delitem__(self, key):
+    def __delitem__(self, key: tuple[int, ...]) -> None:
         r"""
         This method is one of a collection that aims to make a game
         instance behave like a dictionary which can be used if a game
@@ -802,7 +802,7 @@ class NormalFormGame(SageObject, MutableMapping):
         """
         self.utilities.pop(key, None)
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: tuple[int, ...]):
         r"""
         This method is one of a collection that aims to make a game
         instance behave like a dictionary which can be used if a game
@@ -845,7 +845,7 @@ class NormalFormGame(SageObject, MutableMapping):
         """
         return iter(self.utilities)
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key: tuple[int, ...], value: list[Any]) -> None:
         r"""
         This method is one of a collection that aims to make a game
         instance behave like a dictionary which can be used if a game
@@ -876,7 +876,7 @@ class NormalFormGame(SageObject, MutableMapping):
         """
         self.utilities[key] = value
 
-    def __len__(self):
+    def __len__(self) -> int:
         r"""
         Return the length of the game to be the length of the utilities.
 
@@ -1262,7 +1262,7 @@ class NormalFormGame(SageObject, MutableMapping):
             m2[strategy_profile] = self[strategy_profile][1]
         return m1, m2
 
-    def add_player(self, num_strategies):
+    def add_player(self, num_strategies: int) -> None:
         r"""
         Add a player to a NormalFormGame.
 
@@ -1284,7 +1284,7 @@ class NormalFormGame(SageObject, MutableMapping):
         self.players.append(_Player(num_strategies))
         self._generate_utilities(True)
 
-    def _generate_utilities(self, replacement):
+    def _generate_utilities(self, replacement: bool) -> None:
         r"""
         Create all the required keys for ``self.utilities``.
 
@@ -1338,7 +1338,7 @@ class NormalFormGame(SageObject, MutableMapping):
             if profile not in self.utilities.keys():
                 self.utilities[profile] = [False] * len(self.players)
 
-    def add_strategy(self, player):
+    def add_strategy(self, player: int) -> None:
         r"""
         Add a strategy to a player, will not affect already completed
         strategy profiles.
@@ -1543,7 +1543,7 @@ class NormalFormGame(SageObject, MutableMapping):
             sage: cg = NormalFormGame([A])
             sage: cg.obtain_nash(algorithm='lp')
             [[(0.5, 0.5), (0.5, 0.5)]]
-            sage: cg.obtain_nash(algorithm='lp', solver='Coin')                   # optional - sage_numerical_backends_coin
+            sage: cg.obtain_nash(algorithm='lp', solver='Coin')                   # optional - cbc
             [[(0.5, 0.5), (0.5, 0.5)]]
             sage: cg.obtain_nash(algorithm='lp', solver='PPL')
             [[(1/2, 1/2), (1/2, 1/2)]]
@@ -1554,8 +1554,8 @@ class NormalFormGame(SageObject, MutableMapping):
             sage: ne = cg.obtain_nash(algorithm='lp')
             sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]
             [[[0.666667, 0.333333], [0.666667, 0.333333]]]
-            sage: ne = cg.obtain_nash(algorithm='lp', solver='Coin')              # optional - sage_numerical_backends_coin
-            sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]         # optional - sage_numerical_backends_coin
+            sage: ne = cg.obtain_nash(algorithm='lp', solver='Coin')              # optional - cbc
+            sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]         # optional - cbc
             [[[0.666667, 0.333333], [0.666667, 0.333333]]]
             sage: cg.obtain_nash(algorithm='lp', solver='PPL')
             [[(2/3, 1/3), (2/3, 1/3)]]
@@ -1568,8 +1568,8 @@ class NormalFormGame(SageObject, MutableMapping):
             sage: ne = cg.obtain_nash(algorithm='lp')
             sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]
             [[[0.333333, 0.333333, 0.333333], [0.333333, 0.333333, 0.333333]]]
-            sage: ne = cg.obtain_nash(algorithm='lp', solver='Coin')              # optional - sage_numerical_backends_coin
-            sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]         # optional - sage_numerical_backends_coin
+            sage: ne = cg.obtain_nash(algorithm='lp', solver='Coin')              # optional - cbc
+            sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]         # optional - cbc
             [[[0.333333, 0.333333, 0.333333], [0.333333, 0.333333, 0.333333]]]
             sage: cg.obtain_nash(algorithm='lp', solver='PPL')
             [[(1/3, 1/3, 1/3), (1/3, 1/3, 1/3)]]
@@ -1610,7 +1610,8 @@ class NormalFormGame(SageObject, MutableMapping):
         constant sum games only ever finds one Nash equilibrium. Although it
         is possible for the ``'LCP'`` solver to find all Nash equilibria
         in some instances, there are instances where it will not be able to
-        find all Nash equilibria.::
+        find all Nash equilibria. In the zero-payoff game below, any pair of
+        probability distributions is a Nash equilibrium::
 
             sage: A = matrix(2, 2)
             sage: gg = NormalFormGame([A])
@@ -1618,16 +1619,18 @@ class NormalFormGame(SageObject, MutableMapping):
             [[(0, 1), (0, 1)], [(0, 1), (1, 0)], [(1, 0), (0, 1)], [(1, 0), (1, 0)]]
             sage: gg.obtain_nash(algorithm='lrs')  # optional - lrs
             [[(0, 1), (0, 1)], [(0, 1), (1, 0)], [(1, 0), (0, 1)], [(1, 0), (1, 0)]]
-            sage: gg.obtain_nash(algorithm='lp')
-            [[(0.0, 1.0), (0.0, 1.0)]]
+            sage: [(p, q)] = gg.obtain_nash(algorithm='lp')
+            sage: all(len(s) == 2 and min(s) >= 0 and abs(sum(s) - 1) < 1e-10 for s in (p, q))
+            True
             sage: gg.obtain_nash(algorithm='LCP')  # optional - gambit
             [[(1.0, 0.0), (1.0, 0.0)]]
             sage: gg.obtain_nash(algorithm='enumeration', maximization=False)
             [[(0, 1), (0, 1)], [(0, 1), (1, 0)], [(1, 0), (0, 1)], [(1, 0), (1, 0)]]
             sage: gg.obtain_nash(algorithm='lrs', maximization=False)  # optional - lrs
             [[(0, 1), (0, 1)], [(0, 1), (1, 0)], [(1, 0), (0, 1)], [(1, 0), (1, 0)]]
-            sage: gg.obtain_nash(algorithm='lp', maximization=False)
-            [[(0.0, 1.0), (0.0, 1.0)]]
+            sage: [(p, q)] = gg.obtain_nash(algorithm='lp', maximization=False)
+            sage: all(len(s) == 2 and min(s) >= 0 and abs(sum(s) - 1) < 1e-10 for s in (p, q))
+            True
             sage: gg.obtain_nash(algorithm='LCP', maximization=False)  # optional - gambit
             [[(1.0, 0.0), (1.0, 0.0)]]
 
@@ -1839,7 +1842,7 @@ class NormalFormGame(SageObject, MutableMapping):
             [[(0.5, 0.5), (0.5, 0.5)]]
             sage: g._solve_LP('gambit')  # optional - gambit
             [[(0.5, 0.5), (0.5, 0.5)]]
-            sage: g._solve_LP('Coin')  # optional - sage_numerical_backends_coin
+            sage: g._solve_LP('Coin')  # optional - cbc
             [[(0.5, 0.5), (0.5, 0.5)]]
             sage: g._solve_LP('PPL')
             [[(1/2, 1/2), (1/2, 1/2)]]
@@ -1851,8 +1854,8 @@ class NormalFormGame(SageObject, MutableMapping):
             sage: ne = g._solve_LP('gambit')  # optional - gambit
             sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]  # optional - gambit
             [[[0.666667, 0.333333], [0.666667, 0.333333]]]
-            sage: ne = g._solve_LP('Coin')  # optional - sage_numerical_backends_coin
-            sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]  # optional - sage_numerical_backends_coin
+            sage: ne = g._solve_LP('Coin')  # optional - cbc
+            sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]  # optional - cbc
             [[[0.666667, 0.333333], [0.666667, 0.333333]]]
             sage: g._solve_LP('PPL')
             [[(2/3, 1/3), (2/3, 1/3)]]
@@ -2273,7 +2276,11 @@ class NormalFormGame(SageObject, MutableMapping):
         s += '\n'
         return s
 
-    def is_degenerate(self, certificate=False) -> bool:
+    @overload
+    def is_degenerate(self, certificate: Literal[False] = False) -> bool: ...
+    @overload
+    def is_degenerate(self, certificate: Literal[True]) -> tuple[bool, Any]: ...
+    def is_degenerate(self, certificate=False):
         """
         A function to check whether the game is degenerate or not.
 
@@ -2663,7 +2670,7 @@ class NormalFormGame(SageObject, MutableMapping):
 
 
 class _Player:
-    def __init__(self, num_strategies):
+    def __init__(self, num_strategies: int) -> None:
         r"""
         TESTS::
 
@@ -2674,7 +2681,7 @@ class _Player:
         """
         self.num_strategies = num_strategies
 
-    def add_strategy(self):
+    def add_strategy(self) -> None:
         r"""
         TESTS::
 

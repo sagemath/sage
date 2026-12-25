@@ -698,7 +698,7 @@ class Set_object(Set_generic, Set_base, Set_boolean_operators, Set_add_sub_opera
 
         return super().cardinality()
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         """
         Return boolean representing emptiness of the set.
 
@@ -732,7 +732,7 @@ class Set_object(Set_generic, Set_base, Set_boolean_operators, Set_add_sub_opera
         """
         return not self
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         """
         Return ``True`` if ``self`` is finite.
 
@@ -896,7 +896,7 @@ class Set_object_enumerated(Set_object):
             # TODO: this very slow!
             return choice(self.list())
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return ``True`` as this is a finite set.
 
@@ -1127,7 +1127,7 @@ class Set_object_enumerated(Set_object):
             return rich_to_bool(op, 0)
         return rich_to_bool(op, -1)
 
-    def isdisjoint(self, other):
+    def isdisjoint(self, other) -> bool:
         """
         Return whether ``self`` and ``other`` are disjoint.
 
@@ -1151,7 +1151,7 @@ class Set_object_enumerated(Set_object):
 
     is_disjoint = isdisjoint
 
-    def issubset(self, other):
+    def issubset(self, other) -> bool:
         r"""
         Return whether ``self`` is a subset of ``other``.
 
@@ -1179,7 +1179,7 @@ class Set_object_enumerated(Set_object):
 
     is_subset = issubset
 
-    def issuperset(self, other):
+    def issuperset(self, other) -> bool:
         r"""
         Return whether ``self`` is a superset of ``other``.
 
@@ -1467,7 +1467,7 @@ class Set_object_union(Set_object_binary):
             category = category.Finite()
         Set_object_binary.__init__(self, X, Y, "union", "\\cup", category=category)
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return whether this set is finite.
 
@@ -1665,7 +1665,7 @@ class Set_object_intersection(Set_object_binary):
             category = category.Enumerated()
         Set_object_binary.__init__(self, X, Y, "intersection", "\\cap", category=category)
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return whether this set is finite.
 
@@ -1837,7 +1837,7 @@ class Set_object_difference(Set_object_binary):
             category = category.Infinite()
         Set_object_binary.__init__(self, X, Y, "difference", "-", category=category)
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return whether this set is finite.
 
@@ -2014,7 +2014,7 @@ class Set_object_symmetric_difference(Set_object_binary):
             category = category.Enumerated()
         Set_object_binary.__init__(self, X, Y, "symmetric difference", "\\bigtriangleup", category=category)
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return whether this set is finite.
 

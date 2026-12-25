@@ -199,20 +199,28 @@ REFERENCES:
 # (at your option) any later version.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
+from __future__ import annotations
 
-from collections.abc import Hashable, Iterable, Container
+from collections.abc import Container, Hashable, Iterable
 from copy import copy
+from typing import TYPE_CHECKING
 from warnings import warn
 
 from sage.misc.lazy_import import lazy_import
+
 lazy_import('sage.combinat.posets.posets', 'FinitePoset')
-from sage.arith.misc import GCD as gcd
 from sage.arith.functions import lcm
+from sage.arith.misc import GCD as gcd
 from sage.geometry.point_collection import PointCollection
 from sage.geometry.polyhedron.constructor import Polyhedron
+
 lazy_import('sage.geometry.hasse_diagram', 'lattice_from_incidences')
-from sage.geometry.toric_lattice import (ToricLattice, ToricLattice_generic,
-                                         ToricLattice_quotient)
+from sage.geometry.toric_lattice import (
+    ToricLattice,
+    ToricLattice_generic,
+    ToricLattice_quotient,
+)
+
 lazy_import('sage.geometry.toric_plotter', ['ToricPlotter', 'label_list'])
 from sage.geometry.relative_interior import RelativeInterior
 from sage.matrix.constructor import matrix
@@ -221,23 +229,27 @@ from sage.matrix.special import column_matrix
 from sage.misc.cachefunc import cached_method
 from sage.misc.flatten import flatten
 from sage.misc.latex import latex
-from sage.modules.free_module import span, VectorSpace
+from sage.modules.free_module import VectorSpace, span
 from sage.modules.free_module_element import vector
 from sage.rings.integer_ring import ZZ
 from sage.rings.rational_field import QQ
-from sage.structure.sage_object import SageObject
 from sage.structure.element import parent
-from sage.structure.richcmp import richcmp_method, richcmp
-lazy_import('sage.geometry.integral_points', 'parallelotope_points')
-from sage.geometry.convex_set import ConvexSet_closed
-import sage.geometry.abc
+from sage.structure.richcmp import richcmp, richcmp_method
+from sage.structure.sage_object import SageObject
 
+lazy_import('sage.geometry.integral_points', 'parallelotope_points')
+import sage.geometry.abc
 from sage.features import PythonModule
+from sage.geometry.convex_set import ConvexSet_closed
+
 lazy_import('ppl', ['C_Polyhedron', 'Generator_System', 'Constraint_System',
                     'Linear_Expression', 'Poly_Con_Relation'],
                     feature=PythonModule("ppl", spkg='pplpy', type='standard'))
 lazy_import('ppl', ['ray', 'point'], as_=['PPL_ray', 'PPL_point'],
                     feature=PythonModule("ppl", spkg='pplpy', type='standard'))
+
+if TYPE_CHECKING:
+    from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 
 def Cone(rays, lattice=None, check=True, normalize=True):
@@ -1051,8 +1063,8 @@ class IntegralRayCollection(SageObject, Hashable, Iterable):
 
         INPUT:
 
-        - any options for toric plots (see :func:`toric_plotter.options
-          <sage.geometry.toric_plotter.options>`), none are mandatory.
+        - ``**options`` -- (optional); any options for toric plots (see
+          :func:`toric_plotter.options <sage.geometry.toric_plotter.options>`)
 
         OUTPUT: a plot
 
@@ -1463,7 +1475,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
         if PPL is not None:
             self._PPL_C_Polyhedron = PPL
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         """
         Return Sage command to reconstruct ``self``.
 
@@ -1698,9 +1710,9 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - anything. An attempt will be made to convert all arguments into a
-          single element of the ambient space of ``self``. If it fails,
-          ``False`` will be returned.
+        - ``*args`` -- anything. An attempt will be made to convert all
+          arguments into a single element of the ambient space of ``self``. If
+          it fails, ``False`` will be returned.
 
         OUTPUT:
 
@@ -1771,9 +1783,9 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - anything. An attempt will be made to convert all arguments into a
-          single element of the ambient space of ``self``. If it fails,
-          ``False`` will be returned.
+        - ``*args`` -- anything. An attempt will be made to convert all
+          arguments into a single element of the ambient space of ``self``. If
+          it fails, ``False`` will be returned.
 
         OUTPUT:
 
@@ -2160,9 +2172,9 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - anything. An attempt will be made to convert all arguments into a
-          single element of the ambient space of ``self``. If it fails,
-          ``False`` will be returned.
+        - ``*args`` -- anything. An attempt will be made to convert all
+          arguments into a single element of the ambient space of ``self``. If
+          it fails, ``False`` will be returned.
 
         OUTPUT:
 
@@ -3012,7 +3024,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
     __and__ = intersection
 
-    def is_equivalent(self, other):
+    def is_equivalent(self, other) -> bool:
         r"""
         Check if ``self`` is "mathematically" the same as ``other``.
 
@@ -3063,7 +3075,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
             return False
         return self._PPL_cone() == other._PPL_cone()
 
-    def is_face_of(self, cone):
+    def is_face_of(self, cone) -> bool:
         r"""
         Check if ``self`` forms a face of another ``cone``.
 
@@ -3124,7 +3136,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
         cone_face.add_constraints(supporting_hyperplanes)
         return cone_face == self._PPL_cone()
 
-    def is_isomorphic(self, other):
+    def is_isomorphic(self, other) -> bool:
         r"""
         Check if ``self`` is in the same `GL(n, \ZZ)`-orbit as ``other``.
 
@@ -3244,7 +3256,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
             return False
         return self.rays().matrix().elementary_divisors() == [1] * self.n_rays()
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         """
         Return whether ``self`` is the empty set.
 
@@ -3420,8 +3432,8 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - any options for toric plots (see :func:`toric_plotter.options
-          <sage.geometry.toric_plotter.options>`), none are mandatory
+        - ``**options`` -- (optional); any options for toric plots (see
+          :func:`toric_plotter.options <sage.geometry.toric_plotter.options>`)
 
         OUTPUT: a plot
 
@@ -3697,8 +3709,8 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - either nothing or something that can be turned into an element of
-          this lattice.
+        - ``*args``, ``**kwds`` -- either nothing or something that can be
+          turned into an element of this lattice
 
         OUTPUT:
 
@@ -3766,8 +3778,8 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - either nothing or something that can be turned into an element of
-          this lattice.
+        - ``*args``, ``**kwds`` -- either nothing or something that can be
+          turned into an element of this lattice
 
         OUTPUT:
 
@@ -3817,8 +3829,8 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - either nothing or something that can be turned into an element of
-          this lattice.
+        - ``*args``, ``**kwds`` -- either nothing or something that can be
+          turned into an element of this lattice
 
         OUTPUT:
 
@@ -3873,8 +3885,8 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - either nothing or something that can be turned into an element of
-          this lattice.
+        - ``*args``, ``**kwds`` -- either nothing or something that can be
+          turned into an element of this lattice
 
         OUTPUT:
 
@@ -4231,8 +4243,9 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
         # recursively
         N = self.lattice()
         if not self.is_simplicial():
-            from sage.geometry.triangulation.point_configuration \
-                    import PointConfiguration
+            from sage.geometry.triangulation.point_configuration import (
+                PointConfiguration,
+            )
             origin = self.n_rays() # last one in pc
             pc = PointConfiguration(tuple(self.rays()) + (N(0),), star=origin)
             triangulation = pc.triangulate()
@@ -4494,7 +4507,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         return vector(ZZ, p.get_values(x, convert=ZZ, tolerance=integrality_tolerance))
 
-    def is_solid(self):
+    def is_solid(self) -> bool:
         r"""
         Check if this cone is solid.
 
@@ -4533,7 +4546,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
     is_full_dimensional = is_solid
 
-    def is_proper(self):
+    def is_proper(self) -> bool:
         r"""
         Check if this cone is proper.
 
@@ -4578,7 +4591,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
         """
         return (self.is_strictly_convex() and self.is_solid())
 
-    def is_full_space(self):
+    def is_full_space(self) -> bool:
         r"""
         Check if this cone is equal to its ambient vector space.
 
@@ -4675,7 +4688,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
         """
         return self.linear_subspace().dimension()
 
-    def is_relatively_open(self):
+    def is_relatively_open(self) -> bool:
         r"""
         Return whether ``self`` is relatively open.
 
@@ -6650,7 +6663,7 @@ def random_cone(lattice=None, min_ambient_dim=0, max_ambient_dim=8,
         # to avoid pointless loops with r=0 or r=1
         min_rays = 2
 
-    def is_valid(K):
+    def is_valid(K) -> bool:
         r"""
         Check if the given cone is valid; that is, if its ambient
         dimension and number of rays meet the upper and lower bounds

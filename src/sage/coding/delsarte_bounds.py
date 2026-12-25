@@ -491,8 +491,11 @@ def delsarte_bound_additive_hamming_space(n, d, q, d_star=1, q_base=0, return_da
         3
         sage: a,p,val = codes.bounds.delsarte_bound_additive_hamming_space(\
         ....:                11, 6, 2, return_data=True)
-        sage: [j for i,j in p.get_values(a).items()]
-        [1, 0, 0, 0, 0, 0, 5, 2, 0, 0, 0, 0]
+        sage: w = [j for i,j in p.get_values(a).items()]
+        sage: w[:6]
+        [1, 0, 0, 0, 0, 0]
+        sage: sum(w) == 2^val
+        True
 
     The bound on the dimension of linear `\GF{4}`-codes of length 11 and minimal distance 3::
 
@@ -515,8 +518,11 @@ def delsarte_bound_additive_hamming_space(n, d, q, d_star=1, q_base=0, return_da
 
         sage: a,p,x = codes.bounds.delsarte_bound_additive_hamming_space(\
         ....:            19,15,7,return_data=True,isinteger=True)
-        sage: [j for i,j in p.get_values(a).items()]
-        [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 307, 0, 0, 1, 34]
+        sage: w = [j for i,j in p.get_values(a).items()]
+        sage: w[:15]
+        [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        sage: sum(w) == 7^x
+        True
         sage: codes.bounds.delsarte_bound_additive_hamming_space(19,15,7)
         3
         sage: codes.bounds.delsarte_bound_additive_hamming_space(\

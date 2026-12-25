@@ -18,7 +18,7 @@ class Polyhedron_QQ(Polyhedron_base):
         A 0-dimensional polyhedron in QQ^2 defined as the convex hull of 1 vertex
         sage: TestSuite(p).run()
     """
-    def _is_zero(self, x):
+    def _is_zero(self, x) -> bool:
         """
         Test whether ``x`` is zero.
 
@@ -38,7 +38,7 @@ class Polyhedron_QQ(Polyhedron_base):
         """
         return x == 0
 
-    def _is_nonneg(self, x):
+    def _is_nonneg(self, x) -> bool:
         """
         Test whether ``x`` is nonnegative.
 
@@ -58,7 +58,7 @@ class Polyhedron_QQ(Polyhedron_base):
         """
         return x >= 0
 
-    def _is_positive(self, x):
+    def _is_positive(self, x) -> bool:
         """
         Test whether ``x`` is positive.
 
@@ -247,31 +247,31 @@ class Polyhedron_QQ(Polyhedron_base):
         - ``variable`` -- string (default: ``'t'``); the variable in which the
           Ehrhart polynomial should be expressed
 
-        - When the ``engine`` is ``'latte'``, the additional input values are:
+        When the ``engine`` is ``'latte'``, the additional input values are:
 
-          * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
-            whole output of the LattE command
+        * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
+          whole output of the LattE command
 
-          The following options are passed to the LattE command, for details
-          consult `the LattE documentation
-          <https://www.math.ucdavis.edu/~latte/software/packages/latte_current/>`__:
+        The following options are passed to the LattE command, for details
+        consult `the LattE documentation
+        <https://www.math.ucdavis.edu/~latte/software/packages/latte_current/>`__:
 
-          * ``dual`` -- boolean; triangulate and signed-decompose in the dual
-            space
-          * ``irrational_primal`` -- boolean; triangulate in the dual space,
-            signed-decompose in the primal space using irrationalization.
-          * ``irrational_all_primal`` -- boolean; triangulate and signed-decompose
-            in the primal space using irrationalization.
-          * ``maxdet`` -- integer; decompose down to an index (determinant) of
-            ``maxdet`` instead of index 1 (unimodular cones).
-          * ``no_decomposition`` -- boolean; do not signed-decompose
-            simplicial cones.
-          * ``compute_vertex_cones`` -- string; either 'cdd' or 'lrs' or '4ti2'
-          * ``smith_form`` -- string; either 'ilio' or 'lidia'
-          * ``dualization`` -- string; either 'cdd' or '4ti2'
-          * ``triangulation`` -- string; 'cddlib', '4ti2' or 'topcom'
-          * ``triangulation_max_height`` -- integer; use a uniform distribution
-            of height from 1 to this number
+        * ``dual`` -- boolean; triangulate and signed-decompose in the dual
+          space
+        * ``irrational_primal`` -- boolean; triangulate in the dual space,
+          signed-decompose in the primal space using irrationalization
+        * ``irrational_all_primal`` -- boolean; triangulate and
+          signed-decompose in the primal space using irrationalization
+        * ``maxdet`` -- integer; decompose down to an index (determinant) of
+          ``maxdet`` instead of index 1 (unimodular cones)
+        * ``no_decomposition`` -- boolean; do not signed-decompose simplicial
+          cones
+        * ``compute_vertex_cones`` -- string; either 'cdd' or 'lrs' or '4ti2'
+        * ``smith_form`` -- string; either 'ilio' or 'lidia'
+        * ``dualization`` -- string; either 'cdd' or '4ti2'
+        * ``triangulation`` -- string; 'cddlib', '4ti2' or 'topcom'
+        * ``triangulation_max_height`` -- integer; use a uniform distribution
+          of height from 1 to this number
 
         OUTPUT: a univariate polynomial in ``variable`` over a rational field
 
@@ -428,31 +428,32 @@ class Polyhedron_QQ(Polyhedron_base):
           * ``'normaliz'``; use the Normaliz program (requires optional package
             'pynormaliz'). The backend of ``self`` must be set to 'normaliz'.
 
-        - When the ``engine`` is 'latte', the additional input values are:
+        When the ``engine`` is ``'latte'``, the additional input values are:
 
-          * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
-            whole output of the LattE command
+        * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
+          whole output of the LattE command
 
-          The following options are passed to the LattE command, for details
-          consult `the LattE documentation
-          <https://www.math.ucdavis.edu/~latte/software/packages/latte_current/>`__:
+        The following options are passed to the LattE command, for details
+        consult `the LattE documentation
+        <https://www.math.ucdavis.edu/~latte/software/packages/latte_current/>`__:
 
-          * ``dual`` -- boolean; triangulate and signed-decompose in the dual
-            space
-          * ``irrational_primal`` -- boolean; triangulate in the dual space,
-            signed-decompose in the primal space using irrationalization.
-          * ``irrational_all_primal`` -- boolean; triangulate and signed-decompose
-            in the primal space using irrationalization.
-          * ``maxdet`` -- integer; decompose down to an index (determinant) of
-            ``maxdet`` instead of index 1 (unimodular cones).
-          * ``no_decomposition`` -- boolean; do not signed-decompose
-            simplicial cones.
-          * ``compute_vertex_cones`` -- string; either ``'cdd'`` or ``'lrs'`` or ``'4ti2'``
-          * ``smith_form`` -- string; either ``'ilio'`` or ``'lidia'``
-          * ``dualization`` -- string; either ``'cdd'`` or ``'4ti2'``
-          * ``triangulation`` -- string; ``'cddlib'``, ``'4ti2'`` or ``'topcom'``
-          * ``triangulation_max_height`` -- integer; use a uniform distribution of
-            height from 1 to this number
+        * ``dual`` -- boolean; triangulate and signed-decompose in the dual
+          space
+        * ``irrational_primal`` -- boolean; triangulate in the dual space,
+          signed-decompose in the primal space using irrationalization
+        * ``irrational_all_primal`` -- boolean; triangulate and
+          signed-decompose in the primal space using irrationalization
+        * ``maxdet`` -- integer; decompose down to an index (determinant) of
+          ``maxdet`` instead of index 1 (unimodular cones)
+        * ``no_decomposition`` -- boolean; do not signed-decompose simplicial
+          cones
+        * ``compute_vertex_cones`` -- string; either ``'cdd'`` or ``'lrs'`` or
+          ``'4ti2'``
+        * ``smith_form`` -- string; either ``'ilio'`` or ``'lidia'``
+        * ``dualization`` -- string; either ``'cdd'`` or ``'4ti2'``
+        * ``triangulation`` -- string; ``'cddlib'``, ``'4ti2'`` or ``'topcom'``
+        * ``triangulation_max_height`` -- integer; use a uniform distribution
+          of height from 1 to this number
 
         OUTPUT:
 
@@ -1145,7 +1146,7 @@ class Polyhedron_QQ(Polyhedron_base):
         """
         raise TypeError("the backend of the polyhedron should be 'normaliz'")
 
-    def is_effective(self, Hstar, Hstar_as_lin_comb):
+    def is_effective(self, Hstar, Hstar_as_lin_comb) -> bool:
         r"""
         Test for the effectiveness of the ``Hstar`` series of this polytope.
 
@@ -1220,7 +1221,7 @@ class Polyhedron_QQ(Polyhedron_base):
             return self._is_effective_normaliz(Hstar, Hstar_as_lin_comb)
         raise TypeError("the backend of the polyhedron should be 'normaliz'")
 
-    def _is_effective_normaliz(self, Hstar, Hstar_as_lin_comb):
+    def _is_effective_normaliz(self, Hstar, Hstar_as_lin_comb) -> bool:
         r"""
         Test for the effectiveness of the ``Hstar`` series of this polytope.
 

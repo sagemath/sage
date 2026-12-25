@@ -2788,7 +2788,7 @@ def polar_plot(funcs, *args, **kwds):
 
     - ``funcs`` -- a function
 
-    - other options are passed to plot
+    - ``*args``, ``**kwds`` -- other options are passed to plot
 
     EXAMPLES:
 
