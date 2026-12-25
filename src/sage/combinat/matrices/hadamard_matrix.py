@@ -46,7 +46,7 @@ The list of unavailable skew orders below covers ``k=300``
     sage: unknown_hadamard = []
     sage: unknown_skew_hadamard = [356, 404, 428, 476, 596, 612, 668, 708, 712, 716,
     ....:                         764, 772, 804, 808, 820, 836, 856, 892, 900, 916,
-    ....:                         932, 940, 952, 980, 996, 1004, 1012, 1028, 1036,
+    ....:                         932, 940, 980, 996, 1004, 1012, 1028, 1036,
     ....:                         1044, 1060, 1076, 1100, 1108, 1132, 1140, 1148,
     ....:                         1156, 1180, 1192, 1196]
     sage: for n in range(1, k+1):
@@ -3938,6 +3938,121 @@ def skew_hadamard_matrix_from_good_matrices_smallcases(n, existence=False, check
 _skew_had_cache = {}
 
 
+def skew_hadamard_matrix_kline(n, existence=False, check=True):
+    r"""
+    Construct a skew Hadamard matrix of order `n` by Kline's product.
+
+    This implements the prime-power case of [Kline2026QCM]_:
+    `n = (p+1)(q+1)` where `p \equiv 5 \pmod 8` and
+    `q \equiv 3 \pmod 4` are prime powers. The construction uses a
+    skew-symmetric quaternary conference matrix of order `p+1` and
+    three signed versions of a Paley matrix of order `q+1`.
+
+    INPUT:
+
+    - ``n`` -- the order of the matrix
+    - ``existence`` -- boolean (default: ``False``); whether this
+      construction applies, without constructing the matrix
+    - ``check`` -- boolean (default: ``True``); whether to check the result
+
+    EXAMPLES::
+
+        sage: from sage.combinat.matrices.hadamard_matrix import (
+        ....:     is_skew_hadamard_matrix, skew_hadamard_matrix,
+        ....:     skew_hadamard_matrix_kline)
+        sage: H = skew_hadamard_matrix_kline(24)
+        sage: H * H.transpose() == 24 * identity_matrix(24)
+        True
+        sage: is_skew_hadamard_matrix(H)
+        True
+
+    The construction also works with nonprime field orders. For this
+    example the first admissible pair is `p=5`, `q=27`::
+
+        sage: H = skew_hadamard_matrix_kline(168)
+        sage: is_skew_hadamard_matrix(H)
+        True
+
+    TESTS::
+
+        sage: [skew_hadamard_matrix_kline(n, existence=True)
+        ....:  for n in (7368, 13072, 28768, 28)]
+        [True, True, True, False]
+        sage: skew_hadamard_matrix(13072, existence=True)
+        True
+        sage: skew_hadamard_matrix_kline(28)
+        Traceback (most recent call last):
+        ...
+        ValueError: order 28 is not covered by this Kline construction
+    """
+    parameters = None
+    if n >= 24 and n % 8 == 0:
+        for k in divisors(n):
+            if k % 8 == 6 and (n // k) % 4 == 0:
+                p, q = k - 1, n // k - 1
+                if is_prime_power(p) and is_prime_power(q):
+                    parameters = p, q
+                    break
+    if existence:
+        return parameters is not None
+    if parameters is None:
+        raise ValueError(f"order {n} is not covered by this Kline construction")
+
+    from sage.rings.finite_rings.finite_field_constructor import GF
+
+    p, q = parameters
+    Fq = GF(q, 'y')
+    elements = list(Fq)
+    # Index the projective line by infinity followed by (x:1) for x in Fq.
+    index = {x: i for i, x in enumerate(elements, start=1)}
+    squares = {x*x for x in elements}
+
+    def chi(x):
+        if not x:
+            return 0
+        return 1 if x in squares else -1
+
+    # With these representatives, the off-diagonal entries are the
+    # quadratic characters of the determinants of pairs of representatives.
+    A = matrix(ZZ, [[1] * (q + 1)] +
+               [[-1] + [1 if x == z else chi(x - z) for z in elements]
+                for x in elements])
+
+    # The projective action of diag(1,-1) is (x:1) -> (-x:1), with
+    # quadratic sign -1 on finite points and +1 at infinity.
+    S = matrix(ZZ, [list(A[0])] + [list(-A[index[-x]]) for x in elements])
+
+    # Left multiplication by the signed rotation (a:b) -> (-b:a).
+    # The signs at infinity and zero come from their representatives.
+    rotated = [None] * (q + 1)
+    rotated[index[Fq.zero()]] = list(S[0])
+    rotated[0] = list(-S[index[Fq.zero()]])
+    for x in elements:
+        if x:
+            rotated[index[-1 / x]] = list(chi(x) * S[index[x]])
+    T = matrix(ZZ, rotated)
+
+    # For the quartic character over F_p, map (1, i, -1, -i)
+    # to (S, T, -S, -T) respectively. An off-diagonal block therefore
+    # uses just one signed matrix; the four blocks are shared.
+    Fp = GF(p, 'z')
+    power = (p - 1) // 4
+    i = Fp.multiplicative_generator() ** power
+    blocks = {Fp.one(): S, i: T, -Fp.one(): -S, -i: -T}
+    characters = {x: blocks[x ** power] for x in Fp if x}
+    elements = list(Fp)
+    H = block_matrix(
+        ZZ,
+        [[A] + [S] * p] +
+        [[blocks[-Fp.one()]] + [A if x == z else characters[z - x] for z in elements]
+         for x in elements],
+        subdivide=False,
+    )
+    if check:
+        assert is_skew_hadamard_matrix(H)
+    return H
+
+
 def skew_hadamard_matrix(n, existence=False, skew_normalize=True, check=True,
                          construction_name=False):
     r"""
@@ -4109,6 +4224,11 @@ def skew_hadamard_matrix(n, existence=False, skew_normalize=True, check=True,
             if existence:
                 return true(name)
             M = GS_skew_hadamard_smallcases(n)
+        elif skew_hadamard_matrix_kline(n, existence=True):
+            name = "Kline"
+            if existence:
+                return true(name)
+            M = skew_hadamard_matrix_kline(n, check=False)
 
         else:
             if existence:
