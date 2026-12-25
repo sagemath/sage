@@ -21,10 +21,10 @@ AUTHORS:
 # *****************************************************************************
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import TYPE_CHECKING, Literal, Optional, Union
+from typing import TYPE_CHECKING, Any, Literal
 
 import sympy
+from sympy import latex as sympy_latex
 
 from sage.manifolds.utilities import (
     simplify_chain_generic,
@@ -33,14 +33,23 @@ from sage.manifolds.utilities import (
     simplify_chain_real_sympy,
 )
 from sage.misc.latex import latex
+from sage.structure.element import Element
 from sage.structure.sage_object import SageObject
+from sage.symbolic.expression import Expression
 from sage.symbolic.ring import SR
 
 if TYPE_CHECKING:
-    from sage.symbolic.expression import Expression
+    from collections.abc import Callable
+
+CalculusMethodName = Literal["SR", "sympy"]
+SymbolicExpression = Expression | sympy.Basic
+
+# Anything that can be converted to a symbolic expression
+ExpressionLike = Element | sympy.Basic | int | float | complex
+
 
 # Conversion functions
-def _SR_to_Sympy(expression: Expression) -> Expression:
+def _SR_to_Sympy(expression: ExpressionLike) -> sympy.Basic:
     r"""
     Convert an expression from ``SR`` to ``sympy``.
 
@@ -76,7 +85,7 @@ def _SR_to_Sympy(expression: Expression) -> Expression:
     return SR(expression)._sympy_()
 
 
-def _Sympy_to_SR(expression: Expression) -> Expression:
+def _Sympy_to_SR(expression: ExpressionLike) -> Expression:
     r"""
     Convert an expression from ``sympy`` to ``SR``.
 
@@ -114,9 +123,6 @@ def _Sympy_to_SR(expression: Expression) -> Expression:
         if type(a) is type(expression):
             raise TypeError
         return a
-
-
-CalculusMethodName = Literal["SR", "sympy"]
 
 
 class CalculusMethod(SageObject):
@@ -184,10 +190,10 @@ class CalculusMethod(SageObject):
     _methods: tuple[CalculusMethodName, ...] = ("SR", "sympy")
     # translators
     _tranf = {"SR": _Sympy_to_SR, "sympy": _SR_to_Sympy}
-    _simplify_dict: dict[CalculusMethodName, Callable[[Expression], Expression]]
+    _simplify_dict: dict[CalculusMethodName, Callable[[Any], SymbolicExpression]]
     _current: CalculusMethodName
 
-    def __init__(self, current: Optional[CalculusMethodName] = None, base_field_type: str = "real"):
+    def __init__(self, current: CalculusMethodName | None = None, base_field_type: str = "real"):
         r"""
         Initialize ``self``.
 
@@ -213,9 +219,9 @@ class CalculusMethod(SageObject):
         self._simplify_dict_default = self._simplify_dict.copy()
         self._latex_dict = {'sympy': sympy_latex, 'SR': latex}
 
-    def simplify(
-        self, expression: Expression, method: Optional[CalculusMethodName] = None
-    ) -> Expression:
+    def simplify[ExpressionT: (Expression, sympy.Basic)](
+        self, expression: ExpressionT, method: CalculusMethodName | None = None
+    ) -> ExpressionT:
         r"""
         Apply the simplifying function associated with a given calculus method
         to a symbolic expression.
@@ -284,7 +290,7 @@ class CalculusMethod(SageObject):
         return self._simplify_dict[method](expression)
 
     def is_trivial_zero(
-        self, expression: Expression, method: Optional[CalculusMethodName] = None
+        self, expression: SymbolicExpression, method: CalculusMethodName | None = None
     ) -> bool:
         r"""
         Check if an expression is trivially equal to zero without any
@@ -325,7 +331,7 @@ class CalculusMethod(SageObject):
             # we have to test SymPy's is_zero because it could be 'NoneType'
             return bool(expression.is_zero)
 
-    def set(self, method: CalculusMethodName):
+    def set(self, method: CalculusMethodName) -> None:
         r"""
         Set the currently active calculus method.
 
@@ -381,9 +387,9 @@ class CalculusMethod(SageObject):
 
     def set_simplify_function(
         self,
-        simplifying_func: Union[Callable[[Expression], Expression], Literal["default"]],
-        method: Optional[CalculusMethodName] = None,
-    ):
+        simplifying_func: Callable[[Any], SymbolicExpression] | Literal["default"],
+        method: CalculusMethodName | None = None,
+    ) -> None:
         r"""
         Set the simplifying function associated to a given calculus method.
 
@@ -453,8 +459,8 @@ class CalculusMethod(SageObject):
             self._simplify_dict[method] = simplifying_func
 
     def simplify_function(
-        self, method: Optional[CalculusMethodName] = None
-    ) -> Callable[[Expression], Expression]:
+        self, method: CalculusMethodName | None = None
+    ) -> Callable[[Any], SymbolicExpression]:
         r"""
         Return the simplifying function associated to a given calculus method.
 
@@ -525,7 +531,7 @@ class CalculusMethod(SageObject):
             method = self._current
         return self._simplify_dict[method]
 
-    def reset(self):
+    def reset(self) -> None:
         r"""
         Set the current calculus method to the default one.
 

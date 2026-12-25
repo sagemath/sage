@@ -599,7 +599,7 @@ class TopologicalManifold(ManifoldSubset):
         # (key: string formed by the coordinate
         #  symbols separated by a white space)
         self._charts_by_coord: dict[str, Chart] = {}
-        # dictionary of transition maps (key: pair of of charts)
+        # dictionary of transition maps (key: pair of charts)
         self._coord_changes: dict[tuple[Chart, Chart], CoordChange] = {}
         # List of charts that individually cover self, i.e. whose
         # domains are self (if non-empty, self is a coordinate domain):

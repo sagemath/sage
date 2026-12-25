@@ -96,6 +96,9 @@ from sage.structure.element import Element
 from sage.symbolic.expression import Expression
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from sage.manifolds.calculus_method import ExpressionLike
     from sage.manifolds.chart import Chart
 
 
@@ -194,7 +197,7 @@ class ManifoldPoint(Element):
         self._manifold = parent.manifold()  # a useful shortcut
         # dictionary of the point coordinates in various
         # charts, with the charts as keys
-        self._coordinates: dict[Chart, Expression] = {}
+        self._coordinates: dict[Chart, Sequence[ExpressionLike]] = {}
         if coords is not None:
             if len(coords) != parent.manifold().dimension():
                 raise ValueError("the number of coordinates must be equal " +

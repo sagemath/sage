@@ -70,7 +70,7 @@ from __future__ import annotations
 
 import itertools
 from collections import defaultdict
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from sage.categories.sets_cat import Sets
 from sage.manifolds.family import ManifoldObjectFiniteFamily, ManifoldSubsetFiniteFamily
@@ -80,7 +80,6 @@ from sage.structure.unique_representation import UniqueRepresentation
 
 if TYPE_CHECKING:
     from sage.manifolds.manifold import TopologicalManifold
-
 
 
 class ManifoldSubset(UniqueRepresentation, Parent):
@@ -1251,7 +1250,7 @@ class ManifoldSubset(UniqueRepresentation, Parent):
 
     # ### End of accessors
 
-    def is_subset(self, other: TopologicalManifold):
+    def is_subset(self, other: ManifoldSubset) -> bool:
         r"""
         Return ``True`` if and only if ``self`` is included in ``other``.
 
