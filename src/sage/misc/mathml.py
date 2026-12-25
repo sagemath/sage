@@ -132,4 +132,3 @@ def mathml(x: Any) -> MathML:
             return MathML("MATHML version of 'None'")
 
         return MathML(str_function(str(x)))
-        
