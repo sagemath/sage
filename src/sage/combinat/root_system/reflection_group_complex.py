@@ -2055,7 +2055,8 @@ class IrreducibleComplexReflectionGroup(ComplexReflectionGroup):
         #       irreducible complex reflection group. The current
         #       implementation uses this particular connection to chevie.
         #@cached_in_parent_method
-        def is_coxeter_element(self, which_primitive=1, is_class_representative=False):
+        def is_coxeter_element(self, which_primitive=1,
+                               is_class_representative=False) -> bool:
             r"""
             Return ``True`` if ``self`` is a Coxeter element.
 
@@ -2096,7 +2097,7 @@ class IrreducibleComplexReflectionGroup(ComplexReflectionGroup):
                        for ev in self.reflection_eigenvalues(is_class_representative=is_class_representative))
 
         #@cached_in_parent_method
-        def is_h_regular(self, is_class_representative=False):
+        def is_h_regular(self, is_class_representative=False) -> bool:
             r"""
             Return whether ``self`` is regular.
 
@@ -2124,7 +2125,7 @@ class IrreducibleComplexReflectionGroup(ComplexReflectionGroup):
                        for ev in self.reflection_eigenvalues(is_class_representative=is_class_representative))
 
         #@cached_in_parent_method
-        def is_regular(self, h, is_class_representative=False):
+        def is_regular(self, h, is_class_representative=False) -> bool:
             r"""
             Return whether ``self`` is regular.
 

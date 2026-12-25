@@ -895,7 +895,7 @@ class CoxeterMatrix(CoxeterType, metaclass=ClasscallMetaclass):
         G.add_vertices(I)
         return G.copy(immutable=True)
 
-    def is_simply_laced(self):
+    def is_simply_laced(self) -> bool:
         """
         Return if ``self`` is simply-laced.
 
@@ -912,7 +912,7 @@ class CoxeterMatrix(CoxeterType, metaclass=ClasscallMetaclass):
         L = [1, 2, 3]
         return all(x in L for row in self for x in row)
 
-    def is_crystallographic(self):
+    def is_crystallographic(self) -> bool:
         """
         Return whether ``self`` is crystallographic.
 
@@ -930,7 +930,7 @@ class CoxeterMatrix(CoxeterType, metaclass=ClasscallMetaclass):
         L = [1, 2, 3, 4, 6]
         return all(x in L for row in self for x in row)
 
-    def is_irreducible(self):
+    def is_irreducible(self) -> bool:
         """
         Return whether ``self`` is irreducible.
 

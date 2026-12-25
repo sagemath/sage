@@ -297,7 +297,7 @@ class RootSpaceElement(CombinatorialFreeModule.Element):
 
         raise TypeError(f"{lambdacheck} is not in a coroot lattice/space")
 
-    def is_positive_root(self):
+    def is_positive_root(self) -> bool:
         """
         Check whether an element in the root space lies in the
         nonnegative cone spanned by the simple roots.

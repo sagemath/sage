@@ -377,7 +377,7 @@ class CartanType(SageObject, CartanType_abstract):
                          for i in range(len(types)))
 
     @cached_method
-    def is_finite(self):
+    def is_finite(self) -> bool:
         """
         EXAMPLES::
 
@@ -397,7 +397,7 @@ class CartanType(SageObject, CartanType_abstract):
         """
         return all(t.is_finite() for t in self.component_types())
 
-    def is_irreducible(self):
+    def is_irreducible(self) -> bool:
         """
         Report that this Cartan type is not irreducible.
 
