@@ -60,6 +60,7 @@ from sage.plot.plot3d.index_face_set cimport IndexFaceSet, PrimitiveObject
 from sage.plot.plot3d.transform cimport point_c
 from sage.arith.constants cimport M_PI
 
+
 # Helper function to check that Box input is right
 def validate_frame_size(size):
     """

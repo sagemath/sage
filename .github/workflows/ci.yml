@@ -95,10 +95,10 @@ jobs:
         id: clear-container-name
         if: failure() || success()
         run: |
-          # Output the container name, but with ":" and "/" replaced by "-"
-          # This is needed to avoid issues with the upload-artifact action
-          CONTAINER_NAME=$(echo "${{ matrix.container }}" | tr ':/' '--')
-          echo "CONTAINER_NAME=$CONTAINER_NAME" >> $GITHUB_OUTPUT
+            # Output the container name, but with ":" and "/" replaced by "-"
+            # This is needed to avoid issues with the upload-artifact action
+            CONTAINER_NAME=$(echo "${{ matrix.container }}" | tr ':/' '--')
+            echo "CONTAINER_NAME=$CONTAINER_NAME" >> $GITHUB_OUTPUT
 
       - name: Upload log
         uses: actions/upload-artifact@v7
@@ -188,8 +188,6 @@ jobs:
         run: |
           uv python install
           uv venv
-          .venv\Scripts\activate
-          echo PATH=$PATH >> $GITHUB_ENV
 
       - name: Install dependencies
         uses: msys2/setup-msys2@v2
@@ -203,10 +201,9 @@ jobs:
             mingw-w64-ucrt-x86_64-gmp
             mingw-w64-ucrt-x86_64-openblas
             mingw-w64-ucrt-x86_64-m4ri
+            mingw-w64-ucrt-x86_64-m4rie
             mingw-w64-ucrt-x86_64-flint
             mingw-w64-ucrt-x86_64-mpfi
-            mingw-w64-ucrt-x86_64-gsl
-            mingw-w64-ucrt-x86_64-libgd
             mingw-w64-ucrt-x86_64-gsl
             mingw-w64-ucrt-x86_64-libgd
             mingw-w64-ucrt-x86_64-ntl
@@ -220,6 +217,13 @@ jobs:
             mingw-w64-ucrt-x86_64-cliquer
             mingw-w64-ucrt-x86_64-planarity
             mingw-w64-ucrt-x86_64-rankwidth
+            mingw-w64-ucrt-x86_64-iml
+            mingw-w64-ucrt-x86_64-libbraiding
+            mingw-w64-ucrt-x86_64-sirocco
+            mingw-w64-ucrt-x86_64-gmp-ecm
+            mingw-w64-ucrt-x86_64-highs
+            mingw-w64-ucrt-x86_64-mcqd
+            mingw-w64-ucrt-x86_64-coin-or-cbc
           path-type: inherit
 
       - name: Build
@@ -240,5 +244,5 @@ jobs:
         with:
           name: mingw-log
           path: |
-            build/cp315/meson-logs/
-            build/cp315/meson-info/
+            builddir/meson-logs/
+            builddir/meson-info/
