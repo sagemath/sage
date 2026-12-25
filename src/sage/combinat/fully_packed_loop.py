@@ -521,6 +521,23 @@ class FullyPackedLoop(Element, metaclass=InheritComparisonClasscallMetaclass):
             ── +    + ── +    +
                     │         │
                     │         │
+
+        TESTS:
+
+        The fully packed loop of size `0`, which has no vertex and an empty
+        picture::
+
+            sage: fpl = FullyPackedLoop(AlternatingSignMatrix([]))
+            sage: fpl.parent()
+            Fully packed loops on a 0x0 grid
+            sage: repr(fpl)
+            ''
+            sage: fpl.link_pattern()
+            []
+            sage: fpl.gyration() == fpl
+            True
+            sage: AlternatingSignMatrix([]).to_fully_packed_loop() == fpl
+            True
         """
         if isinstance(generator, AlternatingSignMatrix):
             SVM = generator.to_six_vertex_model()
@@ -543,9 +560,6 @@ class FullyPackedLoop(Element, metaclass=InheritComparisonClasscallMetaclass):
                 generator.to_alternating_sign_matrix()
                 SVM = generator
 
-        if not SVM:
-            raise TypeError('generator for FullyPackedLoop must either be an '
-                            'AlternatingSignMatrix or a SquareIceModel.Element')
         FPLs = FullyPackedLoops(len(SVM))
         return FPLs(generator)
 
@@ -606,6 +620,9 @@ class FullyPackedLoop(Element, metaclass=InheritComparisonClasscallMetaclass):
                     │         │
                     │         │
         """
+        if not self._six_vertex_model:
+            # The fully packed loop of size 0 has no vertex to draw
+            return ''
         # List are in the order of URDL
         # One set of rules for how to draw around even vertex, one set of rules for odd vertex
         n = len(self._six_vertex_model) - 1
@@ -1256,6 +1273,7 @@ class FullyPackedLoops(Parent, UniqueRepresentation):
 
             sage: FPLs = FullyPackedLoops(3)
             sage: TestSuite(FPLs).run()
+            sage: TestSuite(FullyPackedLoops(0)).run()
         """
         self._n = n
         Parent.__init__(self, category=FiniteEnumeratedSets())
@@ -1269,6 +1287,12 @@ class FullyPackedLoops(Parent, UniqueRepresentation):
             sage: FPLs = FullyPackedLoops(2)
             sage: len(FPLs)
             2
+
+        TESTS::
+
+            sage: FPLs = FullyPackedLoops(0)
+            sage: len(FPLs.list()) == FPLs.cardinality() == 1
+            True
         """
         for X in SixVertexModel(self._n, boundary_conditions='ice'):
             yield self.element_class(self, X)
