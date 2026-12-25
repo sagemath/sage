@@ -404,6 +404,27 @@ def prove_BSD(E, verbosity=0, two_desc='mwrank', proof=None, secs_hi=5,
         True for p = 5 by Kolyvagin bound
         []
 
+    Jetchev's refinement is not used at primes dividing the conductor
+    (see :issue:`43408`)::
+
+        sage: # needs eclib
+        sage: E = EllipticCurve('5025f1')
+        sage: E.conductor().factor()
+        3 * 5^2 * 67
+        sage: E.tamagawa_number(3)
+        5
+        sage: E.prove_BSD(verbosity=2)
+        p = 2: True by 2-descent
+        True for p not in {2, 3, 5} by Kolyvagin.
+        Remaining primes:
+        p = 3: irreducible, surjective, split multiplicative
+            (0 <= ord_p <= 2)
+            ord_p(#Sha_an) = 0
+        p = 5: irreducible, surjective, additive, divides a Tamagawa number
+            (0 <= ord_p <= 2)
+            ord_p(#Sha_an) = 0
+        [3, 5]
+
     A curve for which 3 divides the order of the Tate-Shafarevich group::
 
         sage: # long time, needs eclib
@@ -754,8 +775,11 @@ def prove_BSD(E, verbosity=0, two_desc='mwrank', proof=None, secs_hi=5,
             ord_p_bound = 0
         elif heegner_index is not None:  # p must divide heegner_index
             ord_p_bound = 2 * heegner_index.ord(p)
-            # Here Jetchev's results apply.
-            m_max = max([BSD.curve.tamagawa_number(q).ord(p) for q in BSD.N.prime_divisors()])
+            # Jetchev's refinement only applies to primes of good reduction.
+            if BSD.N % p:
+                m_max = max(BSD.curve.tamagawa_number(q).ord(p) for q in BSD.N.prime_divisors())
+            else:
+                m_max = 0
             if m_max > 0:
                 if verbosity > 0:
                     print('Jetchev\'s results apply (at p = %d) with m_max =' % p, m_max)
