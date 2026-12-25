@@ -720,6 +720,37 @@ class RationalField(Singleton, number_field_base.NumberField):
         CC = complex_mpfr.ComplexField(prec)
         return self.hom([CC(1)])
 
+    def real_embeddings(self, prec=53):
+        r"""
+        Return the list containing the unique embedding of `\QQ` into the
+        real field with precision ``prec``.
+
+        For consistency with non-trivial number fields.
+
+        EXAMPLES::
+
+            sage: # needs sage.rings.real_mpfr
+            sage: QQ.real_embeddings()
+            [Generic map:
+               From: Rational Field
+               To:   Real Field with 53 bits of precision]
+            sage: QQ.real_embeddings(100)
+            [Generic map:
+               From: Rational Field
+               To:   Real Field with 100 bits of precision]
+
+        TESTS:
+
+        The precision of a real embedding can be increased (:issue:`43362`)::
+
+            sage: # needs sage.rings.number_field
+            sage: from sage.rings.number_field.number_field import refine_embedding
+            sage: refine_embedding(QQ.places()[0]).codomain()
+            Real Field with 106 bits of precision
+        """
+        from sage.rings.real_mpfr import RealField
+        return self.embeddings(RealField(prec))
+
     def residue_field(self, p, check=True):
         r"""
         Return the residue field of `\QQ` at the prime `p`, for
