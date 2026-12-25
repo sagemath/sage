@@ -1,8 +1,8 @@
-[wrap-git]
-url = https://github.com/flintlib/flint.git
-revision = main
-depth = 1
-patch_directory = flint
+[wrap-file]
+directory = flint-3.4.0
+source_url = https://github.com/flintlib/flint/releases/download/v3.4.0/flint-3.4.0.tar.gz
+source_filename = flint-3.4.0.tar.gz
+source_hash = 9497679804dead926e3affeb8d4c58739d1c7684d60c2c12827550d28e454a33
 diff_files = flint/cmakelinux.patch
 method = cmake
 

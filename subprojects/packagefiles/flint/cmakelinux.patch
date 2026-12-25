@@ -1,7 +1,5 @@
-diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 8d959fb..5dcbf6e 100644
---- a/CMakeLists.txt
-+++ b/CMakeLists.txt
+--- a/CMakeLists.txt	2026-12-21 22:30:57.896997973 +0530
++++ b/CMakeLists.txt	2026-12-21 22:30:57.897163085 +0530
 @@ -12,10 +12,6 @@
  
  cmake_minimum_required(VERSION 3.22)
@@ -13,3 +11,27 @@ index 8d959fb..5dcbf6e 100644
  include(CheckCCompilerFlag)
  include(CheckCSourceRuns)
  include(CheckIPOSupported)
+@@ -413,8 +409,22 @@
+ 
+ # Include directories
+ 
++# ponytail: stage public headers under build/include/flint so #include <flint/...>
++# works without running cmake --install (mesonbuild/meson#10298).
++foreach(header IN LISTS HEADERS)
++    if(IS_ABSOLUTE "${header}")
++        set(_flint_hdr "${header}")
++    else()
++        set(_flint_hdr "${CMAKE_CURRENT_SOURCE_DIR}/${header}")
++    endif()
++    if(EXISTS "${_flint_hdr}")
++        get_filename_component(_flint_hdr_name "${_flint_hdr}" NAME)
++        configure_file("${_flint_hdr}" "${CMAKE_CURRENT_BINARY_DIR}/include/flint/${_flint_hdr_name}" COPYONLY)
++    endif()
++endforeach()
++
+ target_include_directories(flint PUBLIC
+-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src;${CMAKE_CURRENT_BINARY_DIR}>"
++    "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include;${CMAKE_CURRENT_SOURCE_DIR}/src;${CMAKE_CURRENT_BINARY_DIR}>"
+     "$<INSTALL_INTERFACE:include/flint>"
+     ${PThreads_INCLUDE_DIRS}
+ )
