@@ -40,7 +40,7 @@ lazy_import('sage.interfaces.regina', ['regina', 'Regina'])
 lazy_import('sage.interfaces.scilab', 'scilab')
 lazy_import('sage.interfaces.singular', ['singular', 'singular_version', 'Singular'])
 lazy_import('sage.interfaces.snappy', ['snappy', 'SnapPy'])
-lazy_import('sage.interfaces.snappy', ['snappyhp', 'SnapPyHP'])
+lazy_import('sage.interfaces.snappy', 'snappyhp')
 lazy_import('sage.interfaces.tachyon', 'tachyon_rt')
 
 # The following variable is used by sage-shell-mode in emacs:

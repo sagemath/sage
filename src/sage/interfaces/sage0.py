@@ -136,6 +136,7 @@ class Sage(ExtraTabCompletion, Expect):
         """
         EXAMPLES::
 
+            sage: from sage.interfaces.sage0 import sage0
             sage: sage0 == loads(dumps(sage0))
             True
         """
@@ -251,6 +252,7 @@ class Sage(ExtraTabCompletion, Expect):
         """
         EXAMPLES::
 
+            sage: from sage.interfaces.sage0 import sage0
             sage: sage0.__reduce__()
             (<function reduce_load_Sage at 0x...>, ())
         """
