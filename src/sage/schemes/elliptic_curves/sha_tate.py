@@ -889,6 +889,28 @@ class Sha(SageObject):
             sage: E = EllipticCurve("5040bi1")
             sage: E.sha().p_primary_bound(5)
             0
+
+        Check the hypotheses for ``p = 3`` (:issue:`43361`)::
+
+            sage: # needs eclib
+            sage: E = EllipticCurve('37a1')
+            sage: E.ap(3) % 3
+            0
+            sage: E.sha().p_primary_bound(3)
+            Traceback (most recent call last):
+            ...
+            ValueError: The reduction at p = 3 must be good ordinary or split multiplicative.
+
+            sage: # needs eclib
+            sage: E = EllipticCurve('43a1')
+            sage: E.is_ordinary(3)
+            True
+            sage: E.rank()
+            1
+            sage: E.sha().p_primary_bound(3)
+            Traceback (most recent call last):
+            ...
+            ValueError: The rank must be 0 when p = 3.
         """
         p = Integer(p)
         if p == 2:
@@ -896,6 +918,13 @@ class Sha(SageObject):
         E = self.Emin
         if not (E.is_ordinary(p) or E.is_good(p)):
             raise ValueError("The curve has to have semi-stable reduction at p.")
+        if p == 3:
+            if not ((E.is_ordinary(p) and E.is_good(p))
+                    or E.has_split_multiplicative_reduction(p)):
+                raise ValueError("The reduction at p = 3 must be good ordinary "
+                                 "or split multiplicative.")
+            if E.rank() != 0:
+                raise ValueError("The rank must be 0 when p = 3.")
         rho = E.galois_representation()
         su = rho.is_surjective(p)
         re = rho.is_reducible(p)
