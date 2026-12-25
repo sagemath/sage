@@ -743,7 +743,7 @@ select = [
 ignore = ["E501", "E741"]
 
 [tool.uv]
-# The pkg-config executable of the pkgconf package does not know about system libraries. 
+# The pkg-config executable of the pkgconf package does not know about system libraries.
 # With FORCE_PKGCONF_PYPI, it also finds the pkg-config files registered by Python packages
 # and falls back to the system pkg-config for everything else.
 extra-build-variables = { sagemath = { FORCE_PKGCONF_PYPI = "1" } }
