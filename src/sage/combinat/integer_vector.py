@@ -962,11 +962,23 @@ class IntegerVectors_n(UniqueRepresentation, IntegerVectors):
             1
             sage: IntegerVectors(n=5).rank([3,2])
             3
+
+        TESTS:
+
+        The vectors of sum 0 are ``[]``, ``[0]``, ``[0, 0]``, ... in this
+        order::
+
+            sage: IV = IntegerVectors(0)
+            sage: it = iter(IV)
+            sage: [IV.rank(next(it)) for _ in range(4)]
+            [0, 1, 2, 3]
         """
         if sum(x) != self.n:
             raise ValueError("argument is not a member of IntegerVectors({},{})".format(self.n, None))
 
         n, k, s = self.n, len(x), 0
+        if not n:
+            return k
         r = binomial(k + n - 1, n + 1)
         for i in range(k - 1):
             s += x[k - 1 - i]
@@ -987,7 +999,21 @@ class IntegerVectors_n(UniqueRepresentation, IntegerVectors):
             [4, 1]
             sage: IntegerVectors(n=10).unrank(10)
             [1, 9]
+
+        TESTS:
+
+        The result is the element at that position of the iteration::
+
+            sage: IV = IntegerVectors(0)
+            sage: [IV.unrank(i) for i in range(4)]
+            [[], [0], [0, 0], [0, 0, 0]]
+            sage: IV = IntegerVectors(3)
+            sage: it = iter(IV)
+            sage: all(IV.unrank(i) == next(it) for i in range(30))
+            True
         """
+        if not self.n:
+            return self._element_constructor_([0] * x)
         rtn = [self.n]
         while self.rank(rtn) <= x:
             rtn.append(0)
@@ -1108,11 +1134,18 @@ class IntegerVectors_k(UniqueRepresentation, IntegerVectors):
             0
             sage: IntegerVectors(k=5).rank([1,1,0,0,0])
             7
+
+        TESTS::
+
+            sage: IntegerVectors(k=0).rank([])
+            0
         """
         if len(x) != self.k:
             raise ValueError("argument is not a member of IntegerVectors({},{})".format(None, self.k))
 
         n, k, s = sum(x), self.k, 0
+        if not k:
+            return 0
         r = binomial(n + k - 1, k)
         for i in range(k - 1):
             s += x[k - 1 - i]
@@ -1363,9 +1396,21 @@ class IntegerVectors_nk(UniqueRepresentation, IntegerVectors):
             [1, 0, 1, 0, 2]
             sage: IntegerVectors(2,3).unrank(5)
             [0, 0, 2]
+
+        TESTS:
+
+        The only vector of length 0 is ``[]``. The method is called
+        through the class, because ``list()`` above made this cached
+        parent answer from its list::
+
+            sage: from sage.combinat.integer_vector import IntegerVectors_nk
+            sage: IntegerVectors_nk.unrank(IntegerVectors(0, 0), 0)
+            []
         """
         if x >= self.cardinality():
             raise IndexError(f"Index {x} is out of range for the IntegerVector.")
+        if not self.k:
+            return self._element_constructor_([])
         rtn = [0]*self.k
         rtn[0] = self.n
         return IntegerVectors._unrank_helper(self, x, rtn)

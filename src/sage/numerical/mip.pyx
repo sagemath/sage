@@ -312,7 +312,7 @@ cdef class MixedIntegerLinearProgram(SageObject):
         see :func:`sage.numerical.backends.generic_backend.get_solver` for
         examples.
 
-    - ``maximization``
+    - ``maximization`` -- whether to maximize or minimize the objective function.
 
       - When set to ``True`` (default), the ``MixedIntegerLinearProgram``
         is defined as a maximization.
@@ -389,7 +389,8 @@ cdef class MixedIntegerLinearProgram(SageObject):
             :func:`sage.numerical.backends.generic_backend.get_solver`
             for examples
 
-        - ``maximization``
+        - ``maximization`` -- whether to maximize or minimize the objective
+          function
 
           - When set to ``True`` (default), the ``MixedIntegerLinearProgram``
             is defined as a maximization.
@@ -3130,6 +3131,7 @@ cdef class MixedIntegerLinearProgram(SageObject):
 
         EXAMPLES::
 
+            sage: # needs glpk
             sage: p = MixedIntegerLinearProgram(names=['m'], solver='GLPK')
             ...DeprecationWarning...
             sage: x = p.new_variable(nonnegative=True)
@@ -3158,6 +3160,7 @@ cdef class MixedIntegerLinearProgram(SageObject):
 
         TESTS::
 
+            sage: # needs glpk
             sage: b = p.get_backend()
             sage: import sage.numerical.backends.glpk_backend as backend
             sage: b.solver_parameter(backend.glp_simplex_or_intopt, backend.glp_simplex_only)
@@ -3170,7 +3173,6 @@ cdef class MixedIntegerLinearProgram(SageObject):
             sage: d2.is_optimal()
             True
             sage: view(d2) #not tested
-
             sage: lp3, _ = p.interactive_lp_problem(form=None)
             sage: lp3.constraint_coefficients()
             [ 1.0  1.0 -7.0  1.0]

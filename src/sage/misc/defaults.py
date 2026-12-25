@@ -31,7 +31,7 @@ def variable_names(n: int, name: str | None = None) -> tuple[str, ...]:
 
     - ``n`` -- a nonnegative Integer; the number of variable names to
       output
-    - ``names`` a string (default: ``None``); the root of the variable
+    - ``names`` -- a string (default: ``None``); the root of the variable
       name
 
     EXAMPLES::
@@ -63,7 +63,7 @@ def latex_variable_names(n: int, name: str | None = None) -> tuple[str, ...]:
 
     - ``n`` -- a nonnegative Integer; the number of variable names to
       output
-    - ``names`` a string (default: ``None``); the root of the variable
+    - ``names`` -- string (default: ``None``); the root of the variable
       name
 
     EXAMPLES::

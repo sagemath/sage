@@ -139,14 +139,11 @@ def QuotientRing(R, I, names=None, **kwds) -> Parent:
     INPUT:
 
     - ``R`` -- a ring
-
     - ``I`` -- a twosided ideal of `R`
-
     - ``names`` -- (optional) a list of strings to be used as names for
       the variables in the quotient ring `R/I`
-
-    - further named arguments that will be passed to the constructor
-      of the quotient ring instance
+    - ``**kwds`` -- further named arguments that will be passed to the
+      constructor of the quotient ring instance
 
     OUTPUT: `R/I` - the quotient ring `R` mod the ideal `I`
 

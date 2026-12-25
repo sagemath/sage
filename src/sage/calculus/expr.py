@@ -17,7 +17,7 @@ def symbolic_expression(x):
 
     INPUT:
 
-    - ``x`` - an object
+    - ``x`` -- an object
 
     OUTPUT: a symbolic expression
 

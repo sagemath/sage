@@ -1440,11 +1440,9 @@ cdef class Matrix_double_dense(Matrix_numpy_dense):
         - ``other`` -- a square matrix `B` (default: ``None``) in a generalized
           eigenvalue problem; if ``None``, an ordinary eigenvalue problem is
           solved
-
-        - ``algorithm`` (default: ``None``); for compatibility with
-          :meth:`sage.matrix.matrix2.Matrix.eigenvectors_left`, supported options
-          are ``None`` (select automatically) or ``'scipy'``
-
+        - ``algorithm`` -- (default: ``None``); for compatibility with
+          :meth:`sage.matrix.matrix2.Matrix.eigenvectors_left`, supported
+          options are ``None`` (select automatically) or ``'scipy'``
         - ``homogeneous`` -- boolean (default: ``False``); if ``True``, use
           homogeneous coordinates for the eigenvalues in the output
 
