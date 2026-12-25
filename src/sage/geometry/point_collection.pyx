@@ -83,6 +83,8 @@ from sage.geometry.toric_lattice import ToricLattice
 from sage.matrix.constructor import matrix
 from sage.misc.latex import latex
 
+from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
+
 
 _output_format = "default"
 
@@ -146,7 +148,7 @@ cdef class PointCollection(SageObject):
         self._points = tuple(points)
         self._module = self._points[0].parent() if module is None else module
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Return Sage command to reconstruct ``self``.
 
@@ -211,7 +213,7 @@ cdef class PointCollection(SageObject):
 
         INPUT:
 
-        - a list of integers (as a single or many arguments).
+        - ``*args`` -- a list of integers (as a single or many arguments)
 
         OUTPUT: a :class:`point collection <PointCollection>`
 
@@ -356,9 +358,10 @@ cdef class PointCollection(SageObject):
 
         INPUT:
 
-        - a :class:`point collection <PointCollection>` and something that can
-          act both on ``self.module().zero()`` and either ``self.matrix()`` from
-          the right or ``self.column_matrix()`` from the left.
+        - ``left`` -- a :class:`point collection <PointCollection>`
+        - ``right`` -- something that can act both on ``self.module().zero()``
+          and either ``self.matrix()`` from the right or
+          ``self.column_matrix()`` from the left
 
         OUTPUT:
 

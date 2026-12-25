@@ -162,7 +162,7 @@ class ArithmeticSubgroup(Group):
             x = y
         return self._contains_sl2(x.a(), x.b(), x.c(), x.d())
 
-    def _contains_sl2(self, a, b, c, d):
+    def _contains_sl2(self, a, b, c, d) -> bool:
         r"""
         Test whether the matrix [a,b;c,d], which may be assumed to have
         determinant 1, is an element of ``self``.

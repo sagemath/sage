@@ -924,9 +924,9 @@ class MPolynomialIdeal_singular_repr(
 
         INPUT:
 
-        - keyword arguments are passed on to
-          :meth:`complete_primary_decomposition`; in this way you can
-          specify the algorithm to use.
+        - ``**kwds`` -- keyword arguments are passed on to
+          :meth:`complete_primary_decomposition`; in this way you can specify
+          the algorithm to use
 
         EXAMPLES::
 
@@ -3586,7 +3586,7 @@ class NCPolynomialIdeal(MPolynomialIdeal_singular_repr, Ideal_nc):
 
         INPUT:
 
-        - ``cmd`` - string, representing a Singular function
+        - ``cmd`` -- string, representing a Singular function
         - ``arg`` -- (default: ``None``) arguments for which cmd is called
 
         OUTPUT: result of the Singular function call

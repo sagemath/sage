@@ -944,8 +944,8 @@ def full_group_by(l, key=None):
 
     INPUT:
 
-    - iterable ``l``
-    - key function ``key``
+    - ``l`` -- iterable
+    - ``key`` -- key function
 
     OUTPUT:
 
@@ -5341,7 +5341,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``state`` can be a :class:`FSMState` or a label of a state.
+        - ``state`` -- a :class:`FSMState` or a label of a state
 
         OUTPUT: boolean
 
@@ -5363,7 +5363,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``transition`` has to be a :class:`FSMTransition`.
+        - ``transition`` -- a :class:`FSMTransition`
 
         OUTPUT: boolean
 
@@ -5389,7 +5389,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``state`` can be a :class:`FSMState` or a label.
+        - ``state`` -- a :class:`FSMState` or a label
 
         OUTPUT: boolean
 
@@ -5424,7 +5424,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``state`` can be a :class:`FSMState` or a label.
+        - ``state`` -- a :class:`FSMState` or a label
 
         OUTPUT: boolean
 
@@ -6220,9 +6220,8 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``state`` is either an instance of
-          :class:`FSMState` or,
-          otherwise, a label of a state.
+        - ``state`` -- either an instance of :class:`FSMState` or, otherwise, a
+          label of a state
 
         OUTPUT: the new or existing state
 
@@ -6395,12 +6394,10 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``function`` may return a tuple (new_state, output_word) or a
+        - ``function`` -- may return a tuple (new_state, output_word) or a
           list of such tuples
-
         - ``initial_states`` -- if no initial states are given, the
           already existing initial states of ``self`` are taken
-
         - ``explore_existing_states`` -- boolean (default: ``True``); if
           ``True`` (default), then already existing states in ``self`` (e.g.
           already given final states) will also be processed if they are
@@ -7325,28 +7322,23 @@ class FiniteStateMachine(SageObject):
 
         - ``other`` -- a finite state machine (for `d=2`) or a list
           (or iterable) of `d-1` finite state machines
-
-        - ``function`` has to accept `d` transitions from `A_j` to `B_j`
-          for `j\in\{1, \ldots, d\}` and returns a pair ``(word_in, word_out)``
-          which is the label of the transition `A=(A_1, \ldots, A_d)` to `B=(B_1,
-          \ldots, B_d)`. If there is no transition from `A` to `B`,
+        - ``function`` -- has to accept `d` transitions from `A_j` to `B_j` for
+          `j\in\{1, \ldots, d\}` and returns a pair ``(word_in, word_out)``
+          which is the label of the transition `A=(A_1, \ldots, A_d)` to
+          `B=(B_1, \ldots, B_d)`. If there is no transition from `A` to `B`,
           then ``function`` should raise a :exc:`LookupError`.
-
         - ``new_input_alphabet`` -- (optional) the new input alphabet
           as a list
-
         - ``only_accessible_components`` -- if ``True`` (default), then
           the result is piped through :meth:`.accessible_components`. If no
           ``new_input_alphabet`` is given, it is determined by
           :meth:`.determine_alphabets`.
-
         - ``final_function`` -- a function mapping `d` final states of
           the original finite state machines to the final output of
           the corresponding state in the new finite state machine. By
           default, the final output is the empty word if both final
           outputs of the constituent states are empty; otherwise, a
           :exc:`ValueError` is raised.
-
         - ``new_class`` -- class of the new finite state machine. By
           default (``None``), the class of ``self`` is used
 
@@ -8747,7 +8739,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``classes`` is a list of equivalence classes of states.
+        - ``classes`` -- a list of equivalence classes of states
 
         OUTPUT: a finite state machine
 
