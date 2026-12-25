@@ -260,9 +260,6 @@ class _uniq:
 
 
 class AnInfinity:
-    _sign: Literal[-1, 0, 1]
-    _sign_char: Literal['', '+', '-']
-
     """
     TESTS::
 
@@ -282,6 +279,9 @@ class AnInfinity:
         sage: unsigned_infinity == oo
         True
     """
+
+    _sign: Literal[-1, 0, 1]
+    _sign_char: Literal['', '+', '-']
 
     def _repr_(self) -> str:
         """
