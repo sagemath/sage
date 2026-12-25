@@ -1221,8 +1221,9 @@ class InteractiveLPProblem(SageObject):
 
         INPUT:
 
-        - (optional) anything that can be interpreted as a valid solution for
-          this problem, i.e. a sequence of values for all decision variables
+        - ``*x`` -- (optional) anything that can be interpreted as a valid
+          solution for this problem, i.e. a sequence of values for all decision
+          variables
 
         OUTPUT:
 
@@ -1297,7 +1298,7 @@ class InteractiveLPProblem(SageObject):
 
         INPUT:
 
-        - anything that can be interpreted as a valid solution for
+        - ``*x`` -- anything that can be interpreted as a valid solution for
           this problem, i.e. a sequence of values for all decision variables
 
         OUTPUT: ``True`` if the given solution is optimal, ``False`` otherwise
@@ -1408,7 +1409,7 @@ class InteractiveLPProblem(SageObject):
 
         INPUT:
 
-        - anything that can be interpreted as a valid solution for
+        - ``*x`` -- anything that can be interpreted as a valid solution for
           this problem, i.e. a sequence of values for all decision variables
 
         OUTPUT:
@@ -1677,7 +1678,7 @@ class InteractiveLPProblem(SageObject):
           converting solutions of the problem in standard form to the original
           one will be returned as well
 
-        - you can pass (as keywords only) ``slack_variables``,
+        - ``**kwds`` -- you can pass (as keywords only) ``slack_variables``,
           ``auxiliary_variable``,``objective_name`` to the constructor of
           :class:`InteractiveLPProblemStandardForm`
 
@@ -2191,7 +2192,7 @@ class InteractiveLPProblemStandardForm(InteractiveLPProblem):
 
         INPUT:
 
-        - basic variables for the dictionary to be constructed
+        - ``*x_B`` -- basic variables for the dictionary to be constructed
 
         OUTPUT: a :class:`dictionary <LPDictionary>`
 
@@ -2438,8 +2439,8 @@ class InteractiveLPProblemStandardForm(InteractiveLPProblem):
 
         INPUT:
 
-        - basic variables for the dictionary to be constructed; if not given,
-          :meth:`slack_variables` will be used, perhaps with the
+        - ``*x_B`` -- basic variables for the dictionary to be constructed; if
+          not given, :meth:`slack_variables` will be used, perhaps with the
           :meth:`auxiliary_variable` to give a feasible dictionary
 
         OUTPUT: a :class:`revised dictionary <LPRevisedDictionary>`

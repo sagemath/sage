@@ -850,15 +850,10 @@ def options(option=None, **kwds):
 
     INPUT:
 
-    - None;
-
-    OR:
-
-    - ``option`` -- string, name of the option whose value you wish to get;
-
-    OR:
-
-    - keyword arguments specifying new values for one or more options.
+    - ``option`` -- string (optional); name of the option whose value you wish
+      to get
+    - ``**kwds`` -- keyword arguments specifying new values for one or more
+      options
 
     OUTPUT:
 

@@ -45,10 +45,12 @@ class DyckPath(PathTableau):
 
     INPUT:
 
-    - a sequence of nonnegative integers
-    - a two row standard skew tableau
-    - a Dyck word
-    - a noncrossing perfect matching
+    - ``ot`` -- one of the following:
+
+      - a sequence of nonnegative integers
+      - a two row standard skew tableau
+      - a Dyck word
+      - a noncrossing perfect matching
 
     EXAMPLES::
 
