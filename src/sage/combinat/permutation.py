@@ -6859,7 +6859,7 @@ class Permutations_set(Permutations):
         return self.element_class(self, x, check=False)
 
 
-class Permutations_msetk(Permutations_mset):
+class Permutations_msetk(Permutations):
     """
     Length-`k` partial permutations of a multiset.
 
@@ -6867,6 +6867,14 @@ class Permutations_msetk(Permutations_mset):
     represented by a list of length `k` whose entries are
     elements of `M`, appearing in the list with a multiplicity
     not higher than their respective multiplicity in `M`.
+
+    EXAMPLES::
+
+        sage: P = Permutations([1,1,1,2,3], 3)
+        sage: P.rank(P([1,1,1]))
+        0
+        sage: P.unrank(P.rank(P([1,1,2])))
+        [1, 1, 2]
     """
     @staticmethod
     def __classcall__(cls, mset, k):
@@ -6889,8 +6897,9 @@ class Permutations_msetk(Permutations_mset):
             sage: P = Permutations([1,2,2,3], 2)
             sage: TestSuite(P).run()                                                    # needs sage.libs.gap
         """
-        Permutations_mset.__init__(self, mset)
+        self.mset = mset
         self._k = k
+        Permutations.__init__(self, category=FiniteEnumeratedSets())
 
     def __contains__(self, x):
         """
@@ -6915,6 +6924,8 @@ class Permutations_msetk(Permutations_mset):
             else:
                 return False
         return True
+
+    Element = Permutations_mset.Element
 
     def _repr_(self):
         """
@@ -6950,30 +6961,6 @@ class Permutations_msetk(Permutations_mset):
         for ktuple in indices:
             yield self.element_class(self, [lmset[x] for x in ktuple],
                                      check=False)
-
-    def rank(self, x):
-        """
-        The rank of an element of ``self``.
-
-        EXAMPLES::
-
-            sage: P = Permutations([1,1,1,2,3], 3)
-            sage: P.rank(P([1,1,1]))
-            0
-        """
-        return self._rank_from_iterator(x)
-
-    def unrank(self, r):
-        """
-        The element of ``self`` with rank ``r``.
-
-        EXAMPLES::
-
-            sage: P = Permutations([1,1,1,2,3], 3)
-            sage: P.unrank(P.rank(P([1,1,2])))
-            [1, 1, 2]
-        """
-        return self._unrank_from_iterator(r)
 
 
 class Permutations_setk(Permutations_set):
@@ -9335,7 +9322,7 @@ def to_standard(p, key=None):
 
 ##########################################################
 
-class CyclicPermutations(Permutations_mset):
+class CyclicPermutations(Permutations):
     """
     Return the class of all cyclic permutations of ``mset`` in cycle notation.
     These are the same as necklaces.
@@ -9355,6 +9342,40 @@ class CyclicPermutations(Permutations_mset):
          (0, 3, 2, 1)]
         sage: CyclicPermutations([1,1,1]).list()                                        # needs sage.combinat
         [(1, 1, 1)]
+
+    The rank of a cyclic permutation is its position in this enumeration::
+
+        sage: CP = CyclicPermutations([1,1,1,2,2,2])
+        sage: CP.list()
+        [(1, 1, 1, 2, 2, 2),
+         (1, 1, 2, 1, 2, 2),
+         (1, 1, 2, 2, 1, 2),
+         (1, 2, 1, 2, 1, 2)]
+        sage: CP.rank((1,2,1,2,1,2))
+        3
+        sage: CP.unrank(3)
+        (1, 2, 1, 2, 1, 2)
+        sage: CP[3]
+        (1, 2, 1, 2, 1, 2)
+
+    TESTS::
+
+        sage: [CP.rank(p) for p in CP] == list(range(4))
+        True
+        sage: [CP.unrank(i) for i in range(4)] == CP.list()
+        True
+        sage: CP.unrank(4)
+        Traceback (most recent call last):
+        ...
+        ValueError: the rank must be in the range from 0 to 3
+        sage: CP.random_element() in CP.list()                                          # needs sage.libs.pari
+        True
+
+    Other rotations of a listed cyclic permutation are not in the
+    enumeration, so they have no rank::
+
+        sage: CP.rank((2,1,2,1,2,1)) is None
+        True
     """
     @staticmethod
     def __classcall_private__(cls, mset):
@@ -9371,9 +9392,67 @@ class CyclicPermutations(Permutations_mset):
             sage: CP = CyclicPermutations([1,2,3,3])
             sage: CP
             Cyclic permutations of [1, 2, 3, 3]
-            sage: TestSuite(CP).run() # not tested -- broken
+
+        The elements are tuples, not instances of the element class, so
+        ``_test_an_element`` does not apply::
+
+            sage: TestSuite(CP).run(skip='_test_an_element')                            # needs sage.libs.pari
+            sage: CP = CyclicPermutations([1,1,2,2,3,3])
+            sage: TestSuite(CP).run(skip='_test_an_element')                            # needs sage.libs.pari
         """
         return super().__classcall__(cls, tuple(mset))
+
+    def __init__(self, mset):
+        """
+        TESTS::
+
+            sage: CyclicPermutations([1,2,3,3]).mset
+            (1, 2, 3, 3)
+        """
+        self.mset = mset
+        Permutations.__init__(self, category=FiniteEnumeratedSets())
+
+    def __contains__(self, x) -> bool:
+        """
+        Return whether ``x`` is one of the cyclic permutations of ``self``.
+
+        A cyclic permutation is listed by only one of its rotations, the one
+        that comes first when the elements are compared by where they first
+        occur in the multiset. The other rotations are not in ``self``.
+
+        EXAMPLES::
+
+            sage: CP = CyclicPermutations([1,1,1,2,2,2])
+            sage: (1,2,1,2,1,2) in CP
+            True
+            sage: [1,1,2,2,1,2] in CP
+            True
+            sage: (2,1,2,1,2,1) in CP
+            False
+            sage: (1,1,2,2,2) in CP
+            False
+            sage: (1,1,1,2,2,3) in CP
+            False
+            sage: 1 in CP
+            False
+            sage: () in CyclicPermutations([])
+            False
+
+        TESTS::
+
+            sage: all((p in C) == (p in C.list())                                       # needs sage.libs.pari
+            ....:     for n in range(6) for w in cartesian_product_iterator([range(3)] * n)
+            ....:     for C in [CyclicPermutations(w)] for p in map(tuple, Permutations(w)))
+            True
+        """
+        try:
+            word = [self.mset.index(a) for a in x]
+        except (TypeError, ValueError):
+            return False
+        # The empty multiset has no cyclic permutation, as in ``list()``
+        if not word or sorted(word) != sorted(map(self.mset.index, self.mset)):
+            return False
+        return all(word <= word[i:] + word[:i] for i in range(1, len(word)))
 
     def _repr_(self):
         """
@@ -9383,6 +9462,52 @@ class CyclicPermutations(Permutations_mset):
             Cyclic permutations of [0, 1, 2, 3]
         """
         return "Cyclic permutations of %s" % list(self.mset)
+
+    def _necklaces(self, distinct=False):
+        """
+        Return the necklaces of positions in ``mset`` that ``self`` is built
+        from.
+
+        Equal elements of the multiset share the position of the first one,
+        unless ``distinct`` is ``True``.
+
+        EXAMPLES::
+
+            sage: CyclicPermutations([1,1,2])._necklaces()
+            Necklaces with evaluation [2, 0, 1]
+            sage: CyclicPermutations([1,1,2])._necklaces(distinct=True)
+            Necklaces with evaluation [1, 1, 1]
+        """
+        if distinct:
+            content = [1] * len(self.mset)
+        else:
+            content = [0] * len(self.mset)
+            for i in map(self.mset.index, self.mset):
+                content[i] += 1
+
+        from .necklace import Necklaces
+        return Necklaces(content)
+
+    def cardinality(self):
+        """
+        Return the number of cyclic permutations of the multiset.
+
+        EXAMPLES::
+
+            sage: CyclicPermutations([1,2,3]).cardinality()                             # needs sage.libs.pari
+            2
+            sage: CyclicPermutations([1,1,2,2]).cardinality()                           # needs sage.libs.pari
+            2
+            sage: CyclicPermutations(range(10)).cardinality() == factorial(9)           # needs sage.libs.pari
+            True
+
+        TESTS::
+
+            sage: all(CyclicPermutations(w).cardinality() == len(CyclicPermutations(w).list())      # needs sage.libs.pari
+            ....:     for n in range(6) for w in cartesian_product_iterator([range(3)] * n))
+            True
+        """
+        return self._necklaces().cardinality()
 
     def __iter__(self, distinct=False):
         """
@@ -9400,16 +9525,7 @@ class CyclicPermutations(Permutations_mset):
              sage: CyclicPermutations([1,1,1]).list(distinct=True)                      # needs sage.combinat
              [(1, 1, 1), (1, 1, 1)]
         """
-        if distinct:
-            content = [1] * len(self.mset)
-        else:
-            content = [0] * len(self.mset)
-            index_list = map(self.mset.index, self.mset)
-            for i in index_list:
-                content[i] += 1
-
-        from .necklace import Necklaces
-        for necklace in Necklaces(content):
+        for necklace in self._necklaces(distinct=distinct):
             yield tuple(self.mset[x-1] for x in necklace)
 
     iterator = __iter__
