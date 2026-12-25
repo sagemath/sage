@@ -421,7 +421,7 @@ class AmbientSpaceElement(CombinatorialFreeModule.Element):
         # FIXME: make it work over ZZ!
         return self * self.base_ring()(2/self.inner_product(self))
 
-    def is_positive_root(self):
+    def is_positive_root(self) -> bool:
         """
         EXAMPLES::
 

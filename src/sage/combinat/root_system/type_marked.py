@@ -732,7 +732,7 @@ class CartanType_affine(CartanType, cartan_type.CartanType_affine):
         """
         return self._type.special_node()
 
-    def is_untwisted_affine(self):
+    def is_untwisted_affine(self) -> bool:
         """
         Implement :meth:`CartanType_affine.is_untwisted_affine`.
 

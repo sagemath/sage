@@ -427,7 +427,7 @@ class RootSystem(UniqueRepresentation, SageObject):
         return self.cartan_type().index_set()
 
     @cached_method
-    def is_finite(self):
+    def is_finite(self) -> bool:
         """
         Return ``True`` if ``self`` is a finite root system.
 
@@ -441,7 +441,7 @@ class RootSystem(UniqueRepresentation, SageObject):
         return self.cartan_type().is_finite()
 
     @cached_method
-    def is_irreducible(self):
+    def is_irreducible(self) -> bool:
         """
         Return ``True`` if ``self`` is an irreducible root system.
 

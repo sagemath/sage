@@ -173,11 +173,11 @@ class CartanType(CartanType_standard_finite, CartanType_simply_laced):
             sage: latex(CartanType(['D',4]))
             D_{4}
         """
-        return "D_{%s}" % self.n
+        return f"D_{self.n}"
 
     AmbientSpace = AmbientSpace
 
-    def is_atomic(self):
+    def is_atomic(self) -> bool:
         """
         Implement
         :meth:`~sage.combinat.root_system.cartan_type.CartanType_abstract.is_atomic`.
