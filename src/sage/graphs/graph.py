@@ -6034,6 +6034,18 @@ class Graph(GenericGraph):
             True
             sage: g.topological_minor(K4, immutable=False).is_immutable()
             False
+
+        Check that the branch vertices are labelled with the vertices of `H`
+        (:issue:`43342`)::
+
+            sage: # needs sage.numerical.mip
+            sage: K4 = graphs.CompleteGraph(4)
+            sage: m = graphs.PetersenGraph().topological_minor(K4)
+            sage: branch = [v for v in m if m.get_vertex(v) is not None]
+            sage: sorted(m.get_vertex(v) for v in branch) == sorted(K4)
+            True
+            sage: all(m.degree(v) == 3 for v in branch)
+            True
         """
         self._scream_if_not_simple()
         H._scream_if_not_simple()
@@ -6173,7 +6185,7 @@ class Graph(GenericGraph):
         for g in minor:
             if is_repr[g]:
                 for h in H:
-                    if v_repr[h, v]:
+                    if v_repr[h, g]:
                         minor.set_vertex(g, h)
                         break
 
@@ -9836,6 +9848,7 @@ class Graph(GenericGraph):
     from sage.graphs.graph_decompositions.modular_decomposition import modular_width
     from sage.graphs.graph_decompositions.modular_decomposition import quotient_graph
     from sage.graphs.graph_decompositions.slice_decomposition import slice_decomposition
+    from sage.graphs.graph_decompositions.split_decomposition import split_tree
     matching_polynomial = LazyImport('sage.graphs.matchpoly', 'matching_polynomial', at_startup=True)
     cliques_maximum = LazyImport('sage.graphs.cliquer', 'all_max_clique', at_startup=True)
     all_cliques = LazyImport('sage.graphs.cliquer', 'all_cliques', at_startup=True)
@@ -9947,6 +9960,7 @@ _additional_categories = {
     "perfect_matchings"         : "Matching",
     "quotient_graph"            : "Leftovers",
     "quantum_clebsch_gordan_polytope"  : "Leftovers"
+    "split_tree"                : "Leftovers",
 }
 
 __doc__ = __doc__.replace("{INDEX_OF_METHODS}", gen_thematic_rest_table_index(Graph, _additional_categories))

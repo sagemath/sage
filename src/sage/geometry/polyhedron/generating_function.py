@@ -96,8 +96,8 @@ def generating_function_of_integral_points(polyhedron, split=False,
       exactly one variable name, and ``name`` and``names`` cannot be specified
       both at the same time.
 
-    - ``Factorization_sort`` (default: ``False``) and
-      ``Factorization_simplify`` (default: ``True``) -- booleans
+    - ``Factorization_sort``, ``Factorization_simplify`` -- booleans
+      (default: ``False`` and ``True``, respectively)
 
       These are passed on to
       :class:`sage.structure.factorization.Factorization` when creating
