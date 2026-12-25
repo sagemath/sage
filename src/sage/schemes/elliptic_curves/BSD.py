@@ -675,7 +675,7 @@ def prove_BSD(E, verbosity=0, two_desc='mwrank', proof=None, secs_hi=5,
                     primes_to_remove.append(p)
                 else:
                     if p in BSD.bounds:
-                        BSD.bounds[p][1] = min(BSD.bounds[p][1], p_bound)
+                        BSD.bounds[p] = (BSD.bounds[p][0], min(BSD.bounds[p][1], p_bound))
                     else:
                         BSD.bounds[p] = (0, p_bound)
                     print('Analytic %d-rank is ' % p + str(BSD.sha_an.ord(p)) + ', actual %d-rank is at most %d.' % (p, p_bound))
@@ -820,7 +820,7 @@ def prove_BSD(E, verbosity=0, two_desc='mwrank', proof=None, secs_hi=5,
                         BSD.proof[p] = [('Kato', bd)]
                     if p in BSD.bounds:
                         low = BSD.bounds[p][0]
-                        BSD.bounds[p][1] = (low, min(BSD.bounds[p][1], bd))
+                        BSD.bounds[p] = (low, min(BSD.bounds[p][1], bd))
                     else:
                         BSD.bounds[p] = (0, bd)
         for p in primes_to_remove:
@@ -861,7 +861,8 @@ def prove_BSD(E, verbosity=0, two_desc='mwrank', proof=None, secs_hi=5,
                         print('    trying max_height =', max_height)
                     old_bound = M
                     M, _, exact = BSD.curve.heegner_index_bound(D, max_height=max_height, secs_dc=secs_hi)
-                    if M == -1:
+                    if M in (-1, 0):
+                        M = old_bound
                         max_height += 1
                         continue
                     if exact is not False:
@@ -915,7 +916,8 @@ def prove_BSD(E, verbosity=0, two_desc='mwrank', proof=None, secs_hi=5,
                     if p**(BSD.sha_an.ord(p) / 2 + 1) > M or max_height >= 22:
                         break
                     M, _, exact = BSD.curve.heegner_index_bound(D, max_height=max_height, secs_dc=secs_hi)
-                    if M == -1:
+                    if M in (-1, 0):
+                        M = old_bound
                         max_height += 1
                         continue
                     if exact is not False:
