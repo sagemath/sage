@@ -1102,6 +1102,17 @@ class EllipticCurveIsogeny(EllipticCurveHom):
               over Rational function field in t over Rational Field
            to Elliptic Curve defined by y^2 = x^3 + (-t^2)*x
               over Rational function field in t over Rational Field
+
+    Check that an element of the torsion subgroup is accepted as a kernel generator (:issue:`28146`)::
+
+        sage: E = EllipticCurve('11a')
+        sage: P = E.torsion_subgroup().gens()[0]
+        sage: EllipticCurveIsogeny(E, kernel=P)
+        Isogeny of degree 5
+         from Elliptic Curve defined by y^2 + y = x^3 - x^2 - 10*x - 20
+              over Rational Field
+           to Elliptic Curve defined by y^2 + y = x^3 - x^2 - 7820*x - 263580
+              over Rational Field
     """
 
     ####################
@@ -2014,6 +2025,10 @@ class EllipticCurveIsogeny(EllipticCurveHom):
                to Elliptic Curve defined by y^2 = x^3 + 80816485163488178037199320944019099858815874115367810482828676054000067654558381377552245721755005198633191074893*x + 301497584865165444049833326660609767433467459033532853758006118022998267706948164646650354324860226263546558337993
                   over Finite Field of size 461742260113997803268895001173557974278278194575766957660028841364655249961609425998827452443620996655395008156411
         """
+        # Cast the elements to access the methods of points on the
+        # curve that do not exist for elements of the torsion subgroup
+        kernel_gens = [self._domain(P) for P in kernel_gens]
+
         if self.__check:
             for P in kernel_gens:
                 if not P.has_finite_order():
