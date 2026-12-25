@@ -604,6 +604,25 @@ for macro in sage_latex_macros():
 # ------------------------------------------
 
 def add_page_context(app, pagename, templatename, context, doctree):
+    if getattr(app.config, 'sage_docbuild_unified', False):
+        context['release'] = release
+        context['documentation_title'] = f'Version {release} Documentation'
+        context['documentation_root'] = context['pathto']('index')
+        if pagename.startswith('reference/'):
+            context['reference_title'] = f'Version {release} Reference Manual'
+            context['reference_root'] = context['pathto']('reference/index')
+            context['refsub'] = True
+        # The stubs keep the published URLs, but their edit links must name
+        # the Python/Cython module, not the generated reStructuredText file.
+        parts = pagename.split('/')
+        if len(parts) > 3 and parts[0] == 'reference' and parts[2] in {'sage', 'sage_docbuild'}:
+            module = importlib.import_module('.'.join(parts[2:]))
+            suffix = '.py' if module.__file__.endswith('.py') else '.pyx'
+            filename = '/'.join(parts[2:]) + suffix
+            context['theme_source_view_link'] = f'{source_repository}blob/develop/src/{filename}'
+            context['theme_source_edit_link'] = f'{source_repository}edit/develop/src/{filename}'
+        return
+
     # # The template function
     # def template_function(arg):
     #     return "Your string is " + arg

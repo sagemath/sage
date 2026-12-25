@@ -1,0 +1,7 @@
+<div class="sidebar-tree">
+  <ul>
+    <li class="toctree-l1{% if pagename == 'contents' %} current{% endif %}">
+      <a href="{{ pathto('contents') }}"{% if pagename == 'contents' %} aria-current="page"{% endif %}>{{ _("Complete contents") }}</a>
+    </li>
+  </ul>
+</div>

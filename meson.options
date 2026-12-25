@@ -106,3 +106,11 @@ option(
   value: 'auto',
   description: 'Interface to tdlib for tree decompositions'
 )
+
+option(
+  'sphinx-jobs',
+  type: 'integer',
+  value: 1,
+  min: 1,
+  description: 'Number of Sphinx workers for the direct documentation build',
+)

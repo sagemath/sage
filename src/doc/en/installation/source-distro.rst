@@ -77,7 +77,7 @@ installations of the following:
 
 - `Fortran compiler <../reference/spkg/gfortran.html>`_
 
-- `Python <../reference/spkg/python3.html>`_
+- `Python <https://www.python.org/>`_
 
 Sage developers will also need the `system packages required for
 bootstrapping <../reference/spkg/_bootstrap.html>`_; they cannot be

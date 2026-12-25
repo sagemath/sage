@@ -54,8 +54,8 @@ class SubsetAlgebra(UniqueRepresentation, Parent):
     .. SEEALSO::
 
        - :func:`Sets().WithRealizations <sage.categories.with_realizations.WithRealizations>`
-       - the `Implementing Algebraic Structures
-         <../../../../../thematic_tutorials/tutorial-implementing-algebraic-structures>`_
+       - the :ref:`Implementing Algebraic Structures
+         <tutorial-implementing-algebraic-structures>`
          thematic tutorial.
 
     EXAMPLES::
