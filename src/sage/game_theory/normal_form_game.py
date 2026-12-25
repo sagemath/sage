@@ -157,11 +157,11 @@ playing strategy number `i` is given by the matrix/vector multiplication
 `(Ay)_i`, ie element in position `i` of the matrix/vector multiplication
 `Ay`) ::
 
-    sage: y = var('y')                                                                  # needs sage.symbolic
+    sage: y = var('y')
     sage: A = matrix([[1, -1], [-1, 1]])
-    sage: p = plot((A * vector([y, 1 - y]))[0], y, 0, 1, color='blue',                  # needs sage.symbolic
+    sage: p = plot((A * vector([y, 1 - y]))[0], y, 0, 1, color='blue',
     ....:          legend_label='$u_1(r_1, (y, 1-y))$', axes_labels=['$y$', ''])
-    sage: p += plot((A * vector([y, 1 - y]))[1], y, 0, 1, color='red',                  # needs sage.symbolic
+    sage: p += plot((A * vector([y, 1 - y]))[1], y, 0, 1, color='red',
     ....:           legend_label='$u_1(r_2, (y, 1-y))$'); p
     Graphics object consisting of 2 graphics primitives
 
@@ -221,10 +221,10 @@ currently available:
 
 * ``'lp'``: A solver for constant sum 2 player games using linear
   programming. This constructs a
-  :mod:`MixedIntegerLinearProgram <sage.numerical.MILP>` using the
+  :class:`MixedIntegerLinearProgram <sage.numerical.mip.MixedIntegerLinearProgram>` using the
   solver which was passed in with ``solver`` to solve the linear
   programming representation of the game. See
-  :class:`MixedIntegerLinearProgram` for more on MILP solvers in Sage.
+  :class:`~sage.numerical.mip.MixedIntegerLinearProgram` for more on MILP solvers in Sage.
 
 * ``'lrs'``: Reverse search vertex enumeration for 2 player games. This
   algorithm uses the optional 'lrslib' package. To install it, type
@@ -445,8 +445,8 @@ It is also possible to generate a Normal form game from a gambit Game::
      (1, 0): [10.0, 2.0],
      (1, 1): [5.0, 5.0]}
 
-For more information on using Gambit in Sage see: :mod:`Using Gambit in
-Sage<sage.game_theory.gambit_docs>`. This includes how to access Gambit
+For more information on using Gambit in Sage see ``Using Gambit in
+Sage``. This includes how to access Gambit
 directly using the version of iPython shipped with Sage and an explanation
 as to why the ``int`` calls are needed to handle the Sage preparser.
 
@@ -495,7 +495,7 @@ the value of their suitcase is 2.
 
 Several standard Normal Form Games have also been implemented.
 For more information on how to access these, see:
-:mod:`Game Theory Catalog<sage.game_theory.catalog>`.
+:mod:`Game Theory Catalog<sage.game_theory.catalog_normal_form_games>`.
 Included is information on the situation each Game models.
 For example::
 
@@ -633,7 +633,7 @@ AUTHORS:
 # (at your option) any later version.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
-
+from typing import Any, Literal, overload
 from collections.abc import MutableMapping
 from itertools import product
 from .parser import Parser
@@ -781,7 +781,7 @@ class NormalFormGame(SageObject, MutableMapping):
             game = generator
             self._gambit_game(game)
 
-    def __delitem__(self, key):
+    def __delitem__(self, key: tuple[int, ...]) -> None:
         r"""
         This method is one of a collection that aims to make a game
         instance behave like a dictionary which can be used if a game
@@ -802,7 +802,7 @@ class NormalFormGame(SageObject, MutableMapping):
         """
         self.utilities.pop(key, None)
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: tuple[int, ...]):
         r"""
         This method is one of a collection that aims to make a game
         instance behave like a dictionary which can be used if a game
@@ -845,7 +845,7 @@ class NormalFormGame(SageObject, MutableMapping):
         """
         return iter(self.utilities)
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key: tuple[int, ...], value: list[Any]) -> None:
         r"""
         This method is one of a collection that aims to make a game
         instance behave like a dictionary which can be used if a game
@@ -876,7 +876,7 @@ class NormalFormGame(SageObject, MutableMapping):
         """
         self.utilities[key] = value
 
-    def __len__(self):
+    def __len__(self) -> int:
         r"""
         Return the length of the game to be the length of the utilities.
 
@@ -1161,7 +1161,7 @@ class NormalFormGame(SageObject, MutableMapping):
                     g[strategy_profile][i] = sgn * Decimal(float(self.utilities[strategy_profile][i]))
         return g
 
-    def is_constant_sum(self):
+    def is_constant_sum(self) -> bool:
         r"""
         Check if the game is constant sum.
 
@@ -1262,7 +1262,7 @@ class NormalFormGame(SageObject, MutableMapping):
             m2[strategy_profile] = self[strategy_profile][1]
         return m1, m2
 
-    def add_player(self, num_strategies):
+    def add_player(self, num_strategies: int) -> None:
         r"""
         Add a player to a NormalFormGame.
 
@@ -1284,7 +1284,7 @@ class NormalFormGame(SageObject, MutableMapping):
         self.players.append(_Player(num_strategies))
         self._generate_utilities(True)
 
-    def _generate_utilities(self, replacement):
+    def _generate_utilities(self, replacement: bool) -> None:
         r"""
         Create all the required keys for ``self.utilities``.
 
@@ -1338,7 +1338,7 @@ class NormalFormGame(SageObject, MutableMapping):
             if profile not in self.utilities.keys():
                 self.utilities[profile] = [False] * len(self.players)
 
-    def add_strategy(self, player):
+    def add_strategy(self, player: int) -> None:
         r"""
         Add a strategy to a player, will not affect already completed
         strategy profiles.
@@ -1462,8 +1462,7 @@ class NormalFormGame(SageObject, MutableMapping):
         - ``solver`` -- (optional) see :class:`MixedIntegerLinearProgram`
           for more information on the MILP solvers in Sage, may also
           be ``'gambit'`` to use the MILP solver included with the gambit
-          library. Note that ``None`` means to use the default Sage LP solver,
-          normally GLPK.
+          library. Note that ``None`` means to use the default Sage LP solver.
 
         EXAMPLES:
 
@@ -1544,7 +1543,7 @@ class NormalFormGame(SageObject, MutableMapping):
             sage: cg = NormalFormGame([A])
             sage: cg.obtain_nash(algorithm='lp')
             [[(0.5, 0.5), (0.5, 0.5)]]
-            sage: cg.obtain_nash(algorithm='lp', solver='Coin')                   # optional - sage_numerical_backends_coin
+            sage: cg.obtain_nash(algorithm='lp', solver='Coin')                   # optional - cbc
             [[(0.5, 0.5), (0.5, 0.5)]]
             sage: cg.obtain_nash(algorithm='lp', solver='PPL')
             [[(1/2, 1/2), (1/2, 1/2)]]
@@ -1552,11 +1551,11 @@ class NormalFormGame(SageObject, MutableMapping):
             [[(0.5, 0.5), (0.5, 0.5)]]
             sage: A = matrix([[2, 1], [1, 3]])
             sage: cg = NormalFormGame([A])
-            sage: ne = cg.obtain_nash(algorithm='lp', solver='glpk')
+            sage: ne = cg.obtain_nash(algorithm='lp')
             sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]
             [[[0.666667, 0.333333], [0.666667, 0.333333]]]
-            sage: ne = cg.obtain_nash(algorithm='lp', solver='Coin')              # optional - sage_numerical_backends_coin
-            sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]         # optional - sage_numerical_backends_coin
+            sage: ne = cg.obtain_nash(algorithm='lp', solver='Coin')              # optional - cbc
+            sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]         # optional - cbc
             [[[0.666667, 0.333333], [0.666667, 0.333333]]]
             sage: cg.obtain_nash(algorithm='lp', solver='PPL')
             [[(2/3, 1/3), (2/3, 1/3)]]
@@ -1566,11 +1565,11 @@ class NormalFormGame(SageObject, MutableMapping):
             sage: A = matrix([[1, 2, 1], [1, 1, 2], [2, 1, 1]])
             sage: B = matrix([[2, 1, 2], [2, 2, 1], [1, 2, 2]])
             sage: cg = NormalFormGame([A, B])
-            sage: ne = cg.obtain_nash(algorithm='lp', solver='glpk')
+            sage: ne = cg.obtain_nash(algorithm='lp')
             sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]
             [[[0.333333, 0.333333, 0.333333], [0.333333, 0.333333, 0.333333]]]
-            sage: ne = cg.obtain_nash(algorithm='lp', solver='Coin')              # optional - sage_numerical_backends_coin
-            sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]         # optional - sage_numerical_backends_coin
+            sage: ne = cg.obtain_nash(algorithm='lp', solver='Coin')              # optional - cbc
+            sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]         # optional - cbc
             [[[0.333333, 0.333333, 0.333333], [0.333333, 0.333333, 0.333333]]]
             sage: cg.obtain_nash(algorithm='lp', solver='PPL')
             [[(1/3, 1/3, 1/3), (1/3, 1/3, 1/3)]]
@@ -1589,7 +1588,7 @@ class NormalFormGame(SageObject, MutableMapping):
         game generates a :exc:`ValueError`::
 
             sage: cg = NormalFormGame([A, A])
-            sage: cg.obtain_nash(algorithm='lp', solver='glpk')
+            sage: cg.obtain_nash(algorithm='lp')
             Traceback (most recent call last):
             ...
             ValueError: Input game needs to be a two player constant sum game
@@ -1611,7 +1610,8 @@ class NormalFormGame(SageObject, MutableMapping):
         constant sum games only ever finds one Nash equilibrium. Although it
         is possible for the ``'LCP'`` solver to find all Nash equilibria
         in some instances, there are instances where it will not be able to
-        find all Nash equilibria.::
+        find all Nash equilibria. In the zero-payoff game below, any pair of
+        probability distributions is a Nash equilibrium::
 
             sage: A = matrix(2, 2)
             sage: gg = NormalFormGame([A])
@@ -1619,16 +1619,18 @@ class NormalFormGame(SageObject, MutableMapping):
             [[(0, 1), (0, 1)], [(0, 1), (1, 0)], [(1, 0), (0, 1)], [(1, 0), (1, 0)]]
             sage: gg.obtain_nash(algorithm='lrs')  # optional - lrs
             [[(0, 1), (0, 1)], [(0, 1), (1, 0)], [(1, 0), (0, 1)], [(1, 0), (1, 0)]]
-            sage: gg.obtain_nash(algorithm='lp', solver='glpk')
-            [[(1.0, 0.0), (1.0, 0.0)]]
+            sage: [(p, q)] = gg.obtain_nash(algorithm='lp')
+            sage: all(len(s) == 2 and min(s) >= 0 and abs(sum(s) - 1) < 1e-10 for s in (p, q))
+            True
             sage: gg.obtain_nash(algorithm='LCP')  # optional - gambit
             [[(1.0, 0.0), (1.0, 0.0)]]
             sage: gg.obtain_nash(algorithm='enumeration', maximization=False)
             [[(0, 1), (0, 1)], [(0, 1), (1, 0)], [(1, 0), (0, 1)], [(1, 0), (1, 0)]]
             sage: gg.obtain_nash(algorithm='lrs', maximization=False)  # optional - lrs
             [[(0, 1), (0, 1)], [(0, 1), (1, 0)], [(1, 0), (0, 1)], [(1, 0), (1, 0)]]
-            sage: gg.obtain_nash(algorithm='lp', solver='glpk', maximization=False)
-            [[(1.0, 0.0), (1.0, 0.0)]]
+            sage: [(p, q)] = gg.obtain_nash(algorithm='lp', maximization=False)
+            sage: all(len(s) == 2 and min(s) >= 0 and abs(sum(s) - 1) < 1e-10 for s in (p, q))
+            True
             sage: gg.obtain_nash(algorithm='LCP', maximization=False)  # optional - gambit
             [[(1.0, 0.0), (1.0, 0.0)]]
 
@@ -1669,7 +1671,7 @@ class NormalFormGame(SageObject, MutableMapping):
             sage: g.obtain_nash(algorithm='lp', solver='invalid')
             Traceback (most recent call last):
             ...
-            ValueError: 'solver' should be set to 'GLPK', ..., None
+            ValueError: 'solver' should be set to ..., None
              (in which case the default one is used), or a callable.
         """
         if len(self.players) > 2:
@@ -1818,7 +1820,7 @@ class NormalFormGame(SageObject, MutableMapping):
         nasheq = Parser(output).format_gambit(g)
         return sorted(nasheq)
 
-    def _solve_LP(self, solver='glpk', maximization=True):
+    def _solve_LP(self, solver=None, maximization=True):
         r"""
         Solve a constant sum :class:`NormalFormGame` using
         the specified LP solver.
@@ -1827,7 +1829,7 @@ class NormalFormGame(SageObject, MutableMapping):
 
         - ``solver`` -- the solver to be used to solve the LP:
 
-          * ``'gambit'`` -- his uses the solver included within the gambit
+          * ``'gambit'`` -- this uses the solver included within the gambit
             library to create and solve the LP
 
           * for further possible values, see :class:`MixedIntegerLinearProgram`
@@ -1840,7 +1842,7 @@ class NormalFormGame(SageObject, MutableMapping):
             [[(0.5, 0.5), (0.5, 0.5)]]
             sage: g._solve_LP('gambit')  # optional - gambit
             [[(0.5, 0.5), (0.5, 0.5)]]
-            sage: g._solve_LP('Coin')  # optional - sage_numerical_backends_coin
+            sage: g._solve_LP('Coin')  # optional - cbc
             [[(0.5, 0.5), (0.5, 0.5)]]
             sage: g._solve_LP('PPL')
             [[(1/2, 1/2), (1/2, 1/2)]]
@@ -1852,8 +1854,8 @@ class NormalFormGame(SageObject, MutableMapping):
             sage: ne = g._solve_LP('gambit')  # optional - gambit
             sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]  # optional - gambit
             [[[0.666667, 0.333333], [0.666667, 0.333333]]]
-            sage: ne = g._solve_LP('Coin')  # optional - sage_numerical_backends_coin
-            sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]  # optional - sage_numerical_backends_coin
+            sage: ne = g._solve_LP('Coin')  # optional - cbc
+            sage: [[[round(el, 6) for el in v] for v in eq] for eq in ne]  # optional - cbc
             [[[0.666667, 0.333333], [0.666667, 0.333333]]]
             sage: g._solve_LP('PPL')
             [[(2/3, 1/3), (2/3, 1/3)]]
@@ -2274,7 +2276,11 @@ class NormalFormGame(SageObject, MutableMapping):
         s += '\n'
         return s
 
-    def is_degenerate(self, certificate=False) -> bool:
+    @overload
+    def is_degenerate(self, certificate: Literal[False] = False) -> bool: ...
+    @overload
+    def is_degenerate(self, certificate: Literal[True]) -> tuple[bool, Any]: ...
+    def is_degenerate(self, certificate=False):
         """
         A function to check whether the game is degenerate or not.
 
@@ -2664,7 +2670,7 @@ class NormalFormGame(SageObject, MutableMapping):
 
 
 class _Player:
-    def __init__(self, num_strategies):
+    def __init__(self, num_strategies: int) -> None:
         r"""
         TESTS::
 
@@ -2675,7 +2681,7 @@ class _Player:
         """
         self.num_strategies = num_strategies
 
-    def add_strategy(self):
+    def add_strategy(self) -> None:
         r"""
         TESTS::
 

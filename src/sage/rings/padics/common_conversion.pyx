@@ -67,12 +67,11 @@ cdef long get_ordp(x, PowComputer_class prime_pow) except? -10000:
 
     INPUT:
 
-    - ``x`` -- data defining a new `p`-adic element: a Python int, an
-      Integer, Rational, an element of Zp or Qp with the same prime, a
-      PARI `p`-adic element, a list, a tuple, or an IntegerMod.
-
-    - a PowComputer associated to a `p`-adic ring, which determines
-      the prime and the ramification degree.
+    - ``x`` -- a Python int, an Integer, Rational, an element of Zp or Qp
+      with the same prime, a PARI `p`-adic element, a list, a tuple, or an
+      IntegerMod; data defining a new `p`-adic element
+    - ``prime_pow`` -- a PowComputer associated to a `p`-adic ring, which
+      determines the prime and the ramification degree
 
     OUTPUT:
 
@@ -140,10 +139,9 @@ cdef long get_ordp(x, PowComputer_class prime_pow) except? -10000:
             ratio = e // x.parent().absolute_e()
             if k >= maxordp // ratio:
                 return maxordp
-            elif k <= minusmaxordp // ratio:
+            if k <= minusmaxordp // ratio:
                 return minusmaxordp
-            else:
-                return (k*e) // x.parent().absolute_e()
+            return (k*e) // x.parent().absolute_e()
         return k
     elif isinstance(x, pari_gen):
         pari_tmp = (<pari_gen>x).g

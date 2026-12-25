@@ -126,21 +126,21 @@ old pickles to work).
 
   - ``unpickle_newobj(klass, args)``:
     Usually equivalent to ``klass.__new__(klass, *args)``.  If
-    ``klass`` is a Python class, then you can define :meth:`__new__`
+    ``klass`` is a Python class, then you can define ``__new__``
     to control the result (this result actually need not be an
     instance of ``klass``).  (This doesn't work for Cython classes.)
 
   - ``unpickle_build(obj, state)``:
-    If ``obj`` has a :meth:`__setstate__` method, then this is equivalent to
+    If ``obj`` has a ``__setstate__`` method, then this is equivalent to
     ``obj.__setstate__(state)``.  Otherwise uses ``state`` to set the attributes
-    of ``obj``.  Customize by defining :meth:`__setstate__`.
+    of ``obj``.  Customize by defining ``__setstate__``.
 
   - ``unpickle_instantiate(klass, args)``:
     Usually equivalent to ``klass(*args)``.  Cannot be customized.
 
   - ``unpickle_appends(lst, vals)``:
     Appends the values in ``vals`` to ``lst``.  If not ``isinstance(lst, list)``,
-    can be customized by defining a :meth:`append` method.
+    can be customized by defining an ``append`` method.
 """
 
 # *****************************************************************************
@@ -152,23 +152,25 @@ old pickles to work).
 # (at your option) any later version.
 #                  http://www.gnu.org/licenses/
 # *****************************************************************************
+from __future__ import annotations
 
-
+import bz2 as comp_other
 import pickletools
 import re
 import sys
 import types
-
 import zlib as comp
-import bz2 as comp_other
-
 from pickletools import genops
 
-from sage.misc.sage_input import SageInputBuilder, SageInputExpression
+from sage.misc.persist import (
+    SageUnpickler,
+    dumps,
+    register_unpickle_override,
+    unpickle_global,
+    unpickle_override,
+)
 from sage.misc.sage_eval import sage_eval
-from sage.misc.persist import (unpickle_override, unpickle_global, dumps,
-                               register_unpickle_override, SageUnpickler)
-
+from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 # Python 3 does not have a "ClassType". Instead, we ensure that
 # isinstance(foo, ClassType) will always return False.
@@ -211,7 +213,7 @@ def explain_pickle(pickle=None, file=None, compress=True, **kwargs):
 
         sage: explain_pickle(dumps({('a', 'b'): [1r, 2r]}))
         {('a', 'b'):[1r, 2r]}
-        sage: explain_pickle(dumps(RR(pi)), in_current_sage=True)                       # needs sage.symbolic
+        sage: explain_pickle(dumps(RR(pi)), in_current_sage=True)
         from sage.rings.real_mpfr import __create__RealNumber_version0
         from sage.rings.real_mpfr import __create__RealField_version0
         __create__RealNumber_version0(__create__RealField_version0(53r, False, 'RNDN'), '3.4gvml245kc0@0', 32r)
@@ -357,7 +359,7 @@ class PickleObject:
         self.expression = expression
         self.immutable = False
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Extracts the expression from a PickleObject, and sets the immutable
         flag.
@@ -423,8 +425,14 @@ class PickleExplainer:
     symbolically and constructs :class:`SageInputExpression` objects instead of
     directly constructing values.
     """
-    def __init__(self, sib, in_current_sage=False, default_assumptions=False,
-                 pedantic=False):
+
+    def __init__(
+        self,
+        sib: SageInputBuilder,
+        in_current_sage=False,
+        default_assumptions=False,
+        pedantic=False,
+    ):
         r"""
         Initialize a PickleExplainer interpreter for the pickle virtual machine.
 
@@ -844,14 +852,13 @@ class PickleExplainer:
                 else:
                     for s in slice:
                         self.sib.command(lst, self.sib.name('list').append(lst, self.sib(s)))
+            elif self.pedantic:
+                app = self.sib(lst).append
+                for s in slice:
+                    self.sib.command(lst, app(self.sib(s)))
             else:
-                if self.pedantic:
-                    app = self.sib(lst).append
-                    for s in slice:
-                        self.sib.command(lst, app(self.sib(s)))
-                else:
-                    for s in slice:
-                        self.sib.command(lst, self.sib(lst).append(self.sib(s)))
+                for s in slice:
+                    self.sib.command(lst, self.sib(lst).append(self.sib(s)))
         else:
             self.sib.command(lst, self.sib.name('unpickle_appends')(self.sib(lst), slice_exp))
         self.push(lst)
@@ -861,7 +868,7 @@ class PickleExplainer:
         TESTS::
 
             sage: from sage.misc.explain_pickle import *
-            sage: check_pickle(float(pi))                                                # needs sage.symbolic
+            sage: check_pickle(float(pi))
                 0: \x80 PROTO      2
                 2: G    BINFLOAT   3.141592653589793
                11: .    STOP
@@ -2390,7 +2397,8 @@ def unpickle_newobj(klass, args):
 
     TESTS:
 
-    We can create a :class:`Sequence_generic` which would not work with
+    We can create a :class:`~sage.structure.sequence.Sequence_generic`
+    which would not work with
     a pure Python implementation. We just test that this does not raise
     an exception, we cannot do anything with ``s`` since ``s.__init__``
     was never called::
@@ -2508,7 +2516,7 @@ def unpickle_extension(code):
         <class 'sage.misc.explain_pickle.EmptyNewstyleClass'>
         sage: remove_extension('sage.misc.explain_pickle', 'EmptyNewstyleClass', 42)
     """
-    from copyreg import _inverted_registry, _extension_cache
+    from copyreg import _extension_cache, _inverted_registry
     # copied from .get_extension() in pickle.py
     nil = []
     obj = _extension_cache.get(code, nil)
@@ -2712,7 +2720,7 @@ class EmptyNewstyleClass:
 
 class TestReduceGetinitargs:
     r"""
-    An old-style class with a :func:`__getinitargs__` method.  Used for testing
+    An old-style class with a ``__getinitargs__`` method.  Used for testing
     :func:`explain_pickle`.
     """
     def __init__(self):
@@ -2764,7 +2772,7 @@ class TestReduceGetinitargs:
 
 class TestReduceNoGetinitargs:
     r"""
-    An old-style class with no :meth:`__getinitargs__` method.  Used for testing
+    An old-style class with no ``__getinitargs__`` method.  Used for testing
     :func:`explain_pickle`.
     """
     def __init__(self):
@@ -2934,7 +2942,7 @@ class TestAppendNonlist:
 
 class TestBuild:
     r"""
-    A simple class with a :meth:`__getstate__` but no :meth:`__setstate__`.  Used for testing
+    A simple class with a ``__getstate__`` but no ``__setstate__``.  Used for testing
     :func:`explain_pickle`.
     """
     def __getstate__(self):
@@ -2971,7 +2979,7 @@ class TestBuild:
 
 class TestBuildSetstate(TestBuild):
     r"""
-    A simple class with a :meth:`__getstate__` and a :meth:`__setstate__`.  Used for testing
+    A simple class with a ``__getstate__`` and a ``__setstate__``.  Used for testing
     :func:`explain_pickle`.
     """
     def __setstate__(self, state):

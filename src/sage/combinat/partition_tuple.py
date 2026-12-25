@@ -622,7 +622,7 @@ class PartitionTuple(CombinatorialElement):
         return '|'.join(mu._repr_compact_high() for mu in self)
 
     # override default string representation which is str(self._list)
-    __str__ = lambda self: self._repr_()  # type:ignore
+    __str__ = lambda self: self._repr_()
 
     def _latex_(self):
         r"""
@@ -1247,7 +1247,7 @@ class PartitionTuple(CombinatorialElement):
 
         .. SEEALSO::
 
-            - :meth:`~sage.combinat.partition.Partition_tuple.garnir_tableau`
+            - :meth:`~sage.combinat.partition_tuple.PartitionTuple.garnir_tableau`
         """
         comp, row, col = cell
         if comp >= len(self) or row+1 >= len(self[comp]) or col >= self[comp][row+1]:

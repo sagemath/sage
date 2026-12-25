@@ -29,13 +29,13 @@ AUTHORS:
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+from __future__ import annotations
 from sage.functions.log import log
 from sage.matrix.constructor import matrix
 from sage.modules.free_module import VectorSpace
 from sage.modules.free_module_element import vector
 from sage.rings.finite_rings.finite_field_constructor import FiniteField as GF
 from sage.rings.infinity import Infinity
-from sage.rings.integer import Integer
 from sage.rings.integer_ring import ZZ
 from sage.rings.padics.factory import Qp as pAdicField
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
@@ -43,6 +43,10 @@ from sage.rings.power_series_ring import PowerSeriesRing
 from sage.rings.rational_field import QQ, RationalField
 from sage.rings.real_mpfr import RR
 from sage.schemes.hyperelliptic_curves import hyperelliptic_generic
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from sage.rings.integer import Integer
 
 
 class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_generic):
@@ -99,7 +103,7 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - ``P`` and ``Q`` points on ``self`` in the same residue disc
+        - ``P``, ``Q`` -- points on ``self`` in the same residue disc
 
         OUTPUT:
 
@@ -314,14 +318,14 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
     def residue_disc(self, P):
         r"""
-        Gives the residue disc of `P`
+        Return the residue disc of `P`.
 
         TODO: Really, this gives the reduction over the residue field. Isn't the residue disc a disc over the p-adics?
         Maybe rename to residue_point or reduction ?
 
         EXAMPLES:
 
-        We compute the residue discs for diffferent points on the elliptic curve
+        We compute the residue discs for different points on the elliptic curve
         `y^2 = x^3 = 10*x + 9` over the `5`-adics::
 
             sage: R.<x> = QQ['x']
@@ -363,7 +367,6 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         - Jennifer Balakrishnan
         """
-
         F = self.base_ring().residue_field()
         HF = self.change_ring(F)
 
@@ -402,7 +405,7 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
     def is_same_disc(self, P, Q) -> bool:
         r"""
-        Checks if `P,Q` are in same residue disc
+        Check if `P,Q` are in same residue disc
 
         EXAMPLES::
 
@@ -431,9 +434,9 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - F a list of functions `f_i`
-        - P a point on self
-        - Q a point on self (in the same residue disc as P)
+        - ``F`` -- a list of functions `f_i`
+        - ``P`` -- a point on self
+        - ``Q`` -- a point on self (in the same residue disc as P)
 
         OUTPUT:
 
@@ -503,8 +506,8 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - P a point on self
-        - Q a point on self (in the same residue disc as P)
+        - ``P`` -- a point on self
+        - ``Q`` -- a point on self (in the same residue disc as P)
 
         OUTPUT:
 
@@ -578,13 +581,15 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
     def coleman_integrals_on_basis(self, P, Q, algorithm=None):
         r"""
-        Computes the Coleman integrals `\{\int_P^Q x^i dx/2y \}_{i=0}^{2g-1}`
+        Compute the Coleman integrals `\{\int_P^Q x^i dx/2y \}_{i=0}^{2g-1}`
 
         INPUT:
 
-        - P point on self
-        - Q point on self
-        - algorithm (optional) = None (uses Frobenius) or teichmuller (uses Teichmuller points)
+        - ``P`` -- point on self
+        - ``Q`` -- point on self
+        - ``algorithm`` -- string or ``None`` (default: ``None``); either
+          ``None`` (uses Frobenius) or ``'teichmuller'`` (uses Teichmuller
+          points)
 
         OUTPUT:
 
@@ -794,10 +799,12 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - ``w`` differential (if one of P,Q is Weierstrass, w must be odd)
-        - ``P`` point on self
-        - ``Q`` point on self
-        - algorithm (optional) = None (uses Frobenius) or teichmuller (uses Teichmuller points)
+        - ``w`` -- differential (if one of P,Q is Weierstrass, w must be odd)
+        - ``P`` -- point on self
+        - ``Q`` -- point on self
+        - ``algorithm`` -- string or ``None`` (default: ``None``); either
+          ``None`` (uses Frobenius) or ``'teichmuller'`` (uses Teichmuller
+          points)
 
         OUTPUT:
 
@@ -986,7 +993,7 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
     def frobenius(self, P=None):
         r"""
-        Returns the `p`-th power lift of Frobenius of `P`
+        Return the `p`-th power lift of Frobenius of `P`
 
         EXAMPLES::
 
@@ -1083,7 +1090,7 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
     def newton_sqrt(self, f, x0, prec):
         r"""
-        Takes the square root of the power series `f` by Newton's method
+        Return the square root of the power series `f` by Newton's method.
 
         NOTE:
 
@@ -1129,7 +1136,7 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - deg: the degree of the ramified extension
+        - ``deg`` -- the degree of the ramified extension
 
         OUTPUT:
 
@@ -1168,12 +1175,12 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
     def get_boundary_point(self, curve_over_extn, P):
         r"""
-        Given self over an extension field, find a point in the disc of `P` near the boundary
+        Given self over an extension field, find a point in the disc of `P` near the boundary.
 
         INPUT:
 
-        - curve_over_extn: self over a totally ramified extension
-        - P: Weierstrass point
+        - ``curve_over_extn`` -- self over a totally ramified extension
+        - ``P`` -- Weierstrass point
 
         OUTPUT:
 
@@ -1210,8 +1217,8 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - ``P``: finite Weierstrass point
-        - ``S``: point in disc of ``P``
+        - ``P`` -- finite Weierstrass point
+        - ``S`` -- point in disc of ``P``
 
         OUTPUT:
 
@@ -1252,10 +1259,11 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - ``w``: differential
-        - ``P``: Weierstrass point
-        - ``S``: point in the same disc of ``P`` (``S`` is defined over an extension of `\QQ_p`; coordinates
-          of ``S`` are given in terms of uniformizer `a`)
+        - ``w`` -- differential
+        - ``P`` -- Weierstrass point
+        - ``S`` -- point in the same disc of ``P`` (``S`` is defined over an
+          extension of `\QQ_p`; coordinates of ``S`` are given in terms of
+          uniformizer `a`)
 
         OUTPUT:
 
@@ -1299,8 +1307,9 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
         INPUT:
 
-        - ``S``: a point with coordinates in an extension of `\QQ_p` (with unif. `a`)
-        - ``Q``: a non-Weierstrass point defined over `\QQ_p`
+        - ``S`` -- a point with coordinates in an extension of `\QQ_p` (with
+          unif. `a`)
+        - ``Q`` -- a non-Weierstrass point defined over `\QQ_p`
 
         OUTPUT:
 
@@ -1383,16 +1392,16 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
     def coleman_integral_S_to_Q(self, w, S, Q):
         r"""
-        Compute the Coleman integral `\int_S^Q w`
+        Compute the Coleman integral `\int_S^Q w`.
 
         **one should be able to feed ``S,Q`` into coleman_integral,
         but currently that segfaults**
 
         INPUT:
 
-        - ``w``: a differential
-        - ``S``: a point with coordinates in an extension of `\QQ_p`
-        - ``Q``: a non-Weierstrass point defined over `\QQ_p`
+        - ``w`` -- a differential
+        - ``S`` -- a point with coordinates in an extension of `\QQ_p`
+        - ``Q`` -- a non-Weierstrass point defined over `\QQ_p`
 
         OUTPUT:
 
@@ -1439,15 +1448,15 @@ class HyperellipticCurve_padic_field(hyperelliptic_generic.HyperellipticCurve_ge
 
     def coleman_integral_from_weierstrass_via_boundary(self, w, P, Q, d):
         r"""
-        Computes the Coleman integral `\int_P^Q w` via a boundary point
-        in the disc of ``P``, defined over a degree ``d`` extension
+        Compute the Coleman integral `\int_P^Q w` via a boundary point
+        in the disc of ``P``, defined over a degree ``d`` extension.
 
         INPUT:
 
-        - ``w``: a differential
-        - ``P``: a Weierstrass point
-        - ``Q``: a non-Weierstrass point
-        - ``d``: degree of extension where coordinates of boundary point lie
+        - ``w`` -- a differential
+        - ``P`` -- a Weierstrass point
+        - ``Q`` -- a non-Weierstrass point
+        - ``d`` -- degree of extension where coordinates of boundary point lie
 
         OUTPUT:
 

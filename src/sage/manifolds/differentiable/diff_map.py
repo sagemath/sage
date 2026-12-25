@@ -854,8 +854,6 @@ class DiffMap(ContinuousMap):
 
         INPUT:
 
-        One of the following:
-
         - ``tensor_or_codomain_subset`` -- one of the following:
 
           - a :class:`~sage.manifolds.differentiable.tensorfield.TensorField`;
@@ -872,7 +870,8 @@ class DiffMap(ContinuousMap):
           pullback of `T` by `\Phi`
         - (if the input is a manifold subset `S`)
           a :class:`~sage.manifolds.subset.ManifoldSubset` that is the
-          preimage `\Phi^{-1}(S)`; same as :meth:`preimage`
+          preimage `\Phi^{-1}(S)`; same as
+          :meth:`~sage.manifolds.continuous_map.ContinuousMap.preimage`
 
         EXAMPLES:
 
