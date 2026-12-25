@@ -50,7 +50,7 @@ from sage.rings.ring import Field
 from sage.structure.parent import Parent
 
 if TYPE_CHECKING:
-    from sage.misc.sage_input import SageInputBuilder, SageInputExpression
+    from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 cache: dict[int, weakref.ReferenceType[ComplexIntervalField_class]] = {}
 
@@ -302,7 +302,7 @@ class ComplexIntervalField_class(sage.rings.abc.ComplexIntervalField):
         """
         return "ComplexField(%s : Bits := true)" % self.prec()
 
-    def _sage_input_(self, sib: SageInputBuilder, coerced: bool | Literal[2]) -> SageInputExpression:
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 

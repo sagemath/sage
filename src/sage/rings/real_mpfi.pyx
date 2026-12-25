@@ -302,7 +302,7 @@ import operator
 from sage.cpython.string cimport char_to_str, bytes_to_str
 
 from sage.misc.superseded import deprecation
-from sage.misc.sage_input import SageInputBuilder, SageInputExpression
+from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 import sage.rings.infinity
 
 # ****************************************************************************
@@ -652,7 +652,7 @@ cdef class RealIntervalField_class(sage.rings.abc.RealIntervalField):
         """
         return "\\Bold{I} \\Bold{R}"
 
-    def _sage_input_(self, sib: SageInputBuilder, coerced: bool | Literal[2]) -> SageInputExpression:
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -1389,7 +1389,7 @@ cdef class RealIntervalFieldElement(RingElement):
         """
         raise TypeError
 
-    def _sage_input_(self, sib: SageInputBuilder, coerced: bool | Literal[2]) -> SageInputExpression:
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -4107,8 +4107,8 @@ cdef class RealIntervalFieldElement(RingElement):
             (-1.00000000000000, 1.00000000000000)
             sage: RIF(-1, 1).min(RIF(-100, 100)).endpoints()
             (-100.000000000000, 1.00000000000000)
-            sage: RIF(-1, 1).min(RIF(-100, 0)).endpoints()
-            (-100.000000000000, 0.000000000000000)
+            sage: RIF(-1, 1).min(RIF(-100, 0)).endpoints() == (-100, 0)
+            True
             sage: RIF(-1, 1).min(RIF(-100, 2), RIF(-200, -3)).endpoints()
             (-200.000000000000, -3.00000000000000)
 

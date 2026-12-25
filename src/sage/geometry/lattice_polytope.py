@@ -129,7 +129,7 @@ from copyreg import constructor as copyreg_constructor
 from functools import reduce
 from io import IOBase, StringIO
 from subprocess import PIPE, Popen
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING
 
 import sage.geometry.abc
 from sage.arith.misc import GCD as gcd
@@ -151,14 +151,11 @@ from sage.rings.integer import Integer
 from sage.rings.integer_ring import ZZ
 from sage.rings.rational_field import QQ
 from sage.structure.element import Element, Matrix
-from sage.structure.parent import Parent, Set_generic
+from sage.structure.parent import Parent
 from sage.structure.richcmp import richcmp, richcmp_method
 from sage.structure.sage_object import SageObject
 from sage.structure.sequence import Sequence
 from sage.structure.unique_representation import UniqueRepresentation
-
-if TYPE_CHECKING:
-    from sage.misc.sage_input import SageInputBuilder, SageInputExpression
 
 lazy_import("sage.combinat.posets.posets", 'FinitePoset')
 lazy_import("sage.geometry.hasse_diagram", 'lattice_from_incidences')
@@ -172,33 +169,8 @@ lazy_import('ppl', ['C_Polyhedron', 'Generator_System', 'Linear_Expression'],
 lazy_import('ppl', 'point', as_='PPL_point',
             feature=PythonModule("ppl", spkg='pplpy', type='standard'))
 
-
-class SetOfAllLatticePolytopesClass(Set_generic):
-    def _repr_(self) -> str:
-        r"""
-        Return a string representation.
-
-        TESTS::
-
-            sage: lattice_polytope.SetOfAllLatticePolytopesClass()._repr_()
-            'Set of all Lattice Polytopes'
-        """
-        return "Set of all Lattice Polytopes"
-
-    def __call__(self, x):
-        r"""
-        TESTS::
-
-            sage: o = lattice_polytope.cross_polytope(3)
-            sage: lattice_polytope.SetOfAllLatticePolytopesClass().__call__(o)
-            3-d reflexive polytope in 3-d lattice M
-        """
-        if isinstance(x, LatticePolytopeClass):
-            return x
-        raise TypeError
-
-
-SetOfAllLatticePolytopes = SetOfAllLatticePolytopesClass()
+if TYPE_CHECKING:
+    from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 
 def LatticePolytope(data, compute_vertices=True, n=0, lattice=None):
@@ -547,7 +519,7 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
             self._vertices = ambient.vertices(self._ambient_vertex_indices)
         Element.__init__(self, parent)
 
-    def _sage_input_(self, sib: SageInputBuilder, coerced: bool | Literal[2]) -> SageInputExpression:
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         """
         Return Sage command to reconstruct ``self``.
 
@@ -1729,7 +1701,7 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
 
         INPUT:
 
-        - an attempt will be made to convert all arguments into a
+        - ``*args`` -- an attempt will be made to convert all arguments into a
           single element of the ambient space of ``self``; if it fails,
           ``False`` will be returned
 
@@ -3757,7 +3729,8 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
 
         INPUT:
 
-        - any arguments given will be passed on to the returned object.
+        - ``*args``, ``**kwds`` -- any arguments given will be passed on to the
+          returned object
 
         OUTPUT: a :class:`point collection <PointCollection>`
 
@@ -4238,7 +4211,8 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
 
         INPUT:
 
-        - any arguments given will be passed on to the returned object.
+        - ``*args``, ``**kwds`` -- any arguments given will be passed on to the
+          returned object
 
         OUTPUT: a :class:`point collection <PointCollection>`
 
@@ -4582,7 +4556,7 @@ class NefPartition(SageObject, Hashable):
             pass
         return result
 
-    def _sage_input_(self, sib: SageInputBuilder, coerced: bool) -> SageInputExpression:
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         """
         Return Sage command to reconstruct ``self``.
 

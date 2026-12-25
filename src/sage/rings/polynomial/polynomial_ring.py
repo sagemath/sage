@@ -151,7 +151,7 @@ Check that :issue:`5562` has been fixed::
 from __future__ import annotations
 
 import sys
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING
 
 from sage import categories
 from sage.categories.morphism import IdentityMorphism
@@ -191,7 +191,7 @@ _CommutativeRings = categories.commutative_rings.CommutativeRings()
 import sage.interfaces.abc
 
 if TYPE_CHECKING:
-    from sage.misc.sage_input import SageInputBuilder, SageInputExpression
+    from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 
 ###########################################################
@@ -930,7 +930,7 @@ class PolynomialRing_generic(Ring):
         base_ring = self.base_ring()._gap_init_()
         return 'PolynomialRing(%s, ["%s"])' % (base_ring, self.variable_name())
 
-    def _sage_input_(self, sib: SageInputBuilder, coerced: bool | Literal[2]) -> SageInputExpression:
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when
         evaluated.
@@ -1789,7 +1789,8 @@ class PolynomialRing_commutative(PolynomialRing_generic):
 
         - ``f`` -- either a polynomial in ``self``, or a principal
           ideal of ``self``
-        - further named arguments that are passed to the quotient constructor
+        - ``**kwds`` -- further named arguments that are passed to the quotient
+          constructor
 
         EXAMPLES::
 
@@ -3691,9 +3692,8 @@ def polygen(ring_or_element, name='x'):
 
     INPUT:
 
-    - ``polygen(base_ring, name='x')``
-
-    - ``polygen(ring_element, name='x')``
+    - ``ring_or_element`` -- a ring or a ring element
+    - ``name`` -- string (default: ``'x'``); the name of the indeterminate
 
     If the first input is a ring, return a polynomial generator over
     that ring. If it is a ring element, return a polynomial generator

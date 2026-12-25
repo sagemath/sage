@@ -201,20 +201,26 @@ REFERENCES:
 # ****************************************************************************
 from __future__ import annotations
 
-from collections.abc import Hashable, Iterable, Container
+from collections.abc import Container, Hashable, Iterable
 from copy import copy
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING
 from warnings import warn
 
 from sage.misc.lazy_import import lazy_import
+
 lazy_import('sage.combinat.posets.posets', 'FinitePoset')
-from sage.arith.misc import GCD as gcd
 from sage.arith.functions import lcm
+from sage.arith.misc import GCD as gcd
 from sage.geometry.point_collection import PointCollection
 from sage.geometry.polyhedron.constructor import Polyhedron
+
 lazy_import('sage.geometry.hasse_diagram', 'lattice_from_incidences')
-from sage.geometry.toric_lattice import (ToricLattice, ToricLattice_generic,
-                                         ToricLattice_quotient)
+from sage.geometry.toric_lattice import (
+    ToricLattice,
+    ToricLattice_generic,
+    ToricLattice_quotient,
+)
+
 lazy_import('sage.geometry.toric_plotter', ['ToricPlotter', 'label_list'])
 from sage.geometry.relative_interior import RelativeInterior
 from sage.matrix.constructor import matrix
@@ -223,18 +229,19 @@ from sage.matrix.special import column_matrix
 from sage.misc.cachefunc import cached_method
 from sage.misc.flatten import flatten
 from sage.misc.latex import latex
-from sage.modules.free_module import span, VectorSpace
+from sage.modules.free_module import VectorSpace, span
 from sage.modules.free_module_element import vector
 from sage.rings.integer_ring import ZZ
 from sage.rings.rational_field import QQ
-from sage.structure.sage_object import SageObject
 from sage.structure.element import parent
-from sage.structure.richcmp import richcmp_method, richcmp
-lazy_import('sage.geometry.integral_points', 'parallelotope_points')
-from sage.geometry.convex_set import ConvexSet_closed
-import sage.geometry.abc
+from sage.structure.richcmp import richcmp, richcmp_method
+from sage.structure.sage_object import SageObject
 
+lazy_import('sage.geometry.integral_points', 'parallelotope_points')
+import sage.geometry.abc
 from sage.features import PythonModule
+from sage.geometry.convex_set import ConvexSet_closed
+
 lazy_import('ppl', ['C_Polyhedron', 'Generator_System', 'Constraint_System',
                     'Linear_Expression', 'Poly_Con_Relation'],
                     feature=PythonModule("ppl", spkg='pplpy', type='standard'))
@@ -242,7 +249,7 @@ lazy_import('ppl', ['ray', 'point'], as_=['PPL_ray', 'PPL_point'],
                     feature=PythonModule("ppl", spkg='pplpy', type='standard'))
 
 if TYPE_CHECKING:
-    from sage.misc.sage_input import SageInputBuilder, SageInputExpression
+    from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 
 def Cone(rays, lattice=None, check=True, normalize=True):
@@ -1056,8 +1063,8 @@ class IntegralRayCollection(SageObject, Hashable, Iterable):
 
         INPUT:
 
-        - any options for toric plots (see :func:`toric_plotter.options
-          <sage.geometry.toric_plotter.options>`), none are mandatory.
+        - ``**options`` -- (optional); any options for toric plots (see
+          :func:`toric_plotter.options <sage.geometry.toric_plotter.options>`)
 
         OUTPUT: a plot
 
@@ -1468,7 +1475,7 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
         if PPL is not None:
             self._PPL_C_Polyhedron = PPL
 
-    def _sage_input_(self, sib: SageInputBuilder, coerced: bool | Literal[2]) -> SageInputExpression:
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         """
         Return Sage command to reconstruct ``self``.
 
@@ -1703,9 +1710,9 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - anything. An attempt will be made to convert all arguments into a
-          single element of the ambient space of ``self``. If it fails,
-          ``False`` will be returned.
+        - ``*args`` -- anything. An attempt will be made to convert all
+          arguments into a single element of the ambient space of ``self``. If
+          it fails, ``False`` will be returned.
 
         OUTPUT:
 
@@ -1776,9 +1783,9 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - anything. An attempt will be made to convert all arguments into a
-          single element of the ambient space of ``self``. If it fails,
-          ``False`` will be returned.
+        - ``*args`` -- anything. An attempt will be made to convert all
+          arguments into a single element of the ambient space of ``self``. If
+          it fails, ``False`` will be returned.
 
         OUTPUT:
 
@@ -2165,9 +2172,9 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - anything. An attempt will be made to convert all arguments into a
-          single element of the ambient space of ``self``. If it fails,
-          ``False`` will be returned.
+        - ``*args`` -- anything. An attempt will be made to convert all
+          arguments into a single element of the ambient space of ``self``. If
+          it fails, ``False`` will be returned.
 
         OUTPUT:
 
@@ -3425,8 +3432,8 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - any options for toric plots (see :func:`toric_plotter.options
-          <sage.geometry.toric_plotter.options>`), none are mandatory
+        - ``**options`` -- (optional); any options for toric plots (see
+          :func:`toric_plotter.options <sage.geometry.toric_plotter.options>`)
 
         OUTPUT: a plot
 
@@ -3702,8 +3709,8 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - either nothing or something that can be turned into an element of
-          this lattice.
+        - ``*args``, ``**kwds`` -- either nothing or something that can be
+          turned into an element of this lattice
 
         OUTPUT:
 
@@ -3771,8 +3778,8 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - either nothing or something that can be turned into an element of
-          this lattice.
+        - ``*args``, ``**kwds`` -- either nothing or something that can be
+          turned into an element of this lattice
 
         OUTPUT:
 
@@ -3822,8 +3829,8 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - either nothing or something that can be turned into an element of
-          this lattice.
+        - ``*args``, ``**kwds`` -- either nothing or something that can be
+          turned into an element of this lattice
 
         OUTPUT:
 
@@ -3878,8 +3885,8 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
 
         INPUT:
 
-        - either nothing or something that can be turned into an element of
-          this lattice.
+        - ``*args``, ``**kwds`` -- either nothing or something that can be
+          turned into an element of this lattice
 
         OUTPUT:
 
@@ -4236,8 +4243,9 @@ class ConvexRationalPolyhedralCone(IntegralRayCollection, Container, ConvexSet_c
         # recursively
         N = self.lattice()
         if not self.is_simplicial():
-            from sage.geometry.triangulation.point_configuration \
-                    import PointConfiguration
+            from sage.geometry.triangulation.point_configuration import (
+                PointConfiguration,
+            )
             origin = self.n_rays() # last one in pc
             pc = PointConfiguration(tuple(self.rays()) + (N(0),), star=origin)
             triangulation = pc.triangulate()

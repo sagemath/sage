@@ -177,6 +177,8 @@ def _compute_factored_isogeny_prime_power(P, l, n, split=.8, velu_sqrt_bound=Non
         sage: from sage.schemes.elliptic_curves import hom_composite
         sage: E = EllipticCurve(GF(8191), [1,0])
         sage: P = E.random_point()
+        sage: while P.is_zero():
+        ....:     P = E.random_point()
         sage: (l,n), = P.order().factor()
         sage: phis = hom_composite._compute_factored_isogeny_prime_power(P, l, n)
         sage: hom_composite._eval_factored_isogeny(phis, P)

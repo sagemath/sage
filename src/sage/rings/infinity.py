@@ -238,7 +238,7 @@ lazy_import('sage.rings.integer', 'Integer')
 if TYPE_CHECKING:
     import sympy
 
-    from sage.misc.sage_input import SageInputBuilder, SageInputExpression
+    from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 _obj = {}
 
@@ -550,7 +550,7 @@ class AnInfinity:
             return x
         return abs(self)
 
-    def _sage_input_(self, sib: SageInputBuilder, coerced: bool | Literal[2]) -> SageInputExpression:
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         """
         Produce an expression which will reproduce this value when evaluated.
 
