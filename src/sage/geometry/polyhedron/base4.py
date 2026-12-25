@@ -1229,7 +1229,11 @@ class Polyhedron_base4(Polyhedron_base3):
             False
             sage: polytopes.hypersimplex(5,2).is_self_dual()
             False
-            sage: P = Polyhedron(vertices=[[1/2, 1/3]], rays=[[1, 1]]).is_self_dual()
+
+        TESTS::
+
+            sage: P = Polyhedron(vertices=[[1/2, 1/3]], rays=[[1, 1]])
+            sage: P.is_self_dual()
             Traceback (most recent call last):
             ...
             ValueError: polyhedron has to be compact
@@ -1245,3 +1249,34 @@ class Polyhedron_base4(Polyhedron_base3):
         G1 = self.vertex_facet_graph()
         G2 = G1.reverse()
         return G1.is_isomorphic(G2)
+
+    def is_centrally_symmetric(self) -> bool:
+        """
+        Return whether this polytope is centrally symmetric.
+
+        A polytope is centrally symmetric if the opposite of
+        every vertex is a vertex.
+
+        EXAMPLES::
+
+            sage: p = Polyhedron([(-1,-1), (2,-1), (-1,2)])
+            sage: p.is_centrally_symmetric()
+            False
+
+            sage: p = Polyhedron([(-1,),(1,)])
+            sage: p.is_centrally_symmetric()
+            True
+
+        TESTS::
+
+            sage: P = Polyhedron(vertices=[[1/2, 1/3]], rays=[[1, 1]])
+            sage: P.is_centrally_symmetric()
+            Traceback (most recent call last):
+            ...
+            ValueError: polyhedron has to be compact
+        """
+        if not self.is_compact():
+            raise ValueError("polyhedron has to be compact")
+
+        V = [v.vector() for v in self.vertices()]
+        return all(-v in V for v in V)
