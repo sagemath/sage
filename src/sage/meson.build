@@ -32,9 +32,6 @@ conf_data.set_quoted('SAGE_THREEJS_DIR', threejs_dir)
 # It can be found, so we don't have to set anything here:
 conf_data.set('NTL_INCDIR', '')
 conf_data.set('NTL_LIBDIR', '')
-conf_data.set('SAGE_ARCHFLAGS', 'unset')
-# not needed when using conda, as we then don't build any pc files
-conf_data.set('SAGE_PKG_CONFIG_PATH', '')
 openmp = dependency('openmp', required: false)
 if openmp.found()
   if host_machine.system() == 'darwin'

@@ -1364,21 +1364,6 @@ framework. Here is a comprehensive list:
             sage: 2+2  # known bug
             5
 
-  - **modularization:** To enable
-    :ref:`separate testing of the distribution packages <section-doctesting-venv>`
-    of the modularized Sage library, doctests that depend on features provided
-    by other distribution packages can be tagged ``# needs FEATURE``.
-    For example:
-
-    .. CODE-BLOCK:: rest
-
-        Consider the following calculation::
-
-            sage: a = AA(2).sqrt()  # needs sage.rings.number_field
-            sage: b = sqrt(3)       # needs sage.symbolic
-            sage: a + AA(b)         # needs sage.rings.number_field sage.symbolic
-            3.146264369941973?
-
   .. NOTE::
 
       - Any words after ``# optional`` and ``# needs``  are interpreted as a list of

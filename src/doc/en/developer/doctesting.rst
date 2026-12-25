@@ -1428,21 +1428,12 @@ new failures, then ``sage -t`` will exit with status code 0 (success).
 Options for testing in virtual environments
 -------------------------------------------
 
-Sage has infrastructure to test virtual environments using
-``tox``. These examples should apply to any user-created virtual
-environments.
-
-The virtual environments, set up in directories such as
-``pkgs/sagemath-standard/.tox/sagepython-sagewheels-nopypi-norequirements``
-contain installations of built (non-editable) wheels.
-
-To test all modules of Sage that are installed in a virtual environment,
-use the option ``--installed`` (instead of ``--all``)
+To test all modules of Sage that are installed (in non-editable mode) in a
+virtual environment, use the option ``--installed`` (instead of ``--all``)
 
 .. code-block:: console
 
-    $ pkgs/sagemath-standard/.tox/sagepython-.../sage -t   \
-        -p4 --installed
+    $ path/to/venv/bin/sage -t -p4 --installed
 
 This tests against the doctests as they appear in the installed copies of the files
 (in ``site-packages/sage/...``).
@@ -1584,29 +1575,29 @@ tags from all ``sage:`` lines. Likewise, when a block-scoped tag
 ``sage: # optional/needs FEATURE`` is used, then the doctest fixer removes
 redundant tags from all doctests in this scope. For example::
 
-  | # sage.doctest: optional - sirocco, needs sage.rings.number_field
+  | # sage.doctest: optional - sirocco
   | r"""
   | ...
   |
   | EXAMPLES::
   |
-  |     sage: # needs sage.modules sage.rings.number_field
-  |     sage: Q5 = QuadraticField(5)
-  |     sage: V = Q5^42                                 # needs sage.modules
-  |     sage: T = transmogrify(V)           # optional - bliss sirocco
+  |     sage: # optional - bliss sirocco
+  |     sage: G = graphs.PetersenGraph()
+  |     sage: A = G.automorphism_group(algorithm='bliss')   # optional - bliss
+  |     sage: T = transmogrify(A)               # optional - mcqd sirocco
 
 is automatically transformed to::
 
-  | # sage.doctest: optional - sirocco, needs sage.rings.number_field
+  | # sage.doctest: optional - sirocco
   | r"""
   | ...
   |
   | EXAMPLES::
   |
-  |     sage: # needs sage.modules
-  |     sage: Q5 = QuadraticField(5)
-  |     sage: V = Q5^42
-  |     sage: T = transmogrify(V)               # optional - bliss
+  |     sage: # optional - bliss
+  |     sage: G = graphs.PetersenGraph()
+  |     sage: A = G.automorphism_group(algorithm='bliss')
+  |     sage: T = transmogrify(A)                   # optional - mcqd
 
 The doctest fixer also aligns the ``# optional/needs FEATURE`` tags on
 individual doctests at a fixed set of tab stops.
@@ -1614,50 +1605,6 @@ individual doctests at a fixed set of tab stops.
 The doctester may issue style warnings when ``# optional/needs`` tags are
 repeated on a whole block of doctests, suggesting to use a block-scoped tag
 instead. The doctest fixer makes these changes automatically.
-
-There are situations in which the doctester and doctest fixer show too
-much restraint and a manual intervention would improve the formatting
-of the doctests. In the example below, the doctester does not issue a
-style warning because the first doctest line does not carry the ``# needs``
-tag::
-
-  | EXAMPLES::
-  |
-  |     sage: set_verbose(-1)
-  |     sage: P.<x,y,z> = ProjectiveSpace(QQbar, 2)     # needs sage.rings.number_field
-  |     sage: C = Curve([x^3*y + 2*x^2*y^2 + x*y^3      # needs sage.rings.number_field
-  |     ....:             + x^3*z + 7*x^2*y*z
-  |     ....:             + 14*x*y^2*z + 9*y^3*z], P)
-  |     sage: Q = P([0,0,1])                            # needs sage.rings.number_field
-  |     sage: C.tangents(Q)                             # needs sage.rings.number_field
-  |     [x + 4.147899035704788?*y,
-  |      x + (1.426050482147607? + 0.3689894074818041?*I)*y,
-  |      x + (1.426050482147607? - 0.3689894074818041?*I)*y]
-
-To change this example, there are two approaches:
-
-#. Just add the line ``sage: # needs sage.rings.number_field`` at
-   the beginning and run the doctest fixer, which will remove the tags on the individual
-   doctests that have now become redundant.
-
-#. Insert a blank line after the first doctest line, splitting the block into two.
-   Now the ``# needs`` tag is repeated on the whole second block, so running the doctest
-   fixer will add a block-scoped tag and remove the individual tags::
-
-     | EXAMPLES::
-     |
-     |     sage: set_verbose(-1)
-     |
-     |     sage: # needs sage.rings.number_field
-     |     sage: P.<x,y,z> = ProjectiveSpace(QQbar, 2)
-     |     sage: C = Curve([x^3*y + 2*x^2*y^2 + x*y^3
-     |     ....:             + x^3*z + 7*x^2*y*z
-     |     ....:             + 14*x*y^2*z + 9*y^3*z], P)
-     |     sage: Q = P([0,0,1])
-     |     sage: C.tangents(Q)
-     |     [x + 4.147899035704788?*y,
-     |      x + (1.426050482147607? + 0.3689894074818041?*I)*y,
-     |      x + (1.426050482147607? - 0.3689894074818041?*I)*y]
 
 In places where the doctester issues a doctest dataflow warning
 (``Variable ... referenced here was set only in doctest marked '# optional - FEATURE'``),
@@ -1701,34 +1648,13 @@ a virtual environment
 
 .. code-block:: console
 
-    $ ./sage --fixdoctests --overwrite                      \
-        --distribution sagemath-categories                \
-        src/sage/geometry/schemes/generic/*.py
+    $ ./sage --fixdoctests --overwrite --venv path/to/venv    \
+        src/sage/schemes/generic/*.py
 
-This command, using ``--distribution``, is equivalent to a command
-that uses the more specific options ``--venv`` and ``--environment``
+The options ``--keep-both``, ``--full-tracebacks``, and
+``--if-installed`` are implied. Use the option ``--environment`` to
+specify a module other than the default that provides the global
+environment for the tests.
 
-.. code-block:: console
-
-    $ ./sage --fixdoctests --overwrite                        \
-        --venv pkgs/sagemath-categories/.tox/sagepython-... \
-        --environment sage.all__sagemath_categories         \
-        src/sage/geometry/schemes/generic/*.py
-
-Either way, the options ``--keep-both``, ``--full-tracebacks``, and
-``--if-installed`` are implied.
-
-In this mode of operation, when the doctester encounters a global name
-that is unknown in its virtual environment (:class:`NameError`),
-the doctest fixer will look up the name in its own environment (typically
-a full installation of the Sage library) and add a ``# needs ...`` tag
-to the doctest.
-
-Likewise, when the doctester runs into a :class:`ModuleNotFoundError`,
-the doctest fixer will automatically add a ``# needs ...`` tag.
-
-The switch ``--distribution`` can be repeated; the given distributions
-will be tested in sequence.  Using ``--distribution all`` is equivalent
-to a preset list of ``--distribution`` switches.  With the switch
-``--fixed-point``, the doctest fixer runs the given distributions until
-no more changes are made.
+With the switch ``--fixed-point``, the doctest fixer runs until no more
+changes are made.
