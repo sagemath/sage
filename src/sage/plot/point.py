@@ -30,6 +30,11 @@ from sage.plot.primitive import GraphicPrimitive_xydata
 from collections.abc import Iterator
 import numbers
 
+try:
+    from sage.rings.number_field.number_field_element_base import NumberFieldElement_base
+except ImportError:
+    NumberFieldElement_base = ()
+
 # TODO: create _allowed_options for 3D point classes to
 # improve bad option handling in plot3d?
 
@@ -579,6 +584,18 @@ def point2d(points, **options):
     Verify that :issue:`36153` does not arise::
 
         sage: P = point((0.5, 0.5), legend_label='test')
+
+    Check that embedded complex number field elements of degree > 2 work
+    for both ``points`` and ``point2d`` (:issue:`43282`)::
+
+        sage: z = polygen(QQ, 'z')
+        sage: K.<a> = NumberField(z^4 - z^3 + 2*z^2 + z + 1, embedding=.8+1.4*I)         # needs sage.rings.number_field
+        sage: point([a - a, a, a^2], size=100)                                           # needs sage.rings.number_field
+        Graphics object consisting of 1 graphics primitive
+        sage: point2d([a - a, a, a^2], size=100)                                         # needs sage.rings.number_field
+        Graphics object consisting of 1 graphics primitive
+        sage: point(a, size=100)                                                         # needs sage.rings.number_field
+        Graphics object consisting of 1 graphics primitive
     """
     from sage.plot.plot import xydata_from_point_list
     from sage.plot.graphics import Graphics
@@ -590,6 +607,8 @@ def point2d(points, **options):
     elif isinstance(points, numbers.Real):
         points = [points]
     elif isinstance(points, Expression):
+        points = [points]
+    elif isinstance(points, NumberFieldElement_base):
         points = [points]
     elif not isinstance(points, (list, tuple)):  # or an iterator
         points = list(points)
