@@ -19,6 +19,7 @@ jobs:
           - archlinux
           #- ubuntu:22.04 - gap is outdated there (only 4.11)
           - ubuntu:26.04
+          - almalinux:10
     container:
       image: ${{ matrix.container }}
 
@@ -44,6 +45,11 @@ jobs:
             apt-get update
             apt-get install -y git
           fi
+          if [ "${{ matrix.container }}" = "almalinux:10" ]; then
+            # Many of the dependencies are only available in CRB and EPEL
+            dnf install -y git epel-release
+            crb enable
+          fi
 
       - name: Checkout code
         uses: actions/checkout@v7
@@ -67,7 +73,7 @@ jobs:
       - name: Install dependencies
         run: |
           SYSTEM=$(build/bin/sage-guess-package-system)
-          if [ "$SYSTEM" = "fedora" ]; then
+          if [[ "${{ matrix.container }}" == fedora:* ]]; then
               dnf install -y git
 
               # Need to use --setopt=tsflags="" to avoid errors with gphelp
