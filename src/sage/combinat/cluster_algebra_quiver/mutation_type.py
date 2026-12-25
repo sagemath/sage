@@ -1382,7 +1382,7 @@ def _random_tests(mt, k, mut_class=None, nr_mut=5):
 
     INPUT:
 
-    - ``mt`` something that can be turned into a ``QuiverMutationType``
+    - ``mt`` -- something that can be turned into a ``QuiverMutationType``
     - ``k`` -- integer; the number of tests performed for each quiver of rank ``n``
     - ``mut_class`` -- if given, this mutation class is used
     - ``nr_mut`` -- integer (default: 5); the number of mutations performed before

@@ -4261,7 +4261,7 @@ def MuzychukS6Graph(n, d, Phi='fixed', Sigma='fixed', verbose=False,
 
     - ``d`` -- integer; must be odd if `n` is odd
 
-    - ``Phi`` is an optional parameter of the construction; it must be either
+    - ``Phi`` -- an optional parameter of the construction; it must be either
 
       - ``'fixed'`` -- this will generate fixed default `\Phi_i`, for `i \in M`, or
 
@@ -4271,7 +4271,7 @@ def MuzychukS6Graph(n, d, Phi='fixed', Sigma='fixed', verbose=False,
         Phi[(i, T)] in `M`, for each edge T of `L` on `i`.
         Also, each `\Phi_i` must be injective.
 
-    - ``Sigma`` is an optional parameter of the construction; it must be either
+    - ``Sigma`` -- an optional parameter of the construction; it must be either
 
       - ``'fixed'`` -- this will generate a fixed default `\Sigma`, or
 

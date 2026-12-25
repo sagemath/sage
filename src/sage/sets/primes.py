@@ -608,7 +608,7 @@ class Primes(Set_generic, UniqueRepresentation):
             self._elements.append(x)
         return self._elements[n]
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         r"""
         Return ``True`` if this set is empty; ``False`` otherwise.
 
@@ -632,7 +632,7 @@ class Primes(Set_generic, UniqueRepresentation):
         """
         return not bool(self._classes) and not bool(self._exceptions)
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return ``True`` if this set is finite; ``False`` otherwise.
 
@@ -656,7 +656,7 @@ class Primes(Set_generic, UniqueRepresentation):
         """
         return not bool(self._classes)
 
-    def is_cofinite(self):
+    def is_cofinite(self) -> bool:
         r"""
         Return ``True`` if this set is cofinite in the set
         of all prime numbers; ``False`` otherwise.
@@ -974,7 +974,7 @@ class Primes(Set_generic, UniqueRepresentation):
                     raise NotImplementedError("the result of the union is a subset of the set of prime numbers")
         return Primes(modulus, classes, exceptions)
 
-    def is_almost_equal(self, other):
+    def is_almost_equal(self, other) -> bool:
         r"""
         Return whether this set only differs from ``other``
         by a finite set.
@@ -1003,7 +1003,7 @@ class Primes(Set_generic, UniqueRepresentation):
             return False  # or raise an error?
         return self._modulus == other._modulus and self._classes == other._classes
 
-    def is_subset(self, other, almost=False):
+    def is_subset(self, other, almost=False) -> bool:
         r"""
         Return whether this set is a subset of ``other``.
 
@@ -1051,7 +1051,7 @@ class Primes(Set_generic, UniqueRepresentation):
             return P.is_almost_equal(self)
         return P == self
 
-    def is_superset(self, other, almost=False):
+    def is_superset(self, other, almost=False) -> bool:
         r"""
         Return whether this set contains the set ``other`` as a subset.
 
@@ -1099,7 +1099,7 @@ class Primes(Set_generic, UniqueRepresentation):
             return P.is_almost_equal(other)
         return P == other
 
-    def is_disjoint(self, other, almost=False):
+    def is_disjoint(self, other, almost=False) -> bool:
         r"""
         Return whether the intersection of this set with ``other``
         is empty (or finite, if ``almost`` is ``True``).
