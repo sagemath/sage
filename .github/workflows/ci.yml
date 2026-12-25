@@ -45,6 +45,11 @@ jobs:
             apt-get update
             apt-get install -y git
           fi
+          if [ "${{ matrix.container }}" = "almalinux:10" ]; then
+            # Many of the dependencies are only available in CRB and EPEL
+            dnf install -y git epel-release
+            crb enable
+          fi
 
       - name: Checkout code
         uses: actions/checkout@v7
