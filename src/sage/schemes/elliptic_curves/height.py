@@ -32,6 +32,8 @@ import bisect
 
 from itertools import product
 
+import sage.rings.abc
+
 from sage.arith.functions import lcm
 from sage.arith.misc import factorial
 from sage.ext.fast_callable import fast_callable
@@ -43,7 +45,7 @@ from sage.rings.infinity import infinity
 from sage.rings.integer_ring import ZZ
 from sage.rings.rational_field import QQ
 from sage.rings.real_double import RDF
-from sage.rings.real_mpfr import RR
+from sage.rings.real_mpfr import RR, RealField
 
 lazy_import("sage.functions.log", ["log", "exp"])
 lazy_import("sage.rings.cif", "CIF")
@@ -917,10 +919,39 @@ class EllipticCurveCanonicalHeight:
 
             sage: 3*alpha.log()                                                         # needs sage.rings.number_field
             0.347263296676126
+
+        TESTS:
+
+        The result is correct even if the curve is singular, or nearly
+        singular, at the precision of ``v`` (:issue:`43362`)::
+
+            sage: v = QQ.places()[0]
+            sage: E = EllipticCurve([0, 0, 0, -9123228, -10606470939])  # 8244a1
+            sage: E.height_function().alpha(v)
+            131507.602342590
+            sage: E = EllipticCurve([0, 0, 0, -1632306819, -25383459170018])  # 8568c3
+            sage: E.height_function().alpha(v)
+            176328.470522820
         """
         from sage.rings.polynomial.polynomial_ring import polygen
-        b2, b4, b6, b8 = (v(b) for b in self.E.b_invariants())
-        x = polygen(v.codomain())
+        b2, b4, b6, b8 = self.E.b_invariants()
+        RC = v.codomain()
+        if isinstance(RC, (sage.rings.abc.RealField, sage.rings.abc.RealDoubleField)):
+            # The resultant of f and g is disc^2, so if C bounds their
+            # coefficients, then the minimum computed below is at least
+            # a constant times disc^2/C^6.  This can be very small, so
+            # we need extra precision to get it right.
+            from sage.rings.number_field.number_field import refine_embedding
+            exact = refine_embedding(v, infinity)
+            C = max([RR(4)] + [2*abs(RR(exact(b))) for b in (b2, b4, b6, b8)])
+            disc = exact(self.E.discriminant()).real_exact(RR)
+            extra = (C**8 / disc**2).log2().ceil() + 16
+            R = RealField(RC.precision() + extra)
+            b2, b4, b6, b8 = (R(exact(b)) for b in (b2, b4, b6, b8))
+        else:
+            R = RC
+            b2, b4, b6, b8 = (v(b) for b in (b2, b4, b6, b8))
+        x = polygen(R)
         f = 4*x**3 + b2*x**2 + 2*b4*x + b6
         g = x**4 - b4*x**2 - 2*b6*x - b8
         F = f.reverse() << (4-f.degree())
@@ -930,7 +961,8 @@ class EllipticCurveCanonicalHeight:
             I = UnionOfIntervals([-1,1])
             min_fg = inf_max_abs(f, g, nonneg_region(f) & I)
             min_FG = inf_max_abs(F, G, nonneg_region(F) & I)
-            return min(min_fg, min_FG) ** (-1/QQ(3))
+            alpha = min(min_fg, min_FG) ** (-1/QQ(3))
+            return alpha if R is RC else RC(alpha)
 
         # def pair_max(f, g):
         #     f = f.change_ring(CIF)
@@ -1222,8 +1254,11 @@ class EllipticCurveCanonicalHeight:
             sage: H.S(9, 10, v)
             ([0.078119444725347..., 0.082342373201640...] U [0.91765762679836..., 0.92188055527465...])
         """
+        RC = v.codomain()
+        # Otherwise psi would compute in the precision of xi1 and xi2.
+        xi1, xi2 = RC(xi1), RC(xi2)
         L = self.E.period_lattice(v)
-        w1, w2 = L.basis(prec=v.codomain().prec())
+        w1, w2 = L.basis(prec=RC.prec())
         beta = L.elliptic_exponential(w1/2)[0]
         if xi2 < beta:
             return UnionOfIntervals([])
@@ -2079,6 +2114,15 @@ class EllipticCurveCanonicalHeight:
             0.05731275270029196
             sage: [P.height() for P in E.gens()]  # needs eclib
             [0.686667083305587, 0.327000773651605]
+
+        TESTS:
+
+        Check that this works for a curve over `\QQ` which is singular at
+        53 bits of precision (:issue:`43362`)::
+
+            sage: E = EllipticCurve([0, 0, 0, -9123228, -10606470939])  # 8244a1
+            sage: E.height_function().min(0.01, 10)
+            0.047417470037444204
         """
         # The lcm of the exponents of all the component groups at
         # finite places (allowing for everywhere good reduction!)
