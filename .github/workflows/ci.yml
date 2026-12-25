@@ -38,6 +38,7 @@ jobs:
           elif [ "${{ matrix.container }}" = "gentoo/stage3:latest" ]; then
             # Setup portage
             getuto
+            echo 'FEATURES="${FEATURES} getbinpkg"' >> /etc/portage/make.conf
             emerge-webrsync
             emerge --sync
           fi
@@ -96,6 +97,7 @@ jobs:
           sci-mathematics/eclib flint
           sci-mathematics/flint ntl
           sci-mathematics/lcalc pari
+          sci-mathematics/pari doc gmp
           sci-libs/brial png
           sci-libs/m4ri png
           sci-mathematics/maxima -sbcl ecl

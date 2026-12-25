@@ -23,6 +23,7 @@ sci-libs/cddlib tools
 sci-mathematics/eclib flint
 sci-mathematics/flint ntl
 sci-mathematics/lcalc pari
+sci-mathematics/pari doc gmp
 sci-libs/brial png
 sci-libs/m4ri png
 sci-mathematics/maxima ecl
