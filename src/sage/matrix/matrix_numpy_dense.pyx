@@ -138,6 +138,14 @@ cdef class Matrix_numpy_dense(Matrix_dense):
             [        0.0 1.0 + 1.0*I]
             [2.0 + 2.0*I 3.0 + 3.0*I]
         """
+        if entries is None:
+            # ``__create_matrix__`` (called from ``__cinit__``) allocated an
+            # uninitialized NumPy array. Zeroing it with a single fast NumPy
+            # call is much faster than iterating over all entries, which
+            # makes creating a zero matrix from scratch significantly faster
+            # (see :issue:`36146`).
+            self._matrix_numpy.fill(0)
+            return
         ma = MatrixArgs_init(parent, entries)
         cdef long i, j
         it = ma.iter(coerce)
@@ -184,12 +192,12 @@ cdef class Matrix_numpy_dense(Matrix_dense):
 
         INPUT:
 
-        - ``iDst`` - the row to be copied to in ``self``.
-        - ``jDst`` - the column to be copied to in ``self``.
-        - ``src`` - the matrix to copy from. Should be a Matrix_numpy_dense
-                    with the same base ring as ``self``.
-        - ``iSrc``  - the row to be copied from in ``src``.
-        - ``jSrc`` - the column to be copied from in ``src``.
+        - ``iDst`` -- the row to be copied to in ``self``
+        - ``jDst`` -- the column to be copied to in ``self``
+        - ``src`` -- a :class:`Matrix_numpy_dense` with the same base ring as
+          ``self``; the matrix to copy from
+        - ``iSrc`` -- the row to be copied from in ``src``
+        - ``jSrc`` -- the column to be copied from in ``src``
 
         TESTS::
 
@@ -449,9 +457,9 @@ cdef class Matrix_numpy_dense(Matrix_dense):
             sage: n = m.numpy()
             sage: import numpy
             sage: tuple(numpy.linalg.eig(n))
-            (array([-0.37228132,  5.37228132]),
-             array([[-0.82456484, -0.41597356],
-                   [ 0.56576746, -0.90937671]]))
+            (array([-0.37228132...,  5.37228132...]),
+             array([[-0.82456484..., -0.41597356...],
+                   [ 0.56576746..., -0.90937671...]]))
             sage: m = matrix(RDF, 2, range(6)); m
             [0.0 1.0 2.0]
             [3.0 4.0 5.0]
@@ -460,7 +468,7 @@ cdef class Matrix_numpy_dense(Matrix_dense):
                    [3., 4., 5.]])
 
         Alternatively, numpy automatically calls this function (via
-        the magic :meth:`__array__` method) to convert Sage matrices
+        the magic ``__array__`` method) to convert Sage matrices
         to numpy arrays::
 
             sage: import numpy
@@ -495,8 +503,7 @@ cdef class Matrix_numpy_dense(Matrix_dense):
         import numpy as np
         if dtype is None or self._numpy_dtype == np.dtype(dtype):
             return self._matrix_numpy.copy()
-        else:
-            return Matrix_dense.numpy(self, dtype=dtype)
+        return Matrix_dense.numpy(self, dtype=dtype)
 
     def _replace_self_with_numpy(self, numpy_matrix):
         """

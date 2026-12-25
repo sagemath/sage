@@ -33,7 +33,7 @@ AUTHORS:
 import os
 import re
 import pexpect
-from random import random
+from random import random as _random
 
 from sage.misc.temporary_file import tmp_filename
 from sage.rings.real_mpfr import RR
@@ -260,10 +260,6 @@ class PHC_Object:
 
         Its not as crazy as it sounds; the keys are the types of solutions as
         classified by phcpack: regular vs. singular, complex vs. real
-
-        INPUT:
-
-        - None
 
         OUTPUT: a dictionary of lists of dictionaries of solutions
 
@@ -703,7 +699,7 @@ class PHC:
             r_color = {}
             for a_var in input_ring.gens():
                 var_name = str(a_var)
-                r_color[var_name] = (random(), random(), random())
+                r_color[var_name] = (_random(), _random(), _random())
         for a_sol in paths:
             for a_var in input_ring.gens():
                 var_name = str(a_var)
@@ -769,15 +765,16 @@ class PHC:
 
         INPUT:
 
-        - ``start_filename_or_string`` -- the filename for a phcpack start system,
-          or the contents of such a file as a string.  Variable names must match
-          the inputring variables.  The value of the homotopy variable t should
-          be 1, not 0.
-        - ``polys`` -- list of multivariate polynomials (elements of a multivariate
-          polynomial ring).
-        - input_ring: for coercion of the variables into the desired ring.
-        - path_track_file: whether to save path-tracking information
-        - ``verbose`` -- print lots of verbose information about what this function does
+        - ``start_filename_or_string`` -- the filename for a phcpack start
+          system, or the contents of such a file as a string. Variable names
+          must match the inputring variables. The value of the homotopy variable
+          t should be 1, not 0.
+        - ``polys`` -- list of multivariate polynomials (elements of a
+          multivariate polynomial ring)
+        - ``input_ring`` -- for coercion of the variables into the desired ring
+        - ``path_track_file`` -- whether to save path-tracking information
+        - ``verbose`` -- print lots of verbose information about what this
+          function does
 
         OUTPUT: a solution in the form of a PHCObject
 

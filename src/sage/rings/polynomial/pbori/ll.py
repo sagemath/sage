@@ -1,4 +1,5 @@
 from sage.rings.polynomial.pbori.pbori import (
+    BooleanPolynomialVector,
     BooleSet,
     Monomial,
     Polynomial,
@@ -9,10 +10,7 @@ from sage.rings.polynomial.pbori.pbori import (
     substitute_variables,
     top_index,
 )
-from sage.rings.polynomial.pbori.PyPolyBoRi import (
-    BoolePolynomialVector,
-    Ring,
-)
+from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
 from sage.rings.polynomial.pbori.rank import rank
 from sage.rings.polynomial.pbori.statistics import used_vars_set
 
@@ -130,7 +128,7 @@ def eliminate(polys, on_the_fly=False, prot=False, reduction_function=None,
 
 
 def construct_map_by_indices(to_ring, idx_mapping):
-    v = BoolePolynomialVector((max(idx_mapping.keys()) + 1) * [to_ring.zero()])
+    v = BooleanPolynomialVector((max(idx_mapping.keys()) + 1) * [to_ring.zero()])
     for (from_idx, to_idx) in idx_mapping.items():
         val = to_ring.variable(to_idx)
         v[from_idx] = val
@@ -203,6 +201,7 @@ class RingMap:
 
     TESTS::
 
+        sage: # needs brial
         sage: from sage.rings.polynomial.pbori.pbori import *
         sage: from sage.rings.polynomial.pbori.blocks import declare_ring, Block
         sage: to_ring = declare_ring([Block("x", 10)], globals())
@@ -231,6 +230,7 @@ class RingMap:
 
         TESTS::
 
+            sage: # needs brial
             sage: from sage.rings.polynomial.pbori.pbori import *
             sage: from sage.rings.polynomial.pbori.blocks import declare_ring, Block
             sage: to_ring = declare_ring([Block("x", 10)], globals())
@@ -262,8 +262,8 @@ class RingMap:
         for elt in common:
             from_map[to_indices[elt]] = from_vars[from_indices[elt]]
 
-        self.to_map = BoolePolynomialVector(to_map)
-        self.from_map = BoolePolynomialVector(from_map)
+        self.to_map = BooleanPolynomialVector(to_map)
+        self.from_map = BooleanPolynomialVector(from_map)
 
     def __call__(self, poly):
         r"""
@@ -271,6 +271,7 @@ class RingMap:
 
         TESTS::
 
+            sage: # needs brial
             sage: from sage.rings.polynomial.pbori.pbori import *
             sage: from sage.rings.polynomial.pbori.blocks import declare_ring, Block
             sage: to_ring = declare_ring([Block("x", 10)], globals())
@@ -288,6 +289,7 @@ class RingMap:
 
         EXAMPLES::
 
+            sage: # needs brial
             sage: from sage.rings.polynomial.pbori.pbori import *
             sage: from sage.rings.polynomial.pbori.blocks import declare_ring, Block
             sage: to_ring = declare_ring([Block("x", 10)], globals())

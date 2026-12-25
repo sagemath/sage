@@ -1,0 +1,44 @@
+name: Static type check
+
+on:
+  workflow_call:
+
+jobs:
+  types:
+    name: Type check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Merge CI fixes from sagemath/sage
+        run: |
+          .github/workflows/merge-fixes.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.3
+        with:
+          python-version: 3.15
+
+      # No need to build sagelib; we only need the libraries that sagelib imports
+      - name: Install development dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libpari-dev pari-gp pari-doc libfplll-dev
+
+      - name: Static code check with ty
+        run: |
+          uv sync --frozen --no-install-project
+          uv run --no-sync -- ty check --output-format=github --exit-zero-on-warning
+
+      - name: Static code check with pyright
+        uses: jakebailey/pyright-action@v3.0.2
+        with:
+          version: 1.1.332
+          annotate: "errors"
+          python-path: ${{ github.workspace }}/.venv/bin/python
+        env:
+          # To avoid out of memory errors
+          NODE_OPTIONS: --max-old-space-size=8192

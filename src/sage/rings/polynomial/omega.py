@@ -71,26 +71,23 @@ def MacMahonOmega(var, expression, denominator=None, op=operator.ge,
     INPUT:
 
     - ``var`` -- a variable or a representation string of a variable
-
     - ``expression`` -- a
       :class:`~sage.structure.factorization.Factorization`
       of Laurent polynomials or, if ``denominator`` is specified,
       a Laurent polynomial interpreted as the numerator of the
       expression
-
     - ``denominator`` -- a Laurent polynomial or a
       :class:`~sage.structure.factorization.Factorization` (consisting
       of Laurent polynomial factors) or a tuple/list of factors (Laurent
       polynomials)
-
     - ``op`` -- (default: ``operator.ge``) an operator
 
       At the moment only ``operator.ge`` is implemented.
 
-    - ``Factorization_sort`` (default: ``False``) and
-      ``Factorization_simplify`` (default: ``True``) -- are passed on to
-      :class:`sage.structure.factorization.Factorization` when creating
-      the result
+    - ``Factorization_sort``, ``Factorization_simplify`` -- booleans (default:
+      ``False`` and ``True``, respectively); passed on to
+      :class:`sage.structure.factorization.Factorization` when creating the
+      result
 
     OUTPUT:
 
