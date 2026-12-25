@@ -5325,7 +5325,6 @@ cdef class BooleSet:
         {{a,b}, {c}, {}}
 
         sage: from sage.rings.polynomial.pbori.pbori import *
-        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Monomial
         sage: BooleSet([Monomial(B)])
         {{}}
 

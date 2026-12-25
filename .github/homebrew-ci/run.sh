@@ -104,7 +104,9 @@ case "${1:?Expected dependencies, venv, build, verify, pytest, or doctest}" in
         ;;
     doctest)
         activate
-        SAGE_SRC="$CI_SOURCE/src" SAGE_DOC_SRC="$CI_SOURCE/src/doc" python "$CI_HELPERS/check.py" doctest
+        # Let debugpy resolve source paths for Python standard library modules.
+        PYTHON_FROZEN_MODULES=off SAGE_SRC="$CI_SOURCE/src" SAGE_DOC_SRC="$CI_SOURCE/src/doc" \
+            python "$CI_HELPERS/check.py" doctest
         ;;
     *)
         echo "Unknown phase: $1" >&2

@@ -137,7 +137,7 @@ class Gamma_class(CongruenceSubgroup):
         """
         return prod([p**(3*e-2)*(p*p-1) for (p,e) in self.level().factor()])
 
-    def _contains_sl2(self, a, b, c, d):
+    def _contains_sl2(self, a, b, c, d) -> bool:
         r"""
         EXAMPLES::
 
@@ -153,7 +153,7 @@ class Gamma_class(CongruenceSubgroup):
         """
         N = self.level()
         # don't need to check d == 1 as this is automatic from det
-        return ((a % N == 1) and (b % N == 0) and (c % N == 0))
+        return (a % N == 1) and (b % N == 0) and (c % N == 0)
 
     def ncusps(self):
         r"""
@@ -170,10 +170,10 @@ class Gamma_class(CongruenceSubgroup):
         """
         n = self.level()
         if n == 1:
-            return ZZ(1)
+            return ZZ.one()
         if n == 2:
             return ZZ(3)
-        return prod([p**(2*e) - p**(2*e-2) for (p,e) in n.factor()])//2
+        return prod([p**(2*e) - p**(2*e-2) for p, e in n.factor()])//2
 
     def nirregcusps(self):
         r"""

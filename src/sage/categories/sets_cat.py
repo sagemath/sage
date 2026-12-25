@@ -1548,9 +1548,9 @@ class Sets(Category_singleton):
               that is added to the Cartesian product in addition
               to the categories obtained from the parents.
 
-            - other keyword arguments will passed on to the class used
-              for this Cartesian product (see also
-              :class:`~sage.sets.cartesian_product.CartesianProduct`).
+            - ``**kwargs`` -- other keyword arguments will passed on to the
+              class used for this Cartesian product (see also
+              :class:`~sage.sets.cartesian_product.CartesianProduct`)
 
             OUTPUT: the Cartesian product
 
