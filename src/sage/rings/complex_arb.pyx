@@ -4918,7 +4918,7 @@ cdef class ComplexBall(RingElement):
         r"""
         Return the value of the Weierstrass zeta function at ``(self, tau)``.
 
-        EXAMPLES::
+        INPUT:
 
         - ``tau`` -- a complex ball with positive imaginary part
 
@@ -4938,7 +4938,7 @@ cdef class ComplexBall(RingElement):
         r"""
         Return the value of the Weierstrass sigma function at ``(self, tau)``.
 
-        EXAMPLES::
+        INPUT:
 
         - ``tau`` -- a complex ball with positive imaginary part
 

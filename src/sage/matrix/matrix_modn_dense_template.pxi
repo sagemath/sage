@@ -1531,7 +1531,8 @@ cdef class Matrix_modn_dense_template(Matrix_dense):
 
         - ``var`` -- a variable name
 
-        - ``algorithm`` - 'generic', 'linbox', 'flint' or 'all' (default: linbox)
+        - ``algorithm`` -- string (default: ``'linbox'``); one of ``'generic'``,
+          ``'linbox'``, ``'flint'`` or ``'all'``
 
         EXAMPLES::
 
@@ -1672,8 +1673,8 @@ cdef class Matrix_modn_dense_template(Matrix_dense):
 
         - ``var`` -- a variable name
 
-        - ``algorithm`` - ``generic``, ``flint`` or ``linbox`` (default:
-          ``linbox``)
+        - ``algorithm`` -- string (default: ``'linbox'``); one of ``'generic'``,
+          ``'flint'`` or ``'linbox'``
 
         - ``proof`` -- (default: ``True``) whether to provably return
           the true minimal polynomial; if ``False``, we only guarantee
@@ -1682,12 +1683,12 @@ cdef class Matrix_modn_dense_template(Matrix_dense):
           frequently not exactly equal to the minimal polynomial (but
           is instead merely a divisor of it).
 
-         .. warning::
+          .. WARNING::
 
-             If ``proof=True``, minpoly is insanely slow compared to
-             ``proof=False``. This matters since proof=True is the
-             default, unless you first type
-             ``proof.linear_algebra(False)``.
+              If ``proof=True``, minpoly is insanely slow compared to
+              ``proof=False``. This matters since proof=True is the
+              default, unless you first type
+              ``proof.linear_algebra(False)``.
 
         EXAMPLES::
 
@@ -1865,11 +1866,11 @@ cdef class Matrix_modn_dense_template(Matrix_dense):
 
         - ``self`` -- a mutable matrix
 
-        - ``algorithm``
+        - ``algorithm`` -- string (default: ``'default'``); one of the following:
 
           - ``default`` -- use ``linbox_noefd`` if over a field, ``flint`` otherwise
 
-          - ``linbox`` - uses the LinBox library (wrapping fflas-ffpack)
+          - ``linbox`` -- uses the LinBox library (wrapping fflas-ffpack)
 
           - ``linbox_noefd`` -- uses the FFPACK directly, less memory and faster (default)
 
