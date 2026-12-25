@@ -5,7 +5,7 @@ from urllib.request import Request, urlopen
 from ssl import create_default_context as default_context
 
 
-def get_remote_file(filename, verbose=True) -> Path:
+def get_remote_file(filename: str, verbose: bool = True) -> Path:
     """
     INPUT:
 

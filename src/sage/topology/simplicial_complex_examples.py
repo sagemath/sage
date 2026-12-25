@@ -188,9 +188,10 @@ class UniqueSimplicialComplex(SimplicialComplex, UniqueRepresentation):
 
     INPUT:
 
-    - the inputs are the same as for a :class:`SimplicialComplex`, with one
-      addition and one exception. The exception is that ``immutable`` is
-      ignored: all instances of this class are immutable. The addition:
+    - ``maximal_faces``, ``**kwds`` -- the inputs are the same as for a
+      :class:`SimplicialComplex`, with one addition and one exception. The
+      exception is that ``immutable`` is ignored: all instances of this class
+      are immutable. The addition:
 
     - ``name`` -- string (optional); the string representation for this complex
 
