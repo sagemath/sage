@@ -16,12 +16,25 @@ SAGE_SPKG_CONFIGURE([singular], [
           ], [])
         ], [
           AC_MSG_RESULT([yes])
-          AC_MSG_CHECKING([that Singular's help is working])
-          AS_IF([test x`printf "system(\"--browser\", \"builtin\"); \n help;" | Singular 2>&1 | grep "error occurred"` = x], [
-            AC_MSG_RESULT(yes)
-          ], [
-            AC_MSG_RESULT(no)
+          AC_MSG_CHECKING([whether system Singular uses the selected FLINT])
+          sage_singular_save_LIBS="$LIBS"
+          LIBS="$SINGULAR_LIBS $LIBS"
+          SAGE_CHECK_SHARED_FLINT([-DSAGE_CHECK_SYSTEM_SINGULAR], [AC_MSG_RESULT([yes])], [
+            AC_MSG_RESULT([no; using the Sage Singular package])
             sage_spkg_install_singular=yes
+          ], [
+            AC_MSG_RESULT([cannot verify on this platform; using the Sage Singular package])
+            sage_spkg_install_singular=yes
+          ])
+          LIBS="$sage_singular_save_LIBS"
+          AS_IF([test x$sage_spkg_install_singular = xno], [
+            AC_MSG_CHECKING([that Singular's help is working])
+            AS_IF([test x`printf "system(\"--browser\", \"builtin\"); \n help;" | Singular 2>&1 | grep "error occurred"` = x], [
+              AC_MSG_RESULT(yes)
+            ], [
+              AC_MSG_RESULT(no)
+              sage_spkg_install_singular=yes
+            ])
           ])
         ], [
           AC_MSG_RESULT([no])

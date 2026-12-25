@@ -1,6 +1,6 @@
 # Dependencies
 gmp = dependency('gmp', required: true)
-flint = dependency('flint', required: true)
+flint = dependency('sage-flint')
 ntl = dependency('ntl', required: false)
 
 # Configuration data
