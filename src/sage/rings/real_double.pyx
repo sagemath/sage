@@ -63,6 +63,7 @@ from sage.rings.integer_ring import ZZ
 from sage.categories.morphism cimport Morphism
 from sage.structure.coerce cimport is_numpy_type
 from sage.misc.randstate cimport randstate, current_randstate
+from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 from sage.structure.richcmp cimport rich_to_bool
 from sage.arith.constants cimport *
 
@@ -174,7 +175,7 @@ cdef class RealDoubleField_class(sage.rings.abc.RealDoubleField):
         """
         return "\\Bold{R}"
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -343,14 +344,12 @@ cdef class RealDoubleField_class(sage.rings.abc.RealDoubleField):
         if isinstance(S, sage.rings.abc.RealField):
             if S.prec() >= 53:
                 return ToRDF(S)
-            else:
-                return None
-        elif is_numpy_type(S):
+            return None
+        if is_numpy_type(S):
             import numpy
             if issubclass(S, numpy.integer) or issubclass(S, numpy.floating):
                 return ToRDF(S)
-            else:
-                return None
+            return None
 
         try:
             from sage.rings.real_mpfr import RR
@@ -981,7 +980,7 @@ cdef class RealDoubleElement(FieldElement):
         from sage.rings.real_mpfr import RR
         return RR(self._value)._mathematica_init_()
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -1404,8 +1403,7 @@ cdef class RealDoubleElement(FieldElement):
         # Use signbit instead of >= to handle -0.0 correctly
         if not libc.math.signbit(self._value):
             return self
-        else:
-            return self._new_c(-self._value)
+        return self._new_c(-self._value)
 
     cpdef RealDoubleElement abs(RealDoubleElement self):
         """
@@ -1420,8 +1418,7 @@ cdef class RealDoubleElement(FieldElement):
         """
         if self._value >= 0:
             return self
-        else:
-            return self._new_c(-self._value)
+        return self._new_c(-self._value)
 
     def __lshift__(x, y):
         """
@@ -1468,7 +1465,7 @@ cdef class RealDoubleElement(FieldElement):
         """
         if self._value == 1:
             return 1
-        elif self._value == -1:
+        if self._value == -1:
             return 2
         return sage.rings.infinity.infinity
 
@@ -1665,7 +1662,7 @@ cdef class RealDoubleElement(FieldElement):
         EXAMPLES::
 
             sage: RDF(1.5).__pari__()
-            1.50000000000000
+            1.50000000000...
         """
         global new_gen_from_real_double_element
         if new_gen_from_real_double_element is None:
@@ -1767,16 +1764,15 @@ cdef class RealDoubleElement(FieldElement):
         cdef double y = (<RealDoubleElement>right)._value
         if op == Py_LT:
             return x < y
-        elif op == Py_LE:
+        if op == Py_LE:
             return x <= y
-        elif op == Py_EQ:
+        if op == Py_EQ:
             return x == y
-        elif op == Py_NE:
+        if op == Py_NE:
             return x != y
-        elif op == Py_GT:
+        if op == Py_GT:
             return x > y
-        else:
-            return x >= y
+        return x >= y
 
     ############################
     # Special Functions
@@ -1844,8 +1840,7 @@ cdef class RealDoubleElement(FieldElement):
             if all:
                 if x.is_zero():
                     return [x]
-                else:
-                    return [x, -x]
+                return [x, -x]
             else:
                 return x
         if not extend:

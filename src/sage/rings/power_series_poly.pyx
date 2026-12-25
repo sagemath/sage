@@ -18,6 +18,9 @@ except ImportError:
     PariError = ()
 
 cdef class PowerSeries_poly(PowerSeries):
+    """
+    .. automethod:: _derivative
+    """
 
     def __init__(self, parent, f=0, prec=infinity, int check=1, is_gen=0):
         """
@@ -181,15 +184,12 @@ cdef class PowerSeries_poly(PowerSeries):
 
         INPUT:
 
-        - ``x``:
-
-          - a tuple of elements the first of which can be meaningfully
-            substituted in ``self``, with the remainder used for substitution
-            in the coefficients of ``self``.
-
-          - a dictionary for kwds:value pairs. If the variable name of
-            ``self`` is a keyword it is substituted for.  Other keywords
-            are used for substitution in the coefficients of ``self``.
+        - ``*x`` -- a tuple of elements the first of which can be meaningfully
+          substituted in ``self``, with the remainder used for substitution in
+          the coefficients of ``self``
+        - ``**kwds`` -- a dictionary for kwds:value pairs. If the variable name
+          of ``self`` is a keyword it is substituted for. Other keywords are
+          used for substitution in the coefficients of ``self``.
 
         OUTPUT: the value of ``self`` after substitution
 
@@ -596,8 +596,7 @@ cdef class PowerSeries_poly(PowerSeries):
         """
         if n:
             return PowerSeries_poly(self._parent, self.__f << n, self._prec + n)
-        else:
-            return self
+        return self
 
     def __rshift__(PowerSeries_poly self, n):
         """
@@ -617,8 +616,7 @@ cdef class PowerSeries_poly(PowerSeries):
             return PowerSeries_poly(self._parent,
                                     self.__f >> n,
                                     max(0, self._prec - n))
-        else:
-            return self
+        return self
 
     def __invert__(self):
         """
@@ -754,8 +752,7 @@ cdef class PowerSeries_poly(PowerSeries):
         """
         if prec is infinity:
             return self.__f
-        else:
-            return self.__f.truncate(prec)
+        return self.__f.truncate(prec)
 
     cdef _inplace_truncate(self, long prec):
         """
@@ -840,7 +837,7 @@ cdef class PowerSeries_poly(PowerSeries):
 
         .. SEEALSO::
 
-            ``self.derivative()``
+            :meth:`~sage.rings.power_series_ring_element.PowerSeries.derivative`
 
         EXAMPLES::
 
