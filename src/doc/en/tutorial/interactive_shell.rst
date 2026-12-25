@@ -348,11 +348,6 @@ this may indicate a performance issue worth looking into.
     sage: time g = maxima('1938^99484')
     CPU times: user 0.00 s, sys: 0.00 s, total: 0.00 s
     Wall time: 0.30
-    sage: kash(0)
-    0
-    sage: time g = kash('1938^99484')
-    CPU times: user 0.00 s, sys: 0.00 s, total: 0.00 s
-    Wall time: 0.04
     sage: mathematica(0)
             0
     sage: time g = mathematica('1938^99484')
@@ -379,7 +374,7 @@ Other IPython tricks
 
 As noted above, Sage uses IPython as its front end, and so you can use
 any of IPython's commands and features.  You can read the `full
-IPython documentation <http://ipython.scipy.org/moin/Documentation>`_.
+IPython documentation <https://ipython.readthedocs.io/en/stable/>`_.
 Meanwhile, here are some fun tricks -- these are called "Magic
 commands" in IPython:
 

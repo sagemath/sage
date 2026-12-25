@@ -85,7 +85,7 @@ class Polyhedron_ZZ(Polyhedron_QQ):
 
             sage: polytopes.cross_polytope(3).is_lattice_polytope()
             True
-            sage: polytopes.regular_polygon(5).is_lattice_polytope()                    # needs sage.rings.number_field
+            sage: polytopes.regular_polygon(5).is_lattice_polytope()
             False
 
         TESTS:
@@ -326,31 +326,32 @@ class Polyhedron_ZZ(Polyhedron_QQ):
         - ``variable`` -- string (default: ``'t'``); the variable in which the
           Ehrhart polynomial should be expressed
 
-        - When the ``engine`` is 'latte' or None, the additional input values are:
+        When the ``engine`` is ``'latte'`` or ``None``, the additional input
+        values are:
 
-          * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
-            whole output of the LattE command.
+        * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
+          whole output of the LattE command
 
-          The following options are passed to the LattE command, for details
-          consult `the LattE documentation
-          <https://www.math.ucdavis.edu/~latte/software/packages/latte_current/>`__:
+        The following options are passed to the LattE command, for details
+        consult `the LattE documentation
+        <https://www.math.ucdavis.edu/~latte/software/packages/latte_current/>`__:
 
-          * ``dual`` -- boolean; triangulate and signed-decompose in the dual
-            space
-          * ``irrational_primal`` -- boolean; triangulate in the dual space,
-            signed-decompose in the primal space using irrationalization.
-          * ``irrational_all_primal`` -- boolean; triangulate and signed-decompose
-            in the primal space using irrationalization.
-          * ``maxdet`` -- integer; decompose down to an index (determinant) of
-            ``maxdet`` instead of index 1 (unimodular cones).
-          * ``no_decomposition`` -- boolean; do not signed-decompose
-            simplicial cones.
-          * ``compute_vertex_cones`` -- string; either 'cdd' or 'lrs' or '4ti2'
-          * ``smith_form`` -- string; either 'ilio' or 'lidia'
-          * ``dualization`` -- string; either 'cdd' or '4ti2'
-          * ``triangulation`` -- string; 'cddlib', '4ti2' or 'topcom'
-          * ``triangulation_max_height`` -- integer; use a uniform distribution of
-            height from 1 to this number
+        * ``dual`` -- boolean; triangulate and signed-decompose in the dual
+          space
+        * ``irrational_primal`` -- boolean; triangulate in the dual space,
+          signed-decompose in the primal space using irrationalization
+        * ``irrational_all_primal`` -- boolean; triangulate and
+          signed-decompose in the primal space using irrationalization
+        * ``maxdet`` -- integer; decompose down to an index (determinant) of
+          ``maxdet`` instead of index 1 (unimodular cones)
+        * ``no_decomposition`` -- boolean; do not signed-decompose simplicial
+          cones
+        * ``compute_vertex_cones`` -- string; either 'cdd' or 'lrs' or '4ti2'
+        * ``smith_form`` -- string; either 'ilio' or 'lidia'
+        * ``dualization`` -- string; either 'cdd' or '4ti2'
+        * ``triangulation`` -- string; 'cddlib', '4ti2' or 'topcom'
+        * ``triangulation_max_height`` -- integer; use a uniform distribution
+          of height from 1 to this number
 
         OUTPUT:
 
@@ -664,8 +665,8 @@ class Polyhedron_ZZ(Polyhedron_QQ):
 
         EXAMPLES::
 
-            sage: P = Polyhedron(toric_varieties.P4_11169().fan().rays(), base_ring=ZZ)             # needs palp sage.graphs
-            sage: list(P.fibration_generator(2))                                        # needs palp sage.graphs
+            sage: P = Polyhedron(toric_varieties.P4_11169().fan().rays(), base_ring=ZZ)             # needs palp
+            sage: list(P.fibration_generator(2))                                        # needs palp
             [A 2-dimensional polyhedron in ZZ^4 defined as the convex hull of 3 vertices]
         """
         from sage.combinat.combination import Combinations
@@ -857,6 +858,7 @@ class Polyhedron_ZZ(Polyhedron_QQ):
                     return True
                 except ValueError:
                     pass
+
         decompositions = []
         for X in self._subpoly_parallel_facets():
             if is_known_summand(X):
@@ -893,9 +895,9 @@ class Polyhedron_ZZ(Polyhedron_QQ):
              A vertex at (0, -1),
              A vertex at (0, 1),
              A vertex at (1, 0))
-            sage: d.normal_form()                                                       # needs sage.groups
+            sage: d.normal_form()
             [(1, 0), (0, 1), (0, -1), (-1, 0)]
-            sage: d.lattice_polytope().normal_form("palp_native")                       # needs sage.groups
+            sage: d.lattice_polytope().normal_form("palp_native")
             M( 1,  0),
             M( 0,  1),
             M( 0, -1),
@@ -904,7 +906,7 @@ class Polyhedron_ZZ(Polyhedron_QQ):
 
         Using ``permutation=True``::
 
-            sage: d.normal_form(permutation=True)                                       # needs sage.groups
+            sage: d.normal_form(permutation=True)
             ([(1, 0), (0, 1), (0, -1), (-1, 0)], ())
 
         It is not possible to compute normal forms for polytopes which do not

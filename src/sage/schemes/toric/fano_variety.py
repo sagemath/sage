@@ -803,7 +803,7 @@ class CPRFanoToricVariety_field(ToricVariety_field):
 
             There is no need to have any relation between ``F`` and the base
             field of ``self``. If you do want to have such a relation, use
-            :meth:`base_extend` instead.
+            :meth:`~sage.schemes.toric.divisor.ToricDivisorGroup.base_extend` instead.
 
         EXAMPLES::
 
@@ -1130,8 +1130,7 @@ class CPRFanoToricVariety_field(ToricVariety_field):
         - ``new_points`` -- list of integers, indices of boundary points of
           :meth:`Delta_polar`, which should be added as rays to the
           subdividing fan
-
-        - all other arguments will be passed to
+        - ``**kwds`` -- all other arguments will be passed to
           :meth:`~sage.schemes.toric.variety.ToricVariety_field.resolve`
           method of (general) toric varieties; see its documentation for
           details
@@ -1224,8 +1223,8 @@ class AnticanonicalHypersurface(AlgebraicScheme_subscheme_toric):
     - ``P_Delta`` -- :class:`CPR-Fano toric variety
       <CPRFanoToricVariety_field>` associated to a reflexive polytope `\Delta`
 
-    - see :meth:`CPRFanoToricVariety_field.anticanonical_hypersurface` for
-      documentation on all other acceptable parameters
+    see :meth:`CPRFanoToricVariety_field.anticanonical_hypersurface` for
+    documentation on all other acceptable parameters
 
     OUTPUT:
 
@@ -1337,8 +1336,8 @@ class NefCompleteIntersection(AlgebraicScheme_subscheme_toric):
     - ``P_Delta`` -- a :class:`CPR-Fano toric variety
       <CPRFanoToricVariety_field>` associated to a reflexive polytope `\Delta`
 
-    - see :meth:`CPRFanoToricVariety_field.nef_complete_intersection` for
-      documentation on all other acceptable parameters
+    see :meth:`CPRFanoToricVariety_field.nef_complete_intersection` for
+    documentation on all other acceptable parameters
 
     OUTPUT:
 
@@ -1460,7 +1459,7 @@ class NefCompleteIntersection(AlgebraicScheme_subscheme_toric):
         r"""
         Return the class of ``self`` in the ambient space cohomology ring.
 
-        OUTPUT: a :class:`cohomology class <sage.schemes.generic.toric_variety.CohomologyClass>`
+        OUTPUT: a :class:`cohomology class <sage.schemes.toric.variety.CohomologyClass>`
 
         EXAMPLES::
 

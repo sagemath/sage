@@ -1,16 +1,20 @@
 # pylint: disable=missing-function-docstring
+from __future__ import annotations
 import pytest
-from _pytest.fixtures import FixtureRequest
 
 from sage.manifolds.differentiable.examples.sphere import Sphere
 from sage.manifolds.differentiable.examples.symplectic_space import (
     StandardSymplecticSpace,
 )
-from sage.manifolds.differentiable.manifold import DifferentiableManifold
-from sage.manifolds.differentiable.scalarfield import DiffScalarField
 from sage.manifolds.differentiable.symplectic_form import SymplecticForm
 from sage.manifolds.manifold import Manifold
 from sage.symbolic.function_factory import function
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from sage.manifolds.differentiable.scalarfield import DiffScalarField
+    from sage.manifolds.differentiable.manifold import DifferentiableManifold
+    from _pytest.fixtures import FixtureRequest
 
 
 class TestGenericSymplecticForm:
@@ -27,27 +31,27 @@ class TestGenericSymplecticForm:
         )
 
     def test_new_instance_repr(self, omega: SymplecticForm):
-        omega1 = omega._new_instance()  # type: ignore reportPrivateUsage
+        omega1 = omega._new_instance()
         assert (
             str(omega1)
             == "Symplectic form unnamed symplectic form on the 6-dimensional differentiable manifold M"
         )
 
     def test_new_instance_same_type(self, omega: SymplecticForm):
-        omega1 = omega._new_instance()  # type: ignore reportPrivateUsage
+        omega1 = omega._new_instance()
         assert type(omega1) is type(omega)
 
     def test_new_instance_same_parent(self, omega: SymplecticForm):
-        omega1 = omega._new_instance()  # type: ignore reportPrivateUsage
+        omega1 = omega._new_instance()
         assert omega1.parent() == omega.parent()
 
     def test_init_derived_sets_poisson_tensor(self, omega: SymplecticForm):
-        omega._init_derived()  # type: ignore reportPrivateUsage
-        assert omega._poisson is None  # type: ignore reportPrivateUsage
+        omega._init_derived()
+        assert omega._poisson is None
 
     def test_del_derived_resets_poisson_tensor(self, omega: SymplecticForm):
-        omega._del_derived()  # type: ignore reportPrivateUsage
-        assert omega._poisson is None  # type: ignore reportPrivateUsage
+        omega._del_derived()
+        assert omega._poisson is None
 
 
 @pytest.mark.long

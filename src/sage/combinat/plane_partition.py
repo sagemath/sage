@@ -1679,8 +1679,7 @@ class PlanePartitions_box(PlanePartitions):
 
         .. MATH::
 
-            \prod_{i=1}^{a} \prod_{j=1}^{b} \prod_{k=1}^{c}
-            \frac{i+j+k-1}{i+j+k-2}.
+            \prod_{i=1}^{a} \prod_{j=1}^{b} \frac{i+j+c-1}{i+j-1}.
 
         EXAMPLES::
 
@@ -1688,17 +1687,93 @@ class PlanePartitions_box(PlanePartitions):
             sage: P.cardinality()
             116424
         """
-        A = self._box[0]
-        B = self._box[1]
-        C = self._box[2]
-        return Integer(prod(i + j + k - 1
-                            for i in range(1, A + 1)
-                            for j in range(1, B + 1)
-                            for k in range(1, C + 1)) //
-                       prod(i + j + k - 2
-                            for i in range(1, A + 1)
-                            for j in range(1, B + 1)
-                            for k in range(1, C + 1)))
+        a, b, c = sorted(self._box)
+        return Integer(prod(i + j + c - 1
+                            for i in range(1, a + 1)
+                            for j in range(1, b + 1)) //
+                       prod(i + j - 1
+                            for i in range(1, a + 1)
+                            for j in range(1, b + 1)))
+
+    def generating_series(self, q=None):
+        r"""
+        Return the generating function of plane partitions in this box.
+
+        The generating function of plane partitions inside an `a \times b \times c`
+        box is equal to
+
+        .. MATH::
+            \prod_{i=1}^{a} \prod_{j=1}^{b} \frac{1-q^{i+j+c-1}}{1-q^{i+j-1}}.
+
+        INPUT:
+
+        - ``q`` -- (default: ``None``) the variable `q`; if ``None``, then use a
+          default variable in `\ZZ[q]`
+
+        ALGORITHM:
+
+        This function computes the generating function `N_q(a,b,c)` by factoring it
+        into cyclotomic polynomials:
+
+        .. MATH::
+
+            N_q(a, b, c) = \prod_{d=1}^{a+b+c-1} \Phi_d(q)^{e_d}
+
+        where
+
+        .. MATH::
+            e_d = \sum_{i=0}^{a-1} \left\lfloor \frac{b+c+i}{d} \right\rfloor -
+            \left\lfloor \frac{c+i}{d} \right\rfloor +
+            \left\lfloor \frac{i}{d} \right\rfloor -
+            \left\lfloor \frac{b+i}{d} \right\rfloor.
+
+        EXAMPLES::
+
+            sage: P = PlanePartitions([2, 2, 2])
+            sage: P.generating_series()
+            q^8 + q^7 + 3*q^6 + 3*q^5 + 4*q^4 + 3*q^3 + 3*q^2 + q + 1
+
+            sage: R.<t> = ZZ[]
+            sage: P = PlanePartitions([3, 1, 1])
+            sage: P.generating_series(q=t)
+            t^3 + t^2 + t + 1
+
+        TESTS::
+
+            sage: PlanePartitions([1, 1, 1]).generating_series()
+            q + 1
+
+            sage: PlanePartitions([0, 1, 1]).generating_series()
+            1
+
+            sage: PlanePartitions([1, 8, 5]).generating_series() == q_binomial(8+5, 5)
+            True
+
+            sage: P = PlanePartitions([4, 6, 3])
+            sage: P.cardinality() == P.generating_series()(1)
+            True
+        """
+        from sage.rings.polynomial.cyclotomic import cyclotomic_value
+
+        if q is None:
+            R = ZZ['q']
+            q = R.gen()
+        else:
+            R = q.parent()
+
+        a, b, c = sorted(self._box)
+
+        if a == 0:
+            return R.one()
+
+        factors = []
+
+        for d in range(1, a + b + c):
+            e = sum((b+c+i)//d + i//d - (c+i)//d - (b+i)//d for i in range(a))
+            if e > 0:
+                factors.append(cyclotomic_value(d, q) ** e)
+
+        return prod(factors)
 
     def random_element(self) -> PP:
         r"""
@@ -2507,17 +2582,27 @@ class PlanePartitions_SCPP(PlanePartitions):
         TESTS::
 
             sage: PP = PlanePartitions([3,4,5], symmetry='SCPP')
-            sage: len(set(PP)) == PP.cardinality()
+            sage: len(list(PP)) == len(set(PP)) == PP.cardinality()
             True
 
-            sage: all(len(set(PP)) == PP.cardinality()
+            sage: all(len(list(PP)) == len(set(PP)) == PP.cardinality()
             ....:     for b in cartesian_product([range(4)]*3)
             ....:     if is_even(prod(b)) and (PP := PlanePartitions(b, symmetry='SCPP')))
             True
+
+        Only the empty plane partition fits in a box with a side of length 0::
+
+            sage: list(PlanePartitions([0,2,2], symmetry='SCPP'))
+            [Plane partition []]
         """
         b = self._box[0]
         a = self._box[1]
         c = self._box[2]
+
+        if not b:
+            # The middle rows below have no row to go into
+            yield self.element_class(self, [])
+            return
 
         def Partitions_inside_lambda(la):
             """
@@ -2782,17 +2867,41 @@ class PlanePartitions_TCPP(PlanePartitions):
 
         .. MATH::
 
-            \binom{b+1-1}{a-1} \prod_{1\leq i,j \leq a-2}
-            \frac{i + j + 2b - 1}{i + j - 1}.
+            \binom{b+a-1}{a-1} \prod_{1\leq i\leq j \leq a-2}
+            \frac{i + j + 2b + 1}{i + j + 1}.
 
         EXAMPLES::
 
             sage: P = PlanePartitions([3,3,2], symmetry='TCPP')
             sage: P.cardinality()
             5
+
+        TESTS:
+
+        The empty plane partition is the only one in a box with sides of
+        length 0::
+
+            sage: PlanePartitions([0,0,2], symmetry='TCPP').cardinality()
+            1
+            sage: all(P.cardinality() == len(list(P))
+            ....:     for P in (PlanePartitions([a, a, c], symmetry='TCPP')
+            ....:               for a in range(4) for c in range(0, 5, 2)))
+            True
+
+        The formula above gives the same numbers::
+
+            sage: def formula(a, b):
+            ....:     return (binomial(b + a - 1, a - 1)
+            ....:             * prod(QQ(i + j + 2*b + 1) / (i + j + 1)
+            ....:                    for j in range(1, a - 1) for i in range(1, j + 1)))
+            sage: all(formula(a, b) == PlanePartitions([a, a, 2*b], symmetry='TCPP').cardinality()
+            ....:     for a in range(1, 10) for b in range(5))
+            True
         """
         a = self._box[0]
         c = self._box[2]
+        if a < 2:
+            return Integer(1)
         return Integer(binomial(c // 2 + a - 1, a - 1)
                        * prod(c + i + j + 1
                               for j in range(1, a - 1) for i in range(1, 1 + j))
