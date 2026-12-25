@@ -473,11 +473,29 @@ class Subwords_wk(Subwords_w):
             ....:   w = S2.random_element()
             ....:   if w in S1:
             ....:       assert not w
+
+        TESTS:
+
+        The letters are in the same order as in the word::
+
+            sage: S = Subwords([1,2,3,4], 3)
+            sage: all(S.random_element() in S for i in range(100))
+            True
+            sage: Subwords('abcdefgh', 8).random_element()
+            'abcdefgh'
+
+        Words and permutations are not sequences for Python, but have random
+        subwords as well::
+
+            sage: S = Subwords(Word([1,2,3,2]), 3)
+            sage: all(S.random_element() in S for i in range(20))
+            True
+            sage: S = Subwords(Permutation([3,1,2]), 2)
+            sage: all(S.random_element() in S for i in range(20))
+            True
         """
-        sample = prandom.sample(self._w, self._k)
-        if self._build is list:
-            return sample
-        return self._build(sample)
+        positions = sorted(prandom.sample(range(len(self._w)), self._k))
+        return self._build(self._w[i] for i in positions)
 
     def __iter__(self) -> Iterator:
         """
