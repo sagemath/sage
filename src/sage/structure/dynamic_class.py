@@ -104,7 +104,7 @@ reused whenever possible (unique representation), and can be pickled.
 
 Cython classes cannot inherit from a dynamic class (there might be
 some partial support for this in the future). On the other hand, such
-an inheritance can be partially emulated using :meth:`__getattr__`. See
+an inheritance can be partially emulated using ``__getattr__``. See
 ``sage.categories.examples.semigroups_cython`` for an example.
 """
 
@@ -126,7 +126,7 @@ from sage.misc.inherit_comparison import InheritComparisonMetaclass, InheritComp
 
 
 def dynamic_class(name, bases, cls=None, reduction=None, doccls=None,
-                  prepend_cls_bases=True, cache=True):
+                  prepend_cls_bases: bool=True, cache: bool=True):
     r"""
     INPUT:
 
@@ -336,7 +336,7 @@ def dynamic_class(name, bases, cls=None, reduction=None, doccls=None,
 
 
 @weak_cached_function
-def dynamic_class_internal(name, bases, cls=None, reduction=None, doccls=None, prepend_cls_bases=True):
+def dynamic_class_internal(name, bases, cls=None, reduction=None, doccls=None, prepend_cls_bases: bool=True):
     r"""
     See sage.structure.dynamic_class.dynamic_class? for indirect doctests.
 
@@ -378,7 +378,7 @@ def dynamic_class_internal(name, bases, cls=None, reduction=None, doccls=None, p
         sage: sage_getsourcelines(Foo3())
         (['class TestClass:...'], ...)
         sage: sage_getsourcelines(Foo3().bla)
-        (['    def bla():...'], ...)
+        (['    def bla() -> None:...'], ...)
 
     We check that :issue:`21895` has been resolved::
 
@@ -533,7 +533,7 @@ class TestClass:
     """
     A class used for checking that introspection works
     """
-    def bla():
+    def bla() -> None:
         """
         bla ...
         """

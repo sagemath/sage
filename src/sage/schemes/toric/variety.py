@@ -704,8 +704,8 @@ class ToricVariety_field(AmbientSpace):
 
         INPUT:
 
-        - same as for
-          :class:`~sage.schemes.generic.homset.SchemeHomset_points_toric_field`.
+        - ``*args``, ``**kwds`` -- same as for
+          :class:`~sage.schemes.generic.homset.SchemeHomset_points_toric_field`
 
         OUTPUT:
 
@@ -765,8 +765,8 @@ class ToricVariety_field(AmbientSpace):
 
         INPUT:
 
-        - same as for
-          :class:`~sage.schemes.generic.morphism.SchemeMorphism_point_toric_field`.
+        - ``*args``, ``**kwds`` -- same as for
+          :class:`~sage.schemes.generic.morphism.SchemeMorphism_point_toric_field`
 
         OUTPUT: :class:`~sage.schemes.generic.morphism.SchemeMorphism_point_toric_field`
 
@@ -988,7 +988,7 @@ class ToricVariety_field(AmbientSpace):
 
             There is no need to have any relation between ``F`` and the base
             field of ``self``. If you do want to have such a relation, use
-            :meth:`base_extend` instead.
+            :meth:`~sage.schemes.toric.divisor.ToricDivisorGroup.base_extend` instead.
 
         EXAMPLES::
 
@@ -1059,7 +1059,7 @@ class ToricVariety_field(AmbientSpace):
         OUTPUT:
 
         - :class:`scheme morphism
-          <sage.schemes.generic.morphism.SchemeMorphism_polynomial_toric_variety>`
+          <sage.schemes.toric.morphism.SchemeMorphism_polynomial_toric_variety>`
           if the default embedding morphism was defined for ``self``,
           otherwise a :exc:`ValueError` exception is raised.
 
@@ -1476,8 +1476,8 @@ class ToricVariety_field(AmbientSpace):
 
         INPUT:
 
-        - any options for toric plots (see :func:`toric_plotter.options
-          <sage.geometry.toric_plotter.options>`), none are mandatory.
+        - ``**options`` -- (optional); any options for toric plots (see
+          :func:`toric_plotter.options <sage.geometry.toric_plotter.options>`)
 
         OUTPUT: a plot
 
@@ -1718,8 +1718,8 @@ class ToricVariety_field(AmbientSpace):
 
         INPUT:
 
-        - this function accepts only keyword arguments. See :meth:`resolve`
-          for documentation.
+        - ``**kwds`` -- this function accepts only keyword arguments. See
+          :meth:`resolve` for documentation.
 
         OUTPUT: a :class:`toric variety <ToricVariety_field>`
 
@@ -3320,7 +3320,7 @@ class CohomologyClass(QuotientRingElement):
 
         INPUT:
 
-        - An integer ``d``
+        - ``d`` -- an integer
 
         OUTPUT: the degree-``2d`` part of the cohomology class
 

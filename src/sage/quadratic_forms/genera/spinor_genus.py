@@ -84,7 +84,7 @@ class SpinorOperators(AbelianGroupGap):
 
     INPUT:
 
-    - a tuple of primes `(p_1=2,\dots, p_n`)
+    - ``primes`` -- a tuple of primes `(p_1=2,\dots, p_n`)
 
     EXAMPLES::
 

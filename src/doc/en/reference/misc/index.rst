@@ -86,6 +86,7 @@ Miscellaneous Useful Functions
 
    sage/misc/misc
    sage/misc/misc_c
+   sage/misc/derivative
    sage/misc/verbose
 
 Laziness
@@ -118,10 +119,6 @@ Fast Expression Evaluation
 
    sage/ext/fast_callable
    sage/ext/fast_eval
-
-.. The docbuilder only accepts modules from src/sage/* in the reference
-.. manual (#18216)
-..   sage_setup/autogen/interpreters
 
 .. Automatically generated interpreters, probably shouldn't be documented.
 ..   sage/ext/interpreters/wrapper_cdf
@@ -210,7 +207,6 @@ Interactive Sage Sessions
    sage/misc/pager
    sage/misc/sagedoc
    sage/misc/sagedoc_conf
-   sage/misc/sphinxify
 
 Distribution
 ~~~~~~~~~~~~

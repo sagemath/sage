@@ -50,7 +50,7 @@ def is_package_or_sage_namespace_package_dir(path):
         sage: is_package_or_sage_namespace_package_dir(directory)       # known bug (seen in build.yml)
         True
 
-    :mod:`sage` is designated to become an implicit namespace package::
+    ``sage`` is designated to become an implicit namespace package::
 
         sage: # optional - !meson_editable
         sage: directory = sage.__path__[0]; directory
@@ -61,9 +61,9 @@ def is_package_or_sage_namespace_package_dir(path):
     Not a package::
 
         sage: # optional - !meson_editable
-        sage: directory = os.path.join(sage.symbolic.__path__[0], 'ginac'); directory   # needs sage.symbolic
+        sage: directory = os.path.join(sage.symbolic.__path__[0], 'ginac'); directory
         '.../sage/symbolic/ginac'
-        sage: is_package_or_sage_namespace_package_dir(directory)                       # needs sage.symbolic
+        sage: is_package_or_sage_namespace_package_dir(directory)
         False
 
     TESTS::
@@ -111,15 +111,17 @@ def cython_namespace_package_support():
     import Cython.Utils
 
     orig_is_package_dir = Cython.Utils.is_package_dir
-    Cython.Utils.is_package_dir = Cython.Build.Cythonize.is_package_dir = (
-        Cython.Build.Dependencies.is_package_dir
-    ) = Cython.Utils.cached_function(is_package_or_sage_namespace_package_dir)
+    is_package_dir = Cython.Utils.cached_function(is_package_or_sage_namespace_package_dir)
+    # Both Cython modules import the function directly from Cython.Utils.
+    Cython.Utils.is_package_dir = is_package_dir
+    Cython.Build.Cythonize.is_package_dir = is_package_dir  # pyright: ignore[reportPrivateImportUsage]
+    Cython.Build.Dependencies.is_package_dir = is_package_dir  # pyright: ignore[reportPrivateImportUsage]
     try:
         yield
     finally:
-        Cython.Utils.is_package_dir = Cython.Build.Cythonize.is_package_dir = (
-            Cython.Build.Dependencies.is_package_dir
-        ) = orig_is_package_dir
+        Cython.Utils.is_package_dir = orig_is_package_dir
+        Cython.Build.Cythonize.is_package_dir = orig_is_package_dir  # pyright: ignore[reportPrivateImportUsage]
+        Cython.Build.Dependencies.is_package_dir = orig_is_package_dir  # pyright: ignore[reportPrivateImportUsage]
 
 
 def walk_packages(path=None, prefix="", onerror=None):

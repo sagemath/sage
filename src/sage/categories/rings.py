@@ -444,7 +444,7 @@ class Rings(CategoryWithAxiom):
             """
             raise NotImplementedError
 
-        def is_noetherian(self):
+        def is_noetherian(self) -> bool:
             """
             Return ``True`` if this ring is Noetherian.
 
@@ -457,7 +457,7 @@ class Rings(CategoryWithAxiom):
             """
             return False
 
-        def is_prime_field(self):
+        def is_prime_field(self) -> bool:
             r"""
             Return ``True`` if this ring is one of the prime fields `\QQ` or
             `\GF{p}`.
@@ -532,7 +532,7 @@ class Rings(CategoryWithAxiom):
             """
             return self.one() == self.zero()
 
-        def is_subring(self, other):
+        def is_subring(self, other) -> bool:
             """
             Return ``True`` if the canonical map from ``self`` to ``other`` is
             injective.
@@ -580,7 +580,7 @@ class Rings(CategoryWithAxiom):
             except (TypeError, AttributeError):
                 return False
 
-        def is_field(self, proof=True):
+        def is_field(self, proof=True) -> bool:
             """
             Return ``True`` if this ring is a field.
 
@@ -835,10 +835,9 @@ class Rings(CategoryWithAxiom):
 
             INPUT:
 
-            - ``x``, an object to multiply with.
-            - ``switch_sides`` (optional bool): If ``False``,
-              the product is ``self*x``; if ``True``, the
-              product is ``x*self``.
+            - ``x`` -- an object to multiply with
+            - ``switch_sides`` -- boolean (default: ``False``); if ``False``,
+              the product is ``self*x``, otherwise it is ``x*self``
 
             EXAMPLES:
 
@@ -1001,7 +1000,7 @@ class Rings(CategoryWithAxiom):
 
             INPUT:
 
-            - an element or a list/tuple/sequence of elements, the generators
+            - ``args`` -- an element or a list/tuple/sequence of elements, the generators
 
             - ``coerce`` -- boolean (default: ``True``); whether to first coerce
               the elements into this ring. This must be a keyword
@@ -1014,8 +1013,8 @@ class Rings(CategoryWithAxiom):
               Usually a subclass of :class:`~sage.rings.ideal.Ideal_generic` or
               :class:`~sage.rings.noncommutative_ideals.Ideal_nc`.
 
-            - Further named arguments (such as ``side`` in the case of
-              non-commutative rings) are forwarded to the ideal class.
+            - ``**kwds`` -- further named arguments (such as ``side`` in the
+              case of non-commutative rings) are forwarded to the ideal class
 
             The keyword ``side`` can be one of ``'twosided'``,
             ``'left'``, ``'right'``. It determines whether
@@ -1162,12 +1161,13 @@ class Rings(CategoryWithAxiom):
             - ``names`` -- (optional) names of the generators of the quotient (if
               there are multiple generators, you can specify a single character
               string and the generators are named in sequence starting with 0).
-            - further named arguments that may be passed to the
-              quotient ring constructor.
+            - ``**kwds`` -- further named arguments that may be passed to the
+              quotient ring constructor
 
             EXAMPLES:
 
-            Usually, a ring inherits a method :meth:`sage.rings.ring.Ring.quotient`.
+            Usually, a ring inherits a method
+            :meth:`~sage.categories.rings.Rings.ParentMethods.quotient_ring`.
             So, we need a bit of effort to make the following example work with the
             category framework::
 
@@ -1295,8 +1295,8 @@ class Rings(CategoryWithAxiom):
               there are multiple generators, you can specify a single character
               string and the generators are named in sequence starting with 0.)
 
-            - further named arguments that may be passed to the quotient ring
-              constructor.
+            - ``**kwds`` -- further named arguments that may be passed to the
+              quotient ring constructor
 
             OUTPUT: ``R/I`` -- the quotient ring of `R` by the ideal `I`
 
@@ -1738,7 +1738,7 @@ class Rings(CategoryWithAxiom):
 
             INPUT:
 
-            - either no integer, one integer or two integers
+            - ``*args`` -- either no integer, one integer or two integers
 
             The integer is chosen uniformly from the closed interval
             ``[-2,2]``, ``[-a,a]`` or ``[a,b]`` according to the

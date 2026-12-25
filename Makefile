@@ -131,9 +131,6 @@ sagelib-clean:
 sage_docbuild-clean:
 	(cd "$(SAGE_ROOT)/build/pkgs/sage_docbuild/src" && rm -rf build)
 
-sage_setup-clean:
-	(cd "$(SAGE_ROOT)/build/pkgs/sage_setup/src" && rm -rf build)
-
 build-clean: clean doc-clean sagelib-clean sage_docbuild-clean
 
 doc-clean:
@@ -158,6 +155,7 @@ misc-clean:
 	rm -f build/make/Makefile build/make/Makefile-auto
 	rm -f build/platform/meson/sage-configure-native-file.ini
 	rm -rf src/lib
+	rm -f PrOgReSs.gFaN
 
 bdist-clean: clean
 	$(MAKE) misc-clean

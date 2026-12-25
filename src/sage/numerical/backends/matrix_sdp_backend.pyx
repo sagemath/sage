@@ -250,7 +250,7 @@ cdef class MatrixSDPBackend(GenericSDPBackend):
 
         INPUT:
 
-        - ``coefficients`` an iterable with ``(c,v)`` pairs where ``c``
+        - ``coefficients`` -- an iterable with ``(c,v)`` pairs where ``c``
           is a variable index (integer) and ``v`` is a value (matrix).
           The pairs come sorted by indices. If c is -1 it
           represents the constant coefficient.
@@ -367,8 +367,7 @@ cdef class MatrixSDPBackend(GenericSDPBackend):
         """
         if self.is_maximize == 1:
             return 1
-        else:
-            return 0
+        return 0
 
     cpdef problem_name(self, name=None):
         """

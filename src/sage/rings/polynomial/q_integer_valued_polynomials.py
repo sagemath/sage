@@ -1,7 +1,7 @@
 r"""
 Quantum-valued polynomial rings
 
-This provides a `q`-analogue of the :class:`~sage.rings.polynomials.integer_valued_polynomials.IntegerValuedPolynomialRing`.
+This provides a `q`-analogue of the :class:`~sage.rings.polynomial.integer_valued_polynomials.IntegerValuedPolynomialRing`.
 
 AUTHORS:
 
@@ -79,7 +79,7 @@ def q_binomial_x(m, n, q=None):
 
     INPUT:
 
-    - ``m`` and ``n`` -- positive integers
+    - ``m``, ``n`` -- positive integers
 
     - ``q`` -- optional variable
 

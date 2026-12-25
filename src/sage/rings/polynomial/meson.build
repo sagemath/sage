@@ -54,6 +54,7 @@ py.install_sources(
   'polynomial_complex_arb.pxd',
   'polynomial_complex_arb.pyx',
   'polynomial_element.pxd',
+  'polynomial_element.pyi',
   'polynomial_element.pyx',
   'polynomial_element_generic.py',
   'polynomial_fateman.py',
@@ -78,6 +79,8 @@ py.install_sources(
   'polynomial_ring_homomorphism.pxd',
   'polynomial_ring_homomorphism.pyx',
   'polynomial_singular_interface.py',
+  'polynomial_template.pxi',
+  'polynomial_template_header.pxi',
   'polynomial_zmod_flint.pxd',
   'polynomial_zmod_flint.pyx',
   'polynomial_zz_pex.pxd',
@@ -196,11 +199,11 @@ foreach name, pyx : extension_data_cpp
   elif name == 'plural'
     deps += [singular]
   elif name == 'polynomial_zz_pex'
-    deps += [cypari2]
+    deps += [cypari2, ntl]
   elif name == 'polynomial_integer_dense_ntl' or name == 'polynomial_modn_dense_ntl'
-    deps += [cypari2]
+    deps += [cypari2, ntl]
   elif name == 'polynomial_gf2x'
-    deps += [cypari2]
+    deps += [cypari2, ntl]
   elif name == 'evaluation_ntl'
     deps += [ntl, mpfr, mpfi]    # Runtime dependencies
   endif

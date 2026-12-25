@@ -260,9 +260,6 @@ Helper Functions
     :func:`startswith` | Determine whether list starts with the given prefix
     :func:`FSMLetterSymbol` | Return a string associated to the input letter
     :func:`FSMWordSymbol` | Return a string associated to a word
-    :func:`is_FSMState` | Test whether an object inherits from :class:`FSMState`
-    :func:`is_FSMTransition` | Test whether an object inherits from :class:`FSMTransition`
-    :func:`is_FiniteStateMachine` | Test whether an object inherits from :class:`FiniteStateMachine`
     :func:`duplicate_transition_ignore` |  Default function for handling duplicate transitions
     :func:`duplicate_transition_raise_error` | Raise error when inserting a duplicate transition
     :func:`duplicate_transition_add_input` | Add input when inserting a duplicate transition
@@ -864,15 +861,9 @@ hooks.
 
 REFERENCES:
 
-.. [HKP2015] Clemens Heuberger, Sara Kropf, and Helmut Prodinger,
-   *Output sum of transducers: Limiting distribution and periodic
-   fluctuation*,
-   `Electron. J. Combin. 22 (2015), #P2.19 <http://www.combinatorics.org/ojs/index.php/eljc/article/view/v22i2p19>`_.
+- [HKP2015]_
 
-.. [HKW2015] Clemens Heuberger, Sara Kropf and Stephan Wagner,
-   *Variances and Covariances in the Central Limit Theorem for the Output
-   of a Transducer*, European J. Combin. 49 (2015), 167-187,
-   :doi:`10.1016/j.ejc.2015.03.004`.
+- [HKW2015]_
 
 AUTHORS:
 
@@ -953,8 +944,8 @@ def full_group_by(l, key=None):
 
     INPUT:
 
-    - iterable ``l``
-    - key function ``key``
+    - ``l`` -- iterable
+    - ``key`` -- key function
 
     OUTPUT:
 
@@ -1019,7 +1010,7 @@ def full_group_by(l, key=None):
     return [(original_keys[s], elements[s]) for s in sorted(elements)]
 
 
-def equal(iterator):
+def equal(iterator) -> bool:
     """
     Check whether all elements of ``iterator`` are equal.
 
@@ -1516,7 +1507,7 @@ class FSMState(SageObject):
             self._final_word_out_ = []
 
     @property
-    def is_final(self):
+    def is_final(self) -> bool:
         """
         Describe whether the state is final or not.
 
@@ -2506,10 +2497,10 @@ class FiniteStateMachine(SageObject):
 
       #. an other instance of a finite state machine.
 
-    - ``initial_states`` and ``final_states`` -- the initial and
+    - ``initial_states``, ``final_states`` -- the initial and
       final states of this machine
 
-    - ``input_alphabet`` and ``output_alphabet`` -- the input and
+    - ``input_alphabet``, ``output_alphabet`` -- the input and
       output alphabets of this machine
 
     - ``determine_alphabets`` -- if ``True``, then the function
@@ -3884,7 +3875,7 @@ class FiniteStateMachine(SageObject):
             return self.has_transition(item)
         return False
 
-    def is_Markov_chain(self, is_zero=None):
+    def is_Markov_chain(self, is_zero=None) -> bool:
         """
         Check whether ``self`` is a Markov chain where the transition
         probabilities are modeled as input labels.
@@ -5350,7 +5341,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``state`` can be a :class:`FSMState` or a label of a state.
+        - ``state`` -- a :class:`FSMState` or a label of a state
 
         OUTPUT: boolean
 
@@ -5372,7 +5363,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``transition`` has to be a :class:`FSMTransition`.
+        - ``transition`` -- a :class:`FSMTransition`
 
         OUTPUT: boolean
 
@@ -5398,7 +5389,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``state`` can be a :class:`FSMState` or a label.
+        - ``state`` -- a :class:`FSMState` or a label
 
         OUTPUT: boolean
 
@@ -5433,7 +5424,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``state`` can be a :class:`FSMState` or a label.
+        - ``state`` -- a :class:`FSMState` or a label
 
         OUTPUT: boolean
 
@@ -5464,7 +5455,7 @@ class FiniteStateMachine(SageObject):
     # properties
     # ************************************************************************
 
-    def is_deterministic(self):
+    def is_deterministic(self) -> bool:
         """
         Return whether the finite finite state machine is deterministic.
 
@@ -5518,7 +5509,7 @@ class FiniteStateMachine(SageObject):
                     return False
         return True
 
-    def is_complete(self):
+    def is_complete(self) -> bool:
         """
         Return whether the finite state machine is complete.
 
@@ -5612,7 +5603,7 @@ class FiniteStateMachine(SageObject):
           list or tuple of tracks, each of which can be a list or an
           iterable with entries from the input alphabet.
 
-        - ``initial_state`` or ``initial_states`` -- the initial
+        - ``initial_state``, ``initial_states`` -- the initial
           state(s) in which the machine starts. Either specify a
           single one with ``initial_state`` or a list of them with
           ``initial_states``. If both are given, ``initial_state``
@@ -6229,9 +6220,8 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``state`` is either an instance of
-          :class:`FSMState` or,
-          otherwise, a label of a state.
+        - ``state`` -- either an instance of :class:`FSMState` or, otherwise, a
+          label of a state
 
         OUTPUT: the new or existing state
 
@@ -6404,12 +6394,10 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``function`` may return a tuple (new_state, output_word) or a
+        - ``function`` -- may return a tuple (new_state, output_word) or a
           list of such tuples
-
         - ``initial_states`` -- if no initial states are given, the
           already existing initial states of ``self`` are taken
-
         - ``explore_existing_states`` -- boolean (default: ``True``); if
           ``True`` (default), then already existing states in ``self`` (e.g.
           already given final states) will also be processed if they are
@@ -7334,28 +7322,23 @@ class FiniteStateMachine(SageObject):
 
         - ``other`` -- a finite state machine (for `d=2`) or a list
           (or iterable) of `d-1` finite state machines
-
-        - ``function`` has to accept `d` transitions from `A_j` to `B_j`
-          for `j\in\{1, \ldots, d\}` and returns a pair ``(word_in, word_out)``
-          which is the label of the transition `A=(A_1, \ldots, A_d)` to `B=(B_1,
-          \ldots, B_d)`. If there is no transition from `A` to `B`,
+        - ``function`` -- has to accept `d` transitions from `A_j` to `B_j` for
+          `j\in\{1, \ldots, d\}` and returns a pair ``(word_in, word_out)``
+          which is the label of the transition `A=(A_1, \ldots, A_d)` to
+          `B=(B_1, \ldots, B_d)`. If there is no transition from `A` to `B`,
           then ``function`` should raise a :exc:`LookupError`.
-
         - ``new_input_alphabet`` -- (optional) the new input alphabet
           as a list
-
         - ``only_accessible_components`` -- if ``True`` (default), then
           the result is piped through :meth:`.accessible_components`. If no
           ``new_input_alphabet`` is given, it is determined by
           :meth:`.determine_alphabets`.
-
         - ``final_function`` -- a function mapping `d` final states of
           the original finite state machines to the final output of
           the corresponding state in the new finite state machine. By
           default, the final output is the empty word if both final
           outputs of the constituent states are empty; otherwise, a
           :exc:`ValueError` is raised.
-
         - ``new_class`` -- class of the new finite state machine. By
           default (``None``), the class of ``self`` is used
 
@@ -8756,7 +8739,7 @@ class FiniteStateMachine(SageObject):
 
         INPUT:
 
-        - ``classes`` is a list of equivalence classes of states.
+        - ``classes`` -- a list of equivalence classes of states
 
         OUTPUT: a finite state machine
 
@@ -9319,9 +9302,10 @@ class FiniteStateMachine(SageObject):
         INPUT:
 
         - ``edge_label`` -- (default: ``'words_in_out'``) can be
-            - ``'words_in_out'`` (labels will be strings ``'i|o'``)
-            - a function with which takes as input a transition
-              and outputs (returns) the label
+
+          - ``'words_in_out'`` (labels will be strings ``'i|o'``)
+          - a function with which takes as input a transition
+            and outputs (returns) the label
 
         OUTPUT: a :class:`directed graph <DiGraph>`
 
@@ -9965,10 +9949,7 @@ class FiniteStateMachine(SageObject):
 
         REFERENCES:
 
-        .. [HP2007] Clemens Heuberger and Helmut Prodinger, *The Hamming
-           Weight of the Non-Adjacent-Form under Various Input Statistics*,
-           Periodica Mathematica Hungarica Vol. 55 (1), 2007, pp. 81--96,
-           :doi:`10.1007/s10998-007-3081-z`.
+        - [HP2007]_
         """
         if self.input_alphabet is None:
             raise ValueError("No input alphabet is given. "
@@ -10316,17 +10297,11 @@ class FiniteStateMachine(SageObject):
 
         REFERENCES:
 
-        .. [FGT1992] Philippe Flajolet, Danièle Gardy, Loÿs Thimonier,
-           *Birthday paradox, coupon collectors, caching algorithms and
-           self-organizing search*, Discrete Appl. Math. 39 (1992),
-           207--229, :doi:`10.1016/0166-218X(92)90177-C`.
+        - [FGT1992]_
 
-        .. [FHP2015] Uta Freiberg, Clemens Heuberger, Helmut Prodinger,
-           *Application of Smirnov Words to Waiting Time Distributions
-           of Runs*, :arxiv:`1503.08096`.
+        - [FHP2015]_
 
-        .. [S1986] Gábor J. Székely, *Paradoxes in Probability Theory
-           and Mathematical Statistics*, D. Reidel Publishing Company.
+        - [S1986]_
 
         TESTS:
 
@@ -10452,7 +10427,7 @@ class FiniteStateMachine(SageObject):
             return expectation
         return {'expectation': expectation, 'variance': variance}
 
-    def is_monochromatic(self):
+    def is_monochromatic(self) -> bool:
         """
         Check whether the colors of all states are equal.
 
@@ -11122,7 +11097,7 @@ class Automaton(FiniteStateMachine):
 
         return result
 
-    def is_equivalent(self, other):
+    def is_equivalent(self, other) -> bool:
         """
         Test whether two automata are equivalent, i.e., accept the same
         language.
@@ -11178,7 +11153,7 @@ class Automaton(FiniteStateMachine):
           list or tuple of tracks, each of which can be a list or an
           iterable with entries from the input alphabet.
 
-        - ``initial_state`` or ``initial_states`` -- the initial
+        - ``initial_state``, ``initial_states`` -- the initial
           state(s) in which the machine starts. Either specify a
           single one with ``initial_state`` or a list of them with
           ``initial_states``. If both are given, ``initial_state``
@@ -11532,15 +11507,9 @@ class Automaton(FiniteStateMachine):
 
         REFERENCES:
 
-        .. [HKP2015a] Clemens Heuberger, Sara Kropf, and Helmut
-           Prodinger, *Analysis of Carries in Signed Digit Expansions*,
-           :arxiv:`1503.08816`.
-        .. [P1964] William Parry, *Intrinsic Markov chains*, Transactions
-           of the American Mathematical Society 112, 1964, pp. 55-66.
-           :doi:`10.1090/S0002-9947-1964-0161372-1`.
-        .. [S1948] Claude E. Shannon, *A mathematical theory of communication*,
-           The Bell System Technical Journal 27, 1948, 379-423,
-           :doi:`10.1002/j.1538-7305.1948.tb01338.x`.
+        - [HKP2015a]_
+        - [P1964]_
+        - [S1948]_
         """
         from sage.modules.free_module_element import vector
         if not self.is_deterministic():
@@ -11916,9 +11885,7 @@ class Transducer(FiniteStateMachine):
 
         REFERENCES:
 
-        .. [BaWo2012] Javier Baliosian and Dina Wonsever, *Finite State
-           Transducers*, chapter in *Handbook of Finite State Based Models and
-           Applications*, edited by Jiacun Wang, Chapman and Hall/CRC, 2012.
+        - [BaWo2012]_
         """
         if not isinstance(other, Transducer):
             raise TypeError(
@@ -12232,7 +12199,7 @@ class Transducer(FiniteStateMachine):
           list or tuple of tracks, each of which can be a list or an
           iterable with entries from the input alphabet.
 
-        - ``initial_state`` or ``initial_states`` -- the initial
+        - ``initial_state``, ``initial_states`` -- the initial
           state(s) in which the machine starts. Either specify a
           single one with ``initial_state`` or a list of them with
           ``initial_states``. If both are given, ``initial_state``
@@ -13415,7 +13382,7 @@ class FSMProcessIterator(SageObject, Iterator):
       list or tuple of tracks, each of which can be a list or an
       iterable with entries from the input alphabet.
 
-    - ``initial_state`` or ``initial_states`` -- the initial
+    - ``initial_state``, ``initial_states`` -- the initial
       state(s) in which the machine starts. Either specify a
       single one with ``initial_state`` or a list of them with
       ``initial_states``. If both are given, ``initial_state``

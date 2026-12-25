@@ -18,7 +18,7 @@ class Polyhedron_QQ(Polyhedron_base):
         A 0-dimensional polyhedron in QQ^2 defined as the convex hull of 1 vertex
         sage: TestSuite(p).run()
     """
-    def _is_zero(self, x):
+    def _is_zero(self, x) -> bool:
         """
         Test whether ``x`` is zero.
 
@@ -38,7 +38,7 @@ class Polyhedron_QQ(Polyhedron_base):
         """
         return x == 0
 
-    def _is_nonneg(self, x):
+    def _is_nonneg(self, x) -> bool:
         """
         Test whether ``x`` is nonnegative.
 
@@ -58,7 +58,7 @@ class Polyhedron_QQ(Polyhedron_base):
         """
         return x >= 0
 
-    def _is_positive(self, x):
+    def _is_positive(self, x) -> bool:
         """
         Test whether ``x`` is positive.
 
@@ -150,7 +150,7 @@ class Polyhedron_QQ(Polyhedron_base):
             ....:     x = lp.new_variable(nonnegative=True)
             ....:     lp.add_constraint(lp.sum(fibonacci(i+3)*x[i] for i in range(d)) <= b)
             ....:     return lp.polyhedron(backend=backend)
-            sage: fibonacci_knapsack(20, 12).integral_points_count()  # does not finish with preprocess=False           # needs sage.combinat
+            sage: fibonacci_knapsack(20, 12).integral_points_count()  # does not finish with preprocess=False
             33
 
         TESTS:
@@ -247,31 +247,31 @@ class Polyhedron_QQ(Polyhedron_base):
         - ``variable`` -- string (default: ``'t'``); the variable in which the
           Ehrhart polynomial should be expressed
 
-        - When the ``engine`` is ``'latte'``, the additional input values are:
+        When the ``engine`` is ``'latte'``, the additional input values are:
 
-          * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
-            whole output of the LattE command
+        * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
+          whole output of the LattE command
 
-          The following options are passed to the LattE command, for details
-          consult `the LattE documentation
-          <https://www.math.ucdavis.edu/~latte/software/packages/latte_current/>`__:
+        The following options are passed to the LattE command, for details
+        consult `the LattE documentation
+        <https://www.math.ucdavis.edu/~latte/software/packages/latte_current/>`__:
 
-          * ``dual`` -- boolean; triangulate and signed-decompose in the dual
-            space
-          * ``irrational_primal`` -- boolean; triangulate in the dual space,
-            signed-decompose in the primal space using irrationalization.
-          * ``irrational_all_primal`` -- boolean; triangulate and signed-decompose
-            in the primal space using irrationalization.
-          * ``maxdet`` -- integer; decompose down to an index (determinant) of
-            ``maxdet`` instead of index 1 (unimodular cones).
-          * ``no_decomposition`` -- boolean; do not signed-decompose
-            simplicial cones.
-          * ``compute_vertex_cones`` -- string; either 'cdd' or 'lrs' or '4ti2'
-          * ``smith_form`` -- string; either 'ilio' or 'lidia'
-          * ``dualization`` -- string; either 'cdd' or '4ti2'
-          * ``triangulation`` -- string; 'cddlib', '4ti2' or 'topcom'
-          * ``triangulation_max_height`` -- integer; use a uniform distribution
-            of height from 1 to this number
+        * ``dual`` -- boolean; triangulate and signed-decompose in the dual
+          space
+        * ``irrational_primal`` -- boolean; triangulate in the dual space,
+          signed-decompose in the primal space using irrationalization
+        * ``irrational_all_primal`` -- boolean; triangulate and
+          signed-decompose in the primal space using irrationalization
+        * ``maxdet`` -- integer; decompose down to an index (determinant) of
+          ``maxdet`` instead of index 1 (unimodular cones)
+        * ``no_decomposition`` -- boolean; do not signed-decompose simplicial
+          cones
+        * ``compute_vertex_cones`` -- string; either 'cdd' or 'lrs' or '4ti2'
+        * ``smith_form`` -- string; either 'ilio' or 'lidia'
+        * ``dualization`` -- string; either 'cdd' or '4ti2'
+        * ``triangulation`` -- string; 'cddlib', '4ti2' or 'topcom'
+        * ``triangulation_max_height`` -- integer; use a uniform distribution
+          of height from 1 to this number
 
         OUTPUT: a univariate polynomial in ``variable`` over a rational field
 
@@ -428,31 +428,32 @@ class Polyhedron_QQ(Polyhedron_base):
           * ``'normaliz'``; use the Normaliz program (requires optional package
             'pynormaliz'). The backend of ``self`` must be set to 'normaliz'.
 
-        - When the ``engine`` is 'latte', the additional input values are:
+        When the ``engine`` is ``'latte'``, the additional input values are:
 
-          * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
-            whole output of the LattE command
+        * ``verbose`` -- boolean (default: ``False``); if ``True``, print the
+          whole output of the LattE command
 
-          The following options are passed to the LattE command, for details
-          consult `the LattE documentation
-          <https://www.math.ucdavis.edu/~latte/software/packages/latte_current/>`__:
+        The following options are passed to the LattE command, for details
+        consult `the LattE documentation
+        <https://www.math.ucdavis.edu/~latte/software/packages/latte_current/>`__:
 
-          * ``dual`` -- boolean; triangulate and signed-decompose in the dual
-            space
-          * ``irrational_primal`` -- boolean; triangulate in the dual space,
-            signed-decompose in the primal space using irrationalization.
-          * ``irrational_all_primal`` -- boolean; triangulate and signed-decompose
-            in the primal space using irrationalization.
-          * ``maxdet`` -- integer; decompose down to an index (determinant) of
-            ``maxdet`` instead of index 1 (unimodular cones).
-          * ``no_decomposition`` -- boolean; do not signed-decompose
-            simplicial cones.
-          * ``compute_vertex_cones`` -- string; either ``'cdd'`` or ``'lrs'`` or ``'4ti2'``
-          * ``smith_form`` -- string; either ``'ilio'`` or ``'lidia'``
-          * ``dualization`` -- string; either ``'cdd'`` or ``'4ti2'``
-          * ``triangulation`` -- string; ``'cddlib'``, ``'4ti2'`` or ``'topcom'``
-          * ``triangulation_max_height`` -- integer; use a uniform distribution of
-            height from 1 to this number
+        * ``dual`` -- boolean; triangulate and signed-decompose in the dual
+          space
+        * ``irrational_primal`` -- boolean; triangulate in the dual space,
+          signed-decompose in the primal space using irrationalization
+        * ``irrational_all_primal`` -- boolean; triangulate and
+          signed-decompose in the primal space using irrationalization
+        * ``maxdet`` -- integer; decompose down to an index (determinant) of
+          ``maxdet`` instead of index 1 (unimodular cones)
+        * ``no_decomposition`` -- boolean; do not signed-decompose simplicial
+          cones
+        * ``compute_vertex_cones`` -- string; either ``'cdd'`` or ``'lrs'`` or
+          ``'4ti2'``
+        * ``smith_form`` -- string; either ``'ilio'`` or ``'lidia'``
+        * ``dualization`` -- string; either ``'cdd'`` or ``'4ti2'``
+        * ``triangulation`` -- string; ``'cddlib'``, ``'4ti2'`` or ``'topcom'``
+        * ``triangulation_max_height`` -- integer; use a uniform distribution
+          of height from 1 to this number
 
         OUTPUT:
 
@@ -929,7 +930,7 @@ class Polyhedron_QQ(Polyhedron_base):
         INPUT:
 
         - ``conj_class_reps`` -- list of representatives of the conjugacy
-          classes of the subgroup of the :meth:`restricted_automorphism_group` of
+          classes of the subgroup of the :meth:`~sage.geometry.polyhedron.base4.Polyhedron_base4.restricted_automorphism_group` of
           the polytope. Each element is written as a permutation of the vertices
           of the polytope.
 
@@ -947,7 +948,7 @@ class Polyhedron_QQ(Polyhedron_base):
 
         Here is an example for the square::
 
-            sage: # optional - pynormaliz, needs sage.groups
+            sage: # optional - pynormaliz
             sage: p = polytopes.hypercube(2, backend='normaliz'); p
             A 2-dimensional polyhedron in ZZ^2 defined as the convex hull of 4 vertices
             sage: aut_p = p.restricted_automorphism_group(
@@ -962,9 +963,9 @@ class Polyhedron_QQ(Polyhedron_base):
         TESTS::
 
             sage: P = Polyhedron(vertices=[[1, 1]], rays=[[1, 1]])
-            sage: aut_P = P.restricted_automorphism_group(output='permutation')         # needs sage.groups
-            sage: conj_list = aut_P.conjugacy_classes_representatives()                 # needs sage.groups
-            sage: P.fixed_subpolytopes(conj_list)                                       # needs sage.groups
+            sage: aut_P = P.restricted_automorphism_group(output='permutation')
+            sage: conj_list = aut_P.conjugacy_classes_representatives()
+            sage: P.fixed_subpolytopes(conj_list)
             Traceback (most recent call last):
             ...
             NotImplementedError: unbounded polyhedra are not supported
@@ -1025,7 +1026,8 @@ class Polyhedron_QQ(Polyhedron_base):
         EXAMPLES:
 
         The `H^*`-polynomial of the standard (`d-1`)-dimensional simplex
-        `S = conv(e_1, \dots, e_d)` under its :meth:`restricted_automorphism_group`
+        `S = conv(e_1, \dots, e_d)` under its
+        :meth:`~sage.geometry.polyhedron.base4.Polyhedron_base4.restricted_automorphism_group`
         is equal to 1 = `\chi_{trivial}` (Prop 6.1 [Stap2011]_).
         Here is the computation for the 3-dimensional standard simplex::
 
@@ -1144,12 +1146,13 @@ class Polyhedron_QQ(Polyhedron_base):
         """
         raise TypeError("the backend of the polyhedron should be 'normaliz'")
 
-    def is_effective(self, Hstar, Hstar_as_lin_comb):
+    def is_effective(self, Hstar, Hstar_as_lin_comb) -> bool:
         r"""
         Test for the effectiveness of the ``Hstar`` series of this polytope.
 
         The ``Hstar`` series of the polytope is determined by the action of a
-        subgroup of the polytope's :meth:`restricted_automorphism_group`. The
+        subgroup of the polytope's
+        :meth:`~sage.geometry.polyhedron.base4.Polyhedron_base4.restricted_automorphism_group`. The
         ``Hstar`` series is effective if it is a polynomial in `t` and the
         coefficient of each `t^i` is an effective character in the ring of
         class functions of the acting group. A character `\rho` is effective if
@@ -1218,12 +1221,13 @@ class Polyhedron_QQ(Polyhedron_base):
             return self._is_effective_normaliz(Hstar, Hstar_as_lin_comb)
         raise TypeError("the backend of the polyhedron should be 'normaliz'")
 
-    def _is_effective_normaliz(self, Hstar, Hstar_as_lin_comb):
+    def _is_effective_normaliz(self, Hstar, Hstar_as_lin_comb) -> bool:
         r"""
         Test for the effectiveness of the ``Hstar`` series of this polytope.
 
         The ``Hstar`` series of the polytope is determined by the action of a
-        subgroup of the polytope's :meth:`restricted_automorphism_group`. The
+        subgroup of the polytope's
+        :meth:`~sage.geometry.polyhedron.base4.Polyhedron_base4.restricted_automorphism_group`. The
         ``Hstar`` series is effective if it is a polynomial in `t` and the
         coefficient of each `t^i` is an effective character in the ring of
         class functions of the acting group. A character `\rho` is effective if

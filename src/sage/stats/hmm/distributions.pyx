@@ -120,7 +120,7 @@ cdef class Distribution:
 
         INPUT:
 
-        - ``args`` and ``kwds``, passed to the Sage :func:`plot` function
+        - ``args``, ``kwds`` -- passed to the Sage :func:`plot` function
 
         OUTPUT: a :class:`Graphics` object
 
@@ -300,8 +300,7 @@ cdef class GaussianMixtureDistribution(Distribution):
         """
         if i is None:
             return bool(self.fixed.prod())
-        else:
-            return bool(self.fixed[i])
+        return bool(self.fixed[i])
 
     def fix(self, i=None):
         r"""

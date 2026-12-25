@@ -30,7 +30,7 @@ AUTHORS:
 - David Joyner and William Stein
 
     Authors of the code which was moved from special.py and trans.py.
-    Implementation of :meth:`exp_int` (from sage/functions/special.py).
+    Implementation of ``exp_int`` (from sage/functions/special.py).
     Implementation of :meth:`exponential_integral_1` (from
     sage/functions/transcendental.py).
 """
@@ -106,10 +106,10 @@ class Function_exp_integral_e(BuiltinFunction):
         0.00354575823814662 - 0.00973200528288687*I
 
     Maxima returns the following improper integral as a multiple of
-    ``exp_integral_e(1,1)``::
+    ``exp_integral_e(1,1)`` (or, equivalently, of ``Ei(-1)``)::
 
-        sage: uu = integral(e^(-x)*log(x+1), x, 0, oo); uu                              # needs sage.symbolic
-        e*exp_integral_e(1, 1)
+        sage: uu = integral(e^(-x)*log(x+1), x, 0, oo); uu                              # needs sage.symbolic, random - depends on maxima version
+        -Ei(-1)*e
         sage: uu.n(digits=30)                                                           # needs sage.symbolic
         0.596347362323194074341078499369
 

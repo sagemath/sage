@@ -19,6 +19,7 @@ import importlib
 import os
 import re
 import sys
+from pathlib import Path
 
 import dateutil.parser
 from IPython.lib.lexers import IPyLexer, IPythonConsoleLexer
@@ -46,6 +47,7 @@ SAGE_PREPARSED_DOC = os.environ.get('SAGE_PREPARSED_DOC', 'yes')
 extensions = [
     'sage_docbuild.ext.inventory_builder',
     'sage_docbuild.ext.multidocs',
+    'sage_docbuild.ext.bibtex',
     'sphinx.ext.autodoc',
     'sphinx.ext.autosummary',
     'sphinx.ext.todo',
@@ -389,6 +391,14 @@ def set_intersphinx_mappings(app, config):
 
 # By default document is master.
 multidocs_is_master = True
+
+# The shared bibliography files, which are staged next to the language directory.
+bibtex_bibfiles = [str(path) for path in
+                   sorted((Path(__file__).parent.parent / 'references').glob('*.bib'))]
+bibtex_default_style = 'sage'
+bibtex_cite_id = '{key}'
+# This is a single project, whose reference manual has a page with all references.
+sage_bibtex_auto_bibliography = False
 
 # https://sphinx-copybutton.readthedocs.io/en/latest/use.html
 copybutton_prompt_text = r"sage: |[.][.][.][.]: |>>> |[.][.][.] |\$ "
@@ -837,7 +847,7 @@ def find_sage_dangling_links(app, env, node, contnode):
     if not matches:
         debug_inf(app, "?? no matching doc for %s" % newtarget)
         return call_intersphinx(app, env, node, contnode)
-    elif len(matches) > 1:
+    if len(matches) > 1:
         env.warn(target_module,
                  'more than one target found for cross-reference '
                  '%r: %s' % (newtarget,
@@ -1091,7 +1101,6 @@ def setup(app):
     app.connect('autodoc-process-docstring', process_docstring_cython)
     app.connect('autodoc-process-docstring', process_directives)
     app.connect('autodoc-process-docstring', process_docstring_module_title)
-    app.connect('autodoc-process-docstring', process_dollars)
     app.connect('autodoc-process-docstring', process_inherited)
     app.connect('autodoc-process-docstring', process_docstring_aliases)
     if os.environ.get('SAGE_SKIP_TESTS_BLOCKS', False):

@@ -325,21 +325,16 @@ def FreeModule(base_ring, rank_or_basis_keys=None, sparse=False, inner_product_m
     INPUT:
 
     - ``base_ring`` -- a commutative ring
-
     - ``rank`` -- nonnegative integer
-
     - ``basis_keys`` -- a finite or enumerated family of arbitrary objects
-
     - ``sparse`` -- boolean (default: ``False``)
-
     - ``inner_product_matrix`` -- the inner product matrix (default: ``None``)
-
     - ``with_basis`` -- either ``'standard'`` (the default), in which case
       a free module with the standard basis as the distinguished basis is created;
       or ``None``, in which case a free module without distinguished basis is
       created.
-
-    - further options may be accepted by various implementation classes
+    - ``**args`` -- further options may be accepted by various implementation
+      classes
 
     OUTPUT: a free module
 
@@ -2052,9 +2047,8 @@ class FreeModule_generic(Module_free_ambient):
          (finite enumerated fields and subquotients of monoids and quotients of semigroups)
         sage: FreeModule(ZZ,3).category()
         Category of finite dimensional modules with basis over
-         (Dedekind domains and euclidean domains
-          and noetherian rings and infinite enumerated sets
-          and metric spaces)
+         (euclidean domains and noetherian rings
+          and infinite enumerated sets and metric spaces)
         sage: (QQ^0).category()
         Category of finite enumerated finite dimensional vector spaces with basis
          over (number fields and quotient fields and metric spaces)
@@ -3076,8 +3070,9 @@ class FreeModule_generic(Module_free_ambient):
         Return the ring over which the entries of the vectors are
         defined.
 
-        This is the same as :meth:`base_ring` unless an explicit basis
-        was given over the fraction field.
+        This is the same as
+        :meth:`~sage.structure.category_object.CategoryObject.base_ring` unless
+        an explicit basis was given over the fraction field.
 
         EXAMPLES::
 
@@ -4584,7 +4579,7 @@ class FreeModule_generic_pid(FreeModule_generic_domain):
         - ``check`` -- boolean (default: ``True``); whether or not to check
           that ``sub`` is a submodule
 
-        - further named arguments, that are passed to the constructor
+        - ``kwds`` -- further named arguments, that are passed to the constructor
           of the quotient space
 
         EXAMPLES::
@@ -5521,7 +5516,7 @@ class FreeModule_generic_field(FreeModule_generic_pid):
         - ``check`` -- boolean (default: ``True``); whether or not to check
           that sub is a submodule
 
-        - further named arguments, that are currently ignored.
+        - ``kwds`` -- further named arguments, that are currently ignored.
 
         OUTPUT:
 
@@ -8479,6 +8474,9 @@ def element_class(R, is_sparse):
         <class 'sage.modules.free_module_element.FreeModuleElement_generic_sparse'>
         sage: sage.modules.free_module.element_class(FF, is_sparse=False)               # needs sage.rings.finite_rings
         <class 'sage.modules.vector_mod2_dense.Vector_mod2_dense'>
+        sage: FFntl = GF(2, impl='ntl')                                                 # needs sage.rings.finite_rings
+        sage: sage.modules.free_module.element_class(FFntl, is_sparse=False)            # needs sage.rings.finite_rings
+        <class 'sage.modules.vector_mod2_dense.Vector_mod2_dense'>
         sage: sage.modules.free_module.element_class(GF(7), is_sparse=False)
         <class 'sage.modules.vector_modn_dense.Vector_modn_dense'>
         sage: sage.modules.free_module.element_class(P, is_sparse=True)
@@ -8493,6 +8491,13 @@ def element_class(R, is_sparse):
     if isinstance(R, sage.rings.rational_field.RationalField) and not is_sparse:
         from sage.modules.vector_rational_dense import Vector_rational_dense
         return Vector_rational_dense
+    if isinstance(R, FiniteField) and R.order() == 2 and not is_sparse:
+        try:
+            from sage.modules.vector_mod2_dense import Vector_mod2_dense
+        except ImportError:
+            pass
+        else:
+            return Vector_mod2_dense
     if isinstance(R, sage.rings.abc.IntegerModRing) and not is_sparse:
         if R.order() == 2:
             try:

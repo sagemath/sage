@@ -340,15 +340,16 @@ cdef class PolyDict:
             sage: from sage.rings.polynomial.polydict import PolyDict
             sage: from sage.structure.richcmp import op_EQ, op_NE, op_LT
             sage: p = PolyDict({})
-            sage: ans = p.rich_compare(p, op_EQ)
-            doctest:warning
-            ...
-            DeprecationWarning: the argument "sortkey" will become mandatory in future sage versions
-            See https://github.com/sagemath/sage/issues/34000 for details.
-            sage: ans
+            sage: p.rich_compare(p, op_EQ)  # no sortkey needed for (in)equality
             True
+            sage: p.rich_compare(PolyDict({(0,): 1}), op_LT)  # but for ordering
+            Traceback (most recent call last):
+            ...
+            TypeError: ordering of PolyDicts requires a sortkey
         """
-        if sortkey is None:
+        if sortkey is None and op != Py_EQ and op != Py_NE:
+            # the sortkey is only needed for ordering; deprecating (in)equality
+            # calls without it would put the warning machinery on a hot path
             from sage.misc.superseded import deprecation
             deprecation(34000, 'the argument "sortkey" will become mandatory in future sage versions')
 
@@ -525,8 +526,7 @@ cdef class PolyDict:
             return -1
         if w is None:
             return max((<ETuple> e).unweighted_degree() for e in self.__repn)
-        else:
-            return max((<ETuple> e).weighted_degree(w) for e in self.__repn)
+        return max((<ETuple> e).weighted_degree(w) for e in self.__repn)
 
     def polynomial_coefficient(self, degrees):
         """
@@ -1758,10 +1758,8 @@ cdef class ETuple:
         if self._length == 1:
             if self._nonzero:
                 return '(%d,)' % self._data[1]
-            else:
-                return '(0,)'
-        else:
-            return '(' + ', '.join(map(str, self)) + ')'
+            return '(0,)'
+        return '(' + ', '.join(map(str, self)) + ')'
 
     def __reduce__(self):
         """
@@ -2526,8 +2524,7 @@ cdef class ETuple:
         res = set(self.nonzero_positions()).union(other.nonzero_positions())
         if sort:
             return sorted(res)
-        else:
-            return res
+        return res
 
     cpdef list nonzero_values(self, bint sort=True):
         """

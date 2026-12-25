@@ -962,11 +962,23 @@ class IntegerVectors_n(UniqueRepresentation, IntegerVectors):
             1
             sage: IntegerVectors(n=5).rank([3,2])
             3
+
+        TESTS:
+
+        The vectors of sum 0 are ``[]``, ``[0]``, ``[0, 0]``, ... in this
+        order::
+
+            sage: IV = IntegerVectors(0)
+            sage: it = iter(IV)
+            sage: [IV.rank(next(it)) for _ in range(4)]
+            [0, 1, 2, 3]
         """
         if sum(x) != self.n:
             raise ValueError("argument is not a member of IntegerVectors({},{})".format(self.n, None))
 
         n, k, s = self.n, len(x), 0
+        if not n:
+            return k
         r = binomial(k + n - 1, n + 1)
         for i in range(k - 1):
             s += x[k - 1 - i]
@@ -987,7 +999,21 @@ class IntegerVectors_n(UniqueRepresentation, IntegerVectors):
             [4, 1]
             sage: IntegerVectors(n=10).unrank(10)
             [1, 9]
+
+        TESTS:
+
+        The result is the element at that position of the iteration::
+
+            sage: IV = IntegerVectors(0)
+            sage: [IV.unrank(i) for i in range(4)]
+            [[], [0], [0, 0], [0, 0, 0]]
+            sage: IV = IntegerVectors(3)
+            sage: it = iter(IV)
+            sage: all(IV.unrank(i) == next(it) for i in range(30))
+            True
         """
+        if not self.n:
+            return self._element_constructor_([0] * x)
         rtn = [self.n]
         while self.rank(rtn) <= x:
             rtn.append(0)
@@ -1108,11 +1134,18 @@ class IntegerVectors_k(UniqueRepresentation, IntegerVectors):
             0
             sage: IntegerVectors(k=5).rank([1,1,0,0,0])
             7
+
+        TESTS::
+
+            sage: IntegerVectors(k=0).rank([])
+            0
         """
         if len(x) != self.k:
             raise ValueError("argument is not a member of IntegerVectors({},{})".format(None, self.k))
 
         n, k, s = sum(x), self.k, 0
+        if not k:
+            return 0
         r = binomial(n + k - 1, k)
         for i in range(k - 1):
             s += x[k - 1 - i]
@@ -1363,9 +1396,21 @@ class IntegerVectors_nk(UniqueRepresentation, IntegerVectors):
             [1, 0, 1, 0, 2]
             sage: IntegerVectors(2,3).unrank(5)
             [0, 0, 2]
+
+        TESTS:
+
+        The only vector of length 0 is ``[]``. The method is called
+        through the class, because ``list()`` above made this cached
+        parent answer from its list::
+
+            sage: from sage.combinat.integer_vector import IntegerVectors_nk
+            sage: IntegerVectors_nk.unrank(IntegerVectors(0, 0), 0)
+            []
         """
         if x >= self.cardinality():
             raise IndexError(f"Index {x} is out of range for the IntegerVector.")
+        if not self.k:
+            return self._element_constructor_([])
         rtn = [0]*self.k
         rtn[0] = self.n
         return IntegerVectors._unrank_helper(self, x, rtn)
@@ -1637,6 +1682,11 @@ class IntegerVectorsConstraints(IntegerVectors):
 
             sage: [0,3,0,1,2] in IntegerVectors(6, max_length=3)                        # needs sage.combinat
             False
+
+            sage: [] in IntegerVectors(max_part=0)
+            True
+            sage: [] in IntegerVectors(max_length=0)
+            True
         """
         if isinstance(x, IntegerVector) and x.parent() is self:
             return True
@@ -1650,8 +1700,20 @@ class IntegerVectorsConstraints(IntegerVectors):
         if self.n is not None and sum(x) != self.n:
             return False
 
+        # Reject vectors that violate conflicting length constraints
+        length = self.constraints.get('length')
+        if length is not None:
+            if (self.constraints.get('min_length') is not None
+                    and length < self.constraints['min_length']):
+                return False
+            if (self.constraints.get('max_length') is not None
+                    and length > self.constraints['max_length']):
+                return False
+
         from sage.combinat.misc import check_integer_list_constraints
-        return check_integer_list_constraints(x, singleton=True, **self.constraints)
+        return check_integer_list_constraints(
+            x, singleton=True, **self.constraints
+        ) is not None
 
     def cardinality(self):
         """
@@ -1671,7 +1733,58 @@ class IntegerVectorsConstraints(IntegerVectors):
             27
             sage: IntegerVectors(13, 4, min_part=2, max_part=4).cardinality()
             16
+
+            sage: P = IntegerVectors(length=0, max_part=0)
+            sage: P.cardinality()
+            1
+            sage: list(P)
+            [[]]
+            sage: Q = IntegerVectors(max_length=0)
+            sage: Q.cardinality()
+            1
+            sage: list(Q)
+            [[]]
+            sage: P = IntegerVectors(1, length=1, max_length=0, max_part=1)
+            sage: [1] in P
+            False
+            sage: P.cardinality()
+            0
+            sage: list(P)
+            []
+            sage: Q = IntegerVectors(max_length=0, min_length=1)
+            sage: [] in Q
+            False
+            sage: Q.cardinality()
+            0
+            sage: list(Q)
+            []
+            sage: R = IntegerVectors(0, length=0, min_length=1)
+            sage: [] in R
+            False
+            sage: R.cardinality()
+            0
+            sage: list(R)
+            []
         """
+        # Handle zero-length cases
+        zero_length = (
+            self.constraints.get('length') == 0 or
+            ('length' not in self.constraints and self.constraints.get('max_length') == 0)
+        )
+        if zero_length:
+            if self.constraints.get('length') == 0:
+                if self.n is not None and self.n != 0:
+                    return Integer(0)
+                if self.constraints.get('min_length', 0) > 0:
+                    return Integer(0)
+                return Integer(1)
+            if self.constraints.get('max_length') == 0:
+                if self.n is not None and self.n != 0:
+                    return Integer(0)
+                if self.constraints.get('min_length', 0) > 0:
+                    return Integer(0)
+                return Integer(1)
+
         if self.k is None:
             if self.n is None:
                 return PlusInfinity()
@@ -1753,7 +1866,38 @@ class IntegerVectorsConstraints(IntegerVectors):
             sage: iv = [ IntegerVectors(x[0], x[1], max_part=x[2]-1) for x in essai ]
             sage: all(map(lambda x: x.cardinality() == len(x.list()), iv))
             True
+
+            sage: P = IntegerVectors(length=0, max_part=0)
+            sage: list(P)
+            [[]]
+            sage: Q = IntegerVectors(max_length=0)
+            sage: list(Q)
+            [[]]
+            sage: R = IntegerVectors(0, length=0, min_length=1)
+            sage: list(R)
+            []
         """
+        # Handle zero-length cases
+        zero_length = (
+            self.constraints.get('length') == 0 or
+            ('length' not in self.constraints and self.constraints.get('max_length') == 0)
+        )
+        if zero_length:
+            if self.constraints.get('length') == 0:
+                if self.n is not None and self.n != 0:
+                    return
+                if self.constraints.get('min_length', 0) > 0:
+                    return
+                yield self.element_class(self, [], check=False)
+                return
+            if self.constraints.get('max_length') == 0:
+                if self.n is not None and self.n != 0:
+                    return
+                if self.constraints.get('min_length', 0) > 0:
+                    return
+                yield self.element_class(self, [], check=False)
+                return
+
         from sage.combinat.integer_lists import IntegerListsLex
 
         if self.n is None:

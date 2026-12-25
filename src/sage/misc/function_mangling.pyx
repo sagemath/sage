@@ -153,7 +153,7 @@ cdef class ArgumentFixer:
         EXAMPLES::
 
             sage: from sage.misc.function_mangling import ArgumentFixer
-            sage: g = ArgumentFixer(number_of_partitions); g                            # needs sage.combinat
+            sage: g = ArgumentFixer(number_of_partitions); g
             Argument Fixer of <function number_of_partitions at 0x...>
         """
         return "Argument Fixer of %s" % self.f
@@ -164,7 +164,7 @@ cdef class ArgumentFixer:
 
         INPUT:
 
-        - any positional and named arguments.
+        - ``args``, ``kwargs`` -- any positional and named arguments.
 
         OUTPUT: we return a tuple
 

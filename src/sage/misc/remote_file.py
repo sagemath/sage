@@ -5,7 +5,7 @@ from urllib.request import Request, urlopen
 from ssl import create_default_context as default_context
 
 
-def get_remote_file(filename, verbose=True) -> Path:
+def get_remote_file(filename: str, verbose: bool = True) -> Path:
     """
     INPUT:
 
@@ -17,7 +17,7 @@ def get_remote_file(filename, verbose=True) -> Path:
     OUTPUT:
 
     This creates a file in the temp directory and returns the absolute path
-    to that file as a :class:`Path` object.
+    to that file as a :class:`~pathlib.Path` object.
 
     EXAMPLES::
 

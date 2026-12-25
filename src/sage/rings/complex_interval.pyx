@@ -64,6 +64,7 @@ from sage.libs.flint.fmpz cimport *
 from sage.libs.mpfr cimport MPFR_RNDU
 from sage.arith.constants cimport LOG_TEN_TWO_PLUS_EPSILON
 
+from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 from sage.structure.element cimport FieldElement
 from sage.structure.parent cimport Parent
 from sage.rings.complex_mpfr cimport ComplexNumber
@@ -220,7 +221,7 @@ cdef class ComplexIntervalFieldElement(FieldElement):
 
         .. SEEALSO::
 
-            - :meth:`RealIntervalFieldElement.str`
+            - :meth:`~sage.rings.real_mpfi.RealIntervalFieldElement.str`
         """
         s = ""
         if not self.real().is_zero():
@@ -976,7 +977,7 @@ cdef class ComplexIntervalFieldElement(FieldElement):
         """
         raise TypeError
 
-    def _sage_input_(self, sib, coerce):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -1518,22 +1519,22 @@ cdef class ComplexIntervalFieldElement(FieldElement):
         i = mpfr_cmp(&left.__re.left, &(<ComplexIntervalFieldElement>right).__re.left)
         if i < 0:
             return -1
-        elif i > 0:
+        if i > 0:
             return 1
         i = mpfr_cmp(&left.__re.right, &(<ComplexIntervalFieldElement>right).__re.right)
         if i < 0:
             return -1
-        elif i > 0:
+        if i > 0:
             return 1
         i = mpfr_cmp(&left.__im.left, &(<ComplexIntervalFieldElement>right).__im.left)
         if i < 0:
             return -1
-        elif i > 0:
+        if i > 0:
             return 1
         i = mpfr_cmp(&left.__im.right, &(<ComplexIntervalFieldElement>right).__im.right)
         if i < 0:
             return -1
-        elif i > 0:
+        if i > 0:
             return 1
         return 0
 
@@ -1864,8 +1865,7 @@ cdef class ComplexIntervalFieldElement(FieldElement):
             x = ComplexIntervalFieldElement(self._parent, rho*theta.cos(), rho*theta.sin())
         if all:
             return [x, -x]
-        else:
-            return x
+        return x
 
     def is_square(self):
         r"""
