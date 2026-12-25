@@ -75,7 +75,7 @@ from sage.structure.element import coercion_model, parent
 from sage.structure.richcmp import richcmp, richcmp_method
 
 
-def is_FreeGroup(x):
+def is_FreeGroup(x) -> bool:
     """
     Test whether ``x`` is a :class:`FreeGroup_class`.
 

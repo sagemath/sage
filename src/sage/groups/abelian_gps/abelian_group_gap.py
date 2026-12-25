@@ -403,7 +403,7 @@ class AbelianGroup_gap(UniqueRepresentation, GroupMixinLibGAP, ParentLibGAP, Abe
 
     aut = automorphism_group
 
-    def is_trivial(self):
+    def is_trivial(self) -> bool:
         r"""
         Return ``True`` if this group is the trivial group.
 
@@ -515,7 +515,7 @@ class AbelianGroup_gap(UniqueRepresentation, GroupMixinLibGAP, ParentLibGAP, Abe
             orders.append(order)
         return tuple(orders)
 
-    def is_subgroup_of(self, G):
+    def is_subgroup_of(self, G) -> bool:
         r"""
         Return if ``self`` is a subgroup of ``G`` considered in
         the same ambient group.

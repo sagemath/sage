@@ -541,7 +541,7 @@ class AbelianGroup_class(UniqueRepresentation, AbelianGroupBase):
             category = category.Infinite()
         AbelianGroupBase.__init__(self, category=category)
 
-    def is_isomorphic(left, right):
+    def is_isomorphic(left, right) -> bool:
         """
         Check whether ``left`` and ``right`` are isomorphic.
 
@@ -562,7 +562,7 @@ class AbelianGroup_class(UniqueRepresentation, AbelianGroupBase):
             return False
         return left.elementary_divisors() == right.elementary_divisors()
 
-    def is_subgroup(left, right):
+    def is_subgroup(left, right) -> bool:
         """
         Test whether ``left`` is a subgroup of ``right``.
 
@@ -585,7 +585,7 @@ class AbelianGroup_class(UniqueRepresentation, AbelianGroupBase):
 
     __le__ = is_subgroup
 
-    def __ge__(left, right):
+    def __ge__(left, right) -> bool:
         """
         Test whether ``right`` is a subgroup of ``left``.
 
@@ -598,7 +598,7 @@ class AbelianGroup_class(UniqueRepresentation, AbelianGroupBase):
         """
         return right <= left
 
-    def __lt__(left, right):
+    def __lt__(left, right) -> bool:
         """
         Test whether ``left`` is a strict subgroup of ``right``.
 
@@ -611,7 +611,7 @@ class AbelianGroup_class(UniqueRepresentation, AbelianGroupBase):
         """
         return left <= right and left != right
 
-    def __gt__(left, right):
+    def __gt__(left, right) -> bool:
         """
         Test whether ``right`` is a strict subgroup of ``left``.
 
@@ -624,7 +624,7 @@ class AbelianGroup_class(UniqueRepresentation, AbelianGroupBase):
         """
         return left >= right and left != right
 
-    def is_trivial(self):
+    def is_trivial(self) -> bool:
         """
         Return whether the group is trivial.
 
@@ -1135,7 +1135,7 @@ class AbelianGroup_class(UniqueRepresentation, AbelianGroupBase):
         s = 'Image(IsomorphismPermGroup(%s))' % self._gap_init_()
         return PermutationGroup(gap_group=s)
 
-    def is_commutative(self):
+    def is_commutative(self) -> bool:
         """
         Return ``True`` since this group is commutative.
 
