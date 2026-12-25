@@ -10,7 +10,6 @@ import re
 from typing import TYPE_CHECKING, Any
 
 from sphinx.util import logging
-from sphinx.util.typing import get_type_hints, stringify_annotation
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -552,30 +551,3 @@ class DoctestTransformer:
             if start > 0 or end + 1 < len(lines):
                 lines = lines[start : end + 1]
         return lines
-
-    def _lookup_annotation(self, _name: str) -> str:
-        if False:  # True is default
-            if self._what in {"module", "class", "exception"} and self._obj:
-                # cache the class annotations
-                if not hasattr(self, "_annotations"):
-                    localns = getattr(self._config, "autodoc_type_aliases", {})
-                    localns.update(
-                        getattr(
-                            self._config,
-                            "napoleon_type_aliases",
-                            {},
-                        )
-                        or {}
-                    )
-                    self._annotations = get_type_hints(self._obj, None, localns)
-                if _name in self._annotations:
-                    short_literals = getattr(
-                        self._config, "python_display_short_literal_types", False
-                    )
-                    return stringify_annotation(
-                        self._annotations[_name],
-                        mode="fully-qualified-except-typing",
-                        short_literals=short_literals,
-                    )
-        # No annotation found
-        return ""

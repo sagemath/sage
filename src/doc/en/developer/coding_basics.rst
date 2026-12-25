@@ -338,39 +338,45 @@ information. You can use the existing functions of Sage as templates.
 
    The INPUT block describes all arguments that the function accepts.
 
-  1. Put type information first and foremost in the function signature
-     (Python / Cython annotations). Treat the signature as the single
-     authoritative place for ordinary type declarations. The INPUT
-     block must not restate obvious types already conveyed there.
-     Instead, use the INPUT block to document the *semantic constraints*
-     and any *non‑obvious* accepted forms:
+   1. Put type information first and foremost in the function signature
+      (Python / Cython annotations). Treat the signature as the single
+      authoritative place for ordinary type declarations. The INPUT
+      block must not restate obvious types already conveyed there.
+      Instead, use the INPUT block to document the *semantic constraints*
+      and any *non-obvious* accepted forms:
 
-     - State mathematical or structural conditions: e.g. "prime integer",
-       "nonnegative", "an iterable of vertices", "a square matrix", etc.
-     - Mention coercion behavior, mutability expectations, or protocol
-       requirements ("must implement ``.degree()``", "anything with a
-       ``.parent()``").
-     - Only include explicit type names if they add information not present
-       in the annotation (e.g. symbolic vs numeric, sparse vs dense).
+      - State mathematical or structural conditions: e.g. "prime integer",
+        "nonnegative", "an iterable of vertices", "a square
+        matrix", etc.
+      - Mention coercion behavior, mutability expectations, or protocol
+        requirements ("must implement ``.degree()``", "anything with a
+        ``.parent()``").
+      - Only include explicit type names if they add information not present
+        in the annotation (e.g. symbolic vs numeric, sparse vs dense).
 
-     Avoid redundant phrases like "``n`` -- integer" when the signature reads
-     ``def f(n: int, ...)``; write instead "``n`` -- nonnegative" or
-     "``n`` -- number of iterations (>= 1)". Legacy docstrings may still show
-     the old style; new and updated code should follow this convention.
+      Avoid redundant phrases like "``name`` -- string" when the signature
+      reads ``def f(name: str, ...)``; write instead "``name`` -- nonempty" or
+      "``name`` -- name of the generator". Legacy docstrings may still show
+      the old style; new and updated code should follow this convention.
 
    2. Mention the default values of the input arguments when applicable.
+
+   For example, the INPUT block of a function with the signature
+   ``def encrypt(plaintext: str, key: str, alphabet: str = 'latin', check: bool = True, algorithm: str | None = None) -> str``
+   could be
 
    .. CODE-BLOCK:: rest
 
        INPUT:
 
-       - ``n`` -- integer
+       - ``plaintext`` -- the message to encrypt; must be nonempty
 
-       - ``p`` -- prime integer (default: `2`); coprime with `n`
+       - ``key`` -- the secret key; must have the same length as ``plaintext``
 
-       - ``var`` -- string (default: ``'lambda'``)
+       - ``alphabet`` -- (default: ``'latin'``) the name of the alphabet
 
-       - ``check`` -- boolean (default: ``True``); specifies whether to check for primality
+       - ``check`` -- (default: ``True``) whether to check that ``plaintext``
+         and ``key`` only contain letters of the alphabet
 
        - ``algorithm`` -- (default: ``None``) the name of the algorithm to use
 
@@ -403,12 +409,12 @@ information. You can use the existing functions of Sage as templates.
        to be sorted in the same way as the corresponding factors of the
        characteristic polynomial.
 
-    As for INPUT, do not repeat trivial typing information in the OUTPUT
-    block. Treat the function's return annotation (or an obviously implied
-    type) as authoritative. Do NOT write just ``OUTPUT: integer`` or
-    ``OUTPUT: list`` when the signature already makes this clear (e.g.,
-    ``def rank(self) -> int``). Instead, explain the semantic meaning,
-    constraints, structure, and any subtleties.
+   As for INPUT, do not repeat trivial typing information in the OUTPUT
+   block. Treat the function's return annotation (or an obviously implied
+   type) as authoritative. Do NOT write just ``OUTPUT: string`` or
+   ``OUTPUT: list`` when the signature already makes this clear (e.g.,
+   ``def variable_name(self) -> str``). Instead, explain the semantic meaning,
+   constraints, structure, and any subtleties.
 
 -  An **EXAMPLES** block for examples. This is not optional.
 

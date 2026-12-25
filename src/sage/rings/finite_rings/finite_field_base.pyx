@@ -1429,9 +1429,6 @@ cdef class FiniteField(Field):
         - ``embedding`` -- currently not used; for compatibility with
           other ``AlgebraicExtensionFunctor`` calls
 
-        - ``latex_name`` or ``latex_names`` -- string; latex name of
-          the generator in the new extension
-
         - ``**kwds`` -- further keywords, passed to the finite field
           constructor.
 
