@@ -20,7 +20,8 @@ def gen_random_poly(ring, l, deg, vars_set, seed=123):
     EXAMPLES::
 
         sage: # needs brial
-        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring, Variable
+        sage: from sage.rings.polynomial.pbori.pbori import Variable
+        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
         sage: from sage.rings.polynomial.pbori.randompoly import gen_random_poly
         sage: r = Ring(16)
         sage: vars = [Variable(i,r) for i in range(10)]

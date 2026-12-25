@@ -5008,12 +5008,9 @@ class GrowthGroupFactory(UniqueFactory):
     INPUT:
 
     - ``specification`` -- string
-
-    - keyword arguments are passed on to the growth group
-      constructor.
-      If the keyword ``ignore_variables`` is not specified, then
-      ``ignore_variables=('e',)`` (to ignore ``e`` as a variable name)
-      is used.
+    - ``**kwds`` -- keyword arguments are passed on to the growth group
+      constructor. If the keyword ``ignore_variables`` is not specified, then
+      ``ignore_variables=('e',)`` (to ignore ``e`` as a variable name) is used.
 
     OUTPUT: an asymptotic growth group
 

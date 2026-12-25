@@ -312,7 +312,7 @@ def facets_tuple_to_bit_rep_of_facets(tuple facets_input, size_t n_Vrep):
 
     - ``facets_input`` -- tuple of facets, each facet a tuple of Vrep,
       Vrep must be exactly ``range(n_Vrep)``
-    - ``n_Vrep``
+    - ``n_Vrep`` -- the number of Vrepresentatives
 
     OUTPUT: :class:`~sage.geometry.polyhedron.combinatorial_polyhedron.list_of_faces.ListOfFaces`
 
@@ -355,7 +355,7 @@ def facets_tuple_to_bit_rep_of_Vrep(tuple facets_input, size_t n_Vrep):
 
     - ``facets_input`` -- tuple of facets, each facet a tuple of Vrep,
       Vrep must be exactly ``range(n_Vrep)``
-    - ``n_Vrep``
+    - ``n_Vrep`` -- the number of Vrepresentatives
 
     OUTPUT: :class:`~sage.geometry.polyhedron.combinatorial_polyhedron.list_of_faces.ListOfFaces`
 
