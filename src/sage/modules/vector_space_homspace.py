@@ -219,10 +219,8 @@ class VectorSpaceHomspace(sage.modules.free_module_homspace.FreeModuleHomspace):
 
         - ``check`` -- boolean (default: ``True``); required for compatibility
           with calls from :meth:`sage.structure.parent.Parent.hom`
-
-        - the keyword ``side`` can be assigned the values ``'left'`` or
-          ``'right'``; it corresponds to the side of vectors relative to the
-          matrix
+        - ``side`` -- can be assigned the values ``'left'`` or ``'right'``; it
+          corresponds to the side of vectors relative to the matrix
 
         EXAMPLES::
 

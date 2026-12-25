@@ -1809,7 +1809,7 @@ class Permutation(CombinatorialElement):
                         break
             stack.append(j)
         sorted_p.extend(reversed(stack))
-        return Permutation(sorted_p)  # type:ignore
+        return Permutation(sorted_p)
 
     def to_digraph(self) -> DiGraph:
         r"""

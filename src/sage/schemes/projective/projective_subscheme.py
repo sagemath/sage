@@ -131,8 +131,8 @@ class AlgebraicScheme_subscheme_projective(AlgebraicScheme_subscheme):
 
         INPUT:
 
-        - same as for
-          :class:`~sage.schemes.projective.projective_morphism.SchemeMorphism_polynomial_projective_space`.
+        - ``*args``, ``**kwds`` -- same as for
+          :class:`~sage.schemes.projective.projective_morphism.SchemeMorphism_polynomial_projective_space`
 
         OUTPUT: :class:`~sage.schemes.projective.projective_morphism.SchemeMorphism_polynomial_projective_space`
 
@@ -1270,8 +1270,8 @@ class AlgebraicScheme_subscheme_projective_field(AlgebraicScheme_subscheme_proje
 
         INPUT:
 
-        - same as for
-          :class:`~sage.schemes.projective.projective_morphism.SchemeMorphism_polynomial_projective_space`.
+        - ``*args``, ``**kwds`` -- same as for
+          :class:`~sage.schemes.projective.projective_morphism.SchemeMorphism_polynomial_projective_space`
 
         OUTPUT: :class:`~sage.schemes.projective.projective_morphism.SchemeMorphism_polynomial_projective_space`
 

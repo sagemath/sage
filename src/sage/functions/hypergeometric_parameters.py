@@ -164,7 +164,7 @@ class HypergeometricParameters(SageObject):
 
         INPUT:
 
-        - ``other`` - a set of parameters
+        - ``other`` -- a set of parameters
 
         EXAMPLES::
 
