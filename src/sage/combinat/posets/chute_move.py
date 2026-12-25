@@ -42,7 +42,7 @@ def intervals_to_polyomino(intervals) -> list[tuple[int, int]]:
 
     INPUT:
 
-    - list of pairs of integers `(i, j)` with `i \leq j`
+    - ``intervals`` -- list of pairs of integers `(i, j)` with `i \leq j`
 
     OUTPUT:
 

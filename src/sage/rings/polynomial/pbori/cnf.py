@@ -1,7 +1,6 @@
 from random import Random
 
-from sage.rings.polynomial.pbori.pbori import if_then_else as ite
-from sage.rings.polynomial.pbori.PyPolyBoRi import Polynomial
+from sage.rings.polynomial.pbori.pbori import if_then_else as ite, Polynomial
 from sage.rings.polynomial.pbori.statistics import used_vars_set
 
 

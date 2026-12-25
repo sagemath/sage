@@ -111,7 +111,7 @@ class GroupExp(Functor):
 
         INPUT:
 
-        - A commutative additive group `x`
+        - ``x`` -- a commutative additive group
 
         OUTPUT: an isomorphic group whose operation is multiplication rather
         than addition
@@ -142,7 +142,7 @@ class GroupExp(Functor):
 
         INPUT:
 
-        - A homomorphism `f` of commutative additive groups
+        - ``f`` -- a homomorphism of commutative additive groups
 
         OUTPUT: the above homomorphism, but between the corresponding
         multiplicative groups

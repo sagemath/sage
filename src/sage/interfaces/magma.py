@@ -2643,7 +2643,7 @@ class MagmaElement(ExtraTabCompletion, ExpectElement,
         INPUT:
 
         - ``gens`` -- object or list/tuple of generators
-        - further named arguments that are ignored
+        - ``**args`` -- further named arguments that are ignored
 
         OUTPUT:
 
