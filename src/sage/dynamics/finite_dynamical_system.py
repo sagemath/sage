@@ -1019,7 +1019,7 @@ class FiniteDynamicalSystem(DiscreteDynamicalSystem):
         return "A finite discrete dynamical system with ground set " \
                + repr(self._X)
 
-    def is_invariant(self, f):
+    def is_invariant(self, f) -> bool:
         r"""
         Check if ``f`` is an invariant of ``self``.
 

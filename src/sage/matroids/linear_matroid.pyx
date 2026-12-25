@@ -512,7 +512,8 @@ cdef class LinearMatroid(BasisExchangeMatroid):
           - when a sequence, it should be an ordering of the groundset
             elements, and the columns (and, in case of a reduced
             representation, rows) will be presented in the given order,
-          - when ``None``, use the same ordering that :meth:`groundset_list`
+          - when ``None``, use the same ordering that
+            :meth:`~sage.matroids.basis_exchange_matroid.BasisExchangeMatroid.groundset_list`
             uses,
           - when ``True``, return a morphism of free modules instead of a matrix.
 
@@ -1085,8 +1086,7 @@ cdef class LinearMatroid(BasisExchangeMatroid):
 
         if self != other:
             return self._is_field_isomorphism(other, mf)
-        else:
-            return self._is_field_isomorphism(copy(other), mf)
+        return self._is_field_isomorphism(copy(other), mf)
 
     cpdef _fast_isom_test(self, other):
         """
@@ -1124,7 +1124,7 @@ cdef class LinearMatroid(BasisExchangeMatroid):
             Traceback (most recent call last):
             ...
             AttributeError: 'sage.matroids.linear_matroid.LinearMatroid'
-            object has no attribute '_invariant'
+            object has no attribute '_invariant'...
             sage: M1._fast_isom_test(M3) is None
             True
             sage: Matroid(graphs.WheelGraph(6), regular=True)._fast_isom_test(          # needs sage.graphs
@@ -1277,8 +1277,7 @@ cdef class LinearMatroid(BasisExchangeMatroid):
             return NotImplemented
         if left.is_field_equivalent(right):
             return rich_to_bool(op, 0)
-        else:
-            return rich_to_bool(op, 1)
+        return rich_to_bool(op, 1)
 
     def __hash__(self):
         r"""
@@ -2722,8 +2721,7 @@ cdef class LinearMatroid(BasisExchangeMatroid):
         if not self.is_connected():
             if certificate:
                 return False, self.components()[0]
-            else:
-                return False
+            return False
         if self.rank() > self.size() - self.rank():
             return self.dual()._is_3connected_shifting(certificate)
 
@@ -3530,8 +3528,7 @@ cdef class BinaryMatroid(LinearMatroid):
         """
         if (<BinaryMatrix>self._A).get(self._prow[x], y):   # Not a Sage matrix operation
             return self._one
-        else:
-            return self._zero
+        return self._zero
 
     def _repr_(self):
         """
@@ -3714,8 +3711,7 @@ cdef class BinaryMatroid(LinearMatroid):
             return self._is_isomorphic(other), self._isomorphism(other)
         if isinstance(other, BinaryMatroid):
             return self.is_field_isomorphic(other)
-        else:
-            return LinearMatroid._is_isomorphic(self, other)
+        return LinearMatroid._is_isomorphic(self, other)
 
     cpdef _is_isomorphism(self, other, morphism):
         r"""
@@ -3742,8 +3738,7 @@ cdef class BinaryMatroid(LinearMatroid):
         """
         if isinstance(other, BinaryMatroid):
             return self.is_field_isomorphism(other, morphism)
-        else:
-            return LinearMatroid._is_isomorphism(self, other, morphism)
+        return LinearMatroid._is_isomorphism(self, other, morphism)
 
     # invariants
     cpdef _make_invariant(self):
@@ -3965,10 +3960,6 @@ cdef class BinaryMatroid(LinearMatroid):
 
         This projection is determined modulo the bicycle space. See [Pen2012]_.
 
-        INPUT:
-
-        - Nothing
-
         OUTPUT:
 
         A binary matrix `P`, so that the `e`-th column of `P` is the
@@ -4006,10 +3997,6 @@ cdef class BinaryMatroid(LinearMatroid):
         the projection matrix of this matroid.
 
         See method ``._projection()``.
-
-        INPUT:
-
-        - Nothing
 
         OUTPUT: an ordered partition
 
@@ -4744,8 +4731,7 @@ cdef class TernaryMatroid(LinearMatroid):
             return self._is_isomorphic(other), self._isomorphism(other)
         if isinstance(other, TernaryMatroid):
             return self.is_field_isomorphic(other)
-        else:
-            return LinearMatroid._is_isomorphic(self, other)
+        return LinearMatroid._is_isomorphic(self, other)
 
     # invariants
 
@@ -4933,10 +4919,6 @@ cdef class TernaryMatroid(LinearMatroid):
         Return the projection matrix onto the row space.
 
         This projection is determined modulo the bicycle space. See [Pen2012]_.
-
-        INPUT:
-
-        - Nothing
 
         OUTPUT:
 
@@ -6164,10 +6146,6 @@ cdef class RegularMatroid(LinearMatroid):
         """
         Return the projection matrix onto the row space.
 
-        INPUT:
-
-        - Nothing
-
         OUTPUT:
 
         A matrix `P`, defined as follows. If `A` is a representation matrix
@@ -6254,10 +6232,6 @@ cdef class RegularMatroid(LinearMatroid):
     cpdef _hypergraph(self):
         """
         Create a bipartite digraph and a vertex partition.
-
-        INPUT:
-
-        - Nothing.
 
         OUTPUT:
 
@@ -6398,8 +6372,7 @@ cdef class RegularMatroid(LinearMatroid):
             return self._is_isomorphic(other), self._isomorphism(other)
         if isinstance(other, RegularMatroid):
             return self.is_field_isomorphic(other)
-        else:
-            return LinearMatroid._is_isomorphic(self, other)
+        return LinearMatroid._is_isomorphic(self, other)
 
     cpdef _fast_isom_test(self, other):
         r"""

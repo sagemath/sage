@@ -1,12 +1,15 @@
-from sage.rings.polynomial.pbori.pbori import BooleSet, FGLMStrategy
-from sage.rings.polynomial.pbori.PyPolyBoRi import BoolePolynomialVector, Polynomial
-
+from sage.rings.polynomial.pbori.pbori import (
+    BooleanPolynomialVector,
+    BooleSet,
+    FGLMStrategy,
+    Polynomial
+)
 
 def _fglm(I, from_ring, to_ring):
     r"""
     Unchecked variant of fglm
     """
-    vec = BoolePolynomialVector(I)
+    vec = BooleanPolynomialVector(I)
     return FGLMStrategy(from_ring, to_ring, vec).main()
 
 
@@ -20,8 +23,9 @@ def fglm(I, from_ring, to_ring):
 
     TESTS::
 
+        sage: # needs brial
         sage: from sage.rings.polynomial.pbori import *
-        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import OrderCode
+        sage: from sage.rings.polynomial.pbori.pbori import OrderCode
         sage: from sage.rings.polynomial.pbori.fglm import fglm
         sage: dp_asc = OrderCode.dp_asc
         sage: r = declare_ring(['x','y','z'],dict())
@@ -44,8 +48,9 @@ def vars_real_divisors(monomial, monomial_set):
 
     EXAMPLES::
 
+        sage: # needs brial
         sage: from sage.rings.polynomial.pbori.pbori import *
-        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import OrderCode
+        sage: from sage.rings.polynomial.pbori.pbori import OrderCode
         sage: dp_asc = OrderCode.dp_asc
         sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
         sage: r = Ring(1000)
@@ -71,14 +76,13 @@ def m_k_plus_one(completed_elements, variables):
 
     EXAMPLES::
 
+        sage: # needs brial
         sage: from sage.rings.polynomial.pbori.pbori import *
-        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import OrderCode
         sage: from sage.rings.polynomial.pbori.fglm import m_k_plus_one
         sage: dp_asc = OrderCode.dp_asc
         sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
         sage: r = Ring(1000)
         sage: x = r.variable
-        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Monomial
         sage: s = BooleSet([x(1)*x(2),x(1),x(2),Monomial(r),x(3)])
         sage: variables = BooleSet([x(1),x(2),x(3)])
         sage: m_k_plus_one(s,variables)

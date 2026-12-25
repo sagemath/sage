@@ -4,7 +4,8 @@ Crystals
 
 TESTS:
 
-Catch warnings produced by :func:`check_tkz_graph`::
+Catch warnings produced by
+:func:`~sage.graphs.graph_latex.check_tkz_graph`::
 
     sage: from sage.graphs.graph_latex import check_tkz_graph
     sage: check_tkz_graph()  # random
@@ -975,6 +976,21 @@ class Crystals(Category_singleton):
 
         latex = _latex_
 
+        def tikz(self, **kwds):
+            r"""
+            Return TikzPicture illustrating ``self``.
+
+            EXAMPLES::
+
+                sage: T = crystals.Tableaux(['A',2],shape=[1])
+                sage: t = T.tikz()
+                sage: _ = t.pdf(view=False)         # long time (1s), optional - latex dot2tex graphviz
+            """
+            from sage.misc.latex_standalone import TikzPicture
+            if 'standalone_config' not in kwds:
+                kwds['standalone_config'] = ["border=1pt"]
+            return TikzPicture(self._latex_(), **kwds)
+
         def metapost(self, filename, thicklines=False, labels=True, scaling_factor=1.0, tallness=1.0):
             r"""
             Export a file, suitable for MetaPost, to ``filename``.
@@ -1796,7 +1812,7 @@ class Crystals(Category_singleton):
             .. SEEALSO::
 
                 - :class:`.tensor.TensorProductsCategory`
-                - :class:`~.covariant_functorial_construction.RegressiveCovariantFunctorialConstruction`.
+                - :class:`~.covariant_functorial_construction.RegressiveCovariantConstructionCategory`.
 
             EXAMPLES::
 
@@ -1858,7 +1874,7 @@ class CrystalMorphism(Morphism):
 
         index_set = cartan_type.index_set()
         if scaling_factors is None:
-            scaling_factors = {i: 1 for i in index_set}
+            scaling_factors = dict.fromkeys(index_set, 1)
         if virtualization is None:
             virtualization = {i: (i,) for i in index_set}
         elif not isinstance(virtualization, collections.abc.Mapping):
@@ -1921,7 +1937,7 @@ class CrystalMorphism(Morphism):
 
     # This is needed because is_injective is defined in a superclass, so
     #   we can't overwrite it with the category
-    def is_injective(self):
+    def is_injective(self) -> bool:
         """
         Return if ``self`` is an injective crystal morphism.
 
@@ -1938,7 +1954,7 @@ class CrystalMorphism(Morphism):
     #   we can't overwrite it with the category
     # TODO: This could be moved to sets
     @cached_method
-    def is_surjective(self):
+    def is_surjective(self) -> bool:
         """
         Check if ``self`` is a surjective crystal morphism.
 

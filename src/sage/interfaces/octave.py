@@ -535,7 +535,7 @@ class Octave(Expect):
 
         INPUT:
 
-        - ``A`` - Sage matrix with entries in the rationals or reals
+        - ``A`` -- Sage matrix with entries in the rationals or reals
 
         OUTPUT: string that evaluates to an Octave matrix
 
