@@ -142,28 +142,18 @@ class InfinitePolynomial(CommutativePolynomial,
         sage: X.<alpha> = InfinitePolynomialRing(ZZ)
         sage: P.<alpha_1,alpha_2> = ZZ[]
 
-    Currently, ``P`` and ``X._P`` (the underlying polynomial ring of
-    ``X``) both have two variables::
+    Initially, the underlying polynomial ring of ``X`` has two
+    variables, and a coercion from ``P`` to ``X._P`` would not be
+    name preserving.  The direct construction converts through the
+    element constructor of ``X``, which matches the variables by name
+    and extends the underlying polynomial ring when needed::
 
         sage: X._P
         Multivariate Polynomial Ring in alpha_1, alpha_0 over Integer Ring
-
-    By default, a coercion from ``P`` to  ``X._P`` would not be name preserving.
-    However, this is taken care for; a name preserving conversion is impossible,
-    and by consequence an error is raised::
-
-        sage: InfinitePolynomial(X, (alpha_1+alpha_2)^2)
-        Traceback (most recent call last):
-        ...
-        TypeError: Could not find a mapping of the passed element to this ring.
-
-    When extending the underlying polynomial ring, the construction of
-    an infinite polynomial works::
-
-        sage: alpha[2]
-        alpha_2
         sage: InfinitePolynomial(X, (alpha_1+alpha_2)^2)
         alpha_2^2 + 2*alpha_2*alpha_1 + alpha_1^2
+        sage: X._P
+        Multivariate Polynomial Ring in alpha_2, alpha_1, alpha_0 over Integer Ring
 
     In the sparse implementation, it is not checked whether the
     polynomial really belongs to the parent, and when it does not,
@@ -203,53 +193,34 @@ class InfinitePolynomial(CommutativePolynomial,
             True
             sage: type(dense_xy)
             <class 'sage.rings.polynomial.infinite_polynomial_element.InfinitePolynomial_dense'>
+
+        Any other input is converted by the element constructor of the
+        infinite polynomial ring, which matches the variables by name;
+        this also applies to elements whose coefficients have no
+        parseable string representation and to elements involving
+        variables with a higher index than any currently available::
+
+            sage: A = InfinitePolynomialRing(QQbar, 'x')
+            sage: B = PolynomialRing(QQbar, ['x_0', 'x_1'])
+            sage: InfinitePolynomial(A, QQbar(2).sqrt()*B.gen(0) + B.gen(1))
+            x_1 + 1.414213562373095?*x_0
+            sage: C = PolynomialRing(QQbar, ['x_5', 'x_3'])
+            sage: InfinitePolynomial(A, C.gen(0)^2 + C.gen(1))
+            x_5^2 + x_3
+
+        A string is evaluated in the infinite polynomial ring::
+
+            sage: InfinitePolynomial(A, 'x_2 + 1/2')
+            x_2 + 1/2
         """
         from sage.structure.element import parent
         if hasattr(A, '_P'):
             if parent(p) is A._P or (A._P.base_ring().has_coerce_map_from(parent(p))):
                 return InfinitePolynomial_dense(A, p)
-            # MPolynomialRing_polydict is crab. So, in that case, use sage_eval
-            from sage.rings.polynomial.multi_polynomial_ring import (
-                MPolynomialRing_polydict,
-            )
-            if isinstance(A._P, MPolynomialRing_polydict):
-                from sage.misc.sage_eval import sage_eval
-                from sage.rings.polynomial.infinite_polynomial_ring import (
-                    GenDictWithBasering,
-                )
-                p = sage_eval(repr(p), GenDictWithBasering(A._P, A._P.gens_dict()))
-                return InfinitePolynomial_dense(A, p)
-            # Now there remains to fight the oddities and bugs of libsingular.
-            PP = p.parent()
-            if A._P.has_coerce_map_from(PP):
-                if A._P.ngens() == PP.ngens():  # coercion is sometimes by position!
-                    f = PP.hom(PP.variable_names(), A._P)
-                    try:
-                        return InfinitePolynomial_dense(A, f(p))
-                    except (ValueError, TypeError):
-                        # last desperate attempt: String conversion
-                        from sage.misc.sage_eval import sage_eval
-                        from sage.rings.polynomial.infinite_polynomial_ring import (
-                            GenDictWithBasering,
-                        )
-                        # the base ring may be a function field, therefore
-                        # we need GenDictWithBasering
-                        return InfinitePolynomial_dense(A, sage_eval(repr(p), GenDictWithBasering(A._P, A._P.gens_dict())))
-                return InfinitePolynomial_dense(A, A._P(p))
-            # there is no coercion, so, we set up a name-preserving map.
-            SV = set(repr(x) for x in p.variables())
-            f = PP.hom([x if x in SV else 0 for x in PP.variable_names()], A._P)
-            try:
-                return InfinitePolynomial_dense(A, f(p))
-            except (ValueError, TypeError):
-                # last desperate attempt: String conversion
-                from sage.misc.sage_eval import sage_eval
-                from sage.rings.polynomial.infinite_polynomial_ring import (
-                    GenDictWithBasering,
-                )
-                # the base ring may be a function field, therefore
-                # we need GenDictWithBasering
-                return InfinitePolynomial_dense(A, sage_eval(repr(p), GenDictWithBasering(A._P, A._P.gens_dict())))
+            # Any other input is converted by the element constructor of A,
+            # which matches the variables by name and raises an informative
+            # error if conversion is impossible.
+            return A(p)
         return InfinitePolynomial_sparse(A, p)
 
     # Construction and other basic methods
@@ -1441,6 +1412,10 @@ class InfinitePolynomial_sparse(InfinitePolynomial):
             Infinite polynomial ring in x over Rational Field
             sage: a(x_1=x[100])
             x_100 + x_0
+            sage: a(x_0=1, x_1=1)
+            2
+            sage: _.parent()
+            Infinite polynomial ring in x over Rational Field
 
             sage: M = matrix([[1,1], [2,0]])                                            # needs sage.modules
             sage: a(x_1=M)                                                              # needs sage.modules
@@ -1527,9 +1502,8 @@ class InfinitePolynomial_sparse(InfinitePolynomial):
         R = PolynomialRing(self._p.base_ring(), var_names, order=P._order)
         res = R(self._p).subs(**kwargs)
         try:
-            from sage.misc.sage_eval import sage_eval
-            return sage_eval(repr(res), P.gens_dict())
-        except Exception:
+            return P(res)
+        except ValueError:
             return res
 
     def _common_polynomial_ring(self, x):
