@@ -1734,6 +1734,25 @@ class ContinuedFraction_periodic(ContinuedFraction_base):
             [0; 1, (7, 1, 17, ..., 1, 2)*]
             sage: c2.value() * (~c2).value()                                            # needs sage.rings.number_field
             1
+
+        TESTS:
+
+        Inverting `1` and `-1` returns canonical expansions (:issue:`43287`)::
+
+            sage: cf = ~continued_fraction(1); cf
+            [1]
+            sage: cf == continued_fraction(1)
+            True
+            sage: cf.is_one()
+            True
+            sage: cf.floor()
+            1
+            sage: mcf = ~continued_fraction(-1); mcf
+            [-1]
+            sage: mcf == continued_fraction(-1)
+            True
+            sage: mcf.is_minus_one()
+            True
         """
         if not self:
             raise ZeroDivisionError("rational division by zero")
@@ -1742,7 +1761,8 @@ class ContinuedFraction_periodic(ContinuedFraction_base):
                 return -~-self
             if self._x1[0] == 0:
                 return self.__class__(self._x1[1:], self._x2)
-        return self.__class__((0,) + self._x1, self._x2)
+        xx1, xx2 = check_and_reduce_pair((0,) + self._x1, self._x2)
+        return self.__class__(xx1, xx2)
 
     def __neg__(self):
         """
