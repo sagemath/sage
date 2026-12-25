@@ -2174,6 +2174,11 @@ def hadamard_matrix_bordered_goethals_seidel(n, existence=False, check=True):
     `C_2 \times C_2 \times C_{119}`. Here `C_k` denotes the cyclic group
     of order `k`.
 
+    Orders 2676 and 4460 use the lifted sequences described in [EKLO2026]_,
+    Section 4, on `C_3 \times C_2 \times C_{111}` and
+    `C_5 \times C_2 \times C_{111}`, respectively. Their borders have sizes 12
+    and 20 and are constant on the 222-element cosets of `C_2 \times C_{111}`.
+
     Order 5788 uses the generalized bordered array of [EKLO2026]_,
     Theorem 7, over `C_2^2 \times C_{19}^2`, the additive group of
     `C_2^2 \times \mathbb{F}_{19^2}`. Its border has size 12 and is

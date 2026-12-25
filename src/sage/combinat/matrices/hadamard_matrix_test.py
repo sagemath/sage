@@ -765,3 +765,46 @@ def test_tmatrix_full_matrices(n):
         n, _construct_cooper_wallis_smallcase, hadamard_matrix_cooper_wallis_smallcases
     )
     assert set(H.row(0)) == set(H.column(0)) == {1}
+
+
+@pytest.mark.parametrize("n", [2676, 4460])
+def test_lifted_bordered_hadamard_availability(n):
+    """Both public entry points find the new records without constructing them."""
+    from sage.combinat.matrices.hadamard_matrix import (
+        hadamard_matrix,
+        hadamard_matrix_bordered_goethals_seidel,
+    )
+
+    assert hadamard_matrix_bordered_goethals_seidel(n, existence=True) is True
+    assert hadamard_matrix(n, existence=True, construction_name=True) == (
+        f'bordered Goethals-Seidel {n}'
+    )
+
+
+@pytest.mark.longlong
+@pytest.mark.parametrize("n,digest", [
+    (2676, 'b5fae67131ab378a2382da613f23a05f95f7c70beaf62193e9db16d2f544c052'),
+    (4460, 'e64e133777131d2d450cc926f89e450cd67776e93b234ff12ce82209da1deb27'),
+])
+def test_lifted_bordered_hadamard_matrix(n, digest):
+    """Reproduce the published sign matrices and check normalized dispatch."""
+    from hashlib import sha256
+
+    from sage.combinat.matrices.hadamard_matrix import (
+        hadamard_matrix,
+        hadamard_matrix_bordered_goethals_seidel,
+        normalise_hadamard,
+    )
+
+    H = hadamard_matrix_bordered_goethals_seidel(n)
+    fingerprint = sha256()
+    for i in range(H.nrows()):
+        row = H.row(i)
+        fingerprint.update(
+            (''.join('+' if c == 1 else '-' for c in row) + '\n').encode('ascii')
+        )
+    assert fingerprint.hexdigest() == digest
+    H = normalise_hadamard(H)
+    assert all(c == 1 for c in H.row(0))
+    assert all(c == 1 for c in H.column(0))
+    assert hadamard_matrix(n, check=False) == H
