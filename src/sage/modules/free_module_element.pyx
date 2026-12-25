@@ -125,7 +125,12 @@ from sage.structure.richcmp cimport richcmp_not_equal, richcmp, rich_to_bool
 
 from sage.rings.infinity import Infinity, AnInfinity
 from sage.rings.integer_ring import ZZ
-from sage.rings.abc import RealDoubleField, ComplexDoubleField
+from sage.rings.abc import (
+    ComplexDoubleField,
+    RealBallField,
+    RealDoubleField,
+    RealIntervalField,
+)
 
 from sage.rings.integer cimport Integer, smallInteger
 from sage.arith.numerical_approx cimport digits_to_bits
@@ -1834,9 +1839,77 @@ cdef class FreeModuleElement(Vector):   # abstract base class
             sage: v = vector(QQ, [1,2])
             sage: v.norm(int(2))                                                        # needs sage.symbolic
             sqrt(5)
+
+        Check that the infinity norm works for real and complex interval
+        and ball vectors (:issue:`17728`)::
+
+            sage: v = vector(RIF, [RIF(1, 2), RIF(0, 4)])
+            sage: v.norm(Infinity).endpoints()
+            (1.00000000000000, 4.00000000000000)
+            sage: vector(RIF, [RIF(0, 4), RIF(1, 2)]).norm(Infinity).endpoints()
+            (1.00000000000000, 4.00000000000000)
+            sage: vector(RIF, [RIF(-2, -1), RIF(-4, -0.5)]).norm(Infinity).endpoints()
+            (1.00000000000000, 4.00000000000000)
+            sage: vector(RIF, [RIF(-2, 1), RIF(0, 1.5)]).norm(Infinity).endpoints()
+            (0.000000000000000, 2.00000000000000)
+            sage: vector(RIF, [RIF(0, 1.5), RIF(-2, 1)]).norm(Infinity).endpoints()
+            (0.000000000000000, 2.00000000000000)
+            sage: vector(RIF, [RIF(-3, 2), RIF(1, 2)]).norm(Infinity).endpoints()
+            (1.00000000000000, 3.00000000000000)
+            sage: v = vector(RIF, [RIF(-1, 1), RIF(2, 3), RIF(-5, 2), RIF(1, 4)])
+            sage: v.norm(Infinity).endpoints()
+            (2.00000000000000, 5.00000000000000)
+            sage: vector(RIF, [RIF(-3, 1)]).norm(Infinity).endpoints()
+            (0.000000000000000, 3.00000000000000)
+            sage: v = vector(RIF, {0: RIF(1, 2), 2: RIF(0, 4)}, sparse=True)
+            sage: v.norm(Infinity).endpoints()
+            (1.00000000000000, 4.00000000000000)
+            sage: R100 = RealIntervalField(100)
+            sage: nrm = vector(R100, [R100(1, 2), R100(0, 4)]).norm(Infinity)
+            sage: nrm.parent() is R100 and nrm.endpoints() == (1, 4)
+            True
+            sage: v = vector(CIF, [CIF(RIF(3), RIF(4)), CIF(RIF(0, 6), RIF(0, 8))])
+            sage: v.norm(Infinity).endpoints()
+            (5.00000000000000, 10.0000000000000)
+
+            sage: # needs sage.libs.flint
+            sage: v = vector(RBF, [RBF(1.5, 0.5), RBF(2, 2)])
+            sage: nrm = v.norm(Infinity)
+            sage: nrm.parent() is RBF and 1 in nrm and 4 in nrm and 0 not in nrm
+            True
+            sage: nrm_rev = vector(RBF, [RBF(2, 2), RBF(1.5, 0.5)]).norm(Infinity)
+            sage: 1 in nrm_rev and 4 in nrm_rev and 0 not in nrm_rev
+            True
+            sage: nrm3 = vector(RBF, [RBF(1.5, 0.5), RBF(2, 2), RBF(2.5, 0.5)]).norm(Infinity)
+            sage: 2 in nrm3 and 4 in nrm3 and 1 not in nrm3
+            True
+            sage: nrm1 = vector(RBF, [RBF(-3, 0.5)]).norm(Infinity)
+            sage: nrm1.parent() is RBF and 2.5 in nrm1 and 3.5 in nrm1
+            True
+            sage: B100 = RealBallField(100)
+            sage: nrm = vector(B100, [B100(1.5, 0.5), B100(2, 2)]).norm(Infinity)
+            sage: nrm.parent() is B100 and 1 in nrm and 4 in nrm and 0 not in nrm
+            True
+            sage: v = vector(CBF, [CBF(RBF(3), RBF(4)), CBF(RBF(3, 3), RBF(4, 4))])
+            sage: nrm = v.norm(Infinity)
+            sage: nrm.parent() is RBF and 5 in nrm and 10 in nrm and 4 not in nrm
+            True
+
+            sage: nrm = vector(ZZ, [-3, 2]).norm(Infinity)
+            sage: nrm == 3 and nrm.parent() is ZZ
+            True
+            sage: nrm = vector(QQ, [-5/2, 2]).norm(Infinity)
+            sage: nrm == 5/2 and nrm.parent() is QQ
+            True
+            sage: nrm = vector(RR, [-2.5, 1.25]).norm(Infinity)
+            sage: nrm == 2.5 and nrm.parent() is RR
+            True
         """
         abs_self = [abs(x) for x in self]
         if p == Infinity:
+            if abs_self and isinstance(abs_self[0].parent(),
+                                       (RealIntervalField, RealBallField)):
+                return abs_self[0].max(*abs_self[1:])
             return max(abs_self)
         if p < 1:
             raise ValueError("%s is not greater than or equal to 1" % p)
