@@ -337,7 +337,7 @@ class DualAbelianGroup_class(UniqueRepresentation, AbelianGroupBase):
         G = self.group()
         return G.order()
 
-    def is_commutative(self):
+    def is_commutative(self) -> bool:
         """
         Return ``True`` since this group is commutative.
 

@@ -599,7 +599,7 @@ class MatrixGroup_generic(MatrixGroup_base):
 
         return hash((self.matrix_space(), tuple(g.matrix() for g in gens)))
 
-    def is_trivial(self):
+    def is_trivial(self) -> bool:
         r"""
         Return ``True`` if this group is the trivial group.
 
