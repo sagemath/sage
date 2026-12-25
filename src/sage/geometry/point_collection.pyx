@@ -83,6 +83,8 @@ from sage.geometry.toric_lattice import ToricLattice
 from sage.matrix.constructor import matrix
 from sage.misc.latex import latex
 
+from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
+
 
 _output_format = "default"
 
@@ -146,7 +148,7 @@ cdef class PointCollection(SageObject):
         self._points = tuple(points)
         self._module = self._points[0].parent() if module is None else module
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Return Sage command to reconstruct ``self``.
 
@@ -211,7 +213,7 @@ cdef class PointCollection(SageObject):
 
         INPUT:
 
-        - a list of integers (as a single or many arguments).
+        - ``*args`` -- a list of integers (as a single or many arguments)
 
         OUTPUT: a :class:`point collection <PointCollection>`
 
@@ -236,8 +238,7 @@ cdef class PointCollection(SageObject):
         # Avoid creating a copy of self
         if len(args) == len(self) and args == tuple(range(len(self))):
             return self
-        else:
-            return PointCollection([self[i] for i in args], self._module)
+        return PointCollection([self[i] for i in args], self._module)
 
     def __richcmp__(self, other, op: int) -> bool:
         r"""
@@ -357,9 +358,10 @@ cdef class PointCollection(SageObject):
 
         INPUT:
 
-        - a :class:`point collection <PointCollection>` and something that can
-          act both on ``self.module().zero()`` and either ``self.matrix()`` from
-          the right or ``self.column_matrix()`` from the left.
+        - ``left`` -- a :class:`point collection <PointCollection>`
+        - ``right`` -- something that can act both on ``self.module().zero()``
+          and either ``self.matrix()`` from the right or
+          ``self.column_matrix()`` from the left
 
         OUTPUT:
 
@@ -481,7 +483,7 @@ cdef class PointCollection(SageObject):
         - ``ring`` -- a base ring for the returned matrix (default: base ring of
           :meth:`module` of ``self``)
 
-        OUTPUT: a :class:`matrix <Matrix>`
+        OUTPUT: a :class:`matrix <sage.structure.element.Matrix>`
 
         EXAMPLES::
 
@@ -494,8 +496,7 @@ cdef class PointCollection(SageObject):
         """
         if ring is None:
             return self.matrix()
-        else:
-            return self.matrix().change_ring(ring)
+        return self.matrix().change_ring(ring)
 
     def _repr_(self):
         r"""
@@ -627,7 +628,7 @@ cdef class PointCollection(SageObject):
         r"""
         Return a matrix whose columns are points of ``self``.
 
-        OUTPUT: a :class:`matrix <Matrix>`
+        OUTPUT: a :class:`matrix <sage.structure.element.Matrix>`
 
         EXAMPLES::
 
@@ -665,7 +666,7 @@ cdef class PointCollection(SageObject):
 
         OUTPUT:
 
-        - a :class:`module <FreeModule_generic>`. If possible (that is, if the
+        - a :class:`module <sage.modules.free_module.FreeModule_generic>`. If possible (that is, if the
           ambient :meth:`module` `M` of ``self`` has a ``dual()`` method), the
           dual module is returned. Otherwise, `R^n` is returned, where `n` is
           the dimension of `M` and `R` is its base ring.
@@ -724,7 +725,7 @@ cdef class PointCollection(SageObject):
         r"""
         Return a matrix whose rows are points of ``self``.
 
-        OUTPUT: a :class:`matrix <Matrix>`
+        OUTPUT: a :class:`matrix <sage.structure.element.Matrix>`
 
         EXAMPLES::
 
@@ -746,7 +747,7 @@ cdef class PointCollection(SageObject):
         r"""
         Return the ambient module of ``self``.
 
-        OUTPUT: a :class:`module <FreeModule_generic>`
+        OUTPUT: a :class:`module <sage.modules.free_module.FreeModule_generic>`
 
         EXAMPLES::
 
@@ -764,14 +765,15 @@ cdef class PointCollection(SageObject):
         INPUT:
 
         - ``format`` -- (optional) if given, must be one of the strings
-            * "default" -- output one point per line with vertical alignment of
-              coordinates in text mode, same as "tuple" for LaTeX;
-            * "tuple" -- output ``tuple(self)`` with lattice information;
-            * "matrix" -- output :meth:`matrix` with lattice information;
-            * "column matrix" -- output :meth:`column_matrix` with lattice
-              information;
-            * "separated column matrix" -- same as "column matrix" for text
-              mode, for LaTeX separate columns by lines (not shown by jsMath).
+
+          * "default" -- output one point per line with vertical alignment of
+            coordinates in text mode, same as "tuple" for LaTeX;
+          * "tuple" -- output ``tuple(self)`` with lattice information;
+          * "matrix" -- output :meth:`matrix` with lattice information;
+          * "column matrix" -- output :meth:`column_matrix` with lattice
+            information;
+          * "separated column matrix" -- same as "column matrix" for text
+            mode, for LaTeX separate columns by lines (not shown by jsMath).
 
         OUTPUT:
 

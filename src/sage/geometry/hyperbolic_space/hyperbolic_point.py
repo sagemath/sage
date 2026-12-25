@@ -398,7 +398,7 @@ class HyperbolicPoint(Element):
             model = getattr(self.parent().realization_of(), model)()
         return model(self)
 
-    def is_boundary(self):
+    def is_boundary(self) -> bool:
         """
         Return ``True`` if ``self`` is a boundary point.
 
@@ -508,11 +508,11 @@ class HyperbolicPoint(Element):
 
         EXAMPLES::
 
-            sage: HyperbolicPlane().PD().get_point(0).show()                            # needs sage.plot
+            sage: HyperbolicPlane().PD().get_point(0).show()
             Graphics object consisting of 2 graphics primitives
-            sage: HyperbolicPlane().KM().get_point((0,0)).show()                        # needs sage.plot
+            sage: HyperbolicPlane().KM().get_point((0,0)).show()
             Graphics object consisting of 2 graphics primitives
-            sage: HyperbolicPlane().HM().get_point((0,0,1)).show()                      # needs sage.plot
+            sage: HyperbolicPlane().HM().get_point((0,0,1)).show()
             Graphics3d Object
         """
         p = self.coordinates()
@@ -551,7 +551,14 @@ class HyperbolicPointUHP(HyperbolicPoint):
 
     INPUT:
 
-    - the coordinates of a point in the unit disk in the complex plane `\CC`
+    - ``model`` -- the UHP model of the hyperbolic plane
+    - ``coordinates`` -- a complex number in the upper half plane, or a point
+      on its ideal boundary (a real number or ``infinity``)
+    - ``is_boundary`` -- whether the point is a boundary point
+    - ``check`` -- boolean (default: ``True``); if ``True``, then check that
+      the coordinates give a valid point in the model
+    - ``**graphics_options`` -- options used when plotting the point, such as
+      ``color``
 
     EXAMPLES::
 
@@ -587,7 +594,7 @@ class HyperbolicPointUHP(HyperbolicPoint):
 
             sage: HyperbolicPlane().UHP().get_point(I).show()
             Graphics object consisting of 2 graphics primitives
-            sage: HyperbolicPlane().UHP().get_point(0).show()                           # needs sage.plot
+            sage: HyperbolicPlane().UHP().get_point(0).show()
             Graphics object consisting of 2 graphics primitives
             sage: HyperbolicPlane().UHP().get_point(infinity).show()
             Traceback (most recent call last):

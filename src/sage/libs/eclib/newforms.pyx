@@ -1,3 +1,4 @@
+# sage.doctest: needs eclib
 """
 Modular symbols using eclib newforms
 """
@@ -132,7 +133,7 @@ cdef class ECModularSymbol:
 
         INPUT:
 
-        - ``E``- an elliptic curve defined over Q.
+        - ``E`` -- an elliptic curve defined over Q
 
         - ``sign`` -- integer; 0 or +1.  If +1, only plus modular symbols
          of this sign are available.  If 0, modular symbols of both
@@ -374,11 +375,10 @@ cdef class ECModularSymbol:
 
         if sign == +1:
             return Rational((rational_num(_sp), rational_den(_sp)))
-        elif sign == -1:
+        if sign == -1:
             return Rational((rational_num(_sm), rational_den(_sm)))
-        else:
-            return [Rational((rational_num(_sp), rational_den(_sp))),
-                    Rational((rational_num(_sm), rational_den(_sm)))]
+        return [Rational((rational_num(_sp), rational_den(_sp))),
+                Rational((rational_num(_sm), rational_den(_sm)))]
 
     def __reduce__(self):
         """

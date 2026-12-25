@@ -4,7 +4,7 @@ import re
 from io import StringIO
 from types import ModuleType
 
-from sage.rings.polynomial.pbori.PyPolyBoRi import Polynomial
+from sage.rings.polynomial.pbori.pbori import Polynomial
 
 AUTO = "auto"
 SINGLE = "single"
@@ -89,7 +89,8 @@ def convert_refs(ref_file_orig):
 
 def dyn_generate(content, name):
     module = ModuleType(name)
-    import_header = """from .PyPolyBoRi import Variable,Monomial, Polynomial, Ring, OrderCode
+    import_header = """from .PyPolyBoRi import Ring
+from sage.rings.polynomial.pbori.pbori import Variable, Monomial, Polynomial, OrderCode
 from itertools import chain
 from .blocks import AlternatingBlock,Block,AdderBlock,if_then,HigherOrderBlock,declare_ring as orig_declare_ring,declare_block_scheme,MacroBlock\n
 def declare_ring(blocks, context=None):

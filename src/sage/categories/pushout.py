@@ -1158,7 +1158,8 @@ class MultiPolynomialFunctor(ConstructionFunctor):
 
 class InfinitePolynomialFunctor(ConstructionFunctor):
     r"""
-    A Construction Functor for Infinite Polynomial Rings (see :mod:`~sage.rings.polynomial.infinite_polynomial_ring`).
+    A Construction Functor for Infinite Polynomial Rings
+    (see :mod:`~sage.rings.polynomial.infinite_polynomial_ring`).
 
     AUTHOR:
 
@@ -1850,7 +1851,8 @@ class VectorFunctor(ConstructionFunctor):
         - ``inner_product_matrix`` -- ``n`` by ``n`` matrix, used to compute inner products in the
           to-be-created modules
         - ``name_mapping``, ``latex_name_mapping`` -- Dictionaries from base rings to names
-        - other keywords: see :func:`~sage.modules.free_module.FreeModule`
+        - ``with_basis``, ``basis_keys`` -- see
+          :func:`~sage.modules.free_module.FreeModule`
 
         TESTS::
 
@@ -2827,9 +2829,9 @@ class QuotientFunctor(ConstructionFunctor):
           this functor
         - ``codomain`` -- category (default: ``Rings()``); the codomain
           of this functor
-        - Further named arguments. In particular, an implementation of the
-          quotient can be suggested here.  These named arguments are passed to
-          the quotient construction.
+        - ``**kwds`` -- further named arguments. In particular, an
+          implementation of the quotient can be suggested here. These named
+          arguments are passed to the quotient construction.
 
         TESTS::
 

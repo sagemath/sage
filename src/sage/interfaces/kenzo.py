@@ -371,13 +371,13 @@ class KenzoSpectralSequence(KenzoObject):
 
         - ``p`` -- the page to print
 
-        -- ``i1`` -- the first column to print
+        - ``i1`` -- the first column to print
 
-        -- ``i2`` -- the last column to print
+        - ``i2`` -- the last column to print
 
-        -- ``j1`` -- the first row to print
+        - ``j1`` -- the first row to print
 
-        -- ``j2`` -- the last row to print
+        - ``j2`` -- the last row to print
 
         EXAMPLES::
 
@@ -587,7 +587,8 @@ class KenzoChainComplex(KenzoObject):
           representing the differential of the formal combination represented by
           ``comb`` in the chain complex ``self`` in dimension ``dim``. On the other
           hand, if ``dim`` or ``comb`` (or both) take ``None`` value, the differential
-          :class:`KenzoMorphismChainComplex` of ``self`` is returned.
+          :class:`~sage.interfaces.kenzo.KenzoChainComplexMorphism` of
+          ``self`` is returned.
 
         EXAMPLES::
 

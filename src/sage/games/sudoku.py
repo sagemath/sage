@@ -92,11 +92,13 @@ class Sudoku(SageObject):
     INPUT:
 
     - ``puzzle`` -- the first argument can take one of three forms
-        * list - a Python list with elements of the puzzle in row-major order,
-          where a blank entry is a zero
-        * matrix - a square Sage matrix over `\ZZ`
-        * string - a string where each character is an entry of
-          the puzzle. For two-digit entries, a = 10, b = 11, etc.
+
+      * list - a Python list with elements of the puzzle in row-major order,
+        where a blank entry is a zero
+      * matrix - a square Sage matrix over `\ZZ`
+      * string - a string where each character is an entry of
+        the puzzle. For two-digit entries, a = 10, b = 11, etc.
+
     - ``verify_input`` -- boolean (default: ``True``); use ``False`` if you know
       the input is valid
 
@@ -503,7 +505,7 @@ class Sudoku(SageObject):
         by a similar factor, with the potential to be orders of magnitude
         slower.  See the docstrings for the
         :meth:`~sage.games.sudoku.Sudoku.dlx` and
-        :meth:`~sage.games.sudoku.Sudoku.backtrack_all`
+        :meth:`~sage.games.sudoku.Sudoku.backtrack`
         methods for further discussions and examples of performance.
         Note that the backtrack algorithm is limited to puzzles of
         size `16\times 16` or smaller.
@@ -815,7 +817,7 @@ class Sudoku(SageObject):
 
         So here, we code the notion of a Sudoku puzzle, and the
         hints already present, into such a `0-1` matrix.  Then the
-        :class:`sage.combinat.matrices.dlxcpp.DLXCPP` solver makes
+        :func:`~sage.combinat.matrices.dlxcpp.DLXCPP` solver makes
         the choices for the blank entries.
         """
         from sage.combinat.matrices.dlxcpp import DLXCPP

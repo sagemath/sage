@@ -36,7 +36,12 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
     Set of rational points of the Jacobian.
     """
 
-    def __init__(self, Y, X, **kwds):
+    # Maximum number of positional arguments accepted by
+    # :meth:`_element_constructor_`. Models with two points at infinity (the
+    # split case) also accept an explicit weight, so they override this to 3.
+    _max_constructor_args = 2
+
+    def __init__(self, Y, X, **kwds) -> None:
         r"""
         Create the Hom-set of a Jacobian.
 
@@ -49,7 +54,7 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
         - ``Y`` -- domain (Spec(K) where K is the field of definition)
         - ``X`` -- codomain (the Jacobian)
 
-        EXAMPLE::
+        EXAMPLES::
 
             sage: from sage.schemes.hyperelliptic_curves.jacobian_homset_generic import HyperellipticJacobianHomset
             sage: R.<x> = QQ[]
@@ -86,8 +91,7 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
         On input the set of `L`-rational points of a Jacobian `Jac(H)` defined over `K`,
         return the curve `H`.
 
-        NOTE:
-        The base field of `H` is not extended to `L`.
+        .. NOTE:: The base field of `H` is not extended to `L`.
 
         EXAMPLES::
 
@@ -167,7 +171,7 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
 
         The following genus-2 curve is supersingular. The roots of Frobenius
         over `\mathbb{F}_5` are given by `\pm \sqrt{5}`, whereas over
-        `\FF_{5^2}` Frobenius acts as multiplication by `-5`::
+        `\mathbb{F}_{5^2}` Frobenius acts as multiplication by `-5`::
 
             sage: R.<x> = GF(5)[]
             sage: H = HyperellipticCurve(x^6-1)
@@ -366,24 +370,43 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
             sage: J(y^3 + y + 1, 0)
             (x^3 + x + 1, 0)
 
-        TODO:
+        The constructor also works over an extension `L` of the base field
+        `K`: points are built using the curve base-extended to `L`::
 
-        - Allow sending a field element corresponding to the x-coordinate of a point?
+            sage: R.<x> = GF(13)[]
+            sage: H = HyperellipticCurve(x^5 + 2*x + 1)
+            sage: L.<z2> = GF(13^2)
+            sage: JL = H.jacobian()(L)
+            sage: JL.extended_curve().base_ring()
+            Finite Field in z2 of size 13^2
+            sage: HL = JL.extended_curve()
+            sage: P = HL.lift_x(z2 + 1); Q = HL.lift_x(z2 + 5)
+            sage: JL(P)
+            (x + 12*z2 + 12, 4*z2 + 5)
+            sage: JL(P, Q)
+            (x^2 + (11*z2 + 7)*x + 7*z2 + 3, (4*z2 + 8)*x + z2 + 5)
+            sage: JL(P, Q) == JL(P) - JL(Q)
+            True
 
-        - Use ``__classcall__`` to sanitise input?
+        A point defined over the base field `K` may also be coerced into the
+        Jacobian over `L`::
 
-        - Add doctest for base extension
+            sage: D = H.jacobian()(GF(13))(H.lift_x(GF(13)(0)))
+            sage: JL(D).parent() is JL
+            True
         """
-        R = self.extended_curve().polynomial_ring()
-
         if len(args) == 0 or (len(args) == 1 and args[0] == ()):
-            # this returns the incorrect result because subclasses like the inert case may implement
-            # .zero differently
-            # return self._morphism_element(self, R.one(), R.zero(), check=check)
+            # Subclasses such as the inert case implement ``zero`` differently,
+            # so we must defer to it rather than building the element directly.
             return self.zero(check=check)
 
         if len(args) == 1 and isinstance(args[0], (list, tuple)):
-            args = args[0]
+            # Normalise to a tuple so that ``args + (...)`` below is well-defined
+            # even when a list such as ``[P]`` was passed.
+            args = tuple(args[0])
+
+        if len(args) > self._max_constructor_args:
+            raise ValueError(f"at most {self._max_constructor_args} arguments are allowed as input")
 
         if len(args) == 1:
             P1 = args[0]
@@ -392,42 +415,82 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
             if isinstance(P1, self._morphism_element):
                 if parent(P1) is self:
                     return P1
-                # may have to change polynomial ring etc.
-                # this case will now be handled below.
-                args = P1.uv()
+                # Re-coerce the Mumford coordinates (and weight, if any) into
+                # this homset; handled by the coordinate branch below.
+                args = tuple(P1)
             elif isinstance(P1, SchemeMorphism_point_weighted_projective_ring):
-                args = args + (
-                    self.extended_curve().distinguished_point(),
-                )  # this case will now be handled below.
+                # Embed the curve point ``P1`` as ``[P1 - P0]`` with ``P0`` the
+                # distinguished point; handled by the two-point branch below.
+                args = args + (self.extended_curve().distinguished_point(),)
             else:
                 raise ValueError(
                     "the input must consist of one or two points, or Mumford coordinates"
                 )
 
-        if len(args) == 2:
-            P1 = args[0]
-            P2 = args[1]
-            if isinstance(
-                P1, SchemeMorphism_point_weighted_projective_ring
-            ) and isinstance(P2, SchemeMorphism_point_weighted_projective_ring):
-                u1, v1 = self.point_to_mumford_coordinates(P1)
-                P2_inv = self.extended_curve().hyperelliptic_involution(P2)
-                u2, v2 = self.point_to_mumford_coordinates(P2_inv)
-                u, v = self.cantor_composition(u1, v1, u2, v2)
-            else:
-                # We try to coerce input Mumford coordinates to polynomials
-                try:
-                    u = R(P1)
-                    v = R(P2)
-                except ValueError:
-                    raise ValueError(
-                        "the input must consist of one or two points, or Mumford coordinates"
-                    )
+        P1, P2 = args[0], args[1]
+        if isinstance(
+            P1, SchemeMorphism_point_weighted_projective_ring
+        ) and isinstance(P2, SchemeMorphism_point_weighted_projective_ring):
+            # Only reachable for models accepting more than two arguments (the
+            # split case, ``_max_constructor_args == 3``): reject ``J(P, Q, R)``.
+            if len(args) > 2:
+                raise ValueError("the input must consist of at most two points")
+            coords = self._cantor_compose_points(P1, P2)
+        else:
+            coords = self._mumford_from_coordinates(args)
 
-        if len(args) > 2:
-            raise ValueError("at most two arguments are allowed as input")
+        return self._morphism_element(self, *coords, check=check)
 
-        return self._morphism_element(self, u, v, check=check)
+    def _cantor_compose_points(self, P1, P2):
+        r"""
+        Return the Mumford coordinates of the divisor class `[P1 - P2]`.
+
+        This is the per-model hook used by :meth:`_element_constructor_` when
+        two curve points are supplied. The generic implementation returns the
+        affine Mumford coordinates ``(u, v)``; the split model overrides this
+        to also track the weight at infinity.
+
+        TESTS::
+
+            sage: R.<x> = GF(13)[]
+            sage: H = HyperellipticCurve(x^7 + x + 1)
+            sage: JH = Jacobian(H).point_homset()
+            sage: P = H.lift_x(1)
+            sage: Q = H.lift_x(2)
+            sage: JH(P, Q) == JH(P) - JH(Q)
+            True
+        """
+        u1, v1 = self.point_to_mumford_coordinates(P1)
+        P2_inv = self.extended_curve().hyperelliptic_involution(P2)
+        u2, v2 = self.point_to_mumford_coordinates(P2_inv)
+        return self.cantor_composition(u1, v1, u2, v2)
+
+    def _mumford_from_coordinates(self, args):
+        r"""
+        Return the Mumford coordinates parsed from polynomial input ``args``.
+
+        This is the per-model hook used by :meth:`_element_constructor_` when
+        the input is not a pair of points. The generic implementation coerces
+        the first two arguments to polynomials ``(u, v)``; the split model
+        overrides this to additionally accept an explicit weight.
+
+        TESTS::
+
+            sage: R.<x> = GF(13)[]
+            sage: H = HyperellipticCurve(x^7 + x + 1)
+            sage: JH = Jacobian(H).point_homset()
+            sage: JH(x + 12, 4)
+            (x + 12, 4)
+        """
+        R = self.extended_curve().polynomial_ring()
+        try:
+            u = R(args[0])
+            v = R(args[1])
+        except ValueError:
+            raise ValueError(
+                "the input must consist of one or two points, or Mumford coordinates"
+            )
+        return u, v
 
     def zero(self, check=True):
         r"""
@@ -450,8 +513,8 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
         Efficient cantor composition for doubling an affine divisor
 
         Returns the Cantor composition of (u1, v1) with (u1, v1)
-        together with the degree of the polynomial ``s`` which is
-        needed for computing weights for the split and inert models.
+        together with the polynomial ``s`` such that
+        `D_1 + D_1 = D_3 + \mathrm{div}(s)` on the affine part.
 
         """
         f, h = self.extended_curve().hyperelliptic_polynomials()
@@ -467,7 +530,7 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
             v3 = v1 + e2 * (f - v1 * h - v1**2) // s
         v3 = v3 % u3
 
-        return u3, v3, s.degree()
+        return u3, v3, s
 
     def _cantor_composition_generic(self, u1, v1, u2, v2):
         r"""
@@ -475,9 +538,11 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
 
         OUTPUT:
 
-        The Cantor composition of ``(u1, v1)`` with ``(u2, v2)``,
-        together with the degree of the polynomial ``s`` which is
-        needed for computing the weights for the split and inert models.
+        The Cantor composition ``(u3, v3)`` of ``(u1, v1)`` with ``(u2, v2)``,
+        together with the polynomial ``s`` such that the affine divisors
+        satisfy `D_1 + D_2 = D_3 + \mathrm{div}(s)` on the affine part,
+        i.e. ``s`` is the product of `x - x(P)` over the pairs of
+        mutually inverse points `P \in D_1`, `\iota(P) \in D_2` which cancel.
 
         TESTS::
 
@@ -485,10 +550,15 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
             sage: H = HyperellipticCurve(x^5 + 2*x + 1)
             sage: JK = H.jacobian()(GF(13))
             sage: (u1,v1) = (x^2 + 1, 10*x + 6)
+            sage: (u2,v2) = (x + 5, R(5))
+            sage: JK._cantor_composition_generic(u1,v1,u2,v2)
+            (x + 8, 4, x + 5)
+
+        ::
+
             sage: (u2,v2) = (x + 5, R(8))
             sage: JK._cantor_composition_generic(u1,v1,u2,v2)
-            (x^3 + 5*x^2 + x + 5, 9*x^2 + 10*x + 2, 0)
-
+            (x^3 + 5*x^2 + x + 5, 9*x^2 + 10*x + 2, 1)
         """
         # Collect data from HyperellipticCurve
         H = self.extended_curve()
@@ -517,7 +587,7 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
             u3 = u1 * u2
             v3 = v2 + e2 * u2 * v1_m_v2
             v3 = v3 % u3
-            return u3, v3, 0
+            return u3, v3, s0
 
         # Step Two
         w0 = v1 + v2 + h
@@ -528,14 +598,14 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
             u3 = (u1 * u2) // (s0**2)
             v3 = v2 + e2 * v1_m_v2 * (u2 // s0)
             v3 = v3 % u3
-            return u3, v3, s0.degree()
+            return u3, v3, s0
 
         # Step Three
         s, c1, c2 = s0.xgcd(w0)
         u3 = (u1 * u2) // (s**2)
         v3 = v2 + (c1 * e2 * v1_m_v2 * u2 + c2 * (f - h * v2 - v2**2)) // s
         v3 = v3 % u3
-        return u3, v3, s.degree()
+        return u3, v3, s
 
     def _cantor_reduction_generic(self, u0, v0):
         r"""
@@ -642,6 +712,20 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
             sage: J = H.jacobian()
             sage: P = J.lift_u(x^2 + 42*x + 270); P
             (x^2 + 42*x + 270, 1837*x + 838)
+
+        TESTS:
+
+        Make sure it also works over non-prime finite fields::
+
+            sage: K.<z> = GF(9)
+            sage: R.<x> = K[]
+            sage: J = HyperellipticCurve(x^5 + z*x + 1).jacobian()
+            sage: J.lift_u(x)
+            (x, 2)
+            sage: P = J.lift_u(x^2 + z*x + 2*z); P
+            (x^2 + z*x + 2*z, (2*z + 1)*x + 2*z)
+            sage: P in J
+            True
         """
         H = self.extended_curve()
         K = H.base_ring()
@@ -662,10 +746,8 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
                 return self.zero()
             return [self.zero()]
 
-        if not isinstance(K, FiniteField_generic) or K.degree() != 1:
-            raise NotImplementedError(
-                "lift_u is only implemented for Jacobians over a finite field of prime order"
-            )
+        if not isinstance(K, FiniteField_generic):
+            raise NotImplementedError("lift_u is only implemented for Jacobians over a finite field")
 
         f, h = H.hyperelliptic_polynomials()
         u1, v1 = R.one(), R.zero()
@@ -688,6 +770,12 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
             if len(vs) == 0 and not all:
                 raise ValueError(f"no point with u-coordinate {u} on {self}")
 
+            # When K is not a prime field, K_ext is a quotient ring K[a]/(x)
+            # rather than a finite field, so its elements do not convert to
+            # R directly: lift them to polynomials first.
+            if K.degree() != 1:
+                vs = [R(v.lift()) for v in vs]
+
             vss.append(vs)
 
         def postprocess_uv(u1, v1, n=None):
@@ -695,9 +783,7 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
             if H.is_split():
                 if n is None or not (0 <= n <= g - u1.degree()):
                     # this is an internal function
-                    raise ValueError(
-                        f"bug: n must be an integer between 0 and {g - u1.degree()}"
-                    )
+                    raise ValueError(f"bug: n must be an integer between 0 and {g - u1.degree()}")
                 return self._morphism_element(self, u1, v1, n, check=False)
 
             # We need to ensure the degree of u is even
@@ -849,7 +935,7 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
 
         INPUT:
 
-        - ``fast`` -- (boolean, default ``True``) If set to ``True``, a fast
+        - ``fast`` -- (boolean, default ``False``) If set to ``True``, a fast
           algorithm is used, but the output is **NOT** guaranteed to cover the
           entire Jacobian. See examples below. If set to ``False``, a slower
           algorithm is used, but covers the entire Jacobian.
@@ -871,11 +957,20 @@ class HyperellipticJacobianHomset(SchemeHomset_points):
             16
             sage: J.order()
             16
+
+        TESTS:
+
+        Make sure the non-``fast`` method also works over non-prime fields::
+
+            sage: K.<z> = GF(4)
+            sage: R.<x> = K[]
+            sage: H = HyperellipticCurve(x^5 + z*x + 1, x^3 + x + 1)
+            sage: J = H.jacobian()
+            sage: all(J.random_element() in J for _ in range(20))
+            True
         """
         if not isinstance(self.base_ring(), FiniteField_generic):
-            raise NotImplementedError(
-                "random element of Jacobian is only implemented over Finite Fields"
-            )
+            raise NotImplementedError("random element of Jacobian is only implemented over finite fields")
 
         if fast:
             return self._random_element_rational(*args, **kwargs)
