@@ -700,11 +700,11 @@ class WordPaths_triangle_grid(WordPaths_all):
 
         # Construction of the steps
         d = (vector(K, (1, 0)),
-             vector(K, (ZZ(1) / ZZ(2), sqrt3 / 2)),
+             vector(K, (ZZ.one() / ZZ(2), sqrt3 / 2)),
              vector(K, (ZZ(-1) / ZZ(2), sqrt3 / 2)),
              vector(K, (-1, 0)),
              vector(K, (ZZ(-1) / ZZ(2), -sqrt3 / 2)),
-             vector(K, (ZZ(1) / ZZ(2), -sqrt3 / 2)))
+             vector(K, (ZZ.one() / ZZ(2), -sqrt3 / 2)))
 
         # Construction of the class
         super().__init__(alphabet, steps=d)

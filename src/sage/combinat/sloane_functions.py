@@ -123,19 +123,19 @@ AUTHORS:
 ########################################################################
 
 # just used for handy .load, .save, etc.
-import sys
 import inspect
+import sys
 
-from sage.structure.sage_object import SageObject
-from sage.arith.srange import srange
-from sage.rings.integer_ring import ZZ
-from sage.misc.lazy_import import lazy_import
-from sage.rings.integer import Integer as Integer_class
 # You may have to import more here when defining new sequences
 import sage.arith.all as arith
-from sage.rings.rational_field import QQ
+from sage.arith.srange import srange
 from sage.combinat import combinat
+from sage.misc.lazy_import import lazy_import
 from sage.misc.misc_c import prod
+from sage.rings.integer import Integer as Integer_class
+from sage.rings.integer_ring import ZZ
+from sage.rings.rational_field import QQ
+from sage.structure.sage_object import SageObject
 
 lazy_import("sage.functions.all", "prime_pi")
 lazy_import('sage.matrix.matrix_space', 'MatrixSpace')
@@ -1130,7 +1130,7 @@ class A049310(SloaneSequence):
         m -= 1
         k = n - m*(m+1)//2
         if (m+k) % 2:
-            return ZZ(0)
+            return ZZ.zero()
         sign = (-1)**((m+k)//2 + k)
         return sign * arith.binomial((m+k)//2, k)
 
@@ -1245,7 +1245,7 @@ class A000007(SloaneSequence):
             sage: [sloane.A000007._eval(n) for n in range(10)]
             [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         """
-        return ZZ(0**n)
+        return ZZ.one() if n == 0 else ZZ.zero()
 
 
 class A005843(SloaneSequence):
@@ -3366,7 +3366,7 @@ class A001055(SloaneSequence):
             if m < n:
                 return ZZ.zero()
             return ZZ.one()
-        s = ZZ(0)
+        s = ZZ.zero()
         for d in arith.divisors(n):
             if d > 1 and d <= m and d < n:
                 s += self.nwf(n // d, d)

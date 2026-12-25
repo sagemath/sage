@@ -48,8 +48,8 @@ def init():
     The following checks if the bug described in :issue:`15312` is fixed. ::
 
         sage: change = sage.combinat.sf.classical.conversion_functions[('powersum', 'Schur')]
-        sage: hideme = change({Partition([1]*47):ZZ(1)}) # long time
-        sage: change({Partition([2,2]):QQ(1)})
+        sage: hideme = change({Partition([1]*47):ZZ.one()}) # long time
+        sage: change({Partition([2,2]):QQ.one()})
         s[1, 1, 1, 1] - s[2, 1, 1] + 2*s[2, 2] - s[3, 1] + s[4]
     """
     import sage.libs.symmetrica.all as symmetrica

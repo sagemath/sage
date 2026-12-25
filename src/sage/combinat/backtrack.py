@@ -139,7 +139,7 @@ class PositiveIntegerSemigroup(UniqueRepresentation, RecursivelyEnumeratedSet_fo
             sage: list(PP.roots())
             [1]
         """
-        return [ZZ(1)]
+        return [ZZ.one()]
 
     def children(self, x):
         r"""
