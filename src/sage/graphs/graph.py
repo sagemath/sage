@@ -9959,7 +9959,7 @@ _additional_categories = {
     "matching"                  : "Matching",
     "perfect_matchings"         : "Matching",
     "quotient_graph"            : "Leftovers",
-    "quantum_clebsch_gordan_polytope"  : "Leftovers"
+    "quantum_clebsch_gordan_polytope"  : "Leftovers",
     "split_tree"                : "Leftovers",
 }
 
