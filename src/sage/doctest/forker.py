@@ -50,9 +50,12 @@ import doctest
 import errno
 import gc
 import hashlib
+import importlib.util
 import linecache
 import multiprocessing
+import multiprocessing.queues
 import os
+import pickle
 import platform
 import re
 import signal
@@ -62,13 +65,13 @@ import time
 import traceback
 import typing
 import warnings
+import weakref
 from collections import defaultdict
 from dis import findlinestarts
 from queue import Empty
 
 import IPython.lib.pretty
 
-from sage.cpython.atexit import restore_atexit
 from sage.cpython.string import bytes_to_str, str_to_bytes
 from sage.doctest.parsing import (
     OriginalSource,
@@ -175,6 +178,23 @@ def init_sage(controller: DocTestController | None = None) -> None:
         sage: {'a':23, 'b':34, 'au':56, 'bbf':234, 'aaa':234}
         {'a': 23, 'aaa': 234, 'au': 56, 'b': 34, 'bbf': 234}
     """
+    # ABI-only rpy2 installations otherwise log a failed API import before
+    # falling back to ABI mode, which changes the expected doctest output.
+    # Respect an explicit choice and installations without the ABI module.
+    if ("RPY2_CFFI_MODE" not in os.environ
+            and importlib.util.find_spec("_rinterface_cffi_abi") is not None):
+        os.environ["RPY2_CFFI_MODE"] = "ABI"
+
+    if sys.platform == 'darwin':
+        # Timer._quick_cputime uses psutil for pexpect processes on macOS.
+        # Import it before forking: its IOKit initialization can abort in a
+        # forked worker (https://github.com/giampaolo/psutil/issues/2713).
+        try:
+            import psutil  # noqa: F401
+        except ImportError:
+            # psutil is an optional dependency of the doctest timer.
+            pass
+
     try:
         # We need to ensure that the Matplotlib font cache is built to
         # avoid spurious warnings (see Issue #20222).
@@ -294,7 +314,7 @@ def showwarning_with_traceback(message, category, filename, lineno, file=None, l
 
 class SageSpoofInOut(SageObject):
     r"""
-    We replace the standard :class:`doctest._SpoofOut` for three reasons:
+    We replace the standard ``doctest._SpoofOut`` for three reasons:
 
     - we need to divert the output of C programs that don't print
       through sys.stdout,
@@ -526,7 +546,7 @@ class SageDocTestRunner(doctest.DocTestRunner):
           is enabled
 
         - ``optionflags`` -- controls the comparison with the expected
-          output.  See :mod:`testmod` for more information
+          output.  See :func:`doctest.testmod` for more information
 
         - ``baseline`` -- dictionary, the ``baseline_stats`` value
 
@@ -555,8 +575,6 @@ class SageDocTestRunner(doctest.DocTestRunner):
         self.total_walltime_skips = 0
         self.total_performed_tests = 0
         self.total_walltime = 0
-        if sys.version_info < (3,13):
-            self._stats = self._name2ft
 
     def _run(self, test, compileflags, out):
         """
@@ -701,10 +719,10 @@ class SageDocTestRunner(doctest.DocTestRunner):
                 # findlinestarts() returns pairs (index, lineno) where
                 # "index" is the index in the bytecode where the line
                 # number changes to "lineno".
-                linenumbers1 = set(lineno for (index, lineno)
-                                   in findlinestarts(code))
-                linenumbers2 = set(lineno for (index, lineno)
-                                   in findlinestarts(execcode))
+                linenumbers1 = {lineno for (index, lineno)
+                                in findlinestarts(code)}
+                linenumbers2 = {lineno for (index, lineno)
+                                in findlinestarts(execcode)}
                 if linenumbers1 != linenumbers2:
                     raise SyntaxError("doctest is not a single statement")
 
@@ -838,10 +856,7 @@ class SageDocTestRunner(doctest.DocTestRunner):
         self.optionflags = original_optionflags
 
         # Record and return the number of failures and tries.
-        if sys.version_info < (3,13):
-            self._DocTestRunner__record_outcome(test, failures, tries)
-        else:
-            self._DocTestRunner__record_outcome(test, failures, tries, walltime_skips)
+        self._DocTestRunner__record_outcome(test, failures, tries, walltime_skips)
         self.total_walltime_skips += walltime_skips
         self.total_performed_tests += tries
         return TestResults(failures, tries)
@@ -850,7 +865,7 @@ class SageDocTestRunner(doctest.DocTestRunner):
         """
         Run the examples in a given doctest.
 
-        This function replaces :class:`doctest.DocTestRunner.run`
+        This function replaces :meth:`doctest.DocTestRunner.run`
         since it needs to handle spoofing. It also leaves the display
         hook in place.
 
@@ -862,7 +877,7 @@ class SageDocTestRunner(doctest.DocTestRunner):
           used to execute examples (passed in to the :func:`compile`)
 
         - ``out`` -- a function for writing the output (defaults to
-          :func:`sys.stdout.write`)
+          ``sys.stdout.write``)
 
         - ``clear_globs`` -- boolean (default: ``True``); whether to clear
           the namespace after running this doctest
@@ -931,7 +946,8 @@ class SageDocTestRunner(doctest.DocTestRunner):
 
         OUTPUT:
 
-        - returns ``(f, t)``, a :class:`doctest.TestResults` instance
+        - returns ``(f, t)``, a :class:`~sage.doctest.forker.TestResults`
+          instance
           giving the number of failures and the total number of tests
           run.
 
@@ -1471,6 +1487,7 @@ class SageDocTestRunner(doctest.DocTestRunner):
             '...17'
             sage: sage0.eval("quit")
             'Returning to doctests...TestResults(failed=1, attempted=2)'
+            sage: sage0.quit()
         """
         if not self.options.initial or self.no_failure_yet:
             self.no_failure_yet = False
@@ -1631,6 +1648,7 @@ class SageDocTestRunner(doctest.DocTestRunner):
             sage: sage0._prompt = old_prompt
             sage: sage0.eval("quit")
             'TestResults(failed=1, attempted=1)'
+            sage: sage0.quit()
         """
         if not self.options.initial or self.no_failure_yet:
             self.no_failure_yet = False
@@ -1872,6 +1890,18 @@ class DocTestDispatcher(SageObject):
         """
         opt = self.controller.options
 
+        job_client = None
+        # Using gnumake_tokenpool leads to doctest failures when
+        # testing in parallel. See #38116 and #42293.
+        if sys.platform != "darwin":
+            try:
+                from gnumake_tokenpool import JobClient, NoJobServer
+                job_client = JobClient(use_cysignals=True)
+            except ImportError:
+                pass
+            except NoJobServer:
+                pass
+
         source_iter = iter(self.controller.sources)
 
         # If timeout was 0, simply set a very long time
@@ -1993,6 +2023,9 @@ class DocTestDispatcher(SageObject):
                             w.copied_pid = w.pid
                             w.close()
                             finished.append(w)
+                            if job_client:
+                                job_client.release()
+
                     workers = new_workers
 
                     # Similarly, process finished workers.
@@ -2028,11 +2061,14 @@ class DocTestDispatcher(SageObject):
                         break
 
                     # Start new workers if possible
-                    while source_iter is not None and len(workers) < opt.nthreads:
+                    while (source_iter is not None and len(workers) < opt.nthreads
+                           and (not job_client or job_client.acquire())):
                         try:
                             source = next(source_iter)
                         except StopIteration:
                             source_iter = None
+                            if job_client:
+                                job_client.release()
                         else:
                             # Start a new worker.
                             import copy
@@ -2109,6 +2145,8 @@ class DocTestDispatcher(SageObject):
                         sleep(die_timeout)
                         for w in workers:
                             w.kill()
+                            if job_client:
+                                job_client.release()
                     finally:
                         os._exit(0)
 
@@ -2153,13 +2191,81 @@ class DocTestDispatcher(SageObject):
             self.parallel_dispatch()
 
 
+class _WorkerResultQueue(multiprocessing.queues.Queue):
+    """
+    Store a forked worker's single result in a temporary file.
+
+    The parent may wait for the worker to exit before calling ``get()``.
+    Sending just a small notification through the queue lets the worker
+    join its feeder thread without waiting for the parent to read.
+    """
+
+    def __init__(self):
+        """
+        Create the queue and result file before the worker forks.
+
+        Exercised by the pytest cases in ``forker_test.test_worker_result``.
+        """
+        super().__init__(1, ctx=multiprocessing.get_context())
+        self._file = tempfile.TemporaryFile()
+        # The parent can discard a worker without collecting its result.
+        weakref.finalize(self, self._file.close)
+
+    def publish(self, result):
+        """
+        Publish the worker's result after closing its copy of the file.
+
+        Exercised by the pytest cases in ``forker_test.test_worker_result``.
+        """
+        try:
+            with self._file:
+                multiprocessing.reduction.dump(result, self._file)
+        except Exception:
+            # Match the queue feeder's handling of serialization errors.
+            # The parent reports a missing result as a framework error.
+            traceback.print_exc()
+            return
+        # The class itself serves as a small, picklable notification.
+        self.put(_WorkerResultQueue, block=False)
+
+    def get(self, block=True, timeout=None):
+        """
+        Read the published result when its notification arrives.
+
+        Ordinary queue items pass through unchanged::
+
+            sage: from sage.doctest.forker import _WorkerResultQueue
+            sage: q = _WorkerResultQueue()
+            sage: q.put(None)
+            sage: q.get() is None
+            True
+            sage: q.close()
+            sage: q.join_thread()
+        """
+        item = super().get(block, timeout)
+        if item is _WorkerResultQueue:
+            with self._file:
+                self._file.seek(0)
+                return pickle.load(self._file)
+        return item
+
+    def close(self):
+        """
+        Close this process's copy of the queue and the result file.
+
+        Exercised by the pytest cases in ``forker_test.test_worker_result``.
+        """
+        super().close()
+        self._file.close()
+
+
 class DocTestWorker(multiprocessing.Process):
     """
     The DocTestWorker process runs one :class:`DocTestTask` for a given
     source. It returns messages about doctest failures (or all tests if
-    verbose doctesting) through a pipe and returns results through a
-    ``multiprocessing.Queue`` instance (both these are created in the
-    :meth:`start` method).
+    verbose doctesting) through a pipe. It writes its single result to a
+    temporary file shared with the parent, which can retrieve it with
+    ``result_queue.get()``.
 
     It runs the task in its own process-group, such that killing the
     process group kills this process together with its child processes.
@@ -2170,7 +2276,7 @@ class DocTestWorker(multiprocessing.Process):
 
     INPUT:
 
-    - ``source`` -- a :class:`DocTestSource` instance
+    - ``source`` -- a :class:`~sage.doctest.sources.DocTestSource` instance
 
     - ``options`` -- an object representing doctest options
 
@@ -2228,9 +2334,7 @@ class DocTestWorker(multiprocessing.Process):
         # not Python file objects!
         self.rmessages, self.wmessages = os.pipe()
 
-        # Create Queue for the result. Since we're running only one
-        # doctest, this "queue" will contain only 1 element.
-        self.result_queue = multiprocessing.Queue(1)
+        self.result_queue = _WorkerResultQueue()
 
         # Temporary file for stdout/stderr of the child process.
         # Normally, this isn't used in the master process except to
@@ -2295,9 +2399,13 @@ class DocTestWorker(multiprocessing.Process):
         os.close(self.rmessages)
         msgpipe = os.fdopen(self.wmessages, "w")
         try:
-            task(self.options, self.outtmpfile, msgpipe, self.result_queue,
-                 baseline=self.baseline)
+            result = task(self.options, self.outtmpfile, msgpipe, baseline=self.baseline)
+            self.result_queue.publish(result)
         finally:
+            # Worker exit callbacks may fork to shut down external interfaces.
+            # Finish the feeder thread before those callbacks run.
+            self.result_queue.close()
+            self.result_queue.join_thread()
             msgpipe.close()
             self.outtmpfile.close()
 
@@ -2375,10 +2483,8 @@ class DocTestWorker(multiprocessing.Process):
 
     def save_result_output(self):
         """
-        Annotate ``self`` with ``self.result`` (the result read through
-        the ``result_queue`` and with ``self.output``, the complete
-        contents of ``self.outtmpfile``. Then close the Queue and
-        ``self.outtmpfile``.
+        Store the worker's result in ``self.result`` and the contents of
+        ``self.outtmpfile`` in ``self.output``. Then close both files.
 
         EXAMPLES::
 
@@ -2407,8 +2513,10 @@ class DocTestWorker(multiprocessing.Process):
         try:
             self.result = self.result_queue.get(block=False)
         except Empty:
-            self.result = (0, DictAsObject(dict(err='noresult')))
-        del self.result_queue
+            self.result = (0, DictAsObject({'err': 'noresult'}))
+        finally:
+            self.result_queue.close()
+            del self.result_queue
 
         self.outtmpfile.seek(0)
         self.output = bytes_to_str(self.outtmpfile.read())
@@ -2616,18 +2724,16 @@ class DocTestTask:
             runner.basename = self.source.basename
             runner.filename = self.source.path
             N = options.file_iterations
-            results = DictAsObject(dict(walltime=[], cputime=[],
-                                        err=None, walltime_skips=0))
+            results = DictAsObject({'walltime': [], 'cputime': [],
+                                    'err': None, 'walltime_skips': 0})
 
-            # multiprocessing.Process instances don't run exit
-            # functions, so we run the functions added by doctests
-            # when exiting this context.
-            with restore_atexit(run=True):
-                for it in range(N):
-                    doctests, extras = self._run(runner, options, results)
-                    runner.summarize(options.verbose)
-                    if runner.update_results(results):
-                        break
+            # Python 3.13+ runs atexit callbacks when multiprocessing
+            # workers exit. In serial mode, they run at interpreter exit.
+            for it in range(N):
+                doctests, extras = self._run(runner, options, results)
+                runner.summarize(options.verbose)
+                if runner.update_results(results):
+                    break
 
             if extras['tab']:
                 results.err = 'tab'
@@ -2642,7 +2748,7 @@ class DocTestTask:
         except BaseException:
             exc_info = sys.exc_info()
             tb = "".join(traceback.format_exception(*exc_info))
-            result = (0, DictAsObject(dict(err=exc_info[0], tb=tb)))
+            result = (0, DictAsObject({'err': exc_info[0], 'tb': tb}))
 
         if result_queue is not None:
             result_queue.put(result, False)

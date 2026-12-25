@@ -368,7 +368,7 @@ class FiniteWords(AbstractLanguage):
             category = category.Finite()
         super().__init__(alphabet, category)
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         """
         Return ``False``, because the empty word is in the set.
 
@@ -1058,9 +1058,8 @@ class FiniteWords(AbstractLanguage):
 
         - ``length`` -- (optional) the length of the word; if not set, will use
           a uniformly random number between 0 and 10
-
-        - all other argument are transmitted to the random generator of the
-          alphabet
+        - ``*args``, ``**kwds`` -- all other arguments are transmitted to the
+          random generator of the alphabet
 
         EXAMPLES::
 
@@ -2177,8 +2176,9 @@ class Words_n(Parent):
         r"""
         INPUT:
 
-        - all arguments are sent directly to the underlying set of finite words.
-          See the documentation there for the actual input.
+        - ``data``, ``*args``, ``**kwds`` -- all arguments are sent directly to
+          the underlying set of finite words. See the documentation there for
+          the actual input.
 
         TESTS::
 
