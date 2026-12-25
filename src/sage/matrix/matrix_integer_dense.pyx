@@ -759,6 +759,64 @@ cdef class Matrix_integer_dense(Matrix_dense):
         """
         return not fmpz_mat_is_zero(self._matrix)
 
+    def numpy(self, dtype=None, copy=True):
+        r"""
+        Return an independent NumPy array with the entries of this matrix.
+
+        For native int64 arrays, copy machine integers without constructing
+        a Python object for every entry. Use the general conversion when
+        NumPy needs to infer another type or a different dtype is requested.
+
+        EXAMPLES::
+
+            sage: # needs numpy
+            sage: import numpy as np
+            sage: A = matrix(ZZ, [[1, -3], [5, 7]])
+            sage: B = np.asarray(A)
+            sage: B.tolist()
+            [[1, -3], [5, 7]]
+            sage: B[0, 0] = 8
+            sage: A[0, 0]
+            1
+            sage: np.array_equal(A.numpy(np.int64), A.numpy())
+            True
+            sage: A.numpy(dtype=object)[0, 0].parent()
+            Integer Ring
+            sage: A[0, 1] = -2^63
+            sage: int(np.asarray(A)[0, 1]) == -2^63
+            True
+            sage: A[1, 1] = 2^100
+            sage: int(np.asarray(A)[1, 1]) == 2^100
+            True
+            sage: matrix(ZZ, 0, 2).numpy().shape
+            (0, 2)
+        """
+        import numpy
+        cdef Py_ssize_t i, j, k = 0
+        cdef int64_t[::1] out
+        cdef const fmpz *x
+
+        if ((copy is None or copy is True)
+                and self._nrows and self._ncols
+                and numpy.dtype(int if dtype is None else dtype) is numpy.dtype(numpy.int64)):
+            data = numpy.empty(self._nrows * self._ncols, dtype=numpy.int64)
+            out = data
+            for i in range(self._nrows):
+                sig_check()
+                for j in range(self._ncols):
+                    x = fmpz_mat_entry(self._matrix, i, j)
+                    if not fmpz_fits_si(x):
+                        # Release the temporary before the object-array fallback.
+                        out = None
+                        del data
+                        return super().numpy(dtype=dtype, copy=copy)
+                    out[k] = fmpz_get_si(x)
+                    k += 1
+            return data.reshape(self._nrows, self._ncols)
+        return super().numpy(dtype=dtype, copy=copy)
+
+    __array__ = numpy
+
     def is_one(self):
         r"""
         Test whether ``self`` is the identity matrix.
