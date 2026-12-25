@@ -856,8 +856,13 @@ class CrystalElementShiftedPrimedTableau(ShiftedPrimedTableau):
             sage: mat = t._to_matrix()
             sage: mat
             [[1, 2', 2, 2], [None, 2, 3', None], [None, None, 3, None]]
+
+        TESTS::
+
+            sage: ShiftedPrimedTableaux([], max_entry=2)[0]._to_matrix()
+            []
         """
-        m = len(self[0])
+        m = len(self[0]) if self else 0
         return [[None]*i + list(row) + [None]*(m-i-len(row))
                 for i, row in enumerate(self)]
 
@@ -888,7 +893,8 @@ class CrystalElementShiftedPrimedTableau(ShiftedPrimedTableau):
              ((0, 2), 2), ((0, 3), 2)]
         """
         mat = self._to_matrix()
-        ndim, mdim = len(mat), len(mat[0])
+        ndim = len(mat)
+        mdim = len(mat[0]) if mat else 0
         for j in reversed(range(mdim)):
             for i in range(ndim):
                 x = mat[i][j]
@@ -1034,6 +1040,14 @@ class CrystalElementShiftedPrimedTableau(ShiftedPrimedTableau):
             2  2  2  2
             sage: t.f(1).f(1).f(1).f(1).f(-1) is None
             True
+
+        TESTS:
+
+        The empty tableau is the only element of its crystal::
+
+            sage: t = ShiftedPrimedTableaux([], max_entry=2)[0]
+            sage: [t.f(i) for i in [-1, 1]]
+            [None, None]
         """
         T = self._to_matrix()
 
@@ -1205,6 +1219,14 @@ class CrystalElementShiftedPrimedTableau(ShiftedPrimedTableau):
             True
             sage: t.e(1).e(1).pp()
             1  1  2  2
+
+        TESTS:
+
+        The empty tableau is the only element of its crystal::
+
+            sage: t = ShiftedPrimedTableaux([], max_entry=2)[0]
+            sage: [t.e(i) for i in [-1, 1]]
+            [None, None]
         """
         T = self._to_matrix()
 
@@ -1218,8 +1240,9 @@ class CrystalElementShiftedPrimedTableau(ShiftedPrimedTableau):
             )
 
             # e_{-1} acts as zero if tableau contains no 2' and first diagonal entry is not 2
+            # (or the tableau is empty)
             if len(two_primes) == 0:
-                if T[0][0] != PrimedEntry(2):
+                if not T or T[0][0] != PrimedEntry(2):
                     return None
                 # if tableau has no 2' but first diagonal entry is 2, then e_{-1} changes this to 1
                 T[0][0] = PrimedEntry(1)
@@ -1306,9 +1329,14 @@ class CrystalElementShiftedPrimedTableau(ShiftedPrimedTableau):
             sage: s = SPT([(1, 1, 1, 1, 1), (2, 2, "3p", 3)])
             sage: s.is_highest_weight(index_set=[1])
             True
+
+        TESTS::
+
+            sage: ShiftedPrimedTableaux([], max_entry=2)[0].is_highest_weight()
+            True
         """
         read_w = self.reading_word()
-        max_entry = max(read_w)
+        max_entry = max(read_w, default=0)
         count = dict.fromkeys(range(max_entry + 1), 0)
         if index_set is None:
             index_set = self.parent().index_set()
@@ -2287,6 +2315,19 @@ class ShiftedPrimedTableaux_shape(ShiftedPrimedTableaux):
              [(1', 1, 1), (2', 2)]]
             sage: len(list(Tabs))
             1504
+
+        TESTS:
+
+        The empty shape has exactly one tableau::
+
+            sage: Tabs = ShiftedPrimedTableaux([], max_entry=3)
+            sage: Tabs.list()
+            [[]]
+            sage: Tabs.cardinality()
+            1
+            sage: TestSuite(Tabs).run()
+            sage: ShiftedPrimedTableaux([], max_entry=3, primed_diagonal=True).list()
+            [[]]
         """
         if not self._primed_diagonal:
             for T in super().__iter__():
