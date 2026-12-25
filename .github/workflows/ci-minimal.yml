@@ -81,7 +81,7 @@ jobs:
       # those to fail as well.
       - name: Remove optional packages from Conda environment
         shell: bash -l {0}
-        run: conda remove bliss eclib libbraiding libhomfly rw sirocco
+        run: conda remove bliss eclib libbraiding libhomfly rw sagemath-db-elliptic-curves sirocco
 
       - name: Print Conda environment
         shell: bash -l {0}
