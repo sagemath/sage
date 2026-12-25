@@ -63,9 +63,23 @@ references = run_command(
   check: true,
 ).stdout().strip()
 
+other_documents = run_command(
+  py,
+  [
+    src / 'build-docs.py',
+    '--no-prune-empty-dirs',
+    '--all-documents',
+    'all',
+    '--source',
+    meson.current_source_dir(),
+  ],
+  check: true,
+).stdout().strip()
+
 reference_inventory = []
 reference_html = []
 reference_pdf = []
+other_documents_inventory = []
 foreach type : ['inventory', 'html', 'pdf']
   # Keep the bibliography dependency within its format. The HTML and LaTeX
   # builders for this volume write to the same Sphinx environment file.
@@ -82,7 +96,7 @@ foreach type : ['inventory', 'html', 'pdf']
       deps += doc_src_repl
     endif
     if type == 'html' or type == 'pdf'
-      deps += reference_inventory
+      deps += reference_inventory + other_documents_inventory
     endif
     if short_ref != 'references'
       deps += bibliography
@@ -123,42 +137,34 @@ foreach type : ['inventory', 'html', 'pdf']
       reference_pdf += target
     endif
   endforeach
-endforeach
-
-other_documents = run_command(
-  py,
-  [
-    src / 'build-docs.py',
-    '--no-prune-empty-dirs',
-    '--all-documents',
-    'all',
-    '--source',
-    meson.current_source_dir(),
-  ],
-  check: true,
-).stdout().strip()
-other_documents_inventory = []
-foreach doc : other_documents.splitlines()
-  if doc in ['en/developer', 'en/installation']
-    short_doc = doc.replace('/', '-')
-    target = custom_target(
-      'doc-inventory-other-' + short_doc,
-      output: ['inventory' + short_doc],
-      command: [
-        py,
-        src / 'build-docs.py',
-        '--no-prune-empty-dirs',
-        '--no-pdf-links',
-        doc,
-        'inventory',
-        '-o',
-        '@OUTDIR@',
-        '--source',
-        meson.current_build_dir(),
-      ],
-      depends: reference_inventory + [doc_bibliographies],
-    )
-    other_documents_inventory += target
+  if type == 'inventory'
+    # The reference manual links into these manuals too.  Build their
+    # inventories between the reference inventory and HTML/PDF passes.
+    foreach doc : other_documents.splitlines()
+      if doc in ['en/developer', 'en/installation', 'en/thematic_tutorials']
+        short_doc = doc.replace('/', '-')
+        target = custom_target(
+          'doc-inventory-other-' + short_doc,
+          output: ['inventory' + short_doc],
+          command: [
+            py,
+            src / 'build-docs.py',
+            '--no-prune-empty-dirs',
+            '--no-pdf-links',
+            doc,
+            'inventory',
+            '-o',
+            '@OUTDIR@',
+            '--source',
+            meson.current_build_dir(),
+          ],
+          # First-pass inventories do not resolve cross-manual links and can
+          # run independently.  Only the final HTML/PDF passes need them all.
+          depends: [doc_bootstrap, doc_bibliographies],
+        )
+        other_documents_inventory += target
+      endif
+    endforeach
   endif
 endforeach
 other_documents_html = []
