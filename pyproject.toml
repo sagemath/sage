@@ -259,6 +259,11 @@ test = ["coverage", "pytest"]
 
 [tool.cibuildwheel]
 before-all = "bash -x {package}/tools/cibw-before-all.sh"
+build = [
+  # TODO: Other Python versions and musllinux come later.
+  "cp313-macosx_*",
+  "cp313-manylinux_*",
+]
 build-frontend = "build[uv]"
 build-verbosity = 1
 environment-pass = [
