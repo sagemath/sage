@@ -51,12 +51,13 @@ AUTHORS:
 # ****************************************************************************
 from functools import total_ordering
 
-from sage.rings.integer_ring import ZZ
 from sage.arith.misc import gcd
-from sage.structure.sage_object import SageObject
-from sage.matrix.matrix_space import MatrixSpace
 from sage.matrix.constructor import Matrix
+from sage.matrix.matrix_space import MatrixSpace
 from sage.misc.cachefunc import cached_method
+from sage.rings.integer_ring import ZZ
+from sage.rings.polynomial.polynomial_ring import polygens
+from sage.structure.sage_object import SageObject
 
 
 try:
@@ -219,7 +220,7 @@ class BinaryQF(SageObject):
         D4 = D % 4
         if D4 not in (0, 1):
             raise ValueError('discriminant must be congruent to 0 or 1 modulo 4')
-        return BinaryQF([1, D4, (D4-D)//4])
+        return BinaryQF([1, D4, (D4 - D)//4])
 
     def __mul__(self, right):
         """
@@ -323,7 +324,7 @@ class BinaryQF(SageObject):
         x, y = args
         return (self._a * x + self._b * y) * x + self._c * y**2
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         r"""
         TESTS::
 
@@ -336,7 +337,7 @@ class BinaryQF(SageObject):
         """
         return hash(self._a) ^ (hash(self._b) << 4) ^ (hash(self._c) << 8)
 
-    def __eq__(self, right):
+    def __eq__(self, right) -> bool:
         """
         Return ``True`` if ``self`` and ``right`` are identical.
 
@@ -367,7 +368,7 @@ class BinaryQF(SageObject):
             return False
         return (self._a, self._b, self._c) == (right._a, right._b, right._c)
 
-    def __ne__(self, right):
+    def __ne__(self, right) -> bool:
         """
         Return ``True`` if ``self`` and ``right`` are not identical.
 
@@ -385,7 +386,7 @@ class BinaryQF(SageObject):
         """
         return not (self == right)
 
-    def __lt__(self, right):
+    def __lt__(self, right) -> bool:
         """
         Compare the coefficients of ``self`` and ``right``.
 
@@ -541,8 +542,9 @@ class BinaryQF(SageObject):
         # Note: Caching in _poly seems to give a very slight
         # improvement (~0.2 usec) in 'timeit()' runs.  Not sure it
         # is worth the instance variable.
+        # This could use cached_method maybe.
         if self._poly is None:
-            self._poly = self(ZZ['x, y'].gens())
+            self._poly = self(polygens(ZZ, ['x', 'y']))
         return self._poly
 
     @staticmethod
@@ -582,9 +584,7 @@ class BinaryQF(SageObject):
             raise TypeError(f'not a bivariate polynomial ring: {R}')
         if not all(mon.degree() == 2 for mon in poly.monomials()):
             raise ValueError('polynomial has monomials of degree != 2')
-        x, y = R.gens()
-        coeffs = (poly.monomial_coefficient(mon) for mon in (x**2, x*y, y**2))
-        a, b, c = map(ZZ, coeffs)
+        a, b, c = (ZZ(poly[ij]) for ij in [(2, 0), (1, 1), (0, 2)])
         return BinaryQF(a, b, c)
 
     @cached_method
@@ -812,24 +812,21 @@ class BinaryQF(SageObject):
                     T = Matrix(ZZ, 2, 2, [0, -1, 1, s])
                     U = U * T
                 Q = BinaryQF(c, -b + 2*s*c, c*s*s - b*s + a)
+            elif b < 0:
+                Q = BinaryQF(a, -b, c)
+                if transformation:
+                    T = Matrix(ZZ, 2, 2, [1, 0, 0, -1])
+                    U = U * T
             else:
-                if b < 0:
-                    Q = BinaryQF(a, -b, c)
-                    if transformation:
-                        T = Matrix(ZZ, 2, 2, [1, 0, 0, -1])
-                        U = U * T
-                else:
-                    q, r = a.quo_rem(b)
-                    if 2*r > b:
-                        q, r = a.quo_rem(-b)
-                        q = -q
-                    if transformation:
-                        T = Matrix(ZZ, 2, 2, [1, 0, -q, 1])
-                        U = U * T
-                    Q = BinaryQF(r, b, c)
-        if transformation:
-            return Q, U
-        return Q
+                q, r = a.quo_rem(b)
+                if 2*r > b:
+                    q, r = a.quo_rem(-b)
+                    q = -q
+                if transformation:
+                    T = Matrix(ZZ, 2, 2, [1, 0, -q, 1])
+                    U = U * T
+                Q = BinaryQF(r, b, c)
+        return (Q, U) if transformation else Q
 
     @cached_method
     def reduced_form(self, transformation=False, algorithm='default'):
@@ -997,8 +994,7 @@ class BinaryQF(SageObject):
             s = sign * ((cabs+b) / (2*cabs)).floor()
         else:
             s = sign * ((d+b) / (2*cabs)).floor()
-        Q = BinaryQF(-c, -b + 2*s*c, -(a - b*s + c*s*s))
-        return Q
+        return BinaryQF(-c, -b + 2*s*c, -(a - b*s + c*s*s))
 
     def _Rho(self):
         """
@@ -1020,8 +1016,7 @@ class BinaryQF(SageObject):
             s = sign * ((cabs+b) / (2*cabs)).floor()
         else:
             s = sign * ((d+b) / (2*cabs)).floor()
-        Q = BinaryQF(c, -b + 2*s*c, a - b*s + c*s*s)
-        return Q
+        return BinaryQF(c, -b + 2*s*c, a - b*s + c*s*s)
 
     def _Tau(self):
         """
@@ -1033,11 +1028,7 @@ class BinaryQF(SageObject):
             sage: f._Tau()
             -x^2 + 8*x*y + 3*y^2
         """
-        a = self._a
-        b = self._b
-        c = self._c
-        Q = BinaryQF(-a, b, -c)
-        return Q
+        return BinaryQF(-self._a, self._b, -self._c)
 
     def cycle(self, proper=False):
         """
@@ -1487,10 +1478,10 @@ class BinaryQF(SageObject):
         c = self._c
         if D < 0 and a > 0:
             return ((-a < b <= a < c)
-                    or (ZZ(0) <= b <= a == c))
+                    or (ZZ.zero() <= b <= a == c))
         if D < 0 and a < 0:
             return ((a < b <= -a < -c)
-                    or (ZZ(0) <= b <= -a == -c))
+                    or (ZZ.zero() <= b <= -a == -c))
 
         # Note that a = 0 implies D > 0 here
         return ((b > 0 and a*c < 0 and (a-c)**2 < D)
@@ -1518,7 +1509,7 @@ class BinaryQF(SageObject):
         if self.discriminant() >= 0:
             raise ValueError("only defined for negative discriminant")
         Q1 = ZZ['x']([self._c, self._b, self._a])
-        return [z for z in Q1.complex_roots() if z.imag() > 0][0]
+        return next(z for z in Q1.complex_roots() if z.imag() > 0)
 
     def matrix_action_left(self, M):
         r"""
@@ -1590,8 +1581,8 @@ class BinaryQF(SageObject):
             ....:  for Q in BinaryQF_reduced_representatives(-47, primitive_only=True)]
             [47, 2, 2, 3, 3]
         """
-        from sage.sets.set import Set
         from sage.arith.srange import xsrange
+        from sage.sets.set import Set
         B = 10
         while True:
             llist = list(Set([self(x, y) for x in xsrange(-B, B) for y in xsrange(B)]))

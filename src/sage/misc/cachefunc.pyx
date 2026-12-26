@@ -2719,7 +2719,7 @@ cdef class CachedMethod():
         INPUT:
 
         - ``inst`` -- an instance on which the method is to be called
-        - further positional or named arguments
+        - ``*args``, ``**kwds`` -- further positional or named arguments
 
         EXAMPLES::
 
