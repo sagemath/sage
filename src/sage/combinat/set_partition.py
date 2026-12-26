@@ -3283,9 +3283,7 @@ class SetPartitions_setn(SetPartitions_set):
         """
         def re(N, k):
             if N == 0:
-                return [[]]
-            if N == 1:
-                return [[0]]
+                return []
             if stirling2(N - 1, k - 1) > random() * stirling2(N, k):
                 return [[N - 1]] + re(N - 1, k - 1)
 
@@ -3296,10 +3294,8 @@ class SetPartitions_setn(SetPartitions_set):
         base_set = list(self.base_set())
         N = len(base_set)
         k = self._k
-        if k > N or (N and not k):
+        if not stirling2(N, k):
             raise EmptySetError
-        if not N:
-            return self.element_class(self, [], check=False)
         p = re(N, k)
         return self.element_class(self, [[base_set[e] for e in b] for b in p], check=False)
 
