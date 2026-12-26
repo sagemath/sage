@@ -300,7 +300,7 @@ class ParkingFunction(ClonableArray, metaclass=InheritComparisonClasscallMetacla
         m = max(D)
         data = [L[-j - 1] for i in range(m + 1)
                 for j in range(len(L)) if D[-j - 1] == m - i]
-        return Permutation(data)  # type:ignore
+        return Permutation(data)
 
     diagonal_word = diagonal_reading_word
 
@@ -376,7 +376,7 @@ class ParkingFunction(ClonableArray, metaclass=InheritComparisonClasscallMetacla
                 j += 1
             out[self[i] + j] = i
         data = [out[i + 1] + 1 for i in range(len(self))]
-        return Permutation(data)  # type:ignore
+        return Permutation(data)
 
     def jump_list(self) -> list:  # cars displacements
         r"""

@@ -192,17 +192,14 @@ class Cube(SageObject):
             sage: C2.is_face(C1)
             True
         """
-        def is_subinterval(i1, i2):
-            return ((i1[0] == i2[0] and i1[1] == i2[1]) or
-                    (i1[0] == i2[0] and i1[1] == i2[0]) or
-                    (i1[0] == i2[1] and i1[1] == i2[1]))
-
         t = self.tuple()
         u = other.tuple()
-        if len(t) == len(u):
-            # these must be equal for self to be a face of other
-            return all(is_subinterval(ti, ui) for ti, ui in zip(t, u))
-        return False
+        if len(t) != len(u):
+            return False
+        # the lengths must be equal for self to be a face of other
+        return all(((t0 == u0 and t1 == u1) or
+                    (t0 == u0 == t1) or (t0 == u1 == t1))
+                   for (t0, t1), (u0, u1) in zip(t, u))
 
     def _translate(self, vec):
         """

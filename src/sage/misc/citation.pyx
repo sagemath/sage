@@ -31,7 +31,6 @@ systems['Tachyon'] = ['sage.interfaces.tachyon']
 systems['Frobby'] = ['sage.interfaces.frobby']
 systems['gfan'] = ['sage.interfaces.gfan']
 systems['R'] = ['sage.interfaces.r']
-systems['KASH'] = ['sage.interfaces.kash']
 systems['Linbox'] = ['sage.libs.linbox']
 systems['Symmetrica'] = ['sage.libs.symmetrica']
 systems['NTL'] = ['sage.libs.ntl',

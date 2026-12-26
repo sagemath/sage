@@ -93,7 +93,7 @@ class TransformWidget:
     - ``transform`` -- a one-argument function which transforms the
       value of the widget for use by an interactive function
 
-    - other arguments are passed to the base class
+    - ``*args``, ``**kwds`` -- other arguments are passed to the base class
 
     EXAMPLES::
 

@@ -2958,8 +2958,8 @@ cdef class Matrix(Matrix1):
 
     def apply_map(self, phi, R=None, sparse=None):
         """
-        Apply the given map phi (an arbitrary Python function or callable
-        object) to this dense matrix. If R is not given, automatically
+        Apply the given map ``phi`` (an arbitrary Python function or callable
+        object) to this dense matrix. If ``R`` is not given, automatically
         determine the base ring of the resulting matrix.
 
         INPUT:
@@ -2971,7 +2971,7 @@ cdef class Matrix(Matrix1):
 
         - ``R`` -- (optional) ring
 
-        OUTPUT: a matrix over R
+        OUTPUT: a matrix over ``R``
 
         EXAMPLES::
 

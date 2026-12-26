@@ -1,4 +1,4 @@
-# sage.doctest: needs sage.graphs
+# sage.doctest: needs glpk
 """
 GLPK Backend for access to GLPK graph functions
 

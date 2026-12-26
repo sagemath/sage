@@ -627,7 +627,10 @@ class HyperbolicIsometryUHP(HyperbolicIsometry):
 
     INPUT:
 
-    - a matrix in `GL(2, \RR)`
+    - ``model`` -- the UHP model of the hyperbolic plane
+    - ``A`` -- a matrix in `GL(2, \RR)`
+    - ``check`` -- boolean (default: ``True``); whether to check that ``A``
+      is an isometry of the model
 
     EXAMPLES::
 
@@ -888,7 +891,10 @@ class HyperbolicIsometryPD(HyperbolicIsometry):
 
     INPUT:
 
-    - a matrix in `PU(1,1)`
+    - ``model`` -- the PD model of the hyperbolic plane
+    - ``A`` -- a matrix in `PU(1,1)`
+    - ``check`` -- boolean (default: ``True``); whether to check that ``A``
+      is an isometry of the model
 
     EXAMPLES::
 
@@ -990,7 +996,7 @@ class HyperbolicIsometryKM(HyperbolicIsometry):
 
     INPUT:
 
-    - a matrix in `SO(2,1)`
+    - ``p`` -- a matrix in `SO(2,1)`
 
     EXAMPLES::
 
