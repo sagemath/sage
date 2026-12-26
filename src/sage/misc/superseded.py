@@ -28,7 +28,7 @@ import inspect
 from sage.misc.lazy_attribute import lazy_attribute
 
 
-def _check_issue_number(issue_number):
+def _check_issue_number(issue_number) -> None:
     """
     Check that the argument is likely to be a valid github issue number.
 
@@ -67,7 +67,7 @@ def _check_issue_number(issue_number):
         raise ValueError('%r is not a valid github issue number' % issue_number)
 
 
-def deprecation(issue_number, message, stacklevel=4):
+def deprecation(issue_number: int, message: str, stacklevel: int = 4) -> None:
     r"""
     Issue a deprecation warning.
 
@@ -98,7 +98,7 @@ def deprecation(issue_number, message, stacklevel=4):
     warning(issue_number, message, DeprecationWarning, stacklevel)
 
 
-def deprecation_cython(issue_number, message, stacklevel=3):
+def deprecation_cython(issue_number: int, message: str, stacklevel: int = 3) -> None:
     r"""
     Issue a deprecation warning -- for use in cython functions.
 
@@ -136,7 +136,12 @@ def deprecation_cython(issue_number, message, stacklevel=3):
     warning(issue_number, message, DeprecationWarning, stacklevel)
 
 
-def warning(issue_number, message, warning_class=Warning, stacklevel=3):
+def warning(
+    issue_number: int,
+    message: str,
+    warning_class: type[Warning] = Warning,
+    stacklevel: int = 3,
+) -> None:
     r"""
     Issue a warning.
 
@@ -178,7 +183,7 @@ def warning(issue_number, message, warning_class=Warning, stacklevel=3):
     warn(message, warning_class, stacklevel)
 
 
-def experimental_warning(issue_number, message, stacklevel=4):
+def experimental_warning(issue_number: int, message: str, stacklevel: int = 4) -> None:
     r"""
     Issue a warning that the functionality or class is experimental
     and might change in future.
@@ -214,7 +219,7 @@ def experimental_warning(issue_number, message, stacklevel=4):
 
 
 class experimental:
-    def __init__(self, issue_number, stacklevel=4):
+    def __init__(self, issue_number: int, stacklevel: int = 4) -> None:
         """
         A decorator which warns about the experimental/unstable status of
         the decorated class/method/function.
