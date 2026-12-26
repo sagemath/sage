@@ -20,7 +20,7 @@ from sage.calculus.predefined import x
 from sage.misc.lazy_import import lazy_import
 
 for pkg in ['axiom', 'fricas', 'gap', 'gap3', 'giac', 'gp',
-            'gnuplot', 'kash', 'magma', 'macaulay2', 'maple',
+            'gnuplot', 'magma', 'macaulay2', 'maple',
             'mathematica', 'mathics', 'matlab',
             'mupad', 'mwrank', 'octave', 'qepcad', 'singular',
             'sage0', 'lie', 'r']:

@@ -7136,7 +7136,7 @@ class RowStandardTableaux(Tableaux):
 
     INPUT:
 
-    - either a nonnegative integer (possibly specified with the keyword
+    - ``n`` -- either a nonnegative integer (possibly specified with the keyword
       ``n``) or a partition
 
     OUTPUT: with no argument, the class of all standard tableaux
@@ -7540,8 +7540,8 @@ class StandardTableaux(SemistandardTableaux):
 
     INPUT:
 
-    - Either a nonnegative integer (possibly specified with the keyword ``n``)
-      or a partition.
+    - ``n`` -- either a nonnegative integer (possibly specified with the keyword
+      ``n``) or a partition
 
     OUTPUT: with no argument, the class of all standard tableaux
 

@@ -1819,7 +1819,7 @@ class TopologicalManifold(ManifoldSubset):
 
         INPUT:
 
-        - list of objects having an `domain` method
+        - ``object_list`` -- list of objects having an `domain` method
 
         OUTPUT: set of objects
 

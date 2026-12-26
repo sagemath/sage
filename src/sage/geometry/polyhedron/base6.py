@@ -1578,12 +1578,10 @@ class Polyhedron_base6(Polyhedron_base5):
         - ``ambient_space`` -- a :class:`~sage.manifolds.differentiable.examples.euclidean.EuclideanSpace`
           of the ambient dimension (default: the manifold of ``ambient_chart``, if provided;
           otherwise, a new instance of ``EuclideanSpace``).
-
         - ``ambient_chart`` -- a chart on ``ambient_space``
-
         - ``names`` -- names for the coordinates on the affine hull
-
-        - optional arguments accepted by :meth:`affine_hull_projection`
+        - ``**kwds`` -- optional arguments accepted by
+          :meth:`affine_hull_projection`
 
         The default chart is determined by the optional arguments of
         :meth:`affine_hull_projection`.

@@ -38,7 +38,7 @@ REFERENCES:
 # (at your option) any later version.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
-from cysignals.memory cimport sig_malloc, sig_free
+from cysignals.memory cimport check_allocarray, sig_malloc, sig_free
 
 from sage.libs.gsl.rng cimport *
 from sage.libs.gsl.random cimport *
@@ -246,7 +246,24 @@ cdef class SphericalDistribution(ProbabilityDistribution):
             True
             sage: one == three
             False
+
+        There is no point on the unit sphere in dimension 0, and looking for
+        one used to run forever. A negative dimension crashed Sage::
+
+            sage: SphericalDistribution(dimension=0)
+            Traceback (most recent call last):
+            ...
+            ValueError: the dimension must be positive
+            sage: SphericalDistribution(dimension=-1)
+            Traceback (most recent call last):
+            ...
+            ValueError: the dimension must be positive
+            sage: SphericalDistribution(dimension=1).get_random_element().norm()
+            1.0
         """
+        if dimension < 1:
+            raise ValueError("the dimension must be positive")
+
         gsl_rng_env_setup()
         self.set_random_number_generator(rng)
         self.r = gsl_rng_alloc(self.T)
@@ -1037,8 +1054,9 @@ cdef class GeneralDiscreteDistribution(ProbabilityDistribution):
 
     INPUT:
 
-    - ``P`` -- list of probabilities; the list will automatically be
-      normalised if ``sum(P)`` is not equal to 1
+    - ``P`` -- nonempty list of nonnegative probabilities, not all of them
+      zero; the list will automatically be normalised if ``sum(P)`` is not
+      equal to 1
 
     - ``rng`` -- (optional) random number generator to use; may be
       one of ``'default'``, ``'luxury'``, or ``'taus'``
@@ -1096,14 +1114,6 @@ cdef class GeneralDiscreteDistribution(ProbabilityDistribution):
         Traceback (most recent call last):
         ...
         ValueError: The distribution probabilities must be nonnegative
-
-    The list of probabilities must not be empty (this used to give a
-    distribution whose :meth:`get_random_element` crashed Sage)::
-
-        sage: GeneralDiscreteDistribution([])
-        Traceback (most recent call last):
-        ...
-        ValueError: the list of probabilities must not be empty
     """
     cdef const gsl_rng_type * T
     cdef gsl_rng * r
@@ -1146,6 +1156,43 @@ cdef class GeneralDiscreteDistribution(ProbabilityDistribution):
             sage: X = GeneralDiscreteDistribution([1,2,2^1024])
             sage: Counter(X.get_random_element() for _ in range(100))
             Counter({2: 100})
+
+        An empty distribution has nothing to choose from. Its
+        ``get_random_element`` used to crash Sage::
+
+            sage: GeneralDiscreteDistribution([])
+            Traceback (most recent call last):
+            ...
+            ValueError: the list of probabilities must not be empty
+
+        Probabilities whose sum isn't positive and finite can't be
+        normalised. Real numbers used to give meaningless samples then::
+
+            sage: GeneralDiscreteDistribution([0, 0])
+            Traceback (most recent call last):
+            ...
+            ValueError: the sum of the probabilities must be positive and finite
+            sage: GeneralDiscreteDistribution([RR(0), RR(0)])
+            Traceback (most recent call last):
+            ...
+            ValueError: the sum of the probabilities must be positive and finite
+            sage: GeneralDiscreteDistribution([1, float('nan')])
+            Traceback (most recent call last):
+            ...
+            ValueError: the sum of the probabilities must be positive and finite
+            sage: GeneralDiscreteDistribution([1, float('inf')])
+            Traceback (most recent call last):
+            ...
+            ValueError: the sum of the probabilities must be positive and finite
+
+        The signs are checked before the list is normalised. Two negative
+        numbers used to be accepted, since dividing by their sum makes them
+        positive::
+
+            sage: GeneralDiscreteDistribution([-1, -2])
+            Traceback (most recent call last):
+            ...
+            ValueError: The distribution probabilities must be nonnegative
         """
         gsl_rng_env_setup()
         self.set_random_number_generator(rng)
@@ -1154,28 +1201,31 @@ cdef class GeneralDiscreteDistribution(ProbabilityDistribution):
             seed = random.randint(1, 2**31)
         self.set_seed(seed)
 
-        cdef int n
-        n = len(P)
-        if not n:
+        if len(P) == 0:
             raise ValueError("the list of probabilities must not be empty")
-
+        if any(p < 0 for p in P):
+            raise ValueError("The distribution probabilities must "
+                             "be nonnegative")
         s = sum(P)
+        if not s > 0:  # zero or NaN
+            raise ValueError("the sum of the probabilities must be "
+                             "positive and finite")
         if s != 1:
             P = [p/s for p in P]
 
-        cdef double *P_vec
-        P_vec = <double *> sig_malloc(n*(sizeof(double)))
-
-        cdef int i
-        for i in range(n):
-            if P[i] < 0:
-                raise ValueError("The distribution probabilities must "
-                                 "be nonnegative")
-            P_vec[i] = P[i]
-
-        self.dist = gsl_ran_discrete_preproc(n, P_vec)
-
-        sig_free(P_vec)
+        cdef int i, n = len(P)
+        cdef double total = 0
+        cdef double *P_vec = <double *> check_allocarray(n, sizeof(double))
+        try:
+            for i in range(n):
+                P_vec[i] = P[i]
+                total += P_vec[i]
+            if not 0 < total < float('inf'):
+                raise ValueError("the sum of the probabilities must be "
+                                 "positive and finite")
+            self.dist = gsl_ran_discrete_preproc(n, P_vec)
+        finally:
+            sig_free(P_vec)
 
     def set_seed(self, seed):
         r"""

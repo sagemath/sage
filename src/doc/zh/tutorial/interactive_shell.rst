@@ -308,11 +308,6 @@ GMP 表现稍好（预料之中，因为为 Sage 构建的 PARI 版本使用 GMP
     sage: time g = maxima('1938^99484')
     CPU times: user 0.00 s, sys: 0.00 s, total: 0.00 s
     Wall time: 0.30
-    sage: kash(0)
-    0
-    sage: time g = kash('1938^99484')
-    CPU times: user 0.00 s, sys: 0.00 s, total: 0.00 s
-    Wall time: 0.04
     sage: mathematica(0)
             0
     sage: time g = mathematica('1938^99484')
