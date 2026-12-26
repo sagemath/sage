@@ -8364,6 +8364,12 @@ class Graph(GenericGraph):
             True
             sage: G.gomory_hu_tree(immutable=False).is_immutable()
             False
+
+        Edges of weight 0 are allowed::
+
+            sage: G = Graph([(0, 1, 1), (0, 2, 2), (1, 2, 0)])
+            sage: G.gomory_hu_tree().edges(sort=True)
+            [(0, 1, 1), (0, 2, 2)]
         """
         self._scream_if_not_simple()
 
