@@ -678,11 +678,10 @@ class PeriodLattice_ell(PeriodLattice):
 
         - ``prec`` -- integer or ``None`` (default); floating point
           precision (in bits). If ``None``, use the default precision.
-
-        - ``algorithm`` string (default: ``'sage'``); choice of implementation between
+        - ``algorithm`` -- string (default: ``'sage'``); choice of
+          implementation between
 
           - ``'pari'`` -- use the PARI library
-
           - ``'sage'`` -- use a native Sage implementation (with the same underlying algorithm)
 
         OUTPUT:
@@ -818,7 +817,7 @@ class PeriodLattice_ell(PeriodLattice):
             return w1w2
         return (w1, w2)
 
-    def is_real(self):
+    def is_real(self) -> bool:
         r"""
         Return ``True`` if this period lattice is real.
 
@@ -1178,7 +1177,7 @@ class PeriodLattice_ell(PeriodLattice):
         return self.E
 
     @property
-    def is_approximate(self):
+    def is_approximate(self) -> bool:
         """
         ``self.is_approximate`` is deprecated, use ``not self.curve().is_exact()`` instead.
 

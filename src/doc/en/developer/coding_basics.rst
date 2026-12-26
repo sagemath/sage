@@ -648,9 +648,9 @@ already has references from both 1910 and 2010, for example.
 
 All ``.bib`` files in this directory form one shared citation database.
 Citation keys must be unique across all files. To add another bibliography
-file, list it in :sage_root:`src/doc/references/meson.build` so Meson copies it
-into the documentation build directory. The ``sage-docbuild`` wheel includes
-all these ``.bib`` files automatically.
+file, place it in this directory. Meson discovers and copies it at build
+time without any changes to ``meson.build`` or reconfiguration. The
+``sage-docbuild`` wheel includes all these ``.bib`` files automatically.
 
 Entries may appear in any order in each BibTeX file; the rendered bibliography
 is sorted independently, case-insensitively by citation key. Keep existing

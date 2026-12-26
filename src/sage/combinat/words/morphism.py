@@ -1183,7 +1183,7 @@ class WordMorphism(SageObject):
         """
         return self._codomain
 
-    def is_endomorphism(self):
+    def is_endomorphism(self) -> bool:
         r"""
         Return whether ``self`` is an endomorphism, that is if the
         domain coincide with the codomain.
@@ -1281,7 +1281,7 @@ class WordMorphism(SageObject):
                 return False
         return True
 
-    def is_self_composable(self):
+    def is_self_composable(self) -> bool:
         r"""
         Return whether the codomain of ``self`` is contained in the domain
         with the correct ordering.
@@ -1378,7 +1378,7 @@ class WordMorphism(SageObject):
                              for key, w in self._morph.items()},
                             codomain=self._codomain)
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         r"""
         Return ``True`` if the cardinality of the domain is zero and
         ``False`` otherwise.
@@ -1392,7 +1392,7 @@ class WordMorphism(SageObject):
         """
         return len(self._morph) == 0
 
-    def is_erasing(self):
+    def is_erasing(self) -> bool:
         r"""
         Return ``True`` if ``self`` is an erasing morphism, i.e. the image of a
         letter is the empty word.
@@ -1410,7 +1410,7 @@ class WordMorphism(SageObject):
         """
         return any(image.is_empty() for image in self.images())
 
-    def is_identity(self):
+    def is_identity(self) -> bool:
         r"""
         Return ``True`` if ``self`` is the identity morphism.
 
@@ -1512,7 +1512,7 @@ class WordMorphism(SageObject):
 
         return Set(A), Set(B), Set(C)
 
-    def is_involution(self):
+    def is_involution(self) -> bool:
         r"""
         Return ``True`` if ``self`` is an involution, i.e. its square
         is the identity.
@@ -1630,7 +1630,7 @@ class WordMorphism(SageObject):
 
         return all(dom_alphabet <= set(image) for image in self.images())
 
-    def is_primitive(self):
+    def is_primitive(self) -> bool:
         r"""
         Return ``True`` if ``self`` is primitive.
 
@@ -1700,7 +1700,7 @@ class WordMorphism(SageObject):
             raise TypeError("self (=%s) is not an endomorphism" % self)
         return self.incidence_matrix().is_primitive()
 
-    def is_prolongable(self, letter):
+    def is_prolongable(self, letter) -> bool:
         r"""
         Return ``True`` if ``self`` is prolongable on ``letter``.
 
@@ -1756,7 +1756,7 @@ class WordMorphism(SageObject):
         image = self.image(letter)
         return not image.is_empty() and letter == image[0]
 
-    def is_uniform(self, k=None):
+    def is_uniform(self, k=None) -> bool:
         r"""
         Return ``True`` if ``self`` is a `k`-uniform morphism.
 
@@ -2398,7 +2398,7 @@ class WordMorphism(SageObject):
                 d.append(m)
         return d
 
-    def is_in_classP(self, f=None):
+    def is_in_classP(self, f=None) -> bool:
         r"""
         Return ``True`` if ``self`` is in class `P` (or `f`-`P`).
 
@@ -3091,7 +3091,7 @@ class WordMorphism(SageObject):
 
         return G
 
-    def is_growing(self, letter=None):
+    def is_growing(self, letter=None) -> bool:
         r"""
         Return ``True`` if ``letter`` is a growing letter.
 
@@ -3454,7 +3454,7 @@ class WordMorphism(SageObject):
 
         return M.column_ambient_module(base_ring=QQ).subspace(basis)
 
-    def is_injective(self):
+    def is_injective(self) -> bool:
         """
         Return whether this morphism is injective.
 
@@ -3500,7 +3500,7 @@ class WordMorphism(SageObject):
 
         return True
 
-    def is_pushy(self, w=None):
+    def is_pushy(self, w=None) -> bool:
         r"""
         Return whether the language `\{m^n(w) | n \ge 0\}` is pushy,
         where `m` is this morphism and `w` is a word inputted as a parameter.
@@ -3528,7 +3528,7 @@ class WordMorphism(SageObject):
         """
         return bool(self.infinite_repetitions_primitive_roots(w, False))
 
-    def is_unboundedly_repetitive(self, w=None):
+    def is_unboundedly_repetitive(self, w=None) -> bool:
         r"""
         Return whether the language `\{m^n(w) | n \ge 0\}` is unboundedly repetitive,
         where `m` is this morphism and `w` is a word inputted as a parameter.
@@ -3555,7 +3555,7 @@ class WordMorphism(SageObject):
         """
         return bool(self.infinite_repetitions_primitive_roots(w, True))
 
-    def is_repetitive(self, w=None):
+    def is_repetitive(self, w=None) -> bool:
         r"""
         Return whether the language `\{m^n(w) | n \ge 0\}` is repetitive,
         where `m` is this morphism and `w` is a word inputted as a parameter.

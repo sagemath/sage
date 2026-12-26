@@ -6,6 +6,11 @@ An introduction and formal definition of `k`-regular sequences can be
 found, for example, on the :wikipedia:`k-regular_sequence` or in
 [AS2003]_.
 
+When the base `k` is fixed or clear from context, a `k`-regular
+sequence is also simply called a regular sequence (which is also
+reflected in the names :class:`RegularSequence` and
+:class:`RegularSequenceRing`).
+
 ::
 
     sage: import logging
@@ -552,7 +557,7 @@ class RegularSequence(RecognizableSeries):
 
     def _minimized_right_(self):
         r"""
-        Return a regular sequence equivalent to this series, but
+        Return a `k`-regular sequence equivalent to this series, but
         with a right minimized linear representation.
 
         OUTPUT: a :class:`RegularSequence`
@@ -1672,9 +1677,9 @@ class RegularSequenceRing(RecognizableSeriesSpace):
         ALGORITHM:
 
         For the purposes of this description, the right vector valued sequence
-        associated with a regular sequence consists of the
+        associated with a `k`-regular sequence consists of the
         corresponding matrix product multiplied by the right vector,
-        but without the left vector of the regular sequence.
+        but without the left vector of the `k`-regular sequence.
 
         The algorithm maintains a right vector valued sequence consisting
         of the right vector valued sequence of the argument ``sequence``
@@ -2180,7 +2185,7 @@ class RegularSequenceRing(RecognizableSeriesSpace):
         - ``inhomogeneities`` -- (default: ``{}``) a dictionary
           mapping integers ``r`` to the inhomogeneity `g_r` as given
           in [HKL2022]_, Corollary D. All inhomogeneities have to be
-          regular sequences from ``self`` or elements of ``coefficient_ring``.
+          `k`-regular sequences from ``self`` or elements of ``coefficient_ring``.
 
         OUTPUT: a :class:`RegularSequence`
 
@@ -3727,7 +3732,7 @@ class RecurrenceParser:
 
         OUTPUT:
 
-        A dictionary mapping `r` to the regular sequence
+        A dictionary mapping `r` to the `k`-regular sequence
         `\sum_i g_r(n + i)` for `g_r` as given in [HKL2022]_, Corollary D,
         and `i` between `\lfloor\ell'/k^{M}\rfloor` and
         `\lfloor (k^{M-1} - k^{m} + u')/k^{M}\rfloor + 1`; see [HKL2022]_,
@@ -3735,7 +3740,7 @@ class RecurrenceParser:
         vector-valued sequence (obtained from its linear
         representation) correspond to the sequences `g_r(n + i)` where
         `i` is as in the sum above; the remaining blocks consist of
-        other shifts which are required for the regular sequence.
+        other shifts which are required for the `k`-regular sequence.
 
         EXAMPLES::
 

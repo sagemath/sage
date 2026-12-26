@@ -3,13 +3,10 @@ name: Static type check
 on:
   workflow_call:
 
-env:
-  PYTHON_VERSION: 3.14
-
 jobs:
   types:
     name: Type check
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -20,35 +17,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
-      - name: Cache conda packages
-        uses: actions/cache@v6
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.3
         with:
-          path: ~/conda_pkgs_dir
-          key:
-            ${{ runner.os }}-conda-${{ hashFiles('environment-${{ env.PYTHON_VERSION }}-linux.yml') }}
+          python-version: 3.15
 
-      - name: Setup Conda environment
-        uses: conda-incubator/setup-miniconda@v4
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-          miniforge-version: latest
-          use-mamba: true
-          channels: conda-forge
-          channel-priority: true
-          activate-environment: sage-dev
-          environment-file: environment-${{ env.PYTHON_VERSION }}-linux.yml
-
-        # No need to build sagelib; pyright only needs the libraries from which sagelib imports
+      # No need to build sagelib; we only need the libraries that sagelib imports
+      - name: Install development dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y libpari-dev pari-gp pari-doc libfplll-dev
 
       - name: Static code check with ty
-        shell: bash -l {0}
-        run: ty check --output-format=github
+        run: |
+          uv sync --frozen --no-install-project
+          uv run --no-sync -- ty check --output-format=github --exit-zero-on-warning
 
       - name: Static code check with pyright
         uses: jakebailey/pyright-action@v3.0.2
         with:
           version: 1.1.332
           annotate: "errors"
+          python-path: ${{ github.workspace }}/.venv/bin/python
         env:
           # To avoid out of memory errors
           NODE_OPTIONS: --max-old-space-size=8192

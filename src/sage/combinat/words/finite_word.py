@@ -579,7 +579,7 @@ class FiniteWord_class(Word_class):
             alphabet = sorted(c.keys())
         return [Integer(c[a]) for a in alphabet]
 
-    def is_yamanouchi(self, n=None):
+    def is_yamanouchi(self, n=None) -> bool:
         r"""
         Return whether ``self`` is Yamanouchi.
 
@@ -795,7 +795,7 @@ class FiniteWord_class(Word_class):
         """
         return (self.standard_permutation()).number_of_inversions()
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         r"""
         Return ``True`` if the length of ``self`` is zero,
         and ``False`` otherwise.
@@ -809,7 +809,7 @@ class FiniteWord_class(Word_class):
         """
         return self.length() == 0
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return ``True``.
 
@@ -894,7 +894,7 @@ class FiniteWord_class(Word_class):
         return OrderedSetPartition(word_to_ordered_set_partition(self))
 
     # To fix : do not slice here ! (quite expensive in copy)
-    def is_suffix(self, other):
+    def is_suffix(self, other) -> bool:
         r"""
         Return ``True`` if ``self`` is a suffix of ``other``, and ``False`` otherwise.
 
@@ -917,7 +917,7 @@ class FiniteWord_class(Word_class):
         """
         return self.is_empty() or self == other[-self.length():]
 
-    def is_proper_suffix(self, other):
+    def is_proper_suffix(self, other) -> bool:
         r"""
         Return ``True`` if ``self`` is a proper suffix of ``other``, and ``False`` otherwise.
 
@@ -976,7 +976,7 @@ class FiniteWord_class(Word_class):
         w = Word(other)
         return w.is_suffix(self)
 
-    def is_prefix(self, other):
+    def is_prefix(self, other) -> bool:
         r"""
         Return ``True`` if ``self`` is a prefix of ``other``, and ``False`` otherwise.
 
@@ -997,7 +997,7 @@ class FiniteWord_class(Word_class):
         """
         return self == other[:self.length()]
 
-    def is_proper_prefix(self, other):
+    def is_proper_prefix(self, other) -> bool:
         r"""
         Return ``True`` if ``self`` is a proper prefix of ``other``, and ``False`` otherwise.
 
@@ -2112,7 +2112,7 @@ class FiniteWord_class(Word_class):
         pos = other_square.find(self)
         return pos if pos != -1 else None
 
-    def is_conjugate_with(self, other):
+    def is_conjugate_with(self, other) -> bool:
         r"""
         Return ``True`` if ``self`` is a conjugate of ``other``, and ``False`` otherwise.
 
@@ -2172,7 +2172,7 @@ class FiniteWord_class(Word_class):
         """
         return self.length() == other.length() and self.is_factor(other * other)
 
-    def is_cadence(self, seq):
+    def is_cadence(self, seq) -> bool:
         r"""
         Return ``True`` if ``seq`` is a cadence of ``self``, and ``False`` otherwise.
 
@@ -2365,7 +2365,7 @@ class FiniteWord_class(Word_class):
                 return self[-i:]
         return self[-i-1:]
 
-    def is_palindrome(self, f=None):
+    def is_palindrome(self, f=None) -> bool:
         r"""
         Return ``True`` if ``self`` is a palindrome (or a ``f``-palindrome), and
         ``False`` otherwise.
@@ -3111,7 +3111,7 @@ class FiniteWord_class(Word_class):
 
         return self.length()+1-g_w-len(self.palindromes(f=f))
 
-    def is_full(self, f=None):
+    def is_full(self, f=None) -> bool:
         r"""
         Return ``True`` if ``self`` has defect `0`, and ``False`` otherwise.
 
@@ -3251,7 +3251,7 @@ class FiniteWord_class(Word_class):
                 return f(self[:l-1:-1]) * self
             raise ValueError("side must be either 'left' or 'right' (not %s) " % side)
 
-    def is_symmetric(self, f=None):
+    def is_symmetric(self, f=None) -> bool:
         r"""
         Return ``True`` if ``self`` is symmetric (or ``f``-symmetric), and
         ``False`` otherwise.
@@ -3450,7 +3450,7 @@ class FiniteWord_class(Word_class):
                     queue.append((u, i, j, l+j-i+1))
             return best_exp
 
-    def is_overlap(self):
+    def is_overlap(self) -> bool:
         r"""
         Return ``True`` if ``self`` is an overlap, and ``False`` otherwise.
 
@@ -3490,7 +3490,7 @@ class FiniteWord_class(Word_class):
         p = self.minimal_period()
         return p if l % p == 0 else l
 
-    def is_primitive(self):
+    def is_primitive(self) -> bool:
         r"""
         Return ``True`` if ``self`` is primitive, and ``False`` otherwise.
 
@@ -3682,7 +3682,7 @@ class FiniteWord_class(Word_class):
 
         return Word(lcs[1][-2])
 
-    def is_subword_of(self, other):
+    def is_subword_of(self, other) -> bool:
         r"""
         Return ``True`` if ``self`` is a subword of ``other``, and ``False`` otherwise.
 
@@ -4301,7 +4301,7 @@ class FiniteWord_class(Word_class):
             i -= 1
         return -1
 
-    def is_factor(self, other):
+    def is_factor(self, other) -> bool:
         r"""
         Return ``True`` if ``self`` is a factor of ``other``, and ``False`` otherwise.
 
@@ -4568,7 +4568,7 @@ class FiniteWord_class(Word_class):
         from sage.combinat.words.word import Word
         return Word(ret)
 
-    def is_quasiperiodic(self):
+    def is_quasiperiodic(self) -> bool:
         r"""
         Return ``True`` if ``self`` is quasiperiodic, and ``False`` otherwise.
 
@@ -5328,7 +5328,7 @@ class FiniteWord_class(Word_class):
             best = max(best, *(abel_max[a] - abel_min[a] for a in alphabet))
         return best
 
-    def is_balanced(self, q=1):
+    def is_balanced(self, q=1) -> bool:
         r"""
         Return ``True`` if ``self`` is ``q``-balanced, and ``False`` otherwise.
 

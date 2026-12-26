@@ -749,7 +749,7 @@ class KBoundedSubspaceBases(Category_realization_of_parent):
                 return s.base_ring()(x.subs(t=1 / t))
             return self.parent()(s(self).map_coefficients(invert).omega())
 
-        def is_schur_positive(self, *args, **kwargs):
+        def is_schur_positive(self, *args, **kwargs) -> bool:
             r"""
             Return whether ``self`` is Schur positive.
 
