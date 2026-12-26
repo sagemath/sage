@@ -1975,28 +1975,28 @@ class Projection(SageObject):
 #########################################################################
 
 
-def _normalize_reparameterization(value):
+def normalize_reparameterization(value):
     r"""
     Return a pair ``(edge_f, face_f)`` of reparameterization functions.
 
     INPUT:
 
     - ``value`` -- ``None``, ``True``, ``False``, ``'sin2sin'``, or a pair
-      whose entries are ``True``, ``False`` or callables.
+      whose entries are ``True``, ``False`` or callables
 
     EXAMPLES::
 
         sage: from sage.geometry.polyhedron.plot import (
-        ....:     _normalize_reparameterization)
-        sage: edge_f, face_f = _normalize_reparameterization(False)
+        ....:     normalize_reparameterization)
+        sage: edge_f, face_f = normalize_reparameterization(False)
         sage: edge_f(0.5) == 0.5
         True
 
     TESTS::
 
         sage: from sage.geometry.polyhedron.plot import (
-        ....:     _normalize_reparameterization)
-        sage: _normalize_reparameterization('bad')
+        ....:     normalize_reparameterization)
+        sage: normalize_reparameterization('bad')
         Traceback (most recent call last):
         ...
         TypeError: reparameterization must be None, True, False, 'sin2sin', or a pair of callables
@@ -2030,7 +2030,7 @@ def _normalize_reparameterization(value):
                         "False, 'sin2sin', or a pair of callables") from None
 
 
-def _plot_transformed_polyhedron_2d(poly, nonlinear_transformation,
+def plot_transformed_polyhedron_2d(poly, nonlinear_transformation,
                                     plot_points, *,
                                     point_kwds=None,
                                     line_kwds=None,
@@ -2040,14 +2040,35 @@ def _plot_transformed_polyhedron_2d(poly, nonlinear_transformation,
     Return a 2D graphics object of ``poly``
     after applying ``nonlinear_transformation``.
 
+    This is a low-level helper for
+    :meth:`~sage.geometry.polyhedron.base6.Polyhedron_base6.plot` with
+    ``nonlinear_transformation``; the intended public interface is
+    ``plot(nonlinear_transformation=...)``.
+
+    INPUT:
+
+    - ``poly`` -- a polyhedron
+    - ``nonlinear_transformation`` -- a callable mapping vertices of
+      ``poly`` to at most 2-dimensional space
+    - ``plot_points`` -- integer (or list/tuple; the first entry is used):
+      number of sample points per edge
+    - ``point_kwds`` -- dictionary of plot options for vertices, or ``False``
+      to omit them
+    - ``line_kwds`` -- dictionary of plot options for edges, or ``False``
+      to omit them
+    - ``polygon_kwds`` -- dictionary of plot options for 2-faces, or ``False``
+      to omit them
+    - ``edge_reparameterization`` -- a callable reparameterizing the
+      parameter along edges
+
     EXAMPLES::
 
         sage: # needs sage.plot
         sage: from sage.geometry.polyhedron.plot import (
-        ....:     _plot_transformed_polyhedron_2d)
+        ....:     plot_transformed_polyhedron_2d)
         sage: p = polytopes.hypercube(2)
         sage: f = lambda v: vector(v)
-        sage: _plot_transformed_polyhedron_2d(p, f, 10,
+        sage: plot_transformed_polyhedron_2d(p, f, 10,
         ....:     edge_reparameterization=lambda t: t)
         Graphics object consisting of 9 graphics primitives
     """
@@ -2116,7 +2137,7 @@ def _plot_transformed_polyhedron_2d(poly, nonlinear_transformation,
     return sum(all_objects)
 
 
-def _plot_transformed_polyhedron_3d(poly, nonlinear_transformation,
+def plot_transformed_polyhedron_3d(poly, nonlinear_transformation,
                                     plot_points, *,
                                     point_kwds=None, line_kwds=None,
                                     polygon_kwds=None,
@@ -2126,13 +2147,36 @@ def _plot_transformed_polyhedron_3d(poly, nonlinear_transformation,
     Return a 3D graphics object of ``poly``
     after applying ``nonlinear_transformation``.
 
+    This is a low-level helper for
+    :meth:`~sage.geometry.polyhedron.base6.Polyhedron_base6.plot` with
+    ``nonlinear_transformation``; the intended public interface is
+    ``plot(nonlinear_transformation=...)``.
+
+    INPUT:
+
+    - ``poly`` -- a polyhedron
+    - ``nonlinear_transformation`` -- a callable mapping vertices of
+      ``poly`` to 3-dimensional space
+    - ``plot_points`` -- integer (or list/tuple; the first entry is used):
+      number of sample points per edge
+    - ``point_kwds`` -- dictionary of plot options for vertices, or ``False``
+      to omit them
+    - ``line_kwds`` -- dictionary of plot options for edges, or ``False``
+      to omit them
+    - ``polygon_kwds`` -- dictionary of plot options for 2-faces, or ``False``
+      to omit them
+    - ``edge_reparameterization`` -- a callable reparameterizing the
+      parameter along edges
+    - ``face_reparameterization`` -- a callable reparameterizing the
+      parameter concentrates samples near edges
+
     EXAMPLES::
 
         sage: # needs sage.plot
         sage: from sage.geometry.polyhedron.plot import (
-        ....:     _plot_transformed_polyhedron_3d)
+        ....:     plot_transformed_polyhedron_3d)
         sage: p = polytopes.hypercube(3)
-        sage: _plot_transformed_polyhedron_3d(p, lambda v: vector(v), 5,
+        sage: plot_transformed_polyhedron_3d(p, lambda v: vector(v), 5,
         ....:     edge_reparameterization=lambda t: t,
         ....:     face_reparameterization=lambda t: t)
         Graphics3d Object

@@ -162,7 +162,7 @@ class Polyhedron_base6(Polyhedron_base5):
 
         - ``reparameterization`` -- ``None``, ``True``, ``False``,
           ``'sin2sin'``, or a pair of callables; normalized internally by
-          :func:`sage.geometry.polyhedron.plot._normalize_reparameterization`.
+          :func:`sage.geometry.polyhedron.plot.normalize_reparameterization`.
 
         - ``point_kwds``, ``line_kwds``, ``polygon_kwds`` -- pre-merged
           keyword dictionaries for vertices, edges, and 2-faces respectively.
@@ -231,8 +231,8 @@ class Polyhedron_base6(Polyhedron_base5):
         if isinstance(polygon_kwds, dict):
             polygon_kwds.pop('thickness', None)
 
-        from sage.geometry.polyhedron.plot import _normalize_reparameterization
-        edge_f, face_f = _normalize_reparameterization(reparameterization)
+        from sage.geometry.polyhedron.plot import normalize_reparameterization
+        edge_f, face_f = normalize_reparameterization(reparameterization)
         if dim_out < 3:
             if point_kwds is not False:
                 point_kwds.setdefault('zorder', 2)
@@ -241,15 +241,15 @@ class Polyhedron_base6(Polyhedron_base5):
             if polygon_kwds is not False:
                 polygon_kwds.setdefault('zorder', 0)
             from sage.geometry.polyhedron.plot import (
-                _plot_transformed_polyhedron_2d)
-            return _plot_transformed_polyhedron_2d(self,
+                plot_transformed_polyhedron_2d)
+            return plot_transformed_polyhedron_2d(self,
                 nonlinear_transformation, plot_points,
                 point_kwds=point_kwds, line_kwds=line_kwds,
                 polygon_kwds=polygon_kwds, edge_reparameterization=edge_f)
         if dim_out == 3:
             from sage.geometry.polyhedron.plot import (
-                _plot_transformed_polyhedron_3d)
-            return _plot_transformed_polyhedron_3d(self,
+                plot_transformed_polyhedron_3d)
+            return plot_transformed_polyhedron_3d(self,
                 nonlinear_transformation, plot_points,
                 point_kwds=point_kwds, line_kwds=line_kwds,
                 polygon_kwds=polygon_kwds,
@@ -302,7 +302,7 @@ class Polyhedron_base6(Polyhedron_base5):
         - ``nonlinear_transformation`` -- (default: ``None``) optional callable
           mapping vertices to at most 3-dimensional space; when provided, the
           polyhedron is drawn after this deformation, with edges and faces
-          interpolated as curves and surfaces. Set to ``False`` for standard
+          interpolated as curves and surfaces. Set to ``None`` for standard
           rendering.
 
         - ``plot_points`` -- (default: ``20``) initial number of sample
@@ -417,10 +417,16 @@ class Polyhedron_base6(Polyhedron_base5):
 
             sage: # needs sage.plot
             sage: p3 = polytopes.hypercube(3)
-            sage: # Standard plot (no nonlinear_transformation)
+
+        Standard plot (no ``nonlinear_transformation``)::
+
+            sage: # needs sage.plot
             sage: p3.plot(thickness=3)
             Graphics3d Object
-            sage: # Define a spherical projection
+
+        Define a spherical projection::
+
+            sage: # needs sage.plot
             sage: def spherical_projection(v):
             ....:     s2 = sum(x**2 for x in v)
             ....:     return vector(v)/s2**0.5
@@ -428,14 +434,17 @@ class Polyhedron_base6(Polyhedron_base5):
             ....:  thickness=3)
             Graphics3d Object
 
-            sage: # Hyperbolic dodecahedron with Klein-to-Poincaré conversion
+        Hyperbolic dodecahedron with Klein-to-Poincaré conversion::
+
             sage: from sage.rings.real_double import RDF
             sage: from sage.plot.plot3d.shapes import Sphere
             sage: def klein_to_poincare(v):
             ....:     s2 = sum(x**2 for x in v)
             ....:     return vector(v) * (1 - (1 - s2)**0.5) / s2
-            sage: # Scale factor to place dodecahedron fully inside unit sphere
-            sage: # (Klein model, dihedral angles 2*pi/5)
+
+        Scale factor to place the dodecahedron fully inside the unit
+        sphere (Klein model, dihedral angles 2*pi/5)::
+
             sage: p_scaled = polytopes.dodecahedron() * RDF(0.72287100228)
             sage: absolute = Sphere(1,color='white',opacity=0.15)
             sage: poincare_model = p_scaled.plot(
@@ -443,11 +452,13 @@ class Polyhedron_base6(Polyhedron_base5):
             sage: poincare_model + absolute
             Graphics3d Object
 
-            sage: # Tesseract in 3D (4D -> 3D)
-            sage: # Comparison of the Schlegel diagram
-            sage: # and stereographic projection (Dimensions style)
+        Tesseract in 3D (4D -> 3D): comparison of the Schlegel diagram
+        and stereographic projection (Dimensions style)::
+
             sage: p4 = polytopes.hypercube(4)
-            sage: # Plotting of the tesseract as a Schlegel diagram
+
+        Plotting of the tesseract as a Schlegel diagram::
+
             sage: p4.plot()
             Graphics3d Object
             sage: def stereographic_projection(v):
@@ -459,7 +470,8 @@ class Polyhedron_base6(Polyhedron_base5):
             ....:  polygon={'opacity':0.5})
             Graphics3d Object
 
-            sage: # Custom resolution and reparameterization
+        Custom resolution and reparameterization::
+
             sage: facet3 = p4.facets()[4].as_polyhedron()
             sage: facet3.plot(thickness=2)
             Graphics3d Object
@@ -474,7 +486,8 @@ class Polyhedron_base6(Polyhedron_base5):
             ....:  reparameterization=[False, lambda t: t**0.5])
             Graphics3d Object
 
-            sage: # Flat drawings (2D)
+        Flat drawings (2D)::
+
             sage: cube = polytopes.hypercube(3)
             sage: cube.schlegel_projection().plot(point_opts={'color':'red',
             ....:  'pointsize':40},polygon_opts={'color':'darkgreen'})
@@ -597,8 +610,9 @@ class Polyhedron_base6(Polyhedron_base5):
             ...
             ValueError: nonlinear_transformation must return at most 3D points
 
+        Plotting of 1D objects (1D -> 2D)::
+
             sage: # needs sage.plot
-            sage: # Plotting of 1D objects (1D -> 2D)
             sage: p1 = Polyhedron(vertices=[[0],[1]])
             sage: type(p1.plot())
             <class 'sage.plot.graphics.Graphics'>
@@ -607,8 +621,9 @@ class Polyhedron_base6(Polyhedron_base5):
             sage: type(p_cube.plot(nonlinear_transformation=trans_1d))
             <class 'sage.plot.graphics.Graphics'>
 
+        Point/line/polygon options work with ``nonlinear_transformation``::
+
             sage: # needs sage.plot
-            sage: # point/line/polygon options work with nonlinear_transformation
             sage: p2 = polytopes.hypercube(2)
             sage: f = lambda v: vector(v)
             sage: type(p2.plot(nonlinear_transformation=f, point=False))
@@ -618,9 +633,10 @@ class Polyhedron_base6(Polyhedron_base5):
             sage: type(p2.plot(nonlinear_transformation=f, polygon=False))
             <class 'sage.plot.graphics.Graphics'>
 
+        Unbounded polyhedron (rays): ``nonlinear_transformation``
+        is ignored with a warning::
+
             sage: # needs sage.plot
-            sage: # Unbounded polyhedron (rays): nonlinear_transformation
-            sage: # is ignored with warning
             sage: import warnings
             sage: u = Polyhedron(rays=[[1,0],[0,1]]) # unbounded polyhedron
             sage: with warnings.catch_warnings():
