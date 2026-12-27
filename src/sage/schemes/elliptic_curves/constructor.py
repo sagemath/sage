@@ -1178,7 +1178,6 @@ def EllipticCurve_from_cubic(F, P=None, morphism=True):
     points on the cubic.  First we find the preimages of multiples of
     the generator::
 
-        sage: # needs database_cremona_mini_ellcurve
         sage: E = f.codomain()
         sage: finv = f.inverse()
 
@@ -1202,7 +1201,6 @@ def EllipticCurve_from_cubic(F, P=None, morphism=True):
 
     The elliptic curve also has torsion, which we can map back::
 
-        sage: # needs database_cremona_mini_ellcurve
         sage: E.torsion_points()
         [(0 : 1 : 0),
          (-144000000/17689 : 3533760000000/2352637 : 1),

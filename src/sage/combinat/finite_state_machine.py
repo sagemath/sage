@@ -5120,7 +5120,6 @@ class FiniteStateMachine(SageObject):
 
         EXAMPLES::
 
-            sage: # needs database_cremona_mini_ellcurve
             sage: FSM = Automaton([('1', '2', 1), ('2', '2', 0)])
             sage: [s.label() for s in FSM.iter_states()]
             ['1', '2']
@@ -5218,7 +5217,7 @@ class FiniteStateMachine(SageObject):
             sage: A = FSMState('A', is_initial=True)
             sage: B = FSMState('B')
             sage: F = FiniteStateMachine([(A, B, 1, 0)])
-            sage: [s.label() for s in F.iter_initial_states()]  # needs database_cremona_mini_ellcurve
+            sage: [s.label() for s in F.iter_initial_states()]
             ['A']
         """
         return (s for s in self.iter_states() if s.is_initial)
@@ -5252,7 +5251,7 @@ class FiniteStateMachine(SageObject):
             sage: B = FSMState('B', is_initial=True)
             sage: C = FSMState('C', is_final=True)
             sage: F = FiniteStateMachine([(A, B), (A, C)])
-            sage: [s.label() for s in F.iter_final_states()]  # needs database_cremona_mini_ellcurve
+            sage: [s.label() for s in F.iter_final_states()]
             ['A', 'C']
         """
         return (s for s in self.iter_states() if s.is_final)

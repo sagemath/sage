@@ -4561,7 +4561,6 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: D
             -24
 
-            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve([0,0,0,0,1000])
             sage: E.minimal_quadratic_twist()
             (Elliptic Curve defined by y^2 = x^3 + 1 over Rational Field, 40)
@@ -4583,7 +4582,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: E = EllipticCurve([0,0,0,0,7])
             sage: E.j_invariant()
             0
-            sage: E.minimal_quadratic_twist()[0].conductor()  # needs database_cremona_mini_ellcurve
+            sage: E.minimal_quadratic_twist()[0].conductor()
             5292
         """
         if self.conductor().is_squarefree():

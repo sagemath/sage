@@ -121,15 +121,13 @@ class EllipticCurve_number_field(EllipticCurve_field):
 
         A curve from the database of curves over `\QQ`, but over a larger field::
 
-            sage: # needs database_cremona_mini_ellcurve
             sage: K.<i> = NumberField(x^2 + 1)
-            sage: EllipticCurve(K,'389a1')
+            sage: EllipticCurve(K,'389a1')  # needs database_cremona_mini_ellcurve
             Elliptic Curve defined by y^2 + y = x^3 + x^2 + (-2)*x
              over Number Field in i with defining polynomial x^2 + 1
 
         Making the field of definition explicitly larger::
 
-            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve(K,[0,-1,1,0,0])
             Elliptic Curve defined by y^2 + y = x^3 + (-1)*x^2
              over Number Field in i with defining polynomial x^2 + 1
