@@ -124,7 +124,7 @@ class EllipticCurveTorsionSubgroup(groups.AdditiveAbelianGroupWrapper):
 
     Note: this class is normally constructed indirectly as follows::
 
-        sage: # needs sage.rings.number_field
+        sage: # needs database_cremona_mini_ellcurve
         sage: T = EK.torsion_subgroup(); T
         Torsion Subgroup isomorphic to Z/5 associated to the
          Elliptic Curve defined by y^2 + y = x^3 + (-1)*x^2 + (-10)*x + (-20)
@@ -161,6 +161,7 @@ class EllipticCurveTorsionSubgroup(groups.AdditiveAbelianGroupWrapper):
 
         Note: this class is normally constructed indirectly as follows::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: T = EK.torsion_subgroup(); T                                          # needs sage.rings.number_field
             Torsion Subgroup isomorphic to Z/5 associated to the
              Elliptic Curve defined by y^2 + y = x^3 + (-1)*x^2 + (-10)*x + (-20)
@@ -168,6 +169,7 @@ class EllipticCurveTorsionSubgroup(groups.AdditiveAbelianGroupWrapper):
             sage: type(T)                                                               # needs sage.rings.number_field
             <class 'sage.schemes.elliptic_curves.ell_torsion.EllipticCurveTorsionSubgroup_with_category'>
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: T == loads(dumps(T))  # known bug, see https://github.com/sagemath/sage/issues/11599#comment:7
             True
         """

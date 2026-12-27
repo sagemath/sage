@@ -270,6 +270,7 @@ class Lseries_ell(SageObject):
             sage: E.lseries().zeros(2)
             [0.000000000, 5.00317001]
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: a = E.lseries().zeros(20)             # long time
             sage: point([(1,x) for x in a])             # graph  (long time)
             Graphics object consisting of 1 graphics primitive
@@ -650,7 +651,7 @@ class Lseries_ell(SageObject):
 
         With less numerical precision, the error is bounded by numerical accuracy::
 
-            sage: # needs sage.symbolic
+            sage: # needs database_cremona_mini_ellcurve
             sage: L, err = E.lseries().deriv_at1(100, prec=64)
             sage: L, err
             (0.305999773834052302, 5.55318e-18)
@@ -832,7 +833,7 @@ class Lseries_ell(SageObject):
             sage: EllipticCurve([0,0,0,-193^2,0]).sha().an()
             4
 
-            sage: # long time, needs eclib
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: EllipticCurve([1, 0, 1, -131, 558]).sha().an()
             1.00000000000000
 

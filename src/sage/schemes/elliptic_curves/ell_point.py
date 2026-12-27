@@ -500,9 +500,11 @@ class EllipticCurvePoint_field(EllipticCurvePoint,
         sage: E([GF(5)(0), 0])     # entries are coerced
         (0 : 0 : 1)
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E(0.000, 0)
         (0 : 0 : 1)
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E(1,0,0)
         Traceback (most recent call last):
         ...
@@ -868,7 +870,7 @@ class EllipticCurvePoint_field(EllipticCurvePoint,
             sage: P.is_zero()
             True
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: P = E.gens()[0]
             sage: P.is_zero()
             False
@@ -2919,9 +2921,11 @@ class EllipticCurvePoint_number_field(EllipticCurvePoint_field):
         sage: E([GF(5)(0), 0])     # entries are coerced
         (0 : 0 : 1)
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E(0.000, 0)
         (0 : 0 : 1)
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E(1,0,0)
         Traceback (most recent call last):
         ...
@@ -3305,7 +3309,7 @@ class EllipticCurvePoint_number_field(EllipticCurvePoint_field):
             sage: [E.tamagawa_exponent(p) for p in [2,3,5,7]]
             [2, 2, 1, 1]
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: P = E.gen(0); P
             (15 : 51 : 1)
             sage: [P.has_good_reduction(p) for p in [2,3,5,7]]
@@ -3518,6 +3522,7 @@ class EllipticCurvePoint_number_field(EllipticCurvePoint_field):
             sage: E.regulator()  # abs tol 1e-15, needs eclib
             0.0511114082399688
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: def naive_height(P):
             ....:     return log(RR(max(abs(P[0].numerator()), abs(P[0].denominator()))))
             sage: for n in [1..10]:
@@ -3607,6 +3612,7 @@ class EllipticCurvePoint_number_field(EllipticCurvePoint_field):
             sage: P.height()
             1.36857250535393
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EK = E.change_ring(QuadraticField(-3,'a'))                            # needs sage.rings.number_field
             sage: PK = EK([-2,3,1])                                                     # needs sage.rings.number_field
             sage: PK.height()                                                           # needs sage.rings.number_field

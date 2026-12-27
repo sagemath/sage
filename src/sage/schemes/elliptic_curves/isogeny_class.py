@@ -1422,12 +1422,13 @@ def possible_isogeny_degrees(E, algorithm='Billerey', max_l=None,
     We check that in this case `E` really does have rational
     `5`-isogenies::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: [phi.degree() for phi in E.isogenies_prime_degree()]
         [5, 5]
 
     Over an extension field::
 
-        sage: # long time
+        sage: # long time, needs database_cremona_mini_ellcurve
         sage: E3 = E.change_ring(CyclotomicField(3))
         sage: possible_isogeny_degrees(E3)
         [5]
@@ -1436,6 +1437,7 @@ def possible_isogeny_degrees(E, algorithm='Billerey', max_l=None,
 
     A higher degree example (LMFDB curve 5.5.170701.1-4.1-b1)::
 
+        sage: from sage.schemes.elliptic_curves.isogeny_class import possible_isogeny_degrees
         sage: K.<a> = NumberField(x^5 - x^4 - 6*x^3 + 4*x + 1)
         sage: E = EllipticCurve(K, [a^3 - a^2 - 5*a + 1, a^4 - a^3 - 5*a^2 - a + 1,
         ....:                       -a^4 + 2*a^3 + 5*a^2 - 5*a - 3, a^4 - a^3 - 5*a^2 - a,

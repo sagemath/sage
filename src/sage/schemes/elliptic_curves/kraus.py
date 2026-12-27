@@ -87,6 +87,7 @@ def c4c6_nonsingular(c4, c6):
     Over number fields::
 
         sage: # needs sage.rings.number_field
+        sage: from sage.schemes.elliptic_curves.kraus import c4c6_nonsingular
         sage: x = polygen(ZZ, 'x')
         sage: K.<a> = NumberField(x^2 - 10)
         sage: c4c6_nonsingular(-217728*a - 679104, 141460992*a + 409826304)

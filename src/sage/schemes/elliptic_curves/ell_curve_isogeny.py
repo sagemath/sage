@@ -617,6 +617,7 @@ def _construct_isogeny(E, kernel=None, codomain=None, degree=None, model=None, c
     The following example shows how to specify an isogeny from domain
     and codomain::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: from sage.schemes.elliptic_curves.ell_curve_isogeny import _construct_isogeny
         sage: E = EllipticCurve('11a1')
         sage: R.<x> = QQ[]
@@ -635,6 +636,7 @@ def _construct_isogeny(E, kernel=None, codomain=None, degree=None, model=None, c
     However, only cyclic normalized isogenies can be constructed this way.
     The non-cyclic multiplication-by-`3` isogeny won't be found::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: from sage.schemes.elliptic_curves.ell_curve_isogeny import _construct_isogeny
         sage: _construct_isogeny(E, None, codomain=E, degree=9)
         Traceback (most recent call last):
@@ -643,6 +645,7 @@ def _construct_isogeny(E, kernel=None, codomain=None, degree=None, model=None, c
 
     Non-normalized isogeny also won't be found::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: from sage.schemes.elliptic_curves.ell_curve_isogeny import _construct_isogeny
         sage: _construct_isogeny(E2, None, codomain=E, degree=5)
         Traceback (most recent call last):
@@ -3975,6 +3978,7 @@ def normalized_model(E, j_tilde, l, *, all=False):
 
     ::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: from sage.schemes.elliptic_curves.ell_curve_isogeny import normalized_model
         sage: E1_ = EllipticCurve('26b1')
         sage: phi = E1_.isogeny(E1_(1, 0)); phi
@@ -4199,6 +4203,7 @@ def compute_sequence_of_maps(E1, E2, ell):
          x^2 - 61/3*x + 658/9)
 
         sage: # needs sage.rings.number_field
+        sage: from sage.schemes.elliptic_curves.ell_curve_isogeny import compute_sequence_of_maps
         sage: K.<i> = NumberField(x^2 + 1)
         sage: E = EllipticCurve(K, [0,0,0,1,0])
         sage: E2 = EllipticCurve(K, [0,0,0,16,0])

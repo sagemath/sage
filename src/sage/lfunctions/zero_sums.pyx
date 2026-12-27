@@ -642,6 +642,7 @@ cdef class LFunctionZeroSum_abstract(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: Z._zerosum_sincsquared(Delta=1,tau=5.003) # tol 1.0e-13
             1.0168124546878288
 
@@ -650,6 +651,7 @@ cdef class LFunctionZeroSum_abstract(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: Z._zerosum_sincsquared(Delta=1,tau=2.5) # tol 1.0e-13
             0.058058210806477814
         """
@@ -842,6 +844,7 @@ cdef class LFunctionZeroSum_abstract(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: Z = LFunctionZeroSum(E)
             sage: Z._zerosum_cauchy(Delta=1,tau=0) # tol 1.0e-13
             0.9701073984459051
@@ -851,6 +854,7 @@ cdef class LFunctionZeroSum_abstract(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: Z._zerosum_cauchy(Delta=1,tau=6.36261389) # tol 1.0e-13
             2.180904626331156
 
@@ -858,6 +862,7 @@ cdef class LFunctionZeroSum_abstract(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: Z._zerosum_cauchy(Delta=1,tau=1.5) # tol 1.0e-13
             0.9827072037553375
 
@@ -867,6 +872,7 @@ cdef class LFunctionZeroSum_abstract(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: Z._zerosum_cauchy(Delta=1.5) # tol 1.0e-13
             12.93835258975716
             sage: Z._zerosum_cauchy(Delta=1.5,num_terms=100000) # tol 1.0e-13
@@ -876,6 +882,7 @@ cdef class LFunctionZeroSum_abstract(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: Z._zerosum_cauchy(Delta=2)
             Traceback (most recent call last):
             ...
@@ -1654,6 +1661,7 @@ cdef class LFunctionZeroSum_EllipticCurve(LFunctionZeroSum_abstract):
 
         ::
 
+            sage: # needs database_ellcurves
             sage: for r in range(9):
             ....:     E = elliptic_curves.rank(r)[0]
             ....:     print((r, E.analytic_rank_upper_bound(max_Delta=1,
@@ -1688,6 +1696,7 @@ cdef class LFunctionZeroSum_EllipticCurve(LFunctionZeroSum_abstract):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: Z.analytic_rank_upper_bound(max_Delta=0.6,root_number='compute')
             0
 

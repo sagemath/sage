@@ -329,7 +329,7 @@ class pAdicLseries(SageObject):
             sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('19a2')
 
-            sage: # long time, needs eclib
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: L = E.padic_lseries(3,implementation='pollackstevens',precision=6)
             sage: ap = E.ap(3)
             sage: L.interpolation_factor(ap)
@@ -337,7 +337,7 @@ class pAdicLseries(SageObject):
 
         Comparing against a different implementation::
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: L = E.padic_lseries(3)
             sage: (1-1/L.alpha(prec=4))^2
             3^2 + 3^3 + O(3^5)

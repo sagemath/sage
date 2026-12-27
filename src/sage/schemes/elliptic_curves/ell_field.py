@@ -938,7 +938,7 @@ class EllipticCurve_field(ell_generic.EllipticCurve_generic, ProjectivePlaneCurv
         3-division polynomial remains the same, but the 3-division field
         becomes a quadratic extension::
 
-            sage: # needs sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = E.quadratic_twist(5)  # 50b3
             sage: F.<a> = E.division_polynomial(3).splitting_field(simplify_all=True); F
             Number Field in a
@@ -949,7 +949,7 @@ class EllipticCurve_field(ell_generic.EllipticCurve_generic, ProjectivePlaneCurv
 
         Try another quadratic twist, this time over a subfield of `F`::
 
-            sage: # needs sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: G.<c>,_,_ = F.subfields(3)[0]
             sage: E = E.base_extend(G).quadratic_twist(c); E
             Elliptic Curve defined
@@ -3671,6 +3671,7 @@ def rational_kernel_polynomials(E, l):
 
     EXAMPLES::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: from sage.schemes.elliptic_curves.ell_field import rational_kernel_polynomials
         sage: E = EllipticCurve('26b1')
         sage: next(rational_kernel_polynomials(E, 7))

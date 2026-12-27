@@ -203,6 +203,7 @@ class EllipticCurveLocalData(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurveLocalData(E, 2, algorithm='generic')
             Local data at Principal ideal (2) of Integer Ring:
               Reduction type: bad non-split multiplicative
@@ -215,6 +216,7 @@ class EllipticCurveLocalData(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurveLocalData(E, 2, algorithm='pari')
             Local data at Principal ideal (2) of Integer Ring:
               Reduction type: bad non-split multiplicative
@@ -227,6 +229,7 @@ class EllipticCurveLocalData(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurveLocalData(E, 2, algorithm='unknown')
             Traceback (most recent call last):
             ...
@@ -234,6 +237,7 @@ class EllipticCurveLocalData(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurveLocalData(E, 3)
             Local data at Principal ideal (3) of Integer Ring:
               Reduction type: good
@@ -246,6 +250,7 @@ class EllipticCurveLocalData(SageObject):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurveLocalData(E, 7)
             Local data at Principal ideal (7) of Integer Ring:
               Reduction type: bad split multiplicative

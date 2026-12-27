@@ -19,6 +19,7 @@ We can construct and evaluate scalar multiplications::
 
 The usual :class:`EllipticCurveHom` methods are supported::
 
+    sage: # needs database_cremona_mini_ellcurve
     sage: phi.degree()
     25
     sage: phi.kernel_polynomial()
@@ -342,6 +343,7 @@ class EllipticCurveHom_scalar(EllipticCurveHom):
 
         TESTS::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: {r.parent() for r in phi.rational_maps()}
             {Fraction Field of Multivariate Polynomial Ring in x, y over Rational Field}
         """

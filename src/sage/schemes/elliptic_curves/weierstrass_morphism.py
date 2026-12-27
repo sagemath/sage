@@ -245,6 +245,7 @@ def _isomorphisms(E, F):
 
     Check that :issue:`32632` is fixed::
 
+        sage: from sage.schemes.elliptic_curves.weierstrass_morphism import _isomorphisms
         sage: z8 = GF(2^8).gen()
         sage: E1 = EllipticCurve([z8, z8, z8, z8, z8])
         sage: list(_isomorphisms(E1, E1))
@@ -736,7 +737,7 @@ class WeierstrassIsomorphism(EllipticCurveHom, baseWI):
             sage: phi = E1.isogeny(E1(0,0))
             sage: E2 = phi.codomain()
             sage: psi = E2.isogeny(E2(0,0))
-            sage: w1._composition_impl(psi, phi)
+            sage: w1._composition_impl(psi, phi)  # needs database_cremona_mini_ellcurve
             NotImplemented
         """
         if isinstance(left, WeierstrassIsomorphism) and isinstance(right, WeierstrassIsomorphism):

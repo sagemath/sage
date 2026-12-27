@@ -640,6 +640,7 @@ class SchemeHomset_points_abelian_variety_field(SchemeHomset_points_projective_f
 
         TESTS::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: X._element_constructor_([0,1,0])                                      # needs sage.schemes
             (0 : 1 : 0)
         """

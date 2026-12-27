@@ -613,6 +613,7 @@ def isogenies_sporadic_Q(E, l=None, minimal_models=True):
             to Elliptic Curve defined by y^2 + x*y + y = x^3 + x^2 - 305*x + 7888
                over Rational Field]
 
+        sage: from sage.schemes.elliptic_curves.isogeny_small_degree import isogenies_sporadic_Q
         sage: E = EllipticCurve([1, 1, 0, -660, -7600])
         sage: isogenies_sporadic_Q(E, 17)
         [Isogeny of degree 17
@@ -745,6 +746,7 @@ def isogenies_2(E, minimal_models=True):
         sage: [phi.codomain().ainvs() for phi in isogenies_2(E)]
         [(1, 0, 1, -36, -70)]
 
+        sage: from sage.schemes.elliptic_curves.isogeny_small_degree import isogenies_2
         sage: E = EllipticCurve([1,2,3,4,5]); E
         Elliptic Curve defined by y^2 + x*y + 3*y = x^3 + 2*x^2 + 4*x + 5 over Rational Field
         sage: [phi.codomain().ainvs() for phi in isogenies_2(E)]
@@ -1154,6 +1156,7 @@ def isogenies_7_0(E, minimal_models=True):
                with defining polynomial x^2 + 3 with r = 1.732050807568878?*I]
 
         sage: # needs sage.rings.number_field
+        sage: from sage.schemes.elliptic_curves.isogeny_small_degree import isogenies_7_0
         sage: x = polygen(QQ, 'x')
         sage: K.<a> = NumberField(x^6 + 1512*x^3 - 21168)
         sage: E = EllipticCurve(K, [0,1])
@@ -2536,6 +2539,7 @@ def isogenies_prime_degree_general(E, l, minimal_models=True):
             to Elliptic Curve defined by y^2 = x^3 - x^2 - 163137088*x - 801950801728
                over Rational Field]
 
+        sage: from sage.schemes.elliptic_curves.isogeny_small_degree import isogenies_prime_degree_general
         sage: E = EllipticCurve([-3440, 77658])
         sage: isogenies_prime_degree_general(E, 43)  # long time (2s)
         [Isogeny of degree 43

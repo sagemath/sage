@@ -1017,6 +1017,7 @@ class EllipticCurveHom(Morphism):
 
         TESTS::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: f.inverse_image(E.zero())
             Traceback (most recent call last):
             ...

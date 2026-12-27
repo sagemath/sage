@@ -286,7 +286,7 @@ def padic_regulator(self, p, prec=20, height=None, check_hypotheses=True):
 
     An anomalous case::
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: E.padic_regulator(53, 10)
         26*53^-1 + 30 + 20*53 + 47*53^2 + 10*53^3 + 32*53^4 + 9*53^5 + 22*53^6 + 35*53^7 + 30*53^8 + O(53^9)
 
@@ -299,7 +299,7 @@ def padic_regulator(self, p, prec=20, height=None, check_hypotheses=True):
 
     Check that answers agree over a range of precisions::
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: max_prec = 30    # make sure we get past p^2    # long time
         sage: full = E.padic_regulator(5, max_prec)           # long time
         sage: for prec in range(1, max_prec):                 # long time
@@ -501,6 +501,7 @@ def _multiply_point(E, R, P, m):
 
     Trivial cases (:issue:`3632`)::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: _multiply_point(E, R, P, 1)
         (0, 624, 1)
         sage: _multiply_point(E, R, 19*P, 1)
@@ -736,26 +737,26 @@ def padic_height(self, p, prec=20, sigma=None, check_hypotheses=True):
 
     An anomalous case::
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: h = E.padic_height(53, 10)
         sage: h(P)
         26*53^-1 + 30 + 20*53 + 47*53^2 + 10*53^3 + 32*53^4 + 9*53^5 + 22*53^6 + 35*53^7 + 30*53^8 + 17*53^9 + O(53^10)
 
     Boundary case::
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: E.padic_height(5, 3)(P)
         5 + 5^2 + O(5^3)
 
     A case that works the division polynomial code a little harder::
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: E.padic_height(5, 10)(5*P)
         5^3 + 5^4 + 5^5 + 3*5^8 + 4*5^9 + O(5^10)
 
     Check that answers agree over a range of precisions::
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: max_prec = 30    # make sure we get past p^2    # long time
         sage: full = E.padic_height(5, max_prec)(P)           # long time
         sage: for prec in range(1, max_prec):                 # long time
@@ -940,14 +941,14 @@ def padic_height_via_multiply(self, p, prec=20, E2=None, check_hypotheses=True):
 
     An anomalous case::
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: h = E.padic_height_via_multiply(53, 10)
         sage: h(P)
         26*53^-1 + 30 + 20*53 + 47*53^2 + 10*53^3 + 32*53^4 + 9*53^5 + 22*53^6 + 35*53^7 + 30*53^8 + 17*53^9 + O(53^10)
 
     Supply the value of E2 manually::
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: E2 = E.padic_E2(5, 8)
         sage: E2
         2 + 4*5 + 2*5^3 + 5^4 + 3*5^5 + 2*5^6 + O(5^8)
@@ -957,13 +958,13 @@ def padic_height_via_multiply(self, p, prec=20, E2=None, check_hypotheses=True):
 
     Boundary case::
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: E.padic_height_via_multiply(5, 3)(P)
         5 + 5^2 + O(5^3)
 
     Check that answers agree over a range of precisions::
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: max_prec = 30    # make sure we get past p^2    # long time
         sage: full = E.padic_height(5, max_prec)(P)           # long time
         sage: for prec in range(2, max_prec):                 # long time

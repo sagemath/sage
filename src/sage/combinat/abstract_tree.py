@@ -163,7 +163,7 @@ class AbstractTree:
             [   2     5     8 ]
             [        / \      ]
             [       4   6     ]
-            sage: [n.label() for n in b.pre_order_traversal_iter()]
+            sage: [n.label() for n in b.pre_order_traversal_iter()]  # needs database_cremona_mini_ellcurve
             [3, 1, 2, 7, 5, 4, 6, 8]
 
             sage: t = OrderedTree([[[[],[]]],[[]],[[],[]]]).canonical_labelling()
@@ -175,7 +175,7 @@ class AbstractTree:
             [   3_ 7 9 10   ]
             [  / /          ]
             [ 4 5           ]
-            sage: [n.label() for n in t.pre_order_traversal_iter()]
+            sage: [n.label() for n in t.pre_order_traversal_iter()]  # needs database_cremona_mini_ellcurve
             [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
             sage: [n for n in BinaryTree(None).pre_order_traversal_iter()]
@@ -442,7 +442,7 @@ class AbstractTree:
             [   2     5     8 ]
             [        / \      ]
             [       4   6     ]
-            sage: [node.label() for node in b.post_order_traversal_iter()]
+            sage: [node.label() for node in b.post_order_traversal_iter()]  # needs database_cremona_mini_ellcurve
             [2, 1, 4, 6, 5, 8, 7, 3]
 
             sage: t = OrderedTree([[[[],[]]],[[]],[[],[]]]).canonical_labelling()
@@ -454,9 +454,10 @@ class AbstractTree:
             [   3_ 7 9 10   ]
             [  / /          ]
             [ 4 5           ]
-            sage: [node.label() for node in t.post_order_traversal_iter()]
+            sage: [node.label() for node in t.post_order_traversal_iter()]  # needs database_cremona_mini_ellcurve
             [4, 5, 3, 2, 7, 6, 9, 10, 8, 1]
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: [node.label() for node in BinaryTree().canonical_labelling().\
             ....:     post_order_traversal_iter()]
             []

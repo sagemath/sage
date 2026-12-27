@@ -158,6 +158,7 @@ class Sha(SageObject):
             Tate-Shafarevich group for the
              Elliptic Curve defined by y^2 + y = x^3 - x^2 - 10*x - 20 over Rational Field
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: S == loads(dumps(S))
             True
         """
@@ -260,13 +261,13 @@ class Sha(SageObject):
 
         A rank 4 curve::
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: EllipticCurve([1, -1, 0, -79, 289]).sha().an_numerical()  # long time (3s on sage.math, 2011)
             1.00000000000000
 
         A rank 5 curve::
 
-            sage: # long time, needs eclib
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: EllipticCurve([0, 0, 1, -79, 342]).sha().an_numerical(proof=False)  # abs tol 1e-12
             1.0
 
@@ -532,13 +533,13 @@ class Sha(SageObject):
 
         Non-split, but rank 0 case (:issue:`7331`)::
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: EllipticCurve('270b1').sha().an_padic(5) # rank 0, long time (2s on sage.math, 2011)
             1 + O(5^22)
 
         The output has the correct sign::
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: EllipticCurve('123a1').sha().an_padic(41) # rank 1, long time (3s on sage.math, 2011)
             1 + O(41)
 
@@ -873,7 +874,7 @@ class Sha(SageObject):
 
         Some checks for :issue:`6406` and :issue:`16959`::
 
-            sage: # long time, needs eclib
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: e.sha().p_primary_bound(7)
             2
 
@@ -886,7 +887,7 @@ class Sha(SageObject):
             Current knowledge about Euler systems does not provide an upper bound
             in this case. Try an_padic for a conjectural bound.
 
-            sage: # long time, needs eclib
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
             sage: E.sha().an_padic(5)
             1 + O(5^22)
 

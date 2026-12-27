@@ -873,7 +873,7 @@ class ModularForm_abstract(ModuleElement):
         These can be used to express the periods of `f` as exact
         linear combinations of the real and the imaginary period of `E`::
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: s = E.modular_symbol(sign=+1)
             sage: t = E.modular_symbol(sign=-1, implementation='sage')
             sage: s(3/11), t(3/11)
@@ -2590,6 +2590,7 @@ class ModularFormElement(ModularForm_abstract, element.HeckeModuleElement):
             sage: f.q_expansion()  # indirect doctest
             q - 2*q^2 - 3*q^3 + 2*q^4 - 2*q^5 + O(q^6)
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: f._compute_q_expansion(10)
             q - 2*q^2 - 3*q^3 + 2*q^4 - 2*q^5 + 6*q^6 - q^7 + 6*q^9 + O(q^10)
         """
@@ -2994,9 +2995,11 @@ class ModularFormElement_elliptic_curve(Newform):
             sage: f._compute_q_expansion(10)
             q - 2*q^2 - q^3 + 2*q^4 + q^5 + 2*q^6 - 2*q^7 - 2*q^9 + O(q^10)
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: f._compute_q_expansion(30)
             q - 2*q^2 - q^3 + 2*q^4 + q^5 + 2*q^6 - 2*q^7 - 2*q^9 - 2*q^10 + q^11 - 2*q^12 + 4*q^13 + 4*q^14 - q^15 - 4*q^16 - 2*q^17 + 4*q^18 + 2*q^20 + 2*q^21 - 2*q^22 - q^23 - 4*q^25 - 8*q^26 + 5*q^27 - 4*q^28 + O(q^30)
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: f._compute_q_expansion(10)
             q - 2*q^2 - q^3 + 2*q^4 + q^5 + 2*q^6 - 2*q^7 - 2*q^9 + O(q^10)
         """

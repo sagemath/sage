@@ -1182,7 +1182,7 @@ def EllipticCurve_from_cubic(F, P=None, morphism=True):
         sage: E = f.codomain()
         sage: finv = f.inverse()
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: E.label()
         '720e2'
         sage: E.rank()
@@ -1202,6 +1202,7 @@ def EllipticCurve_from_cubic(F, P=None, morphism=True):
 
     The elliptic curve also has torsion, which we can map back::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E.torsion_points()
         [(0 : 1 : 0),
          (-144000000/17689 : 3533760000000/2352637 : 1),
@@ -1726,14 +1727,14 @@ def EllipticCurves_with_good_reduction_outside_S(S=[], proof=None, verbose=False
 
     Without ``Proof=False``, this example gives two warnings::
 
-        sage: # long time, needs eclib
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
         sage: elist = EllipticCurves_with_good_reduction_outside_S([11], proof=False)
         sage: len(elist)
         12
         sage: ', '.join(e.label() for e in elist)
         '11a1, 11a2, 11a3, 121a1, 121a2, 121b1, 121b2, 121c1, 121c2, 121d1, 121d2, 121d3'
 
-        sage: # long time, needs eclib
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
         sage: elist = EllipticCurves_with_good_reduction_outside_S([2,3])
         sage: len(elist)
         752

@@ -28,6 +28,7 @@ EXAMPLES::
 
 Next try an inert prime::
 
+    sage: # needs database_cremona_mini_ellcurve
     sage: K.factor(5)
     Fractional ideal (5)
     sage: P = E.heegner_point(-8,5)
@@ -86,7 +87,7 @@ Here we find that the Heegner point generates a subgroup of index 3::
 
 The above is consistent with the following analytic computation::
 
-    sage: # needs eclib
+    sage: # needs database_cremona_mini_ellcurve eclib
     sage: E.heegner_index(-7)
     3.0000?
 """
@@ -3296,6 +3297,7 @@ class HeegnerPointOnEllipticCurve(HeegnerPoint):
             sage: P._trace_index()  # needs eclib
             2
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: P = E.heegner_point(-68); P
             Heegner point of discriminant -68 on elliptic curve of conductor 77
             sage: N(P)
@@ -3418,6 +3420,7 @@ class HeegnerPointOnEllipticCurve(HeegnerPoint):
         the discriminant below is strong confirmation -- but not proof
         -- that this polynomial is correct::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: f = P.numerical_approx(70)[0].algebraic_dependency(6); f
             1225*x^6 + 1750*x^5 - 21675*x^4 - 380*x^3 + 110180*x^2 - 129720*x + 48771
             sage: f.discriminant().factor()
@@ -4264,6 +4267,7 @@ class KolyvaginPoint(HeegnerPoint):
 
         Numerical approximation is only implemented for points of conductor 1::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: P.numerical_approx()
             Traceback (most recent call last):
             ...
@@ -4435,7 +4439,7 @@ class KolyvaginPoint(HeegnerPoint):
             sage: P.trace_to_real_numerical()
             (1.61355529131986 : -2.18446840788880 : 1.00000000000000)
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: P._trace_exact_conductor_1()  # the actual point we're reducing
             (1357/841 : -53277/24389 : 1)
             sage: (P._trace_exact_conductor_1().height() / E.regulator()).sqrt()
@@ -4509,7 +4513,7 @@ class KolyvaginPoint(HeegnerPoint):
             sage: P.trace_to_real_numerical()
             (1.61355529131986 : -2.18446840788880 : 1.00000000000000)
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: P._trace_exact_conductor_1()  # the actual point we're reducing
             (1357/841 : -53277/24389 : 1)
             sage: (P._trace_exact_conductor_1().height() / E.regulator()).sqrt()
@@ -4648,6 +4652,7 @@ class KolyvaginCohomologyClass(SageObject):
 
         This does not mean that c is nonzero (!) -- it just means c is not the number 0::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: c == 0
             False
         """
@@ -5529,6 +5534,7 @@ class HeegnerQuatAlg(SageObject):
         Next we try again with `c=41` and this does work, in that we
         get something nonzero, when dotting with V::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: c = 41
             sage: k118 = H.kolyvagin_sigma_operator(D, c, 118)
             sage: k104 = H.kolyvagin_sigma_operator(D, c, 104)
@@ -5823,6 +5829,7 @@ def kolyvagin_reduction_data(E, q, first_only=True):
     working in a space of dimension 293060 (so prohibitive at
     present)::
 
+        sage: # needs database_ellcurves
         sage: E = elliptic_curves.rank(4)[0]
         sage: kolyvagin_reduction_data(E,3)  # long time, needs eclib
         (11, -71, 7, 293060)
@@ -6540,6 +6547,7 @@ def ell_heegner_point(self, D, c=ZZ.one(), f=None, check=True):
 
     Working out the details manually::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: P = E.heegner_point(-47).numerical_approx(prec=200)
         sage: f = algebraic_dependency(P[0], 5); f
         x^5 - x^4 + x^3 + x^2 - 2*x + 1
@@ -6810,6 +6818,7 @@ def heegner_index(self, D, min_p=2, prec=5, descent_second_limit=12,
 
     Currently discriminants -3 and -4 are not supported::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E.heegner_index(-3)
         Traceback (most recent call last):
         ...
@@ -6841,7 +6850,7 @@ def heegner_index(self, D, min_p=2, prec=5, descent_second_limit=12,
 
     However when we search higher, we find the points we need::
 
-        sage: # long time, needs eclib
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
         sage: E.heegner_index(-8, descent_second_limit=16, check_rank=False)
         2.00000?
 
@@ -7113,7 +7122,7 @@ def _heegner_index_in_EK(self, D):
         sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('389a')
 
-        sage: # needs eclib
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: E._heegner_index_in_EK(-7)
         2
 
@@ -7121,6 +7130,7 @@ def _heegner_index_in_EK(self, D):
     index is divisible by 2 by writing down a generator of
     `E(\QQ)/tor + E^D(\QQ)/tor` that is divisible by 2 in `E(K)`::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: F = E.quadratic_twist(-7)
         sage: K = QuadraticField(-7,'a')
         sage: G = E.change_ring(K)
@@ -7233,19 +7243,19 @@ def heegner_sha_an(self, D, prec=53):
 
     The cache works::
 
-        sage: # long time, needs eclib
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
         sage: E.heegner_sha_an(-7) is E.heegner_sha_an(-7)
         True
 
     Lower precision::
 
-        sage: # long time, needs eclib
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
         sage: E.heegner_sha_an(-7,10)
         1.0
 
     Checking that the cache works for any precision::
 
-        sage: # long time, needs eclib
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
         sage: E.heegner_sha_an(-7,10) is E.heegner_sha_an(-7,10)
         True
 
@@ -7264,7 +7274,7 @@ def heegner_sha_an(self, D, prec=53):
 
     A rank 2 curve::
 
-        sage: # long time, needs eclib
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
         sage: E = EllipticCurve('389a')
         sage: E.heegner_sha_an(-7)
         1.00000000000000
@@ -7273,7 +7283,7 @@ def heegner_sha_an(self, D, prec=53):
     2.3 in [GZ1986]_ page 311, then that conjecture is
     false, as the following example shows::
 
-        sage: # long time, needs eclib
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
         sage: E = EllipticCurve('65a')
         sage: E.heegner_sha_an(-56)
         1.00000000000000

@@ -129,6 +129,7 @@ class EllipticCurve_number_field(EllipticCurve_field):
 
         Making the field of definition explicitly larger::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve(K,[0,-1,1,0,0])
             Elliptic Curve defined by y^2 + y = x^3 + (-1)*x^2
              over Number Field in i with defining polynomial x^2 + 1
@@ -360,7 +361,7 @@ class EllipticCurve_number_field(EllipticCurve_field):
 
         Over a number field::
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: x = polygen(QQ)
             sage: K.<t> = NumberField(x^2 + 47)
             sage: EK = E.base_extend(K)
@@ -3981,6 +3982,7 @@ class EllipticCurve_number_field(EllipticCurve_field):
             sage: EK = E.change_ring(K)
             sage: P = EK(-1,1); Q = EK(0,-1)
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EK.saturation([2*P], max_prime=2)
             ([(-1 : 1 : 1)], 2, 0.686667083305587)
             sage: EK.saturation([12*P], max_prime=2)
@@ -3994,6 +3996,7 @@ class EllipticCurve_number_field(EllipticCurve_field):
             sage: EK.saturation([P + Q, 17*Q], lower_ht_bound=0.1)  # long time
             ([(4 : 8 : 1), (0 : -1 : 1)], 17, 0.152460177943143)
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: R = EK(i-2,-i-3)
             sage: EK.saturation([P + R, P + Q, Q + R], lower_ht_bound=0.1)
             ([(841/1369*i - 171/1369 : 41334/50653*i - 74525/50653 : 1),
@@ -4030,6 +4033,7 @@ class EllipticCurve_number_field(EllipticCurve_field):
 
         The points must be linearly independent::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EK.saturation([2*P, 3*Q, P-Q])
             Traceback (most recent call last):
             ...
@@ -4037,6 +4041,7 @@ class EllipticCurve_number_field(EllipticCurve_field):
 
         Degenerate case::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EK.saturation([])
             ([], 1, 1.00000000000000)
 
@@ -4057,6 +4062,7 @@ class EllipticCurve_number_field(EllipticCurve_field):
             sage: EK = E.change_ring(K)
             sage: P = EK(-1,1); Q = EK(0,-1)
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EK.saturation([P+Q, P-Q], lower_ht_bound=.1, debug=2)
             ([(-1 : 1 : 1), (1 : 0 : 1)], 2, 0.152460177943144)
             sage: EK.saturation([5*P + 6*Q, 5*P - 3*Q], lower_ht_bound=.1)
@@ -4183,6 +4189,7 @@ class EllipticCurve_number_field(EllipticCurve_field):
              (1/28 : 393/392*a : 1),
              (-61*a + 162 : 1098*a - 2916 : 1)]
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve([1, a])
             sage: E.gens_quadratic()  # needs eclib
             Traceback (most recent call last):

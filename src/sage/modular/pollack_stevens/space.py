@@ -992,6 +992,7 @@ def ps_modsym_from_simple_modsym_space(A, name='alpha'):
     ``ps_modsym_from_simple_modsym_space`` is only well-defined up to a nonzero
     scalar::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: (-1/5)*vector(QQ, f_plus.values()) + (1/2)*vector(QQ, f_minus.values())
         (-1/5, 1, 0)
         sage: vector(QQ, f_E.values())  # needs eclib
@@ -1002,6 +1003,7 @@ def ps_modsym_from_simple_modsym_space(A, name='alpha'):
 
     First, ``A`` must be new::
 
+        sage: from sage.modular.pollack_stevens.space import ps_modsym_from_simple_modsym_space
         sage: A = ModularSymbols(33,sign=1).cuspidal_subspace().old_subspace()
         sage: ps_modsym_from_simple_modsym_space(A)
         Traceback (most recent call last):

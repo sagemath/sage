@@ -542,7 +542,7 @@ class PSModularSymbolElement(ModuleElement):
            ...
            ValueError: you must specify a prime
 
-           sage: # needs eclib
+           sage: # needs database_cremona_mini_ellcurve eclib
            sage: phi2 = phi.lift(11, M=2)
            sage: phi2.valuation()
            0
@@ -1038,7 +1038,7 @@ class PSModularSymbolElement_symk(PSModularSymbolElement):
             sage: phis.Tq_eigenvalue(5,M = 3)
             1 + 4*5 + 3*5^2 + O(5^3)
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: phis = phi.p_stabilize(p,M = prec,ordinary=False)
             sage: phis.Tq_eigenvalue(5)
             5 + 5^2 + 2*5^3 + O(5^5)
@@ -1190,7 +1190,7 @@ class PSModularSymbolElement_symk(PSModularSymbolElement):
 
         We check that lifting and then specializing gives back the original symbol::
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: g.specialize() == f
             True
 

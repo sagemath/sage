@@ -183,6 +183,7 @@ class PeriodLattice_ell(PeriodLattice):
         ::
 
             sage: # needs sage.rings.number_field
+            sage: from sage.schemes.elliptic_curves.period_lattice import PeriodLattice_ell
             sage: x = polygen(ZZ, 'x')
             sage: K.<a> = NumberField(x^3 - 2)
             sage: emb = K.embeddings(RealField())[0]
@@ -398,6 +399,7 @@ class PeriodLattice_ell(PeriodLattice):
 
         Note that this is actually the inverse of the Weierstrass isomorphism::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: L.elliptic_exponential(L(Q))
             (3.00000000000000 : 5.00000000000000 : 1.00000000000000)
 
@@ -550,6 +552,7 @@ class PeriodLattice_ell(PeriodLattice):
             sage: E.period_lattice().gens()
             (2.99345864623196, 2.45138938198679*I)
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.period_lattice().gens(prec=100)
             (2.9934586462319596298320099794, 2.4513893819867900608542248319*I)
         """
@@ -1308,6 +1311,7 @@ class PeriodLattice_ell(PeriodLattice):
             sage: sum([x*w for x, w in zip(L.coordinates(zP), L.basis(prec=100))])  # abs tol 1e-28
             0.47934825019021931612953301006 + 0.98586885077582410221120384908*I
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: L.coordinates(12*w1 + 23*w2)  # abs tol 1e-28
             (12.000000000000000000000000000, 23.000000000000000000000000000)
             sage: L.coordinates(12*w1 + 23*w2, rounding='floor')
@@ -1456,11 +1460,13 @@ class PeriodLattice_ell(PeriodLattice):
 
         The elliptic log from the real coordinates::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: L.e_log_RC(xP, yP)  # abs tol 1e-15
             0.479348250190219 + 0.985868850775824*I
 
         The same elliptic log from the algebraic point::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: L(P)  # abs tol 1e-15
             0.479348250190219 + 0.985868850775824*I
 
@@ -1671,6 +1677,7 @@ class PeriodLattice_ell(PeriodLattice):
 
         Note that this is actually the inverse of the Weierstrass isomorphism::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: L.elliptic_exponential(_)  # abs tol 1e-26
             (3.000000000000000000000000000 : 5.000000000000000000000000000 : 1.000000000000000000000000000)
 
@@ -1956,7 +1963,7 @@ class PeriodLattice_ell(PeriodLattice):
             sage: [c.real() for c in Li[0].elliptic_exponential(zi[2])]
             [-1.00000000000000, -1.00000000000000, 1.00000000000000]
 
-            sage: # needs sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: zi = [L.elliptic_logarithm(Q) for L in Li]
             sage: Li[0].elliptic_exponential(zi[0])
             (-1.62996052494744 - 1.09112363597172*I

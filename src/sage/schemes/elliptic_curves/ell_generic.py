@@ -383,11 +383,13 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         We find the corresponding symbolic equality::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: eqn = symbolic_expression(E); eqn                                     # needs sage.symbolic
             y^2 + y == x^3 - x^2 - 10*x - 20
 
         We verify that the given point is on the curve::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: eqn(x=5, y=5)                                                         # needs sage.symbolic
             30 == 30
             sage: bool(eqn(x=5, y=5))                                                   # needs sage.symbolic
@@ -395,6 +397,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         We create a single expression::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: F = eqn.lhs() - eqn.rhs(); F                                          # needs sage.symbolic
             -x^3 + x^2 + y^2 + 10*x + y + 20
             sage: y = var('y')                                                          # needs sage.symbolic
@@ -406,7 +409,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
         horrendous. Continuing with the above example, we can explicitly
         find points over random fields by substituting in values for x::
 
-            sage: # needs sage.symbolic
+            sage: # needs database_cremona_mini_ellcurve
             sage: v = F.solve(y)[0].rhs(); v
             -1/2*sqrt(4*x^3 - 4*x^2 - 40*x - 79) - 1/2
             sage: v = v.function(x)
@@ -421,7 +424,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         We can even do arithmetic with them, as follows::
 
-            sage: # needs sage.symbolic
+            sage: # needs database_cremona_mini_ellcurve
             sage: E2 = E.change_ring(SR); E2
             Elliptic Curve defined by y^2 + y = x^3 + (-1)*x^2 + (-10)*x + (-20)
             over Symbolic Ring
@@ -433,18 +436,22 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         We can even throw in a transcendental::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: w = E2.point((pi,v(pi),1), check=False); w                            # needs sage.symbolic
             (pi : -1/2*sqrt(-40*pi + 4*pi^3 - 4*pi^2 - 79) - 1/2 : 1)
             sage: x, y, z = w; ((y^2 + y) - (x^3 - x^2 - 10*x - 20)).expand()           # needs sage.symbolic
             0
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: 2*w                                                                   # needs sage.symbolic
             (-2*pi - (2*pi - 3*pi^2 + 10)^2/(40*pi - 4*pi^3 + 4*pi^2 + 79) + 1 : (3*pi + (2*pi - 3*pi^2 + 10)^2/(40*pi - 4*pi^3 + 4*pi^2 + 79) - 1)*(2*pi - 3*pi^2 + 10)/sqrt(-40*pi + 4*pi^3 - 4*pi^2 - 79) + 1/2*sqrt(-40*pi + 4*pi^3 - 4*pi^2 - 79) - 1/2 : 1)
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: x, y, z = 2*w; temp = ((y^2 + y) - (x^3 - x^2 - 10*x - 20))           # needs sage.symbolic
 
         This is a point on the curve::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: bool(temp == 0)                                                       # needs sage.symbolic
             True
         """
@@ -687,16 +694,19 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         There are no rational points with x-coordinate 3::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.is_x_coord(3)
             False
 
         However, there are such points in `E(\RR)`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.change_ring(RR).is_x_coord(3)
             True
 
         And of course it always works in `E(\CC)`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.change_ring(RR).is_x_coord(-3)
             False
             sage: E.change_ring(CC).is_x_coord(-3)
@@ -787,6 +797,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         There are no rational points with `x`-coordinate 3::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.lift_x(3)
             Traceback (most recent call last):
             ...
@@ -798,6 +809,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
         point is a point on a new curve object, the result of changing
         the base ring to the parent of `x`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: P = E.lift_x(3, extend=True); P                                       # needs sage.rings.number_field
             (3 : -y - 1 : 1)
             sage: P.curve()                                                             # needs sage.rings.number_field
@@ -806,12 +818,14 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         Or we can extend scalars.  There are two such points in `E(\RR)`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.change_ring(RR).lift_x(3, all=True)
             [(3.00000000000000 : -5.42442890089805 : 1.00000000000000),
              (3.00000000000000 : 4.42442890089805 : 1.00000000000000)]
 
         And of course it always works in `E(\CC)`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.change_ring(RR).lift_x(.5, all=True)
             []
             sage: E.change_ring(CC).lift_x(.5)
@@ -846,6 +860,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
         Note that there is only one lift with `x`-coordinate 10 in
         `E(\GF{17})`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.lift_x(10, all=True)
             [(10 : 8 : 1)]
 
@@ -1796,6 +1811,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.division_polynomial_0(18) % E.division_polynomial_0(6) == 0
             True
 
@@ -2059,6 +2075,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         Tests for the ``force_evaluate`` argument::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.division_polynomial(5, x=Y, force_evaluate=0)
             -5*Y
             sage: E.division_polynomial(5, x=Y, force_evaluate=1)
@@ -2202,7 +2219,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         ::
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: (35*P)[0]
             -804287518035141565236193151/1063198259901027900600665796
             sage: E._multiple_x_numerator(35, x)
@@ -2212,7 +2229,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         ::
 
-            sage: # needs eclib
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: (36*P)[0]
             54202648602164057575419038802/15402543997324146892198790401
             sage: E._multiple_x_numerator(36, x)
@@ -2741,7 +2758,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
             sage: x = polygen(ZZ, 'x')
             sage: K.<a> = NumberField(x^3 - 7)                                          # needs sage.rings.number_field
-            sage: E.isomorphism_to(E.change_ring(K))                                    # needs sage.rings.number_field
+            sage: E.isomorphism_to(E.change_ring(K))  # needs database_cremona_mini_ellcurve
             Elliptic-curve morphism:
               From: Elliptic Curve defined by y^2 + y = x^3 - x over Rational Field
               To:   Elliptic Curve defined by y^2 + y = x^3 + (-1)*x
@@ -3332,6 +3349,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
 
         With :issue:`12766` we added the components keyword::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.real_components()
             2
             sage: E.plot(components='bounded')                                          # needs sage.plot
@@ -3539,7 +3557,7 @@ class EllipticCurve_generic(WithEqualityById, plane_curve.ProjectivePlaneCurve):
             sage: E._p_primary_torsion_basis(5)
             [[(5 : -6 : 1), 1]]
 
-            sage: # needs sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: x = polygen(ZZ, 'x')
             sage: K.<t> = NumberField(x^4 + x^3 + 11*x^2 + 41*x + 101)
             sage: EK = E.base_extend(K)

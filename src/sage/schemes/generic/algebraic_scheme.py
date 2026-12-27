@@ -1764,6 +1764,7 @@ class AlgebraicScheme_subscheme(AlgebraicScheme):
         For a small finite field, the complete set of points can be
         enumerated. ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: Etilde = E.base_extend(GF(3))                                         # needs sage.schemes
             sage: Etilde.rational_points()                                              # needs sage.libs.singular sage.schemes
             [(0 : 1 : 0), (0 : 0 : 1), (0 : 2 : 1), (1 : 0 : 1),
