@@ -70,7 +70,7 @@ def recover_orientations(gauss):
 
     INPUT:
 
-    - signed Gauss code
+    - ``gauss`` -- signed Gauss code
 
     OUTPUT:
 
@@ -185,7 +185,7 @@ def rectangular_diagram(gauss):
 
     INPUT:
 
-    - signed Gauss code
+    - ``gauss`` -- signed Gauss code
 
     OUTPUT:
 

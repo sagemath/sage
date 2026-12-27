@@ -170,6 +170,10 @@ def Combinations(mset, k=None, *, as_tuples=False):
         sage: TestSuite(C).run()
         sage: C = Combinations([2,3], 1)
         sage: TestSuite(C).run()
+        sage: C = Combinations([1,1,2])
+        sage: TestSuite(C).run()                                                        # needs sage.libs.gap
+        sage: C = Combinations([1,1,2], 2)
+        sage: TestSuite(C).run()                                                        # needs sage.libs.gap
 
     We check that the code works even for non mutable objects::
 
@@ -226,13 +230,33 @@ class Combinations_mset(Parent):
             False
             sage: [0,0] in c
             False
+
+        An object can appear as many times as it appears in the multiset::
+
+            sage: c = Combinations(['a', 'a', 'b'])
+            sage: all(i in c for i in c)
+            True
+            sage: ['a', 'a'] in c
+            True
+            sage: ['a', 'a', 'a'] in c
+            False
+
+        TESTS:
+
+        The objects do not need to be hashable::
+
+            sage: c = Combinations([vector((0,0)), vector((0,1))])                      # needs sage.modules
+            sage: all(i in c for i in c)                                                # needs sage.modules
+            True
+            sage: [vector((0,0)), vector((0,0))] in c                                   # needs sage.modules
+            False
         """
         try:
             x = list(x)
         except TypeError:
             return False
 
-        return all(i in self.mset for i in x) and len(set(x)) == len(x)
+        return all(x.count(i) <= self.mset.count(i) for i in x)
 
     def __eq__(self, other) -> bool:
         """
@@ -382,6 +406,13 @@ class Combinations_msetk(Parent):
             sage: [3,4] in c
             False
             sage: [0,0] in c
+            False
+            sage: c = Combinations([1,1,2,2], 2)
+            sage: c.list()
+            [[1, 1], [1, 2], [2, 2]]
+            sage: all(i in c for i in c)
+            True
+            sage: [1, 1, 2] in c
             False
         """
         try:
