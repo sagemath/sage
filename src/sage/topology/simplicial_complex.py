@@ -2334,6 +2334,18 @@ class SimplicialComplex(Parent, GenericCellComplex):
              2: [(Z, (0, 1, 2) - (0, 1, 5) + (0, 2, 6) - (0, 3, 4) + (0, 3, 5)
                       - (0, 4, 6) - (1, 2, 4) + (1, 3, 4) - (1, 3, 6) + (1, 5, 6)
                       - (2, 3, 5) + (2, 3, 6) + (2, 4, 5) - (4, 5, 6))]}
+
+        TESTS:
+
+        Check the unreduced homology in dimension 0 when only this dimension
+        is asked for::
+
+            sage: circle.homology(0, reduced=False)
+            Z
+            sage: circle.cohomology(0, reduced=False, base_ring=QQ)
+            Vector space of dimension 1 over Rational Field
+            sage: SimplicialComplex().homology([0], reduced=False)
+            {0: 0}
         """
         from sage.homology.homology_group import HomologyGroup
 
@@ -2407,17 +2419,24 @@ class SimplicialComplex(Parent, GenericCellComplex):
         if dim is None:
             dim = range(self.dimension() + 1)
         zero = HomologyGroup(0, base_ring)
-        if isinstance(dim, (list, tuple, range)):
-            # Fix non-reduced answer.
-            if subcomplex is None and not reduced and 0 in dim:
-                try:
-                    if base_ring in Fields():
-                        rank = answer[0].dimension()
-                    else:
-                        rank = len(answer[0].invariants())
-                except KeyError:
-                    rank = 0
-                answer[0] = HomologyGroup(rank + 1, base_ring)
+        several_dims = isinstance(dim, (list, tuple, range))
+        if several_dims:
+            zero_requested = 0 in dim
+        else:
+            # The generators do not include the missing class yet.
+            zero_requested = dim == 0 and not generators
+        # Fix non-reduced answer.
+        if (subcomplex is None and not reduced and zero_requested
+                and self.dimension() >= 0):
+            try:
+                if base_ring in Fields():
+                    rank = answer[0].dimension()
+                else:
+                    rank = len(answer[0].invariants())
+            except KeyError:
+                rank = 0
+            answer[0] = HomologyGroup(rank + 1, base_ring)
+        if several_dims:
             return dict([d, answer.get(d, zero)] for d in dim)
         return answer.get(dim, zero)
 

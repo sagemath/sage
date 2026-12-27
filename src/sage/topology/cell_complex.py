@@ -717,18 +717,36 @@ class GenericCellComplex(SageObject):
             sage: S2c = cubical_complexes.Sphere(2)
             sage: S2c.betti(2)
             1
+
+        The Betti number in dimension 0 is the number of connected
+        components::
+
+            sage: S2.betti(0)
+            1
+            sage: S.betti(0)
+            2
+
+        The Betti numbers of a disk relative to its boundary::
+
+            sage: D = simplicial_complexes.Simplex(2)
+            sage: D.betti(subcomplex=D.n_skeleton(1))
+            {0: 0, 1: 0, 2: 1}
+
+        TESTS::
+
+            sage: S2c.betti(0)
+            1
+            sage: SimplicialComplex().betti(0), SimplicialComplex().betti([0])
+            (0, {0: 0})
+            sage: I = cubical_complexes.Cube(1)
+            sage: I.betti(subcomplex=I.n_skeleton(0))
+            {0: 0, 1: 1}
         """
-        dic = {}
-        H = self.homology(dim, base_ring=QQ, subcomplex=subcomplex)
-        try:
-            for n in H.keys():
-                dic[n] = H[n].dimension()
-                if n == 0:
-                    dic[n] += 1
-        except AttributeError:
-            return H.dimension()
-        else:
-            return dic
+        H = self.homology(dim, base_ring=QQ, subcomplex=subcomplex,
+                          reduced=False)
+        if isinstance(H, dict):
+            return {n: V.dimension() for n, V in H.items()}
+        return H.dimension()
 
     def is_acyclic(self, base_ring=ZZ) -> bool:
         """
