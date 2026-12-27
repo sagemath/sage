@@ -2723,6 +2723,7 @@ class SetPartitions_set(SetPartitions):
             [{}]
             sage: SetPartitions([]).list()
             [{}]
+            sage: TestSuite(SetPartitions(0)).run()
         """
         self._set = s
         SetPartitions.__init__(self, category=FiniteEnumeratedSets())
@@ -2914,6 +2915,7 @@ class SetPartitions_setparts(SetPartitions_set):
 
             sage: S = SetPartitions(4, [2,2])
             sage: TestSuite(S).run()                                                    # needs sage.graphs sage.libs.flint
+            sage: TestSuite(SetPartitions(0, [])).run()                                 # needs sage.graphs sage.libs.flint
         """
         SetPartitions_set.__init__(self, s)
         self._parts = parts
@@ -3151,6 +3153,8 @@ class SetPartitions_setn(SetPartitions_set):
 
             sage: S = SetPartitions(5, 3)
             sage: TestSuite(S).run()
+            sage: TestSuite(SetPartitions(0, 0)).run()
+            sage: TestSuite(SetPartitions(4, 6)).run()
         """
         self._k = k
         SetPartitions_set.__init__(self, s)
