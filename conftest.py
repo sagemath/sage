@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import doctest
 import inspect
+import signal
 import sys
 import warnings
 from typing import TYPE_CHECKING, Any, Optional
@@ -24,6 +25,7 @@ from _pytest.doctest import (
     get_optionflags,
 )
 from _pytest.pathlib import ImportMode, import_path
+from cysignals.signals import init_cysignals, python_check_interrupt
 
 from sage.doctest.forker import (
     init_sage,
@@ -394,6 +396,10 @@ def doctest_run(
     # Display warnings in doctests
     warnings.showwarning = showwarning_with_traceback
     setattr(sys, "__displayhook__", get_display_manager().displayhook)
+
+    # Make sure the SIGINT handler of cysignals is still in place (eg starting R through rpy2 may replace the handler)
+    if signal.getsignal(signal.SIGINT) is not python_check_interrupt:
+        init_cysignals()
 
     # Ensure that injecting globals works as expected in doctests
     set_globals(test.globs)

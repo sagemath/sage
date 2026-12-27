@@ -37,7 +37,6 @@ import collections.abc
 import doctest
 import platform
 import re
-import sys
 from collections import defaultdict
 from functools import reduce
 from re import Pattern
@@ -80,9 +79,6 @@ optional_tag_regex: Pattern[str] = re.compile(r"^(\w|[.])+$")
 optional_file_directive_regex: Pattern[str] = re.compile(
     r'\s*(#+|%+|r"+|"+|\.\.)\s*sage\.doctest: (.*)'
 )
-
-bitness_marker = re.compile('#.*(32|64)-bit')
-bitness_value = 64 if sys.maxsize > (1 << 32) else 32
 
 
 @overload
@@ -579,21 +575,7 @@ def parse_tolerance(source: str, want: str) -> str | MarkedOutput:
     safe, literals, state = strip_string_literals(source)
     first_line = safe.split('\n', 1)[0]
     if '#' not in first_line:
-        if "#" not in want:
-            return want
-
-        want_32 = ""
-        want_64 = ""
-        for line in want.split("\n"):
-            bitness = bitness_marker.search(line)
-            if bitness:
-                if bitness.groups()[0] == "32":
-                    want_32 += line[:bitness.start()] + "\n"
-                else:
-                    want_64 += line[:bitness.start()] + "\n"
-        if want_32 == "" and want_64 == "":
-            return want
-        return MarkedOutput(want).update(bitness_32=want_32, bitness_64=want_64)
+        return want
     comment = first_line[first_line.find('#') + 1:]
     comment = comment[comment.index('(') + 1: comment.rindex(')')]
     # strip_string_literals replaces comments
@@ -1381,10 +1363,6 @@ class SageOutputChecker(doctest.OutputChecker):
                     want, got = check_tolerance_real_domain(want, got)
                 elif want.abs_tol:
                     want, got = check_tolerance_complex_domain(want, got)
-                elif want.bitness_32 and bitness_value == 32:
-                    want = want.bitness_32
-                elif want.bitness_64 and bitness_value == 64:
-                    want = want.bitness_64
         except ToleranceExceededError:
             return False
 
