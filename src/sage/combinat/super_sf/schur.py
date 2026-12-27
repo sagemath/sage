@@ -58,7 +58,7 @@ class SupersymFunctionAlgebra_schur(super_sfa.SuperSymAlgebra_generic):
         """
         super().__init__(SuperSym=SuperSym, graded=False, prefix='s', basis_name='Schur')
 
-    def product_on_basis(self, left, right):  # add reference
+    def product_on_basis(self, left, right):
         r"""
         Return the product of ``left`` and ``right``.
 

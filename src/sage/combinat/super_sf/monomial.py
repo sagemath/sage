@@ -110,3 +110,18 @@ class SupersymFunctionAlgebra_monomial(super_sfa.SuperSymAlgebra_generic):
         pow_el = p(el)
         res = p.lift(pow_el)
         return res
+
+    def _to_powersum_on_basis(self, n):
+        r"""
+        Return the powersum basis element corresponding to the partition ``n``.
+
+        EXAMPLES::
+
+            sage: from sage.combinat.super_sf.super_sf import SuperSymmetricFunctions
+            sage: Sym = SuperSymmetricFunctions(QQ)
+            sage: m = Sym.m()
+            sage: m._to_powersum_on_basis(3)
+            p[3]
+        """
+        p = self.realization_of().p()
+        return p[n]
