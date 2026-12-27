@@ -10,7 +10,6 @@ document.
 Sage example in ./graphtheory.tex, line 12::
 
   sage: set_random_seed(1588)
-  sage: sage.numerical.backends.generic_backend.default_solver = "Glpk"
 
 Sage example in ./graphtheory.tex, line 59::
 
