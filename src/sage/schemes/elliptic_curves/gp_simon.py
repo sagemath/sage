@@ -65,7 +65,7 @@ def simon_two_descent(E, verbose=0, lim1=None, lim3=None, limtriv=None,
         sage: x = QQ['x'].gen()
         sage: K.<b> = F.extension(x^2-1/2*a+1/2)
         sage: E = EllipticCurve(K,[1, 0, 5/2*a + 27/2, 0, 0])   # long time (about 3 s)
-        sage: E.simon_two_descent(lim1=2, limtriv=3)
+        sage: E.simon_two_descent(lim1=2, limtriv=3)            # long time
         (1, 1, ...)
 
     Check that :issue:`16022` is fixed::

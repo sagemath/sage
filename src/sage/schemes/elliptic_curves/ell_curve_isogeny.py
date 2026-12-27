@@ -1594,6 +1594,7 @@ class EllipticCurveIsogeny(EllipticCurveHom):
             True
 
             sage: # needs sage.rings.number_field
+            sage: x = polygen(ZZ, 'x')
             sage: K.<a> = NumberField(x^2 + 1)
             sage: E = EllipticCurve(K, [0,0,0,1,0])
             sage: R.<x> = K[]
