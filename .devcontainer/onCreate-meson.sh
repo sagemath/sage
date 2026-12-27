@@ -26,6 +26,7 @@ sci-mathematics/lcalc pari
 sci-mathematics/pari doc gmp
 sci-libs/brial png
 sci-libs/m4ri png
+media-gfx/tachyon png
 sci-mathematics/maxima ecl
 media-libs/qhull tools
 media-libs/libglvnd X
