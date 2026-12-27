@@ -127,6 +127,9 @@ class SupersymFunctionAlgebra_schur(super_sfa.SuperSymAlgebra_generic):
             sage: part = _Partitions([4,4,2])
             sage: s._to_hom_el_on_basis(part)
             0
+            sage: part = _Partitions([2,1])
+            sage: s._to_hom_el_on_basis(part, basis_name='elementary')
+            0
         """
         l = len(part)
         req_matrix = [[0]*l]*l
@@ -140,11 +143,12 @@ class SupersymFunctionAlgebra_schur(super_sfa.SuperSymAlgebra_generic):
         e = self.realization_of().e()
         part = part.conjugate()
         l = len(part)
+        req_matrix = [[0]*l]*l
         for i in range(l):
             for j in range(l):
                 req_matrix[i][j] = e[part[i] - i + j]
         req_matrix = matrix(req_matrix)
-        return req_matrix.det()
+        return req_matrix.det() # works for [2,1]
 
     def lift_on_basis(self, part):
         r"""
