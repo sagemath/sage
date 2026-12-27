@@ -226,7 +226,7 @@ from sage.misc.flatten import flatten
 from sage.misc.lazy_attribute import lazy_attribute
 from sage.misc.lazy_import import lazy_import
 from sage.misc.misc_c import prod
-from sage.misc.prandom import randint
+from sage.misc.prandom import shuffle
 from sage.rings.finite_rings.integer_mod_ring import IntegerModRing
 from sage.rings.integer import Integer
 from sage.rings.semirings.non_negative_integer_semiring import NN
@@ -4966,43 +4966,41 @@ class StandardTableauTuples_shape(StandardTableauTuples):
 
     def random_element(self):
         r"""
-        Return a random standard tableau in ``self``.
+        Return a random standard tableau tuple in ``self`` with uniform
+        probability.
 
-        We do this by randomly selecting addable nodes to place
-        `1, 2, \ldots, n`. Of course we could do this recursively, but it is
-        more efficient to keep track of the (changing) list of addable nodes
-        as we go.
+        We first divide `1, 2, \ldots, n` randomly among the components, and
+        then choose a random standard tableau for each component.
 
         EXAMPLES::
 
             sage: StandardTableauTuples([[2],[2,1]]).random_element()  # random
             ([[1, 2]], [[3, 4], [5]])
-        """
-        tab = [[] for _ in range(self.level())]   # start with the empty tableau and add nodes
-        mu = self.shape()
-        cells = mu.cells()
-        addables = [[i, 0, 0] for i in range(self.level()) if mu[i]]
-        m = 0
-        while m < mu.size():
-            m += 1
-            i = randint(0, len(addables) - 1)  # index for a random addable cell
-            k, r, c = addables[i]  # the actual cell
-            # remove the cell we just added from the list addable nodes
-            addables.pop(i)
-            # add m into the tableau
-            if tab[k] == []:
-                tab[k].append([])
-            if len(tab[k]) == r:
-                tab[k].append([])
-            tab[k][r].append(m)
-            # now update the list of addable cells - note they must also be in mu
-            if (k, r, c + 1) in cells and (r == 0 or (r > 0 and len(tab[k][r - 1]) > c + 1)):
-                addables.append([k, r, c + 1])
-            if (k, r + 1, c) in cells and (c == 0 or (c > 0 and len(tab[k]) > r + 1 and len(tab[k][r + 1]) == c)):
-                addables.append([k, r + 1, c])
 
-        # Just to be safe we check that tab is standard and has shape mu by
-        # using the class StandardTableauTuples(mu) to construct the tableau
+        TESTS:
+
+        All elements have the same probability::
+
+            sage: StandardTableauTuples([[2,1],[1]])._test_random()
+            sage: StandardTableauTuples([[2],[],[1,1]])._test_random()
+
+        Empty components are allowed::
+
+            sage: StandardTableauTuples([[],[1],[]]).random_element()
+            ([], [[1]], [])
+            sage: StandardTableauTuples([[],[]]).random_element()
+            ([], [])
+        """
+        mu = self.shape()
+        entries = list(range(1, mu.size() + 1))
+        shuffle(entries)
+        tab = []
+        for nu in mu:
+            m = nu.size()
+            nu_entries = sorted(entries[:m])
+            del entries[:m]
+            tab.append([[nu_entries[i - 1] for i in row]
+                        for row in StandardTableaux(nu).random_element()])
         return self.element_class(self, tab)
 
 
