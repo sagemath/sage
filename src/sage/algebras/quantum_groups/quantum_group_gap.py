@@ -1576,6 +1576,8 @@ class QuantumGroupModule(Parent, UniqueRepresentation):
             sage: V = Q.highest_weight_module([1,0])
             sage: T = tensor([V,V])
             sage: S = T.highest_weight_decomposition()[0]
+            sage: from sage.graphs.graph_latex import check_tkz_graph
+            sage: check_tkz_graph()  # random - depends on TeX installation
             sage: latex(S)
             \begin{tikzpicture}...
             ...
