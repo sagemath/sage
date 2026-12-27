@@ -473,7 +473,8 @@ class GenericCellComplex(SageObject):
         - ``subcomplex`` -- (default: empty) a subcomplex of this simplicial
           complex. Compute the homology relative to this subcomplex.
         - ``generators`` -- boolean (default: ``False``); if ``True``, return
-          generators for the homology groups along with the groups.
+          generators for the homology groups along with the groups. If
+          ``subcomplex`` is given, the generators are cycles relative to it.
         - ``cohomology`` -- boolean (default: ``False``); if ``True``, compute
           cohomology rather than homology
         - ``algorithm`` -- string (default: ``'pari'``); the algorithm options
@@ -548,6 +549,22 @@ class GenericCellComplex(SageObject):
             sage: S = simplicial_sets.Sphere(2)
             sage: S.homology(generators=True)
             {0: [], 1: 0, 2: [(Z, sigma_2)]}
+
+        The generators relative to a subcomplex consist of cells which
+        are not in the subcomplex::
+
+            sage: path = CubicalComplex([([0,1],), ([1,2],)])
+            sage: A = CubicalComplex([([0,1],), ([2,2],)])
+            sage: path.homology(1, subcomplex=A, generators=True)
+            [(Z, [1,2])]
+
+        Generators of cohomology groups are cochains::
+
+            sage: gen = cubical_complexes.Sphere(1).cohomology(1, generators=True)[0][1]
+            sage: gen
+            \chi_[0,1] x [1,1]
+            sage: gen.is_cocycle()
+            True
         """
         from sage.homology.homology_group import HomologyGroup
 
@@ -584,15 +601,12 @@ class GenericCellComplex(SageObject):
             for i in answer:
                 H_with_gens = answer[i]
                 if H_with_gens:
-                    chains = self.n_chains(i, base_ring=base_ring)
-                    new_H = []
-                    for (H, gen) in H_with_gens:
-                        v = gen.vector(i)
-                        new_gen = chains.zero()
-                        for (coeff, chain) in zip(v, chains.gens()):
-                            new_gen += coeff * chain
-                        new_H.append((H, new_gen))
-                    answer[i] = new_H
+                    groups, gens = zip(*H_with_gens)
+                    chains = self._chains_from_vectors([gen.vector(i) for gen in gens], i,
+                                                       base_ring=base_ring,
+                                                       subcomplex=subcomplex,
+                                                       cochains=cohomology)
+                    answer[i] = list(zip(groups, chains))
 
         if dim is None:
             dim = range(self.dimension() + 1)
@@ -625,6 +639,9 @@ class GenericCellComplex(SageObject):
           a field
         - ``subcomplex`` -- (default: empty) a subcomplex of this simplicial
           complex. Compute the cohomology relative to this subcomplex.
+        - ``generators`` -- boolean (default: ``False``); if ``True``, return
+          generators for the cohomology groups, as cochains, along with the
+          groups.
         - ``algorithm`` -- string (default: ``'pari'``); the algorithm options
           are 'auto', 'dhsw', or 'pari'. See below for a description of what
           they mean.
@@ -803,6 +820,42 @@ class GenericCellComplex(SageObject):
         if cochains:
             return Cochains(self, n, n_cells, base_ring)
         return Chains(self, n, n_cells, base_ring)
+
+    def _chains_from_vectors(self, vectors, n, base_ring=ZZ, subcomplex=None,
+                             cochains=False):
+        r"""
+        Return the chains in this complex given by vectors in degree ``n``
+        of its chain complex.
+
+        INPUT:
+
+        - ``vectors`` -- iterable of vectors; the coordinates of elements of
+          ``self.chain_complex(subcomplex=subcomplex)`` in degree ``n``
+        - ``n`` -- integer
+        - ``base_ring`` -- ring (default: `\ZZ`)
+        - ``subcomplex`` -- (default: ``None``) the subcomplex used for the
+          chain complex. The chain complex only has the cells which are not in
+          this subcomplex.
+        - ``cochains`` -- boolean (default: ``False``); if ``True``, the
+          vectors belong to the cochain complex, so return cochains
+
+        OUTPUT: list of chains, one for each vector
+
+        EXAMPLES::
+
+            sage: X = SimplicialComplex([[0,1], [1,2], [2,3]], immutable=True)
+            sage: X._chains_from_vectors([[1, 2, 3], [0, 0, 1]], 1)
+            [(0, 1) + 2*(1, 2) + 3*(2, 3), (2, 3)]
+            sage: A = SimplicialComplex([[0,1]])
+            sage: X._chains_from_vectors([[2, 3]], 1, subcomplex=A)
+            [2*(1, 2) + 3*(2, 3)]
+            sage: X._chains_from_vectors([[2, 3]], 1, subcomplex=A, cochains=True)
+            [2*\chi_(1, 2) + 3*\chi_(2, 3)]
+        """
+        cells = self._n_cells_sorted(n, subcomplex=subcomplex)
+        chains = self.n_chains(n, base_ring=base_ring, cochains=cochains)
+        return [chains.sum_of_terms(zip(cells, v), distinct=True)
+                for v in vectors]
 
     def algebraic_topological_model(self, base_ring=QQ):
         r"""
