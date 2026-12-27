@@ -2470,10 +2470,10 @@ class PolynomialSpeciesElement(CombinatorialFreeModule.Element):
 
         INPUT:
 
-        - ``names``, the (flat) list of names of the result
-        - ``args``, the sequence of `k` compositions, each of
-          which sums to the corresponding degree of ``self``,
-          where `k` is the arity of ``self``
+        - ``names`` -- the (flat) list of names of the result
+        - ``args`` -- the sequence of `k` compositions, each of which sums to
+          the corresponding degree of ``self``, where `k` is the arity of
+          ``self``
 
         OUTPUT:
 

@@ -285,7 +285,7 @@ def bernoulli(n, algorithm='default', num_threads=1):
     INPUT:
 
     - ``n`` -- integer
-    - ``algorithm``:
+    - ``algorithm`` -- one of the following:
 
       - ``'default'`` -- use 'flint' for n <= 20000, then 'arb' for n <= 300000
         and 'bernmm' for larger values (this is just a heuristic, and not guaranteed
@@ -2706,9 +2706,6 @@ def factor(n, proof=None, int_=False, algorithm=None, verbose=0, **kwds) -> Fact
 
        - ``'pari'`` -- (default) use the PARI C library
 
-       - ``'kash'`` -- use KASH computer algebra system (requires that
-         kash be installed)
-
        - ``'magma'`` -- use Magma (requires magma be installed)
 
     - ``verbose`` -- integer (default: 0); PARI's debug
@@ -2756,11 +2753,6 @@ def factor(n, proof=None, int_=False, algorithm=None, verbose=0, **kwds) -> Fact
 
         sage: factor(293292629867846432923017396246429, algorithm='flint')              # needs sage.libs.flint
         3 * 4852301647696687 * 20148007492971089
-
-    ::
-
-        sage: factor(-500, algorithm='kash')
-        -1 * 2^2 * 5^3
 
     ::
 
@@ -4196,8 +4188,8 @@ def multinomial(*ks):
 
     INPUT:
 
-    - either an arbitrary number of integer arguments `k_1,\dots,k_n`
-    - or an iterable (e.g. a list) of integers `[k_1,\dots,k_n]`
+    - ``*ks`` -- either an arbitrary number of integer arguments `k_1,\dots,k_n`
+      or an iterable (e.g. a list) of integers `[k_1,\dots,k_n]`
 
     OUTPUT: the integer:
 

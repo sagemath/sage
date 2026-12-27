@@ -1,3 +1,4 @@
+# nodoctest
 """
 Regenerate the compressed Hadamard matrices from their published seeds.
 
@@ -35,13 +36,22 @@ if __name__ == '__main__':
     from sage.combinat.matrices.hadamard_matrix import (
         _STORED_BORDERED,
         _STORED_COOPER_WALLIS,
+        _STORED_MIYAMOTO_BLOCKS,
         _STORED_SDS,
+        _STORED_YAMADA_KIYASU,
         _construct_bordered_goethals_seidel,
         _construct_cooper_wallis_smallcase,
         _construct_hadamard_from_sds,
     )
 
+    from sage.combinat.matrices.hadamard_matrix_gsi import (
+        _kumar_miyamoto,
+        _kumar_yamada_kiyasu,
+    )
+
     constructors = {
+        **dict.fromkeys(_STORED_YAMADA_KIYASU, _kumar_yamada_kiyasu),
+        **dict.fromkeys(_STORED_MIYAMOTO_BLOCKS, _kumar_miyamoto),
         **dict.fromkeys(_STORED_BORDERED, _construct_bordered_goethals_seidel),
         **dict.fromkeys(_STORED_COOPER_WALLIS, _construct_cooper_wallis_smallcase),
         **dict.fromkeys(_STORED_SDS, _construct_hadamard_from_sds),
