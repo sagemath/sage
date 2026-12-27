@@ -40,6 +40,7 @@ List the perfect matchings of a given ground set::
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+from sage.categories.sets_cat import EmptySetError
 from sage.misc.cachefunc import cached_method
 from sage.rings.integer import Integer
 from sage.combinat.permutation import Permutation, Permutations
@@ -730,12 +731,12 @@ class PerfectMatchings(SetPartitions_set):
             sage: p = PerfectMatchings(13).random_element()
             Traceback (most recent call last):
             ...
-            ValueError: there is no perfect matching on an odd number of elements
+            EmptySetError: there is no perfect matching on an odd number of elements
         """
         n = len(self._set)
 
         if n % 2:
-            raise ValueError("there is no perfect matching on an odd number of elements")
+            raise EmptySetError("there is no perfect matching on an odd number of elements")
 
         k = n // 2
         p = Permutations(n).random_element()
