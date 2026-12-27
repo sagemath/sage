@@ -5,6 +5,7 @@ Check that all non deprecated lazy imports resolve correctly. We avoid libgiac
 on purpose because it does print stuff, see :issue:`31655`.::
 
     sage: import warnings
+    sage: from sage.features import FeatureNotPresentError
     sage: from sage.misc.lazy_import import LazyImport
     sage: G = globals()
     sage: for name, obj in sorted(G.items()):
@@ -18,6 +19,8 @@ on purpose because it does print stuff, see :issue:`31655`.::
     ....:                 warnings.simplefilter('ignore', DeprecationWarning)
     ....:                 warnings.simplefilter('ignore', FutureWarning)
     ....:                 _ = obj._get_object()
+    ....:         except FeatureNotPresentError:
+    ....:             pass  # belongs to an optional feature that is not available
     ....:         except Exception as e:
     ....:             print('{} does not resolve: {}'.format(name, e))
 
