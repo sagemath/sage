@@ -176,9 +176,11 @@ class CrystalOfLSPaths(UniqueRepresentation, Parent):
         if starting_weight_parent is None:
             starting_weight_parent = starting_weight.parent()
         elif starting_weight.parent() != starting_weight_parent:
-            # Both the weight and the parent of the weight are passed as arguments of init to be able
-            # to distinguish between crystals with the extended and non-extended weight lattice!
-            raise ValueError("the passed parent is not equal to parent of the inputted weight")
+            # Both the weight and the parent of the weight are passed as
+            # arguments of init to be able to distinguish between crystals with
+            # the extended and non-extended weight lattice!
+            raise ValueError("the passed parent is not equal to parent of " +
+                             "the inputted weight")
 
         return super().__classcall__(cls, starting_weight, starting_weight_parent=starting_weight_parent)
 
@@ -367,7 +369,9 @@ class CrystalOfLSPaths(UniqueRepresentation, Parent):
                 sage: b.reflect_step(0,2)
                 (2*Lambda[1] - Lambda[2],)
             """
-            return self.parent()(self.value[:which_step]+(self.value[which_step].simple_reflection(i),)+self.value[which_step+1:])
+            return self.parent()(self.value[:which_step] +
+                                 (self.value[which_step].simple_reflection(i),) +
+                                 self.value[which_step+1:])
 
         def _string_data(self, i):
             r"""
