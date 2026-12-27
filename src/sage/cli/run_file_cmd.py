@@ -4,7 +4,6 @@ import sys
 from sage.repl.preparse import preparse_file_named
 from sage.repl.load import load_cython
 from sage.misc.temporary_file import tmp_filename
-from sage.all import sage_globals
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -44,6 +43,8 @@ class RunFileCmd:
         r"""
         Execute the given command.
         """
+        from sage.all import sage_globals
+
         input_file = self.options.file[0]
         if input_file.endswith('.sage'):
             input_file = str(preparse_file_named(input_file))

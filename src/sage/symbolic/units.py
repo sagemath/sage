@@ -1165,6 +1165,10 @@ class Units(ExtraTabCompletion):
             sage: units.area.acre is units.area.acre
             True
         """
+        if name.startswith("__"):
+            # Do not evaluate all units (which imports sage.all) if Python
+            # only looks for a special attribute such as __wrapped__
+            raise AttributeError(name)
         if name in self.__units:
             return self.__units[name]
         if len(unit_to_type) == 0:

@@ -192,18 +192,18 @@ def pytest_collect_file(
                 # This is an executable file.
                 return IgnoreCollector.from_parent(parent)
 
+            if file_path.name == "__init__.py":
+                # If Sage is not installed in editable mode, pytest would import the package
+                # from the source tree. That copy does not contain the compiled modules and
+                # would hide the installed package from all modules collected later.
+                # TOOD: Move all tests from those init files
+                return IgnoreCollector.from_parent(parent)
+
             if (
-                (
-                    file_path.name == "finite_dimensional_lie_algebras_with_basis.py"
-                    and file_path.parent.name == "categories"
-                )
-                or (
-                    file_path.name == "__init__.py"
-                    and file_path.parent.name == "crypto"
-                )
-                or (file_path.name == "__init__.py" and file_path.parent.name == "mq")
+                file_path.name == "finite_dimensional_lie_algebras_with_basis.py"
+                and file_path.parent.name == "categories"
             ):
-                # TODO: Fix these (import fails with "RuntimeError: dictionary changed size during iteration")
+                # TODO: Fix this (import fails with "RuntimeError: dictionary changed size during iteration")
                 return IgnoreCollector.from_parent(parent)
 
             if (
@@ -274,8 +274,9 @@ def pytest_ignore_collect(collection_path: Path, config: pytest.Config) -> bool 
     if collection_path == root / "src" / "build-docs.py":
         # Fails to import with Meson
         return True
-    if collection_path.name == "all.py":
-        # all.py do not contain tests and may fail when imported twice / in the wrong order
+    if collection_path.name in ("all.py", "all_cmdline.py"):
+        # These files do not contain tests and may fail when imported twice / in the wrong order.
+        # Moreover, importing sage.all here would hide missing imports in the modules collected later.
         return True
 
 
@@ -350,8 +351,8 @@ def add_imports(doctest_namespace: dict[str, Any], pytestconfig: pytest.Config):
 
     See `pytest documentation <https://docs.pytest.org/en/stable/doctest.html#doctest-namespace-fixture>`.
     """
-    if not pytestconfig.getoption("doctest") or pytestconfig.getoption("collectonly"):
-        # Do not add imports if doctests are not enabled or we only collect tests
+    if not pytestconfig.getoption("doctest"):
+        # Do not add imports if doctests are not enabled
         return
 
     # Inject sage.all into each doctest

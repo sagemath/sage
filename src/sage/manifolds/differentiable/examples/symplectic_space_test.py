@@ -1,7 +1,6 @@
 from __future__ import annotations
 import pytest
 
-import sage.all
 from sage.manifolds.differentiable.examples.symplectic_space import (
     StandardSymplecticSpace,
 )
