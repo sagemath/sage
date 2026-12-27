@@ -1,3 +1,4 @@
+# sage.doctest: needs kash
 r"""
 Interface to KASH
 
@@ -419,7 +420,6 @@ more than 1024 digits, which is why the above example uses a list
 unlike for the other interfaces.
 """
 
-
 # ****************************************************************************
 #       Copyright (C) 2005 William Stein <wstein@gmail.com>
 #
@@ -441,6 +441,8 @@ from sage.interfaces.expect import Expect, ExpectElement
 from sage.misc.instancedoc import instancedoc
 from sage.misc.sage_eval import sage_eval
 
+from sage.misc.superseded import deprecation
+deprecation(43314, "the KASH interface is deprecated; if you still need it, please complain to sage-devel@googlegroups.com")
 
 class Kash(Expect):
     r"""

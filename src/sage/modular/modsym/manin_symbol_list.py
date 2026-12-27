@@ -632,7 +632,8 @@ class ManinSymbolList_group(ManinSymbolList):
 
         - ``j`` -- integer; a symbol index
 
-        - ``m = [a, b, c, d]`` a list of 4 integers, which defines a 2x2 matrix
+        - ``m`` -- ``[a, b, c, d]``; a list of 4 integers, which defines a 2x2
+          matrix
 
         OUTPUT:
 

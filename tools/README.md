@@ -29,7 +29,7 @@ This command is used to updates the Meson build files in the project. It automat
 Within an active virtual environment where Meson is installed, run the following command:
 
 ```bash
-tools/update-meson.py
+tools/update_meson.py
 ```
 
 Note that this script does not handling adding dependencies, those still must be done manually.
@@ -71,6 +71,19 @@ Example:
 # don't forget to install gitpython first
 cd flint-autogen
 FLINT_GIT_DIR=/path/to/flint.git python flint_autogen.py
+```
+
+## Generate the interpreters for `fast_callable`
+
+The interpreters-autogen directory contains the generator of the C
+interpreters and their Cython wrappers in `sage.ext.interpreters`, which
+are used by `sage.ext.fast_callable`. Meson runs it during the build of
+the Sage library (see `src/sage/ext/interpreters/meson.build`), so there
+is usually no need to call it by hand. To inspect the generated sources,
+run it with `jinja2` installed:
+
+```bash
+python tools/interpreters-autogen <output_dir>
 ```
 
 ## Check status of ruff config

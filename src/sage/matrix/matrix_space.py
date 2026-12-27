@@ -511,10 +511,10 @@ class MatrixSpace(UniqueRepresentation, Parent):
 
     - ``base_ring`` -- a ring
 
-    - ``nrows`` or ``row_keys`` -- nonnegative integer; the number of rows, or
+    - ``nrows``, ``row_keys`` -- nonnegative integer; the number of rows, or
       a finite family of arbitrary objects that index the rows of the matrix
 
-    - ``ncols`` or ``column_keys`` -- nonnegative integer (default: ``nrows``);
+    - ``ncols``, ``column_keys`` -- nonnegative integer (default: ``nrows``);
       the number of columns, or a finite family of arbitrary objects that index
       the columns of the matrix
 
@@ -855,16 +855,12 @@ class MatrixSpace(UniqueRepresentation, Parent):
         r"""
         INPUT:
 
-        - ``base_ring``
-
+        - ``base_ring`` -- a ring
         - ``nrows`` -- positive integer; the number of rows
-
         - ``ncols`` -- positive integer (default: ``nrows``); the number of
           columns
-
         - ``sparse`` -- boolean (default: ``False``); whether or not matrices
           are given a sparse representation
-
         - ``implementation`` -- (optional) string or matrix class; a possible
           implementation. Depending on the base ring the string can be
 
