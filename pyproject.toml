@@ -263,7 +263,7 @@ test = ["coverage", "pytest"]
 # TODO: Fix those, and then remove the "ignore" rules below.
 # Obtained via ty check --output-format=concise 2>&1 | tee /tmp/ty-check.log; awk 'match($0,/(error)\[([^]]+)\]/,m){c[m[2]]++} END{for (k in c) printf "%7d %s\n", c[k], k}' /tmp/ty-check.log | sort -nr
 #  5119 missing-attribute
-#  3532 import-not-found
+#  3527 import-not-found
 #  2842 not-callable
 #  2353 unresolved-reference
 #  2316 missing-argument
