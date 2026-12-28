@@ -1976,7 +1976,7 @@ class FinitePoset(UniqueRepresentation, Parent):
 
         INPUT:
 
-        - Options to change element look:
+        - ``**kwds`` -- options to change element look:
 
           * ``element_colors`` -- dictionary where keys are colors and values
             are lists of elements
@@ -1990,7 +1990,7 @@ class FinitePoset(UniqueRepresentation, Parent):
           * ``element_labels`` (default: ``None``); a dictionary where keys
             are elements and values are labels to show
 
-        - Options to change cover relation look:
+          Options to change cover relation look:
 
           * ``cover_colors`` -- dictionary where keys are colors and values
             are lists of cover relations given as pairs of elements
@@ -2005,7 +2005,7 @@ class FinitePoset(UniqueRepresentation, Parent):
             relations. The default is "white". To achieve a transparent
             background use "transparent".
 
-        - Options to change overall look:
+          Options to change overall look:
 
           * ``figsize`` -- (default: 8) size of the whole plot
           * ``title`` -- a title for the plot
@@ -3518,10 +3518,9 @@ class FinitePoset(UniqueRepresentation, Parent):
         - ``f`` -- a function taking two elements ``a`` and ``b`` in
           ``self`` such that ``b`` covers ``a`` and returning elements
           in a totally ordered set.
-
-        - ``return_raising_chains`` (optional; default: ``False``) if
-          ``True``, returns the set of all raising chains in ``self``,
-          if possible.
+        - ``return_raising_chains`` -- boolean (default: ``False``); if
+          ``True``, returns the set of all raising chains in ``self``, if
+          possible
 
         EXAMPLES:
 
@@ -5381,10 +5380,7 @@ class FinitePoset(UniqueRepresentation, Parent):
 
         REFERENCES:
 
-        .. [Feig1986] Joan Feigenbaum, *Directed Cartesian-Product Graphs
-           have Unique Factorizations that can be computed in Polynomial Time*,
-           Discrete Applied Mathematics 15 (1986) 105-110
-           :doi:`10.1016/0166-218X(86)90023-5`
+        - [Feig1986]_
         """
         from sage.graphs.graph import Graph
         from sage.misc.flatten import flatten
@@ -7656,18 +7652,9 @@ class FinitePoset(UniqueRepresentation, Parent):
         """
         q = polygen(ZZ, 'q')
         ring = q.parent()
-        hasse = self._hasse_diagram
-        if len(hasse) == 1:
-            return q.parent().one()
-        maxi = hasse.top()
-        mini = hasse.bottom()
-        if (mini is None) or (maxi is None):
-            raise ValueError("the poset is not bounded")
-        f = ring.sum(ring.monomial(len(ch))
-                     for ch in hasse.chains(exclude=[mini, maxi]))
-        d = f.degree()
-        f = (1 - q)**d * q * f(q=q / (1 - q))
-        return ring(f)
+        f = self.f_polynomial()
+        h = (1-q)**f.degree() * f(q/(1-q))
+        return ring(h)
 
     def flag_f_polynomial(self):
         r"""
@@ -8588,7 +8575,7 @@ class FinitePoset(UniqueRepresentation, Parent):
             pdict[(0, i)] = [(1, j) for j in self if self.ge(i, j)]
             pdict[(1, i)] = [(2, 0)]
         G = DiGraph(pdict, format='dict_of_lists')
-        a = {e: 0 for e in G.edge_iterator(labels=False)}
+        a = dict.fromkeys(G.edge_iterator(labels=False), 0)
         for i in self:
             a[((0, i), (1, i))] = 1
         return (G, a)

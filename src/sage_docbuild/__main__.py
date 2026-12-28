@@ -510,7 +510,7 @@ def sage_root_for(source_dir: Path):
     if SAGE_ROOT:
         candidates.append(Path(SAGE_ROOT))
     # This file sits in <root>/src/sage_docbuild.
-    candidates.append(Path(__file__).parent.parent.parent)
+    candidates.append(Path(__file__).resolve().parent.parent.parent)
     for candidate in candidates:
         if _path_is_regular_file(
                 candidate / 'tools' / 'bootstrap-docs.py'):

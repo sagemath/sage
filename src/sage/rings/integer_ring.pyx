@@ -66,8 +66,10 @@ from sage.structure.richcmp cimport rich_to_bool
 
 from sage.misc.misc_c import prod
 from sage.misc.randstate cimport randstate, current_randstate, SAGE_RAND_MAX
+from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 from sage.rings.integer cimport Integer
+
 
 arith = None
 cdef void late_import() noexcept:
@@ -928,9 +930,18 @@ cdef class IntegerRing_class(Ring):
             Traceback (most recent call last):
             ...
             TypeError: I must be an ideal of ZZ
+
+        Python integers are accepted as well (see :issue:`42933`)::
+
+            sage: ZZ.quo(3r)
+            Ring of integers modulo 3
+            sage: ZZ.quo(0r)
+            Integer Ring
+            sage: ZZ.quo(-5r) is ZZ.quo(-5)
+            True
         """
-        if isinstance(I, Integer):
-            n = I
+        if isinstance(I, (Integer, int)):
+            n = Integer(I)
         elif isinstance(I, sage.rings.ideal.Ideal_generic):
             if not (I.ring() is self):
                 raise TypeError("I must be an ideal of ZZ")
@@ -1498,7 +1509,7 @@ cdef class IntegerRing_class(Ring):
         sympy_init()
         return Integers
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when
         evaluated.

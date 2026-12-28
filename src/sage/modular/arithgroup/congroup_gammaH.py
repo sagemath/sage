@@ -19,7 +19,7 @@ AUTHORS:
 #                  https://www.gnu.org/licenses/
 #
 # #############################################################################
-from collections.abc import Iterator
+from __future__ import annotations
 
 from sage.arith.functions import lcm
 from sage.arith.misc import (
@@ -40,6 +40,10 @@ from sage.modular.modsym.p1list import lift_to_sl2z
 from sage.rings.finite_rings.integer_mod_ring import Zmod
 from sage.rings.integer_ring import ZZ
 from sage.structure.richcmp import richcmp, richcmp_method
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 _gammaH_cache = {}
 
@@ -55,11 +59,12 @@ def GammaH_constructor(level, H):
 
     - ``level`` -- integer
     - ``H`` -- either 0, 1, or a list
-        * If H is a list, return `\Gamma_H(N)`, where `H`
-          is the subgroup of `(\ZZ/N\ZZ)^*` **generated** by the
-          elements of the list.
-        * If H = 0, returns `\Gamma_0(N)`.
-        * If H = 1, returns `\Gamma_1(N)`.
+
+      * If H is a list, return `\Gamma_H(N)`, where `H`
+        is the subgroup of `(\ZZ/N\ZZ)^*` **generated** by the
+        elements of the list.
+      * If H = 0, returns `\Gamma_0(N)`.
+      * If H = 1, returns `\Gamma_1(N)`.
 
     EXAMPLES::
 
@@ -1058,10 +1063,10 @@ class GammaH_class(CongruenceSubgroup):
         N = self.level()
         H = self._list_of_elements_in_H()
         if N % 4 == 0:
-            return ZZ(0)
+            return ZZ.zero()
         for p, r in N.factor():
             if p % 4 == 3:
-                return ZZ(0)
+                return ZZ.zero()
         return (euler_phi(N) // len(H)) * len([x for x in H if (x**2 + 1) % N == 0])
 
     def nu3(self):
@@ -1085,10 +1090,10 @@ class GammaH_class(CongruenceSubgroup):
         N = self.level()
         H = self._list_of_elements_in_H()
         if N % 9 == 0:
-            return ZZ(0)
+            return ZZ.zero()
         for p, r in N.factor():
             if p % 3 == 2:
-                return ZZ(0)
+                return ZZ.zero()
         lenHpm = len(H)
         if N - ZZ(1) not in H:
             lenHpm *= 2

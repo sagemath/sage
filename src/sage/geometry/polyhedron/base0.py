@@ -29,11 +29,17 @@ Base class for polyhedra: Initialization and access to Vrepresentation and Hrepr
 # (at your option) any later version.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
+from __future__ import annotations
 
-from sage.misc.cachefunc import cached_method
-from sage.misc.abstract_method import abstract_method
-from sage.structure.element import Element
+from typing import TYPE_CHECKING
+
 import sage.geometry.abc
+from sage.misc.abstract_method import abstract_method
+from sage.misc.cachefunc import cached_method
+from sage.structure.element import Element
+
+if TYPE_CHECKING:
+    from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 
 class Polyhedron_base0(Element, sage.geometry.abc.Polyhedron):
@@ -295,7 +301,7 @@ class Polyhedron_base0(Element, sage.geometry.abc.Polyhedron):
         """
         self.parent().recycle(self)
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         """
         Return Sage command to reconstruct ``self``.
 
@@ -392,10 +398,10 @@ class Polyhedron_base0(Element, sage.geometry.abc.Polyhedron):
             sage: P.change_ring(ZZ) == P
             True
 
-            sage: P = Polyhedron(vertices=[(-1.3,0), (0,2.3)], base_ring=RDF); P.vertices()
-            (A vertex at (-1.3, 0.0), A vertex at (0.0, 2.3))
+            sage: P = Polyhedron(vertices=[(-1.5,0), (0,2.5)], base_ring=RDF); P.vertices()
+            (A vertex at (-1.5, 0.0), A vertex at (0.0, 2.5))
             sage: P.change_ring(QQ).vertices()
-            (A vertex at (-13/10, 0), A vertex at (0, 23/10))
+            (A vertex at (-3/2, 0), A vertex at (0, 5/2))
             sage: P == P.change_ring(QQ)
             True
             sage: P.change_ring(ZZ)

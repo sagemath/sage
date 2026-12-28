@@ -42,12 +42,12 @@ AUTHORS:
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
-from typing import Literal
+from __future__ import annotations
+from typing import Literal, TYPE_CHECKING
 
 from sage.misc.cachefunc import cached_method
 from sage.misc.lazy_import import lazy_import
 from sage.rings.big_oh import O
-from sage.rings.integer import Integer
 from sage.rings.integer_ring import ZZ
 from sage.rings.laurent_series_ring import LaurentSeriesRing
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
@@ -57,6 +57,9 @@ from sage.schemes.weighted_projective.weighted_projective_space import (
     WeightedProjectiveSpace,
 )
 from sage.structure.category_object import normalize_names
+
+if TYPE_CHECKING:
+    from sage.rings.integer import Integer
 
 lazy_import("sage.functions.all", "log")
 
@@ -336,7 +339,7 @@ class HyperellipticCurve_generic(WeightedProjectiveCurve):
         F = 4 * f + h**2
         disc = F.discriminant() / 16**(self.genus() + 1)
 
-        if f.degree() % 2 == 1:
+        if F.degree() % 2 == 1:
             disc *= F.leading_coefficient()**2
 
         return disc
@@ -1001,16 +1004,43 @@ class HyperellipticCurve_generic(WeightedProjectiveCurve):
             return self.point([X, Y_inv])
         raise ValueError("the point P has to be normalized")
 
+    def __reduce__(self):
+        r"""
+        Return the data defining this curve for pickling.
+
+        The distinguished point is stored as a tuple to resolve a
+        cyclic dependency of the curve on its own point homset.
+
+        TESTS:
+
+        Check that :issue:`43205` is resolved::
+
+            sage: x = polygen(GF(419))
+            sage: H = HyperellipticCurve(x^5 + x)
+            sage: J = H.jacobian()
+            sage: D = J.random_element(fast=True)
+            sage: import pickle
+            sage: pickle.loads(pickle.dumps(H)) == H
+            True
+            sage: pickle.loads(pickle.dumps(D)) == D
+            True
+        """
+        from sage.schemes.hyperelliptic_curves.constructor import HyperellipticCurve
+        f, h = self._hyperelliptic_polynomials
+        P0 = tuple(getattr(self, '_distinguished_point', ())) or None
+        return HyperellipticCurve, (f, h, self._names, False, P0)
+
     def distinguished_point(self):
         r"""
         Return the distinguished point of the hyperelliptic curve.
+
         By default, this is one of the points at infinity if possible.
 
         .. SEEALSO::
 
             :meth:`~sage.schemes.hyperelliptic_curves.hyperelliptic_generic.HyperellipticCurve_generic.set_distinguished_point`
 
-        EXAMPLE::
+        EXAMPLES::
 
             sage: R.<x> = GF(11)[]
             sage: H1 = HyperellipticCurve(x^2 + x, x^5 - 3*x + 4)
@@ -1026,11 +1056,11 @@ class HyperellipticCurve_generic(WeightedProjectiveCurve):
             return self._distinguished_point
 
         if not self.is_inert():
-            # For the the split and ramified case, a point at infinity is chosen,
+            # For the split and ramified case, a point at infinity is chosen
             self._distinguished_point = self.points_at_infinity()[0]
             return self._distinguished_point
 
-        if self.base_ring().characteristic() == 0:
+        if not self.base_ring().characteristic():
             raise ValueError(
                 "in characteristic 0, a distinguished_point needs to be specified with `set_distinguished_point`"
             )

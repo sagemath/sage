@@ -422,9 +422,9 @@ Here are examples of all of these conversions::
     ....:             return None
     ....:     return [convert_test(_) for _ in all_vals]
     sage: convert_test_all(float)
-    [42.0, 3.1428571428571432, 1.618033988749895, -13.0, 1.6181818181818182, -2.6457513110645907, None]
+    [42.0, 3.142857142857143, 1.618033988749895, -13.0, 1.6181818181818182, -2.6457513110645907, None]
     sage: convert_test_all(complex)
-    [(42+0j), (3.1428571428571432+0j), (1.618033988749895+0j), (-13+0j), (1.6181818181818182+0j), (-2.6457513110645907+0j), (0.30901699437494745+0.9510565162951536j)]
+    [(42+0j), (3.142857142857143+0j), (1.618033988749895+0j), (-13+0j), (1.6181818181818182+0j), (-2.6457513110645907+0j), (0.30901699437494745+0.9510565162951535j)]
     sage: convert_test_all(RDF)
     [42.0, 3.1428571428571432, 1.618033988749895, -13.0, 1.6181818181818182, -2.6457513110645907, None]
     sage: convert_test_all(CDF)
@@ -575,9 +575,12 @@ AUTHOR:
 - Carl Witty (2007-01-27): initial version
 - Carl Witty (2007-10-29): massive rewrite to support complex as well as real numbers
 """
+from __future__ import annotations
 
 import itertools
+import math
 import operator
+from typing import TYPE_CHECKING
 
 import sage.rings.abc
 import sage.rings.number_field.number_field_base
@@ -627,6 +630,9 @@ from sage.structure.richcmp import (
 from sage.structure.sage_object import SageObject
 
 lazy_import('sage.symbolic.ring', 'SymbolicRing')
+
+if TYPE_CHECKING:
+    from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 
 class AlgebraicField_common(sage.rings.abc.AlgebraicField_common):
@@ -1159,7 +1165,7 @@ class AlgebraicRealField(Singleton, AlgebraicField_common, sage.rings.abc.Algebr
         """
         return "\\mathbf{A}"
 
-    def _sage_input_(self, sib, coerce):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -1653,7 +1659,7 @@ class AlgebraicField(Singleton, AlgebraicField_common, sage.rings.abc.AlgebraicF
         """
         return 'AlgebraicNumber'
 
-    def _sage_input_(self, sib, coerce):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -3821,7 +3827,7 @@ class AlgebraicNumber_base(sage.structure.element.FieldElement):
                     return latex(radical)
         return repr(self).replace('*I', r' \sqrt{-1}')
 
-    def _sage_input_(self, sib, coerce):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -3869,7 +3875,7 @@ class AlgebraicNumber_base(sage.structure.element.FieldElement):
             {call: {getattr: {atomic:QQbar}.polynomial_root}({call: {getattr: {atomic:AA}.common_polynomial}({binop:- {binop:** {gen:x {constr_parent: {subscr: {atomic:QQbar}[{atomic:'x'}]} with gens: ('x',)}} {atomic:2}} {atomic:7}})}, {call: {atomic:CIF}({call: {atomic:RIF}({call: {atomic:RR}({atomic:2.6457513110645903})}, {call: {atomic:RR}({atomic:2.6457513110645907})})}, {call: {atomic:RIF}({call: {atomic:RR}({atomic:0})})})})}
         """
         (v, complicated) = \
-            self._descr.handle_sage_input(sib, coerce, self.parent() is QQbar)
+            self._descr.handle_sage_input(sib, coerced, self.parent() is QQbar)
         if complicated or True:
             sib.id_cache(self, v, 'v')
         return v
@@ -5121,9 +5127,9 @@ class AlgebraicNumber(AlgebraicNumber_base):
         EXAMPLES::
 
             sage: QQbar(sqrt(2)).__float__()                                            # needs sage.symbolic
-            1.414213562373095
+            1.4142135623730951
             sage: float(QQbar(-22/7))
-            -3.1428571428571432
+            -3.142857142857143
             sage: float(QQbar.zeta(3))
             Traceback (most recent call last):
             ...
@@ -5133,29 +5139,41 @@ class AlgebraicNumber(AlgebraicNumber_base):
 
     def __complex__(self):
         r"""
-        Compute a good complex approximation to ``self``.
+        Compute a complex approximation to ``self``.
 
         EXAMPLES::
 
-            sage: QQbar(sqrt(2)).__complex__()                                          # needs sage.symbolic
-            (1.414213562373095+0j)
+            sage: QQbar(2).sqrt().__complex__()
+            (1.4142135623730951+0j)
             sage: complex(QQbar.zeta(3))
             (-0.5+0.8660254037844386j)
+
+        TESTS:
+
+        Exact zero elements should not have non-zero complex
+        approximations::
+
+            sage: a = QQbar.zeta(5).real()
+            sage: z = QQbar((a^2 - a*a).abs())
+            sage: complex(z)
+            0j
+
         """
-        return CC(self).__complex__()
+        return complex(self.real().__float__(),
+                       self.imag().__float__())
 
     def _complex_double_(self, cdf):
         r"""
-        Compute a good approximation to ``self`` in CDF.
+        Compute an approximation to ``self`` in ``cdf``.
 
         EXAMPLES::
 
-            sage: QQbar(sqrt(-5))._complex_double_(CDF)                                 # needs sage.symbolic
+            sage: QQbar(-5).sqrt()._complex_double_(CDF)
             2.23606797749979*I
             sage: CDF(QQbar.zeta(12))
             0.8660254037844386 + 0.5*I
         """
-        return cdf(CC(self))
+        return cdf(self.__complex__())
 
     def _interval_fast(self, prec):
         r"""
@@ -6171,14 +6189,144 @@ class AlgebraicReal(AlgebraicNumber_base):
         r"""
         Compute a good float approximation to ``self``.
 
+        The result is correctly rounded, including close to zero and the
+        overflow boundary, with one signed-zero convention: if a very small
+        interval still contains zero after both endpoints round to zero, the
+        result is canonicalized to positive zero.  This avoids an arbitrarily
+        expensive exact sign computation merely to determine the sign bit of
+        an underflowed result.
+
         EXAMPLES::
 
             sage: AA(golden_ratio).__float__()                                          # needs sage.symbolic
             1.618033988749895
             sage: float(AA(sqrt(11)))                                                   # needs sage.symbolic
             3.3166247903554
+
+        In particular, an interval containing an exact zero must not be
+        converted to a small nonzero floating-point number::
+
+            sage: a = QQbar.zeta(5).real()
+            sage: z = (a^2 - a*a).abs()
+            sage: float(z)
+            0.0
+            sage: z = a^2 - a*a
+            sage: float(z)
+            0.0
+
+        Refining such an interval must not discard nonzero values that a
+        Python ``float`` can represent.  The last example below genuinely
+        starts with an interval containing zero::
+
+            sage: float(AA(2)^(-213))
+            7.596454196607839e-65
+            sage: float(AA(2)^(-1000))
+            9.332636185032189e-302
+            sage: float(AA(2)^(-1074))
+            5e-324
+            sage: float(QQbar(AA(2)^(-1000)))
+            9.332636185032189e-302
+            sage: x = AA(2)^(-1074) + a^2 - a*a
+            sage: x._value.contains_zero()
+            True
+            sage: float(x)
+            5e-324
+
+        Rounding on both sides of the smallest-subnormal midpoint and at
+        the overflow boundary agrees with direct rational conversion::
+
+            sage: h = QQ(1) / 2^1075
+            sage: q = h + QQ(1) / 2^1200
+            sage: float(AA(q)).hex() == float(q).hex()
+            True
+            sage: q = 3*h - QQ(1) / 2^1200
+            sage: float(AA(q)).hex() == float(q).hex()
+            True
+            sage: float(AA(-h)).hex() == float(-h).hex()
+            True
+            sage: m = QQ(1) + QQ(1) / 2^53
+            sage: float(AA(m)).hex() == float(m).hex()
+            True
+            sage: float(AA(-m)).hex() == float(-m).hex()
+            True
+            sage: T = QQ(2)^1024 - QQ(2)^970
+            sage: float(AA(T - 1)).hex() == float(T - 1).hex()
+            True
+            sage: float(AA(T))
+            inf
+            sage: float(AA(-T))
+            -inf
+
+        Ensure that signed zero is handled correctly even in the
+        adjacent-endpoints case::
+
+            sage: q = QQ(2)^(-1077)
+            sage: x = (AA(2).sqrt()^2 - 2) / 2^1012 + q
+            sage: float(x).hex()
+            '0x0.0p+0'
+            sage: float(q).hex() == float(x).hex()
+            True
+            sage: x == q
+            True
+
         """
-        return float(RR(self))
+        value = self._value
+        if value.is_zero():
+            return 0.0
+
+        # Converting an MPFI endpoint directly would preserve its
+        # directed rounding mode. Convert its exact rational value
+        # instead, so that Python performs one round-to-nearest step.
+        lower = float(value.lower().exact_rational())
+        upper = float(value.upper().exact_rational())
+
+        # Algorithm: call self._more_precision() to refine the
+        # interval until the floating point approximations to the
+        # lower and upper endpoints are either equal, or adjacent and
+        # strictly contain the true interval (i.e. the true value).
+        while (lower != upper
+               and
+               ((math.nextafter(lower, math.inf) != upper)
+               or
+               (lower in value or upper in value))):
+
+            self._more_precision()
+            value = self._value
+            lower = float(value.lower().exact_rational())
+            upper = float(value.upper().exact_rational())
+
+        # If the endpoint approximations are equal, then modulo
+        # signed zero, we just return one of them. Care is needed
+        # only because +0.0 == -0.0 in python.
+        if lower == upper:
+            if lower != 0.0:
+                return lower
+            if value.upper() < 0:
+                return -0.0
+            return 0.0
+
+        # The endpoint approximations are not equal, but they are
+        # adjacent, and the true value lies somewhere between them. We
+        # can't be sure that further refinement will do any good --
+        # the true value can lie exactly halfway between two floats --
+        # so we just have to compute the midpoint and see which side,
+        # if any, the true value lies on.
+        two = QQ(2)
+        if math.isinf(lower) or math.isinf(upper):
+            midpoint = two**1024 - two**970
+            if lower < 0:
+                midpoint = -midpoint
+        else:
+            midpoint = (QQ(lower) + QQ(upper)) / two
+
+        if self < midpoint:
+            return lower
+        if self > midpoint:
+            return upper
+
+        # Do whatever QQ(float) would do for the midpoint.
+        return float(midpoint)
+
 
     def _complex_mpfr_field_(self, field):
         r"""
@@ -6484,13 +6632,11 @@ class AlgebraicNumberPowQQAction(Action):
                         isgn = x.imag().sign()
                         if isgn == 0:
                             argument_is_pi = True
-                        else:
-                            if isgn > 0:
-                                if argument < 0:
-                                    argument += 2 * argument.parent().pi()
-                            else:
-                                if argument > 0:
-                                    argument -= 2 * argument.parent().pi()
+                        elif isgn > 0:
+                            if argument < 0:
+                                argument += 2 * argument.parent().pi()
+                        elif argument > 0:
+                            argument -= 2 * argument.parent().pi()
                     if argument_is_pi:
                         argument = argument.parent().pi()
                     target_arg = argument * e
@@ -6556,7 +6702,7 @@ class ANRational(ANDescr):
         """
         return repr(self._value)
 
-    def handle_sage_input(self, sib, coerce, is_qqbar):
+    def handle_sage_input(self, sib: SageInputBuilder, coerce: CoercionMode, is_qqbar):
         r"""
         Produce an expression which will reproduce this value when evaluated,
         and an indication of whether this value is worth sharing (always
@@ -6825,7 +6971,7 @@ class AlgebraicPolynomialTracker(SageObject):
         """
         return (AlgebraicPolynomialTracker, (self._poly, ))
 
-    def _sage_input_(self, sib, coerce):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -7073,7 +7219,7 @@ class ANRoot(ANDescr):
         """
         return 'Root %s of %s' % (self._interval, self._poly)
 
-    def handle_sage_input(self, sib, coerce, is_qqbar):
+    def handle_sage_input(self, sib: SageInputBuilder, coerce: CoercionMode, is_qqbar):
         r"""
         Produce an expression which will reproduce this value when evaluated,
         and an indication of whether this value is worth sharing (always ``True``
@@ -7744,7 +7890,7 @@ class ANExtensionElement(ANDescr):
                                                  sgen,
                                                  self._generator._interval_fast(53))
 
-    def handle_sage_input(self, sib, coerce, is_qqbar):
+    def handle_sage_input(self, sib: SageInputBuilder, coerce: CoercionMode, is_qqbar):
         r"""
         Produce an expression which will reproduce this value when evaluated,
         and an indication of whether this value is worth sharing (always ``True``
@@ -8183,7 +8329,7 @@ class ANUnaryExpr(ANDescr):
         """
         return (ANUnaryExpr, (self._arg, self._op))
 
-    def handle_sage_input(self, sib, coerce, is_qqbar):
+    def handle_sage_input(self, sib: SageInputBuilder, coerce: CoercionMode, is_qqbar):
         r"""
         Produce an expression which will reproduce this value when evaluated,
         and an indication of whether this value is worth sharing (always
@@ -8434,7 +8580,7 @@ class ANBinaryExpr(ANDescr):
         """
         return (ANBinaryExpr, (self._left, self._right, self._op))
 
-    def handle_sage_input(self, sib, coerce, is_qqbar):
+    def handle_sage_input(self, sib: SageInputBuilder, coerce: CoercionMode, is_qqbar):
         r"""
         Produce an expression which will reproduce this value when evaluated,
         and an indication of whether this value is worth sharing (always

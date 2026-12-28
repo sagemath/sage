@@ -10,6 +10,9 @@ AUTHORS:
 
 - Travis Morrison, Lorenz Panny (2026): :func:`rational_kernel_polynomials`
 """
+
+from __future__ import annotations
+
 # *****************************************************************************
 #       Copyright (C) 2006 William Stein <wstein@gmail.com>
 #
@@ -103,7 +106,7 @@ class EllipticCurve_field(ell_generic.EllipticCurve_generic, ProjectivePlaneCurv
     but are not implemented.
     """
 
-    def quadratic_twist(self, D=None):
+    def quadratic_twist(self, D=None) -> EllipticCurve_field:
         r"""
         Return the quadratic twist of this curve by ``D``.
 
@@ -1477,13 +1480,12 @@ class EllipticCurve_field(ell_generic.EllipticCurve_generic, ProjectivePlaneCurv
         INPUT:
 
         - ``n`` -- integer
-
         - ``extend`` -- boolean (default: ``False``): Extend the base
           field to the `n`-division field (:meth:`division_field`)
           prior to computing the `n`-torsion subgroup.
-
-        - ``args``, ``kwds``: Further arguments and keyword arguments
+        - ``*args``, ``**kwds`` -- further arguments and keyword arguments
           to be passed on to one of the following methods:
+
           - :meth:`sage.schemes.elliptic_curves.ell_finite_field.EllipticCurve_finite_field.torsion_subgroup()`
           - :meth:`sage.schemes.elliptic_curves.ell_number_field.EllipticCurve_number_field.torsion_subgroup()`
           - :meth:`sage.schemes.elliptic_curves.ell_field.EllipticCurve_field.torsion_subgroup()`

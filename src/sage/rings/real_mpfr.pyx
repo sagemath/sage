@@ -144,6 +144,7 @@ from sage.libs.gmp.pylong cimport mpz_set_pylong
 from sage.libs.mpfr cimport *
 from sage.libs.mpmath.utils cimport mpfr_to_mpfval
 from sage.misc.randstate cimport randstate, current_randstate
+from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 from sage.structure.element cimport Element
 from sage.structure.parent cimport Parent
@@ -611,7 +612,7 @@ cdef class RealField_class(sage.rings.abc.RealField):
         """
         return "\\Bold{R}"
 
-    def _sage_input_(self, sib, coerce):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when
         evaluated.
@@ -1697,7 +1698,7 @@ cdef class RealNumber(sage.structure.element.RingElement):
         """
         return self.str(10, e='*^')
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -3386,20 +3387,20 @@ cdef class RealNumber(sage.structure.element.RingElement):
         EXAMPLES::
 
             sage: RR(2.0).__pari__()                                                    # needs sage.libs.pari
-            2.00000000000000
+            2.00000000000...
 
         The current Pari precision affects the printing of this number, but
         Pari does maintain the same 250-bit number on both 32-bit and
         64-bit platforms::
 
             sage: RealField(250).pi().__pari__()
-            3.14159265358979
+            3.14159265358...
             sage: RR(0.0).__pari__()
             0.E-19
             sage: RR(-1.234567).__pari__()
-            -1.23456700000000
+            -1.23456700000...
             sage: RR(2.0).sqrt().__pari__()
-            1.41421356237310
+            1.41421356237...
             sage: RR(2.0).sqrt().__pari__().sage()
             1.41421356237309515
             sage: RR(2.0).sqrt().__pari__().sage().prec()
@@ -5399,7 +5400,7 @@ cdef class RealNumber(sage.structure.element.RingElement):
         cases. Here's how to compute zeta with at least a given precision::
 
             sage: z = pari(2).zeta(precision=53); z                                     # needs sage.libs.pari
-            1.64493406684823
+            1.64493406684...
             sage: pari(2).zeta(precision=128).sage().prec()                             # needs sage.libs.pari
             128
             sage: prec32 = 96

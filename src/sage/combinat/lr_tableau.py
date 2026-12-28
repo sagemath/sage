@@ -251,9 +251,9 @@ class LittlewoodRichardsonTableaux(SemistandardTableaux):
 #### common or global functions related to LR tableaux
 
 
-def is_littlewood_richardson(t, heights):
+def is_littlewood_richardson(t, heights) -> bool:
     r"""
-    Return whether semistandard tableau ``t`` is Littleword-Richardson
+    Return whether semistandard tableau ``t`` is Littlewood-Richardson
     with respect to ``heights``.
 
     A tableau is Littlewood-Richardson with respect to ``heights`` given

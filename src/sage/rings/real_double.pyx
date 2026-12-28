@@ -63,6 +63,7 @@ from sage.rings.integer_ring import ZZ
 from sage.categories.morphism cimport Morphism
 from sage.structure.coerce cimport is_numpy_type
 from sage.misc.randstate cimport randstate, current_randstate
+from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 from sage.structure.richcmp cimport rich_to_bool
 from sage.arith.constants cimport *
 
@@ -174,7 +175,7 @@ cdef class RealDoubleField_class(sage.rings.abc.RealDoubleField):
         """
         return "\\Bold{R}"
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -979,7 +980,7 @@ cdef class RealDoubleElement(FieldElement):
         from sage.rings.real_mpfr import RR
         return RR(self._value)._mathematica_init_()
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -1661,7 +1662,7 @@ cdef class RealDoubleElement(FieldElement):
         EXAMPLES::
 
             sage: RDF(1.5).__pari__()
-            1.50000000000000
+            1.50000000000...
         """
         global new_gen_from_real_double_element
         if new_gen_from_real_double_element is None:

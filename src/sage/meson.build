@@ -2,8 +2,8 @@ sage_install_dir = py.get_install_dir() / 'sage'
 
 # Generate the configuration file
 conf_data = configuration_data()
-conf_data.set('EDITABLE_SRC', root)
-conf_data.set('EDITABLE_BUILD', root_build)
+conf_data.set('MESON_SOURCE_ROOT', meson.global_source_root())
+conf_data.set('MESON_BUILD_ROOT', meson.global_build_root())
 conf_data.set('PACKAGE_VERSION', '1.2.3')
 # We use Python's prefix here to make it work with conda
 prefix = fs.as_posix(py.get_variable('prefix', ''))
@@ -35,10 +35,16 @@ conf_data.set('NTL_LIBDIR', '')
 conf_data.set('SAGE_ARCHFLAGS', 'unset')
 # not needed when using conda, as we then don't build any pc files
 conf_data.set('SAGE_PKG_CONFIG_PATH', '')
-openmp = dependency('openmp', required: false, disabler: true)
+openmp = dependency('openmp', required: false)
 if openmp.found()
-  conf_data.set('OPENMP_CFLAGS', '-fopenmp')
-  conf_data.set('OPENMP_CXXFLAGS', '-fopenmp')
+  if host_machine.system() == 'darwin'
+    conf_data.set('OPENMP_CFLAGS', '-Xpreprocessor -fopenmp')
+    conf_data.set('OPENMP_CXXFLAGS', '-Xpreprocessor -fopenmp')
+    conf_data.set('OPENMP_CLIB', '-lomp')
+  else
+    conf_data.set('OPENMP_CFLAGS', '-fopenmp')
+    conf_data.set('OPENMP_CXXFLAGS', '-fopenmp')
+  endif
 endif
 gap_exe = find_program('gap', required: not is_windows, disabler: true)
 ecm_bin = find_program(
@@ -88,7 +94,6 @@ no_processing = [
   'logic',
   'manifolds',
   'parallel',
-  'repl',
   'sandpiles',
   'tensor',
   'topology',
@@ -103,7 +108,6 @@ py.install_sources(
   'all.py',
   'all_cmdline.py',
   'all_test.py',
-  'config_test.py',
   'env.py',
   'version.py',
   subdir: 'sage',
@@ -153,17 +157,7 @@ subdir('sat')
 # meson-python maps 'datadir' currently the python prefix, see
 # https://github.com/mesonbuild/meson-python/issues/517
 kernel_dir = get_option('datadir') / 'share/jupyter/kernels/sagemath'
-install_data('ext_data/notebook-ipython/logo.svg', install_dir: kernel_dir)
-install_data('ext_data/notebook-ipython/logo-64x64.png', install_dir: kernel_dir)
-kernel_data = configuration_data()
-kernel_data.set('SAGE_VERSION', meson.project_version())
-configure_file(
-  input: 'ext_data/notebook-ipython/kernel.json.in',
-  output: 'kernel.json',
-  install_dir: kernel_dir,
-  install: true,
-  configuration: kernel_data,
-)
+subdir('repl')
 
 # Record what build-time features (e.g. external package support) were
 # enabled or disabled, and whether or not we should defer detection to

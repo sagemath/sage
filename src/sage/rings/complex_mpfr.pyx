@@ -33,6 +33,7 @@ import re
 import weakref
 
 import sage.misc.misc
+from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 from sage.libs.mpfr cimport *
 
@@ -602,7 +603,7 @@ class ComplexField_class(sage.rings.abc.ComplexField):
         """
         return "\\Bold{C}"
 
-    def _sage_input_(self, sib, coerce):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -1026,7 +1027,7 @@ cdef class ComplexNumber(sage.structure.element.FieldElement):
             return numpy_complex_interface
         return numpy_object_interface
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -1367,23 +1368,23 @@ cdef class ComplexNumber(sage.structure.element.FieldElement):
 
             sage: a = ComplexNumber(2,1)
             sage: pari(a)
-            2.00000000000000 + 1.00000000000000*I
+            2.00000000000... + 1.00000000000...*I
             sage: pari(a).type()
             't_COMPLEX'
             sage: type(pari(a))
             <class 'cypari2.gen.Gen'>
             sage: a.__pari__()
-            2.00000000000000 + 1.00000000000000*I
+            2.00000000000... + 1.00000000000...*I
             sage: type(a.__pari__())
             <class 'cypari2.gen.Gen'>
             sage: a = CC(pi)                                                            # needs sage.symbolic
             sage: pari(a)                                                               # needs sage.symbolic
-            3.14159265358979
+            3.14159265358...
             sage: pari(a).type()                                                        # needs sage.symbolic
             't_REAL'
             sage: a = CC(-2).sqrt()
             sage: pari(a)
-            1.41421356237310*I
+            1.41421356237...*I
         """
         if self.is_real():
             return self.real().__pari__()

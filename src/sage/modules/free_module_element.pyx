@@ -129,6 +129,7 @@ from sage.rings.abc import RealDoubleField, ComplexDoubleField
 
 from sage.rings.integer cimport Integer, smallInteger
 from sage.arith.numerical_approx cimport digits_to_bits
+from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 
 CallableSymbolicExpressionRing_class = LazyImport(
@@ -552,8 +553,7 @@ def vector(arg0, arg1=None, arg2=None, sparse=None, immutable=False):
     try:
         import numpy
         from numpy import ndarray
-        if int(numpy.version.short_version[0]) > 1:
-            numpy.set_printoptions(legacy="1.25")
+        numpy.set_printoptions(legacy="1.25")
 
     except ImportError:
         pass
@@ -1192,8 +1192,7 @@ cdef class FreeModuleElement(Vector):   # abstract base class
         """
         import numpy
         from numpy import array
-        if int(numpy.version.short_version[0]) > 1:
-            numpy.set_printoptions(legacy="1.25")
+        numpy.set_printoptions(legacy="1.25")
 
         try:
             return array(self, dtype=dtype)
@@ -1243,7 +1242,7 @@ cdef class FreeModuleElement(Vector):   # abstract base class
             return self
         return self.change_ring(R)
 
-    def _sage_input_(self, sib, coerce):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when evaluated.
 
@@ -2157,7 +2156,7 @@ cdef class FreeModuleElement(Vector):   # abstract base class
 
         INPUT:
 
-        - ``self`` A vector with coefficients in `Integers(n)`.
+        - ``self`` -- a vector with coefficients in ``Integers(n)``
 
         OUTPUT:
 
@@ -3926,8 +3925,8 @@ cdef class FreeModuleElement(Vector):   # abstract base class
 
     def apply_map(self, phi, R=None, sparse=None):
         """
-        Apply the given map phi (an arbitrary Python function or callable
-        object) to this free module element. If R is not given,
+        Apply the given map ``phi`` (an arbitrary Python function or callable
+        object) to this free module element. If ``R`` is not given,
         automatically determine the base ring of the resulting element.
 
         INPUT:
@@ -3939,7 +3938,7 @@ cdef class FreeModuleElement(Vector):   # abstract base class
 
         - ``R`` -- (optional) ring
 
-        OUTPUT: a free module element over R
+        OUTPUT: a free module element over ``R``
 
         EXAMPLES::
 

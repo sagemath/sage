@@ -881,11 +881,6 @@ class DocTestController(SageObject):
             import sage
             self.files.extend(sage.__path__)
             try:
-                import sage_setup
-                self.files.extend(sage_setup.__path__)
-            except ImportError:
-                pass
-            try:
                 import sage_docbuild
                 self.files.extend(sage_docbuild.__path__)
             except ImportError:
@@ -901,15 +896,10 @@ class DocTestController(SageObject):
                 return all_installed_modules()
             self.log("Doctesting entire Sage library.")
             self.files.append(opj(SAGE_SRC, 'sage'))
-            # Only test sage_setup and sage_docbuild if the relevant
+            # Only test sage_docbuild if the relevant
             # imports work. They may not work if not in a build
             # environment or if the documentation build has been
             # disabled.
-            try:
-                import sage_setup
-                self.files.append(opj(SAGE_SRC, 'sage_setup'))
-            except ImportError:
-                pass
             try:
                 import sage_docbuild
                 self.files.append(opj(SAGE_SRC, 'sage_docbuild'))
@@ -973,7 +963,7 @@ class DocTestController(SageObject):
             sage: DC = DocTestController(DD, [dirname])
             sage: DC.expand_files_into_sources()
             sage: len(DC.sources)
-            15
+            16
             sage: DC.sources[0].options.optional
             True
 
@@ -1086,6 +1076,7 @@ class DocTestController(SageObject):
             sage.doctest.parsing_test
             sage.doctest.parsing
             sage.doctest.marked_output
+            sage.doctest.forker_test
             sage.doctest.forker
             sage.doctest.fixtures
             sage.doctest.external

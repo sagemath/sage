@@ -2,7 +2,7 @@
 
 from sage.misc.lazy_import import lazy_import
 
-lazy_import('sage.interfaces.maxima', 'maxima')
+lazy_import('sage.interfaces.maxima_lib', 'maxima')
 lazy_import('sage.interfaces.sage0', ['sage0', 'sage0_version', 'Sage'])
 lazy_import('sage.interfaces.axiom', ['Axiom', 'axiom'])
 lazy_import('sage.interfaces.asir', ['Asir', 'asir'])
@@ -17,7 +17,6 @@ lazy_import('sage.interfaces.gfan', ['gfan', 'Gfan'])
 lazy_import('sage.interfaces.giac', ['giac', 'Giac'])
 lazy_import('sage.interfaces.gnuplot', 'gnuplot')
 lazy_import('sage.interfaces.gp', ['gp', 'gp_version', 'Gp'])
-lazy_import('sage.interfaces.kash', ['kash', 'kash_version', 'Kash'])
 lazy_import('sage.interfaces.khoca', ['Khoca'])
 lazy_import('sage.interfaces.lie', ['lie', 'LiE'])
 lazy_import('sage.interfaces.lisp', ['lisp', 'Lisp'])
@@ -46,7 +45,7 @@ lazy_import('sage.interfaces.tachyon', 'tachyon_rt')
 
 # The following variable is used by sage-shell-mode in emacs:
 interfaces = ['gap', 'gap3', 'giac', 'gp', 'mathematica', 'gnuplot',
-              'kash', 'magma', 'macaulay2', 'maple', 'maxima',
+              'magma', 'macaulay2', 'maple', 'maxima',
               'mathematica', 'mwrank', 'octave', 'r', 'singular',
               'sage0', 'sage']
 del lazy_import

@@ -1428,6 +1428,19 @@ def desolve_system_rk4(des, vars, ics=None, ivar=None, end_points=None, step=0.1
         sage: Q = [[j,k] for i,j,k in P]
         sage: LP = list_plot(Q)                                                         # needs sage.plot
 
+    Python floating-point initial values are accepted (see :issue:`33730`)::
+
+        sage: x, y, t = var('x y t')
+        sage: P = desolve_system_rk4([x, y], [x, y],
+        ....:                        ics=[float(0), float(1), float(2)],
+        ....:                        ivar=t, end_points=0.1, step=0.1)
+        sage: P[0]
+        [0.0, 1.0, 2.0]
+        sage: abs(float(P[1][1]) - 1.1051708333333333) < 1e-10
+        True
+        sage: abs(float(P[1][2]) - 2.2103416666666666) < 1e-10
+        True
+
     ALGORITHM:
 
     `4`-th order Runge-Kutta method. Wrapper for command ``rk`` in Maxima's
@@ -1456,7 +1469,8 @@ def desolve_system_rk4(des, vars, ics=None, ivar=None, end_points=None, step=0.1
     varss = [varsi._maxima_().str() for varsi in vars]
     varstr = "[" + ",".join(varss) + "]"
     x0 = ics[0]
-    icss = [ics[i]._maxima_().str() for i in range(1, len(ics))]
+    from sage.symbolic.ring import SR
+    icss = [SR(ic)._maxima_().str() for ic in ics[1:]]
     icstr = "[" + ",".join(icss) + "]"
     step = abs(step)
 
@@ -1509,7 +1523,7 @@ def desolve_odeint(des, ics, times, dvars, ivar=None, compute_jac=False, args=()
     :func:`~scipy:scipy.integrate.odeint` function from
     :mod:`scipy:scipy.integrate`):
 
-    - ``rtol``, ``atol`` : float
+    - ``rtol``, ``atol`` -- float
       The input parameters ``rtol`` and ``atol`` determine the error
       control performed by the solver.  The solver will control the
       vector, `e`, of estimated local errors in `y`, according to an
@@ -1523,33 +1537,33 @@ def desolve_odeint(des, ics, times, dvars, ivar=None, compute_jac=False, args=()
 
       ``rtol`` and ``atol`` can be either vectors the same length as `y` or scalars.
 
-    - ``tcrit`` : array
+    - ``tcrit`` -- array
       Vector of critical points (e.g. singularities) where integration
       care should be taken.
 
-    - ``h0`` : float, (0: solver-determined)
+    - ``h0`` -- float, (0: solver-determined)
       The step size to be attempted on the first step.
 
-    - ``hmax`` : float, (0: solver-determined)
+    - ``hmax`` -- float, (0: solver-determined)
       The maximum absolute step size allowed.
 
-    - ``hmin`` : float, (0: solver-determined)
+    - ``hmin`` -- float, (0: solver-determined)
       The minimum absolute step size allowed.
 
-    - ``ixpr`` : boolean.
+    - ``ixpr`` -- boolean.
       Whether to generate extra printing at method switches.
 
-    - ``mxstep`` : integer, (0: solver-determined)
+    - ``mxstep``  -- integer, (0: solver-determined)
       Maximum number of (internally defined) steps allowed for each
       integration point in t.
 
-    - ``mxhnil`` : integer, (0: solver-determined)
+    - ``mxhnil`` -- integer, (0: solver-determined)
       Maximum number of messages printed.
 
-    - ``mxordn`` : integer, (0: solver-determined)
+    - ``mxordn`` -- integer, (0: solver-determined)
       Maximum order to be allowed for the nonstiff (Adams) method.
 
-    - ``mxords`` : integer, (0: solver-determined)
+    - ``mxords`` -- integer, (0: solver-determined)
       Maximum order to be allowed for the stiff (BDF) method.
 
     OUTPUT: a list with the solution of the system at each time in ``times``

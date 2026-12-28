@@ -110,6 +110,7 @@ from sage.categories.morphism cimport Morphism
 from sage.categories.map cimport Map
 
 from sage.misc.persist import register_unpickle_override
+from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 from sage.structure.parent cimport Parent
 
@@ -590,7 +591,7 @@ cdef class IntegerMod_abstract(FiniteRingElement):
 
     _axiom_init_ = _fricas_init_
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         r"""
         Produce an expression which will reproduce this value when
         evaluated.
@@ -1944,6 +1945,13 @@ cdef class IntegerMod_abstract(FiniteRingElement):
         return str(self)
 
     def _integer_(self, ZZ=None):
+        return self.lift()
+
+    def to_integer(self):
+        """
+        Wrapper of the method lift(). Returns the lift of this element to the ring of integers.
+        This wrapper exists for compatibility with higher order finite fields.
+        """
         return self.lift()
 
     def _rational_(self):

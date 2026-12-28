@@ -20,13 +20,9 @@ design from this database, we include extra information:
 
 REFERENCES:
 
-.. [1] La Jolla Covering Repository,
-  https://dmgordon.org/cover
+- [LJCR]_
 
-.. [2] Daniel M. Gordon and Douglas R. Stinson, *Coverings*,
-  Chapter 1 in: Charles J. Colbourn and Jeffrey H. Dinitz,
-  *Handbook of Combinatorial Designs*, 2nd Edition, 2006.
-  https://www.dmgordon.org/papers/hcd.pdf
+- [GS2006]_
 
 AUTHORS:
 
@@ -168,15 +164,10 @@ class CoveringDesign(SageObject):
     INPUT:
 
     - ``v``, ``k``, ``t`` -- integer parameters of the covering design
-
     - ``size`` -- integer
-
     - ``points`` -- list of points (default: `[0, ..., v-1]`)
-
-    - ``blocks``
-
+    - ``blocks`` -- list of blocks, each a list of `k` points
     - ``low_bd`` -- integer; lower bound for such a design
-
     - ``method``, ``creator``, ``timestamp`` -- database information
     """
 
