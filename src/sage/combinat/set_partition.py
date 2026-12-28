@@ -3294,15 +3294,16 @@ class SetPartitions_setn(SetPartitions_set):
             True
         """
         def re(N, k):
-            if N == 0:
+            # stirling2(N, k) is positive here, that is,
+            # N == k == 0 or N >= k > 0
+            if not N:
                 return []
-            # stirling2(N, k) is positive here. It is the sum of
-            # stirling2(N - 1, k - 1) and k * stirling2(N - 1, k), and a
-            # summand that is 0 is never chosen, so this is also true for the
-            # next call. In particular, k is not 0.
             if randrange(stirling2(N, k)) < stirling2(N - 1, k - 1):
+                # stirling2(N - 1, k - 1) is positive here
                 return [[N - 1]] + re(N - 1, k - 1)
 
+            # stirling2(N, k) > 1 or stirling2(N - 1, k - 1) == 0 here,
+            # so stirling2(N - 1, k) is positive
             p = re(N - 1, k)
             p[randint(0, len(p) - 1)].append(N - 1)
             return p
