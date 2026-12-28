@@ -28,7 +28,7 @@ The following constructions are available
     :meth:`~sage.geometry.polyhedron.library.Polytopes.cyclic_polytope`
     :meth:`~sage.geometry.polyhedron.library.Polytopes.dodecahedron`
     :meth:`~sage.geometry.polyhedron.library.Polytopes.flow_polytope`
-    :meth:`~sage.geometry.polyhedron.library.Polytopes.Folkerts_nonrational_4_polytope`
+    :meth:`~sage.geometry.polyhedron.library.Polytopes.Folkerts_polytope`
     :meth:`~sage.geometry.polyhedron.library.Polytopes.Gosset_3_21`
     :meth:`~sage.geometry.polyhedron.library.Polytopes.grand_antiprism`
     :meth:`~sage.geometry.polyhedron.library.Polytopes.great_rhombicuboctahedron`
@@ -2390,7 +2390,7 @@ class Polytopes:
 
         return Polyhedron(vertices=verts, base_ring=base_ring, backend=backend, verbose=verbose)
 
-    def Folkerts_nonrational_4_polytope(self, backend=None):
+    def Folkerts_polytope(self, backend=None):
         r"""
         Return Folkerts' nonrational 4-polytope with fifteen vertices.
 
@@ -2410,7 +2410,7 @@ class Polytopes:
 
         EXAMPLES::
 
-            sage: P = polytopes.Folkerts_nonrational_4_polytope()
+            sage: P = polytopes.Folkerts_polytope()
             sage: P.dim()
             4
             sage: P.f_vector()
@@ -2439,7 +2439,7 @@ class Polytopes:
             'field'
             sage: P.is_compact() and P.is_full_dimensional()
             True
-            sage: Q = polytopes.Folkerts_nonrational_4_polytope(backend='number_field')
+            sage: Q = polytopes.Folkerts_polytope(backend='number_field')
             sage: Q.backend() == 'number_field' and Q == P
             True
         """
