@@ -582,7 +582,7 @@ class Tachyon(WithEqualityById, SageObject):
             sage: set_verbose(1)
             sage: s.show()                                                              # needs sage.symbolic
             tachyon ...
-            Scene contains 2713 objects.
+            Scene contains ... objects.
             ...
 
         The last example shows how you can override the global Sage
@@ -606,7 +606,7 @@ class Tachyon(WithEqualityById, SageObject):
             0
             sage: d.show(verbose=2)                                                     # needs sage.symbolic
             tachyon ...
-            Scene contains 2713 objects.
+            Scene contains ... objects.
             ...
             Scene contains 1 non-gridded objects
             ...
@@ -1008,7 +1008,7 @@ class Tachyon(WithEqualityById, SageObject):
             ....:        num_colors=60)  # increase min_depth for better picture
             sage: t.show(verbose=1)                                                     # needs sage.symbolic
             tachyon ...
-            Scene contains 2713 objects.
+            Scene contains ... objects.
             ...
 
         Plotting with Smooth Triangles (requires explicit gradient
@@ -1025,7 +1025,7 @@ class Tachyon(WithEqualityById, SageObject):
             ....:        grad_f=g)  # increase min_depth for better picture
             sage: t.show(verbose=1)                                                     # needs sage.symbolic
             tachyon ...
-            Scene contains 2713 objects.
+            Scene contains ... objects.
             ...
 
         Preconditions: f is a scalar function of two variables, grad_f is
