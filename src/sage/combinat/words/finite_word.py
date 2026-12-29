@@ -1862,6 +1862,21 @@ class FiniteWord_class(Word_class):
             word: 011001
             word: 100110
             word: 10010110
+
+        TESTS:
+
+        The two letters on the left and the two letters on the right can come
+        from different occurrences of the factor, also at the ends of the
+        word::
+
+            sage: list(Word('abcabdeab').bispecial_factors_iterator(2))
+            [word: ab]
+            sage: list(Word('ab').bispecial_factors_iterator(0))
+            [word: ]
+            sage: all(set(w.bispecial_factors())
+            ....:     == set(w.left_special_factors()).intersection(w.right_special_factors())
+            ....:     for w in Words('ab', 6))
+            True
         """
         if n is None:
             for i in range(self.length()):
@@ -1869,13 +1884,11 @@ class FiniteWord_class(Word_class):
         else:
             left_extensions = defaultdict(set)
             right_extensions = defaultdict(set)
-            for w in self.factor_iterator(n + 2):
-                v = w[1:-1]
-                left_extensions[v].add(w[0])
-                right_extensions[v].add(w[-1])
-            for v in left_extensions:
-                if (len(left_extensions[v]) > 1 and
-                        len(right_extensions[v]) > 1):
+            for w in self.factor_iterator(n + 1):
+                left_extensions[w[1:]].add(w[0])
+                right_extensions[w[:-1]].add(w[-1])
+            for v, letters in left_extensions.items():
+                if len(letters) > 1 and len(right_extensions.get(v, ())) > 1:
                     yield v
 
     def bispecial_factors(self, n=None):
