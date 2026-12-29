@@ -7,6 +7,7 @@ py.install_sources(
   'hadamard_matrix_data.py',
   'hadamard_matrix_gsi.py',
   'hadamard_matrix_test.py',
+  'hadamard_paley_t_test.py',
   'latin.py',
   subdir: 'sage/combinat/matrices',
 )
