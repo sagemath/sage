@@ -807,12 +807,13 @@ class ManifoldPoint(Element):
 
         .. PLOT::
 
-            M = Manifold(2, 'M', structure='topological')
-            X = M.chart('x y'); x,y = X[:]
-            p = M.point((1,3), name='p')
-            g = p.plot(X)
-            gX = X.plot(max_range=4)
-            sphinx_plot(g+gX)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M', structure='topological')
+                X = M.chart('x y'); x,y = X[:]
+                p = M.point((1,3), name='p')
+                g = p.plot(X)
+                gX = X.plot(max_range=4)
+                sphinx_plot(g+gX)
 
         Actually, since ``X`` is the default chart of the open set in which
         ``p`` has been defined, it can be skipped in the arguments of
@@ -833,13 +834,14 @@ class ManifoldPoint(Element):
 
         .. PLOT::
 
-            M = Manifold(2, 'M', structure='topological')
-            X = M.chart('x y'); x,y = X[:]
-            p = M.point((1,3), name='p')
-            g = p.plot(chart=X, size=40, color='green', label='$P$', \
-                       label_color='blue', fontsize=20, label_offset=0.3)
-            gX = X.plot(max_range=4)
-            sphinx_plot(g+gX)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M', structure='topological')
+                X = M.chart('x y'); x,y = X[:]
+                p = M.point((1,3), name='p')
+                g = p.plot(chart=X, size=40, color='green', label='$P$', \
+                           label_color='blue', fontsize=20, label_offset=0.3)
+                gX = X.plot(max_range=4)
+                sphinx_plot(g+gX)
 
         Use of the ``parameters`` option to set a numerical value of some
         symbolic variable::
@@ -852,16 +854,17 @@ class ManifoldPoint(Element):
 
         .. PLOT::
 
-            M = Manifold(2, 'M', structure='topological')
-            X = M.chart('x y'); x,y = X[:]
-            p = M.point((1,3), name='p')
-            g = p.plot(chart=X, size=40, color='green', label='$P$', \
-                       label_color='blue', fontsize=20, label_offset=0.3)
-            var('a')
-            q = M.point((a,2*a), name='q')
-            gq = q.plot(parameters={a:-2}, label_offset=0.2)
-            gX = X.plot(max_range=4)
-            sphinx_plot(g+gX+gq)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M', structure='topological')
+                X = M.chart('x y'); x,y = X[:]
+                p = M.point((1,3), name='p')
+                g = p.plot(chart=X, size=40, color='green', label='$P$', \
+                           label_color='blue', fontsize=20, label_offset=0.3)
+                var('a')
+                q = M.point((a,2*a), name='q')
+                gq = q.plot(parameters={a:-2}, label_offset=0.2)
+                gX = X.plot(max_range=4)
+                sphinx_plot(g+gX+gq)
 
         The numerical value is used only for the plot::
 
@@ -928,12 +931,13 @@ class ManifoldPoint(Element):
 
         .. PLOT::
 
-            M = Manifold(4, 'M', structure='topological')
-            X = M.chart('t x y z'); t,x,y,z = X[:]
-            p = M.point((1,2,3,4), name='p')
-            g = p.plot(X, ambient_coords=(y,z), label_offset=0.4)
-            gX = X.plot(X, ambient_coords=(y,z))
-            sphinx_plot(g+gX)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(4, 'M', structure='topological')
+                X = M.chart('t x y z'); t,x,y,z = X[:]
+                p = M.point((1,2,3,4), name='p')
+                g = p.plot(X, ambient_coords=(y,z), label_offset=0.4)
+                gX = X.plot(X, ambient_coords=(y,z))
+                sphinx_plot(g+gX)
         """
         from sage.manifolds.chart import Chart
         from sage.plot.graphics import Graphics
