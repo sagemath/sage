@@ -165,8 +165,11 @@ case $system:$command in
             [ -n "$system_packages" ] && print_shell_command ${SUDO}dnf install $options $system_packages
         fi
         ;;
+    gentoo*:update)
+        print_shell_command ${SUDO}emerge --sync
+        ;;
     gentoo*:install)
-        [ -n "$system_packages" ] && print_shell_command ${SUDO}emerge $system_packages
+        [ -n "$system_packages" ] && print_shell_command ${SUDO}emerge --noreplace $system_packages
         ;;
     arch*:update)
         print_shell_command "${SUDO}pacman -Sy"
