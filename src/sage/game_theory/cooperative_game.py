@@ -193,7 +193,7 @@ class CooperativeGame(SageObject):
       that player should receive no payoff.
 
     * Symmetry property - If `v(C \cup i) = v(C \cup j)` for all
-      `C \in 2^{\Omega} \setminus \{i,j\}`, then `x_i = x_j`.
+      `C \subseteq \Omega \setminus \{i,j\}`, then `\lambda_i = \lambda_j`.
       If players contribute symmetrically then they should get the same
       payoff::
 
@@ -769,9 +769,9 @@ class CooperativeGame(SageObject):
         r"""
         Return ``True`` if ``payoff_vector`` possesses the symmetry property.
 
-        A payoff vector possesses the symmetry property if
-        `v(C \cup i) = v(C \cup j)` for all
-        `C \in 2^{\Omega} \setminus \{i,j\}`, then `x_i = x_j`.
+        A payoff vector `x` possesses the symmetry property if `x_i = x_j`
+        for all players `i` and `j` such that `v(C \cup i) = v(C \cup j)`
+        for all `C \subseteq \Omega \setminus \{i,j\}`.
 
         INPUT:
 
@@ -829,15 +829,32 @@ class CooperativeGame(SageObject):
             sage: long_game = CooperativeGame(long_function)
             sage: long_game.is_symmetric({1: 20, 2: 20, 3: 5, 4: 20})
             True
+
+        TESTS:
+
+        Only the coalitions that contain neither of the two players matter.
+        Here the players are symmetric, although `v(\{1\}) \neq v(\{1, 2\})`::
+
+            sage: pair_game = CooperativeGame({(): 0, (1,): 0, (2,): 0, (1, 2): 1})
+            sage: pair_game.is_symmetric({1: 1, 2: 0})
+            False
+            sage: pair_game.is_symmetric(pair_game.shapley_value())
+            True
+
+        In a majority game, all players are symmetric::
+
+            sage: majority_function = {tuple(c): 1 if len(c) >= 2 else 0
+            ....:                      for c in subsets([1, 2, 3])}
+            sage: majority_game = CooperativeGame(majority_function)
+            sage: majority_game.is_symmetric({1: 1, 2: 0, 3: 0})
+            False
+            sage: majority_game.is_symmetric({1: 1/3, 2: 1/3, 3: 1/3})
+            True
         """
-        sets = self.ch_f.keys()
-        element = [i for i in sets if len(i) == 1]
-        for c1, c2 in combinations(element, 2):
-            results = []
-            for m in sets:
-                junion = tuple(sorted(set(c1) | set(m)))
-                kunion = tuple(sorted(set(c2) | set(m)))
-                results.append(self.ch_f[junion] == self.ch_f[kunion])
-            if all(results) and payoff_vector[c1[0]] != payoff_vector[c2[0]]:
+        for i, j in combinations(self.player_list, 2):
+            if payoff_vector[i] == payoff_vector[j]:
+                continue
+            if all(self.ch_f[tuple(sorted(c + (i,)))] == self.ch_f[tuple(sorted(c + (j,)))]
+                   for c in self.ch_f if i not in c and j not in c):
                 return False
         return True
