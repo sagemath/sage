@@ -2267,7 +2267,7 @@ def xkcd(n=""):
         with contextlib.closing(urlopen(url, context=default_context())) as f:
             data = f.read()
     except HTTPError as error:
-        if error.getcode() == 400:  # this error occurs when asking for a non valid comic number
+        if error.code == 400:  # this error occurs when asking for a non valid comic number
             raise RuntimeError(f"could not obtain comic data from {url}")
     except URLError:
         pass
@@ -2280,7 +2280,7 @@ def xkcd(n=""):
         img = data['img']
         alt = data['alt']
         title = data['safe_title']
-        link = f"http://xkcd.com/{data['num']}"
+        link = f"https://xkcd.com/{data['num']}"
         return html(f'<h1>{title}</h1><img src="{img}" title="{alt}">'
                     + '<div>Source: <a href="{0}" target="_blank">{0}</a></div>'.format(link))
 
