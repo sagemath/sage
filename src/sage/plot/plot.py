@@ -593,6 +593,10 @@ from math import sin, cos, pi, log, exp  # for polar_plot and log scaling
 from sage.ext.fast_eval import fast_float, is_fast_float
 from sage.structure.element import Expression
 from sage.misc.decorators import options
+try:
+    from sage.rings.number_field.number_field_element_base import NumberFieldElement_base
+except ImportError:
+    NumberFieldElement_base = ()
 
 from .graphics import Graphics
 from .multigraphics import GraphicsArray, MultiGraphics
@@ -810,6 +814,14 @@ def xydata_from_point_list(points):
         Graphics object consisting of 1 graphics primitive
         sage: point2d((x^5-1).roots(multiplicities=False))
         Graphics object consisting of 1 graphics primitive
+
+    Check that embedded number field elements of arbitrary degree work
+    (:issue:`43282`)::
+
+        sage: z = polygen(QQ, 'z')
+        sage: K.<a> = NumberField(z^4 - z^3 + 2*z^2 + z + 1, embedding=.8+1.4*I)         # needs sage.rings.number_field
+        sage: xydata_from_point_list([a - a, a, a^2]) == xydata_from_point_list([b.n() for b in [a - a, a, a^2]])  # needs sage.rings.number_field
+        True
     """
     import numbers
     zero = float(0)
@@ -825,6 +837,12 @@ def xydata_from_point_list(points):
         elif isinstance(xy, numbers.Complex):
             xdata.append(float(xy.real()))
             ydata.append(float(xy.imag()))
+        elif isinstance(xy, NumberFieldElement_base):
+            if xy.parent().coerce_embedding() is None:
+                raise TypeError(f'the number field element xy = {xy} needs a coercion to the complex plane to be drawn as a 2D point; try defining an embedding for the parent number field')
+            c = complex(xy)
+            xdata.append(c.real)
+            ydata.append(c.imag)
         else:
             try:
                 x, y = xy
