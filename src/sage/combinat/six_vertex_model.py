@@ -53,6 +53,9 @@ class SixVertexConfiguration(ClonableArray):
                  [r'  |  ', ' <', r'  |  ', '> '], # UD
                  [r'  |  ', ' -', r'  ^  ', '> '], # UR
                  [r'  V  ', ' -', r'  |  ', '> ']] # RD
+        if not self or not self[0]:
+            # A grid without rows or columns has no vertex to draw
+            return ''
         ret = '  '
         # Do the top line
         for entry in self[0]:
@@ -553,6 +556,40 @@ class SixVertexModel(UniqueRepresentation, Parent):
                 |    |          |    |
                 V    V    ,     V    V
             ]
+
+        TESTS:
+
+        A grid without rows or columns has no vertices, so its only
+        configuration is the empty one. It exists when every edge, which
+        joins two opposite sides of the grid, can meet the boundary
+        conditions at both of its ends::
+
+            sage: [SixVertexModel(n, m).cardinality() for n, m in [(0, 0), (0, 3), (2, 0)]]
+            [1, 1, 1]
+            sage: tuple(SixVertexModel(2, 0)[0])
+            ((), ())
+            sage: SixVertexModel(1, 0, [[], [False], [], [True]]).cardinality()
+            1
+            sage: SixVertexModel(1, 0, [[], [True], [], [True]]).cardinality()
+            0
+            sage: SixVertexModel(0, 2, boundary_conditions='ice').cardinality()
+            0
+            sage: SixVertexModel(0, 2, boundary_conditions='alternating').cardinality()
+            0
+
+        The square ice model of size `0` has one configuration, like the
+        alternating sign matrices of size `0`::
+
+            sage: M = SixVertexModel(0, boundary_conditions='ice')
+            sage: M.cardinality()
+            1
+            sage: TestSuite(M).run()
+            sage: M[0].to_alternating_sign_matrix()                                     # needs sage.modules
+            []
+            sage: AlternatingSignMatrix([]).to_six_vertex_model() == M[0]               # needs sage.modules
+            True
+            sage: M.partition_function(2, [1,2,1,2,1,2])                                # needs sage.symbolic
+            1
         """
         # Boundary conditions ordered URDL
         # The top row boundary condition of True is a downward arrow
@@ -563,12 +600,24 @@ class SixVertexModel(UniqueRepresentation, Parent):
         check_top = [True, False, True, False, False, True]
         check_left = [False, False, False, True, True, True]
 
+        n = self._nrows
+        m = self._ncols
+        if not n or not m:
+            # There are no vertices, so the only configuration is the empty
+            # one. Each edge joins two opposite sides of the grid, and an
+            # inward arrow at one end is an outward arrow at the other.
+            if n:
+                ends = zip(self._bdry_cond[3], self._bdry_cond[1])
+            else:
+                ends = zip(self._bdry_cond[0], self._bdry_cond[2])
+            if all(a is None or b is None or a is not b for a, b in ends):
+                yield self.element_class(self, ((),) * n)
+            return
+
         bdry = [self._bdry_cond[0]]
         lbd = list(self._bdry_cond[3]) + [None] # Dummy
         left = [[lbd[0]]]
         cur = [[-1]]
-        n = self._nrows
-        m = self._ncols
         # [[3, 1], [5, 3]]
         # [[4, 3], [3, 2]]
 
