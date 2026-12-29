@@ -57,11 +57,6 @@ class SJT(CombinatorialElement):
         list of directions according to the provided input. This list
         is not checked.
 
-    .. TODO::
-
-        Implement the previous permutation for the Steinhaus-Johnson-Trotter
-        algorithm.
-
     EXAMPLES::
 
         sage: from sage.combinat.SJT import SJT
@@ -252,3 +247,59 @@ class SJT(CombinatorialElement):
         return SJT(perm, directions)
 
     __next__ = next
+
+    def prev(self):
+        r"""
+        Return the previous permutation in Steinhaus-Johnson-Trotter order,
+        or ``False`` if this is the first permutation.
+
+        EXAMPLES::
+
+            sage: from sage.combinat.SJT import SJT
+            sage: s = SJT([1, 2, 3])
+            sage: s.prev()
+            False
+            sage: t = s.next().next().next(); t
+            [3, 2, 1]
+            sage: t.prev()
+            [3, 1, 2]
+            sage: t.prev().next()
+            [3, 2, 1]
+
+        TESTS:
+
+        Check that stepping back restores the directions as well as the
+        permutation, including when the largest element changes direction::
+
+            sage: s = SJT([1, 2, 3, 4])
+            sage: while (t := s.next()) is not False:
+            ....:     p = t.prev()
+            ....:     assert p._list == s._list and p._directions == s._directions
+            ....:     s = t
+        """
+        if self._n < 2:
+            return False
+
+        perm = self._list[:]
+        directions = self._directions[:]
+        left, right = 0, self._n - 1
+        for k in range(self._n, 1, -1):
+            # If k points inward from an end, a smaller element just
+            # moved and reactivated k. Undo that and skip this end.
+            if perm[left] == k and directions[left] == 1:
+                directions[left] = 0
+                left += 1
+            elif perm[right] == k and directions[right] == -1:
+                directions[right] = 0
+                right -= 1
+            else:
+                # k made the last move. If it stopped at an end, recover
+                # its direction from the end it reached.
+                i = perm.index(k)
+                d = directions[i] or (-1 if i == left else 1)
+                j = i - d
+                perm[i], perm[j] = perm[j], perm[i]
+                directions[i], directions[j] = directions[j], d
+                return SJT(perm, directions)
+
+        return False
