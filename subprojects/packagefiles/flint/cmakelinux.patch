@@ -1,21 +1,21 @@
---- a/CMakeLists.txt	2026-12-21 22:30:57.896997973 +0530
-+++ b/CMakeLists.txt	2026-12-21 22:30:57.897163085 +0530
-@@ -12,10 +12,6 @@
- 
- cmake_minimum_required(VERSION 3.22)
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -28,10 +28,6 @@
+   HOMEPAGE_URL https://flintlib.org/
+   LANGUAGES C CXX)
  
 -if(NOT WIN32)
 -    message(FATAL_ERROR "Detected system is not Windows.  Please use the Autotools configuration along with the Makefile instead as it is more up-to-date.  Read INSTALL.md.")
 -endif()
 -
- include(CheckCCompilerFlag)
- include(CheckCSourceRuns)
- include(CheckIPOSupported)
+ file(READ "${CMAKE_CURRENT_SOURCE_DIR}/configure.ac" CONFIGURE_CONTENTS)
+ foreach(version in MAJOR MINOR PATCH)
+   # Set soname version for the library
 @@ -413,8 +409,22 @@
  
  # Include directories
  
-+# ponytail: stage public headers under build/include/flint so #include <flint/...>
++# Stage public headers under build/include/flint so #include <flint/...>
 +# works without running cmake --install (mesonbuild/meson#10298).
 +foreach(header IN LISTS HEADERS)
 +    if(IS_ABSOLUTE "${header}")
@@ -30,8 +30,8 @@
 +endforeach()
 +
  target_include_directories(flint PUBLIC
--    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src;${CMAKE_CURRENT_BINARY_DIR}>"
-+    "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include;${CMAKE_CURRENT_SOURCE_DIR}/src;${CMAKE_CURRENT_BINARY_DIR}>"
+-    "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src;${CMAKE_CURRENT_BINARY_DIR};${CMAKE_CURRENT_BINARY_DIR}/src>"
++    "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/include;${CMAKE_CURRENT_SOURCE_DIR}/src;${CMAKE_CURRENT_BINARY_DIR};${CMAKE_CURRENT_BINARY_DIR}/src>"
      "$<INSTALL_INTERFACE:include/flint>"
      ${PThreads_INCLUDE_DIRS}
  )
