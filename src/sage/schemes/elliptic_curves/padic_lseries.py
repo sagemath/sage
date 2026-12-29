@@ -1,4 +1,4 @@
-# sage.doctest: needs sage.rings.padics
+# sage.doctest: needs database_cremona_mini_ellcurve sage.rings.padics
 r"""
 `p`-adic `L`-functions of elliptic curves
 

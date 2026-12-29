@@ -1675,6 +1675,7 @@ def rank(x):
 
     We compute the rank of an elliptic curve::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve([0,0,1,-1,0])
         sage: rank(E)
         1
@@ -1688,6 +1689,7 @@ def regulator(x):
 
     EXAMPLES::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: x = polygen(ZZ, 'x')
         sage: regulator(NumberField(x^2 - 2, 'a'))
         0.881373587019543
