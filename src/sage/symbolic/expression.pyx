@@ -1659,10 +1659,28 @@ cdef class Expression(Expression_abc):
 
             sage: RIF(sqrt(2))
             1.414213562373095?
+
+        Functions which are not implemented for intervals, or whose
+        numerical values come from mpmath without error bounds, cannot be
+        converted::
+
+            sage: RIF(Ei(1))
+            Traceback (most recent call last):
+            ...
+            TypeError: unable to simplify to a real interval approximation
+            sage: RIF(bessel_J(1, 1))
+            Traceback (most recent call last):
+            ...
+            TypeError: unable to simplify to a real interval approximation
+            sage: floor(log_integral(-1))
+            floor(log_integral(-1))
         """
+        # Errors raised by numerical evaluation functions called from
+        # Pynac reach us as RuntimeError, which also covers the
+        # NotImplementedError raised by the methods of intervals
         try:
             return self._eval_self(R)
-        except TypeError:
+        except (TypeError, RuntimeError):
             raise TypeError("unable to simplify to a real interval approximation")
 
     def _complex_mpfi_(self, R):
@@ -1673,10 +1691,26 @@ cdef class Expression(Expression_abc):
 
             sage: CIF(pi)
             3.141592653589794?
+
+        TESTS:
+
+        Functions which complex intervals do not implement used to be
+        evaluated in double precision and returned as zero-width intervals,
+        which did not contain the true value::
+
+            sage: ComplexIntervalField(100)(arctan(1/3))
+            Traceback (most recent call last):
+            ...
+            TypeError: unable to simplify to a complex interval approximation
+            sage: CIF(Ei(1 + I))
+            Traceback (most recent call last):
+            ...
+            TypeError: unable to simplify to a complex interval approximation
         """
+        # See _real_mpfi_ for the RuntimeError
         try:
             return self._eval_self(R)
-        except TypeError:
+        except (TypeError, RuntimeError):
             raise TypeError("unable to simplify to a complex interval approximation")
 
     def _arb_(self, R):
@@ -3406,6 +3440,16 @@ cdef class Expression(Expression_abc):
             sage: z = SR.var("z", domain="integer")
             sage: bool(z != 0)
             True
+
+        Numerical values of special functions computed by mpmath carry no
+        error bound and must not be used to prove relations. Here
+        ``li(3) = Ei(log(3))``, so neither strict inequality holds::
+
+            sage: a, b = Ei(log(3)), log_integral(3)
+            sage: bool(a < b), bool(a > b)
+            (False, False)
+            sage: (a < b).test_relation()
+            NotImplemented
         """
         if self.is_relational():
             # constants are wrappers around Sage objects, compare directly
@@ -3551,6 +3595,12 @@ cdef class Expression(Expression_abc):
             sage: v = -53985/17179869184
             sage: bool(abs(t) < 1.213*2^-56*v^4)
             True
+
+        Functions which are not implemented for intervals do not stop the
+        random tests::
+
+            sage: (factorial(x) == 0).test_relation() in [False, NotImplemented]
+            True
         """
         cdef int k, eq_count = 0
         cdef bint is_interval
@@ -3627,7 +3677,8 @@ cdef class Expression(Expression_abc):
                         return False
                     if is_interval:
                         eq_count += <bint>val.contains_zero()
-                except (TypeError, ValueError, ArithmeticError, AttributeError) as ex:
+                except (TypeError, ValueError, ArithmeticError, AttributeError,
+                        NotImplementedError) as ex:
                     errors += 1
                     if k == errors > 3 and isinstance(domain, sage.rings.abc.ComplexIntervalField):
                         from sage.rings.real_mpfi import RIF
