@@ -705,6 +705,11 @@ class ReferenceBuilder():
             # schedules them for a build started here.
             logger.warning('Building reference manual, first pass.\n')
             self._wrapper('inventory', *args, **kwds)
+            # Reference pages also link into these manuals.  Their inventories
+            # must exist before the second pass resolves those links.
+            for manual in ('developer', 'installation', 'thematic_tutorials'):
+                if (self.options.source_dir / 'en' / manual / 'index.rst').is_file():
+                    DocBuilder('en/' + manual, self.options).inventory()
             logger.warning('Building reference manual, second pass.\n')
         logger.info('Building bibliography')
         self._build_bibliography(format, *args, **kwds)
