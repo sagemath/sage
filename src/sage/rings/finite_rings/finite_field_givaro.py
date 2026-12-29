@@ -186,6 +186,21 @@ class FiniteField_givaro(FiniteField):
         """
         return Integer(self._cache.exponent())
 
+    def _generator_name(self) -> str:
+        """
+        Use the polynomial representation even when elements print as
+        integers or logarithms (:issue:`42814`)::
+
+            sage: K = GF(9, 'a', repr='int')
+            sage: K.gen()
+            3
+            sage: K
+            Finite Field in a of size 3^2
+            sage: K.frobenius_endomorphism()._repr_short()
+            'a |--> a^3'
+        """
+        return self.gen()._poly_repr()
+
     def _repr_option(self, key):
         """
         Metadata about the :meth:`_repr_` output.

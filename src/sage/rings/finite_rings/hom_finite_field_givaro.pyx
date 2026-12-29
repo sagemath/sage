@@ -263,7 +263,7 @@ cdef class FrobeniusEndomorphism_givaro(FrobeniusEndomorphism_finite_field):
             f = FiniteFieldHomomorphism_prime(Hom(k, self.domain()))
         else:
             k = FiniteField(self.domain().characteristic()**self._degree_fixed,
-                            name=self.domain().variable_name() + "_fixed")
+                            name=self.domain()._generator_name() + "_fixed")
             f = FiniteFieldHomomorphism_givaro(Hom(k, self.domain()))
         return k, f
 
