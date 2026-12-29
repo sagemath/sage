@@ -5166,7 +5166,7 @@ cdef class RealIntervalFieldElement(RingElement):
 
         TESTS::
 
-            sage: Ei(RIF(1, 2))                                                         # needs sage.symbolic
+            sage: Ei(RIF(1, 2))
             Traceback (most recent call last):
             ...
             NotImplementedError: Ei is not implemented for real intervals

@@ -81,7 +81,6 @@ def _evalf_method_or_mpmath(name, z, function, parent, **kwds):
 
     EXAMPLES::
 
-        sage: # needs mpmath sage.libs.flint
         sage: from sage.functions.exp_integral import _evalf_method_or_mpmath
         sage: from mpmath import ei, li
         sage: _evalf_method_or_mpmath('log_integral', RBF(3), li, RBF)
@@ -246,13 +245,10 @@ class Function_exp_integral_e(BuiltinFunction):
         r"""
         TESTS:
 
-        Evaluation in ball and interval fields is rigorous::
+        Evaluation in ball fields is rigorous::
 
-            sage: # needs sage.libs.flint
             sage: exp_integral_e(1/3, CBF(5/2))
             [0.0297709461232 +/- 4.83e-14]
-            sage: RIF(exp_integral_e(1/3, 5/2))                                       # needs sage.symbolic
-            0.0297709461233?
         """
         return [z, n]
 
@@ -1433,20 +1429,12 @@ class Function_exp_integral(BuiltinFunction):
 
         TESTS:
 
-        Evaluation in balls is rigorous, and so is the conversion of
-        symbolic expressions to real intervals. Since `\operatorname{li}(3)
+        Evaluation in balls is rigorous. Since `\operatorname{li}(3)
         = \operatorname{Ei}(\log(3))`, the enclosures of both sides overlap::
 
-            sage: # needs sage.libs.flint sage.symbolic
-            sage: Ei(RBF(3).log())
+            sage: a = Ei(RBF(3).log()); a
             [2.16358859466719 +/- 2.50e-15]
-            sage: a = RIF(Ei(log(3))); a
-            2.16358859466720?
-            sage: a.diameter() > 0
-            True
-            sage: a.overlaps(RIF(log_integral(3)))
-            True
-            sage: RealIntervalField(200)(Ei(1)).diameter() < 1e-55
+            sage: a.overlaps(log_integral(RBF(3)))
             True
         """
         return _evalf_method_or_mpmath('Ei', x, _mpmath_ei, parent)

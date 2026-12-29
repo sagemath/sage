@@ -321,9 +321,8 @@ class SphericalHarmonic(BuiltinFunction):
         r"""
         TESTS:
 
-        Evaluation in ball and interval fields is rigorous::
+        Evaluation in ball fields is rigorous::
 
-            sage: # needs sage.libs.flint
             sage: spherical_harmonic(2, 1, CBF(1/3), 1/5)
             [-0.234098998994561 +/- 7.19e-16] + [-0.047454216398732 +/- 1.31e-16]*I
         """

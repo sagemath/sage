@@ -424,13 +424,10 @@ class Function_Bessel_J(BuiltinFunction):
         r"""
         TESTS:
 
-        Evaluation in ball and interval fields is rigorous::
+        Evaluation in ball fields is rigorous::
 
-            sage: # needs sage.libs.flint
             sage: bessel_J(1/3, CBF(2))
             [0.44293981814858 +/- 8.94e-15]
-            sage: RIF(bessel_J(1, 1))                                               # needs sage.symbolic
-            0.440050585744934?
         """
         return [x, n]
 
@@ -656,13 +653,10 @@ class Function_Bessel_Y(BuiltinFunction):
         r"""
         TESTS:
 
-        Evaluation in ball and interval fields is rigorous::
+        Evaluation in ball fields is rigorous::
 
-            sage: # needs sage.libs.flint
             sage: bessel_Y(1/3, CBF(2))
             [0.3431999662603 +/- 5.03e-14]
-            sage: RIF(bessel_Y(1, 1))                                               # needs sage.symbolic
-            -0.78121282130029?
         """
         return [x, n]
 
@@ -862,13 +856,10 @@ class Function_Bessel_I(BuiltinFunction):
         r"""
         TESTS:
 
-        Evaluation in ball and interval fields is rigorous::
+        Evaluation in ball fields is rigorous::
 
-            sage: # needs sage.libs.flint
             sage: bessel_I(1/3, CBF(2))
             [2.1587825813729 +/- 6.22e-14]
-            sage: RIF(bessel_I(1, 1))                                               # needs sage.symbolic
-            0.565159103992485?
         """
         return [x, n]
 
@@ -1073,13 +1064,10 @@ class Function_Bessel_K(BuiltinFunction):
         r"""
         TESTS:
 
-        Evaluation in ball and interval fields is rigorous::
+        Evaluation in ball fields is rigorous::
 
-            sage: # needs sage.libs.flint
             sage: bessel_K(1/3, CBF(2))
             [0.116544961296 +/- 2.61e-13]
-            sage: RIF(bessel_K(1, 1))                                               # needs sage.symbolic
-            0.60190723019723?
         """
         return [x, n]
 

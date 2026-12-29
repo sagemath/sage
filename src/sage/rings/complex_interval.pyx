@@ -2128,7 +2128,7 @@ cdef class ComplexIntervalFieldElement(FieldElement):
 
         TESTS::
 
-            sage: arctan(CIF(1, 1))                                                     # needs sage.symbolic
+            sage: arctan(CIF(1, 1))
             Traceback (most recent call last):
             ...
             NotImplementedError: arctan is not implemented for complex intervals

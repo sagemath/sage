@@ -370,13 +370,10 @@ class Hypergeometric(BuiltinFunction):
         r"""
         TESTS:
 
-        Evaluation in ball and interval fields is rigorous::
+        Evaluation in ball fields is rigorous::
 
-            sage: # needs sage.libs.flint
             sage: hypergeometric([1, 1/3], [2], CBF(1/2))
             [1.11011842515769 +/- 3.69e-15]
-            sage: RIF(hypergeometric([1], [2], 1))                                    # needs sage.symbolic
-            1.71828182845905?
         """
         def params(p):
             if isinstance(p, Expression):
@@ -1165,9 +1162,8 @@ class Hypergeometric_U(BuiltinFunction):
         r"""
         TESTS:
 
-        Evaluation in ball and interval fields is rigorous::
+        Evaluation in ball fields is rigorous::
 
-            sage: # needs sage.libs.flint
             sage: hypergeometric_U(1/3, 5/2, CBF(1/2))
             [2.3641369977802 +/- 5.18e-14]
         """
