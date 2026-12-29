@@ -25,7 +25,8 @@ jobs:
     steps:
       - name: Prepare container
         run: |
-          if [ "${{ matrix.container }}" = "ghcr.io/void-linux/void-glibc-full" ]; then
+          case "${{ matrix.container }}" in
+          ghcr.io/void-linux/*)
             xbps-install -Syu xbps
             xbps-install -yu
             # node-based actions require libstdc++.so.6
@@ -34,16 +35,21 @@ jobs:
             # key, but rolling-release Void ships none (only ID); give it the
             # same BUILD_ID that Arch uses (see astral-sh/setup-uv#773)
             echo 'BUILD_ID=rolling' >> /etc/os-release
-          fi
-          if [ "${{ matrix.container }}" = "archlinux" ]; then
+            ;;
+          archlinux)
             # The archlinux container is configured to not install docs by default
             # but we need the maxima help to be in place
             sed -i '/^NoExtract/d' /etc/pacman.conf
-          fi
-          if [ "${{ matrix.container }}" = "ubuntu:22.04" ]; then
+            pacman -Syu --noconfirm git
+            ;;
+          fedora:*)
+            dnf install -y git
+            ;;
+          debian:*|ubuntu:*)
             apt-get update
             apt-get install -y git
-          fi
+            ;;
+          esac
 
       - name: Checkout code
         uses: actions/checkout@v7
@@ -68,8 +74,6 @@ jobs:
         run: |
           SYSTEM=$(build/bin/sage-guess-package-system)
           if [ "$SYSTEM" = "fedora" ]; then
-              dnf install -y git
-
               # Need to use --setopt=tsflags="" to avoid errors with gphelp
               dnf install -y pari-gp --setopt=tsflags=""
 
