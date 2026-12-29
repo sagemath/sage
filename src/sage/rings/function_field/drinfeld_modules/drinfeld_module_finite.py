@@ -160,6 +160,166 @@ class DrinfeldModule_finite(DrinfeldModule):
         self._frobenius_trace = None
         self._frobenius_charpoly = None
 
+    def annihilator(self, x, ideal=False):
+        r"""
+        Return the annihilator of the input.
+
+        By definition, the *annihilator* of a rational point of the
+        Drinfeld module `\phi` (i.e. an element `x` in the base field
+        of `\phi`) is the ideal of the function ring `\GF{q}[T]`
+        defined by
+
+        .. MATH::
+        \{ a \in \GF{q}[T] : \phi_a(x) = 0 \}.
+
+        This method returns the unique monic generator of this ideal, or
+        the ideal itself if ``ideal`` (default: ``False``) is set to
+        ``True``.
+
+        INPUT:
+
+        - ``x`` -- an element of the base field of the Drinfeld module
+
+        - ``ideal`` -- boolean (default: ``False``); if `True`` return
+          an ideal, otherwise, return its unique monic generator.
+
+        OUTPUT: an element or an ideal of the function ring
+
+        EXAMPLES::
+
+            sage: Fq = GF(343)
+            sage: A.<T> = Fq[]
+            sage: K.<z> = Fq.extension(2)
+            sage: phi = DrinfeldModule(A, [1, 0, z])
+            sage: phi.annihilator(z)
+            ...
+            T^2 + (4*z3^2 + 4*z3)*T + 3*z3^2 + 4*z3 + 6
+            sage: phi.annihilator(0)
+            1
+            sage: phi.annihilator(1)
+            T^2 + (4*z3^2 + 4*z3)*T + 3*z3^2 + 4*z3 + 6
+
+        ::
+
+        The user can also obtain the annihilator as an ideal::
+
+            sage: Fq = GF(2)
+            sage: A.<T> = Fq[]
+            sage: K.<z> = Fq.extension(2)
+            sage: phi = DrinfeldModule(A, [z, 0, 1])
+            sage: phi.annihilator(z)
+            T^2 + T + 1
+            sage: phi.annihilator(z, ideal=True) == A.ideal(T^2 + T + 1)
+            True
+
+        Analogous to Lagrange's theorem, we observe that the monic
+        generator of the annihilator of any rational point divides the
+        Euler--Poincaré characteristic of the module of rational points
+        of `\phi`, which is the monic associate of `\chi_\phi(1)`, where
+        `\chi_\phi` is the characteristic polynomial of the Frobenius
+        endomorphism of `\phi`::
+
+            sage: ann = phi.annihilator(z)
+            sage: chi = phi.frobenius_charpoly()
+            sage: n_points = phi.frobenius_charpoly()(1)
+            sage: ann.divides(n_points)
+            True
+            sage: phi(ann)(z)
+            0
+            sage: phi(n_points)(z)
+            0
+
+        In fact, in this example, equality holds. In particular, the
+        module of rational points of `\phi` is cyclic and is generated
+        by the point `z`::
+
+            sage: ann == n_points
+            True
+
+        TESTS:
+
+        Check that the returned polynomial is monic, annihilates the
+        input and has minimal degree among the nonzero polynomials
+        annihilating the input::
+
+            sage: Fq = GF(2)
+            sage: A.<T> = Fq[]
+            sage: K.<z> = Fq.extension(2)
+            sage: phi = DrinfeldModule(A, [z, 0, 1])
+            sage: ann = phi.annihilator(z)
+            sage: ann
+            T^2 + T + 1
+            sage: ann.is_monic()
+            True
+            sage: phi(ann)(z)
+            0
+            sage: candidates = A.polynomials(max_degree=ann.degree() - 1)
+            sage: all(phi(a)(z) != 0 for a in candidates if a)
+            True
+
+        For every rational point `x` and every polynomial `a` of degree
+        at most four, verify that `\phi_a(x) = 0` if and only if the
+        monic generator of the annihilator of `x` divides `a`::
+
+            sage: orders = [(x, phi.annihilator(x)) for x in K]
+            sage: all((phi(a)(x) == 0) == ann.divides(a)
+            ....:     for a in A.polynomials(max_degree=4) for x, ann in orders)
+            True
+
+        Check that an element outside the base field is rejected::
+
+            sage: L.<w> = Fq.extension(3)
+            sage: phi.annihilator(w)
+            Traceback (most recent call last):
+            ...
+            ValueError: input must be in the base field of the Drinfeld module
+
+        Check the case where the base field coincides with the field of
+        constants. Here, `\phi_T = 1 + \tau` acts as multiplication by
+        `2`. Consequently, every nonzero rational point has order `T +
+        3`::
+
+            sage: Fq = GF(5)
+            sage: A.<T> = Fq[]
+            sage: phi = DrinfeldModule(A, [Fq(1), 1])
+            sage: phi.annihilator(Fq(1))
+            T + 3
+            sage: all(phi.annihilator(x) == T - 2 for x in Fq if x)
+            True
+        """    
+        # Check and sanitize the input:
+        K = self.base_over_constants_field()
+        try:
+            x = K(x)
+        except:
+            raise ValueError("input must be in the base field of the Drinfeld module")
+
+        A = self.function_ring()
+        # Trivial case:
+        if x == 0:
+            monic_gen = A.one()
+            return A.ideal(monic_gen) if ideal else monic_gen
+
+        # General case:
+        n = self._base_degree_over_constants  # Degree of K over Fq
+        phi_T = self.gen()
+        # Vector of n+1 elements [x, phi_T(x), ..., phi_T^n(x)]:
+        iterates = [x]
+        for i in range(1, n+1):
+            iterates.append(phi_T(iterates[i-1]))
+        # Get their coordinates, put them in a matrix.
+        # The kernel of the matrix is a space of annihilators of x
+        # (represented as vectors).
+        if n == 1:
+            mat = Matrix(A.base_ring(), [[self.base_ring()(xi)] for xi in iterates])
+        else:
+            mat = Matrix([K(xi).vector() for xi in iterates])
+        annihilators = [A(list(vec)) for vec in mat.left_kernel().basis()]
+        # And return their gcd, which is the order of x:
+        monic_gen = GCD(annihilators).monic()
+        return A.ideal(monic_gen) if ideal else monic_gen
+
+
     def _frobenius_matrix_crystalline(self):
         r"""
         Return the matrix representing the Frobenius endomorphism on the
