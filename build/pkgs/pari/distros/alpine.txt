@@ -1,1 +1,2 @@
 pari-dev
+pari-doc
