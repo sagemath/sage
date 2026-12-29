@@ -288,6 +288,10 @@ class CoveringDesign(SageObject):
             ....:     [2, 4, 6]], 0, 'not a covering')   # last block altered
             sage: C.is_covering()
             False
+            sage: C = CoveringDesign(4, 3, 2, 3, [1, 0, 2, 3],
+            ....:                     [[0, 1, 2], [0, 1, 3], [0, 2, 3]])
+            sage: C.is_covering()
+            True
         """
         v = self.__v
         k = self.__k
@@ -299,6 +303,7 @@ class CoveringDesign(SageObject):
             tset[tuple(i)] = False
         # mark all t-sets covered by each block
         for a in self.__incidence_structure.blocks():
+            a = sorted(a)
             for z in Skt:
                 y = (a[x] for x in z)
                 tset[tuple(y)] = True
