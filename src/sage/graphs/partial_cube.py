@@ -259,6 +259,17 @@ def is_partial_cube(G, certificate=False):
         sage: all(all(g.distance(u, v) == len([i for i in range(len(m[u])) if m[u][i] != m[v][i]]) for v in m) for u in m)
         True
 
+    Vertex labels need not be comparable (:issue:`35902`)::
+
+        sage: g = Graph([(0, 'a'), ('a', 2)])
+        sage: g.is_partial_cube()
+        True
+        sage: ok, m = g.is_partial_cube(certificate=True)
+        sage: ok and set(m) == set(g)
+        True
+        sage: sum(a != b for a, b in zip(m[0], m[2]))
+        2
+
     A graph without vertices is trivially a partial cube::
 
         sage: Graph().is_partial_cube(certificate=True)
@@ -299,7 +310,7 @@ def is_partial_cube(G, certificate=False):
     from sage.graphs.graph import Graph
     from sage.sets.disjoint_set import DisjointSet
     contracted = DiGraph({v: {w: (v, w) for w in G[v]} for v in G})
-    unionfind = DisjointSet(contracted.edges(sort=True, labels=False))
+    unionfind = DisjointSet(contracted.edges(sort=False, labels=False))
     available = n - 1
 
     # Main contraction loop in place of the original algorithm's recursion

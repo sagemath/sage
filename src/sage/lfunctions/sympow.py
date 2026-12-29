@@ -1,3 +1,4 @@
+# sage.doctest: needs database_cremona_mini_ellcurve
 r"""
 Watkins symmetric power `L`-function calculator
 

@@ -354,13 +354,13 @@ class AdditiveAbelianGroup_class(FGP_Module_class):
             1
         """
         if not self.invariants():
-            return ZZ(1)
+            return ZZ.one()
         ann = self.annihilator().gen()
         if ann:
             return ann
-        return ZZ(0)
+        return ZZ.zero()
 
-    def is_multiplicative(self):
+    def is_multiplicative(self) -> bool:
         r"""
         Return ``False`` since this is an additive group.
 
@@ -371,7 +371,7 @@ class AdditiveAbelianGroup_class(FGP_Module_class):
         """
         return False
 
-    def is_cyclic(self):
+    def is_cyclic(self) -> bool:
         r"""
         Return ``True`` if the group is cyclic.
 

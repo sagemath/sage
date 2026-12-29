@@ -1175,7 +1175,7 @@ class Braid(FiniteTypeArtinGroupElement):
             from sage.symbolic.ring import SR
             variab = SR(variab)
         # We force the result to be in the symbolic ring because of the expand
-        return self._jones_polynomial(variab**(ZZ(1)/ZZ(4))).expand()
+        return self._jones_polynomial(variab**(ZZ.one() / ZZ(4))).expand()
 
     @cached_method
     def _enhanced_states(self):
