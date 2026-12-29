@@ -972,8 +972,8 @@ class RiemannSurface:
             0.152628501142363
 
         If the Riemann surface does not have certified homotopy continuation,
-        then the delta will just be the minimum distance away from a branch
-        point::
+        then the delta will just be the minimum distance between branch
+        points::
 
             sage: T = RiemannSurface(f, certification=False)
             sage: z1 = T._vertices[0]
@@ -4088,6 +4088,419 @@ def integer_matrix_relations(M1, M2, b=None, r=None):
 
     c = 2**r
     return [vectomat(v) for v in mtL if all(a.abs() <= c for a in v[g1 * g2 :])]
+
+
+def poincare_form(M, transformation=False):
+    r"""
+    Compute the Poincaré normal form of an integral matrix.
+
+    We follow the method described by Martens in [Mar1992]_. Given a `2m \times 2g`
+    integral matrix `M` (`1 \le m < g`) of maximal rank such that `M J M^T` is
+    non-singular, we first factor out a lower-triangular integer matrix on the
+    left if necessary so that the greatest common divisor of the `2m \times 2m`
+    subdeterminants of `M` is `1`. We then compute a non-singular integer
+    matrix `S`, a symplectic unimodular matrix `T`, and the Poincaré normal
+    form `N = \begin{pmatrix} I_m & 0 & 0 & 0 \\ 0 & X & \Delta & 0 \end{pmatrix}`
+    such that `S N T = M`, where `\Delta = \operatorname{diag}(d_1, \dots, d_m)`
+    has positive integer diagonal entries with `d_{i+1} \mid d_i` and `X` is an
+    `m \times (g - m)` matrix with an initial string of `1`s along its main
+    diagonal and `0` elsewhere.
+
+    If ``transformation`` is ``True``, we also return the transformation
+    matrices ``S`` and ``T`` such that ``S * N * T == M``.
+
+    INPUT:
+
+    - ``M`` -- matrix with integer entries of size `2m \times 2g`
+      (`1 \le m < g`) with `M J M^T` non-singular
+
+    - ``transformation`` -- boolean (default: ``False``); if ``True``,
+      also return the transformation matrices ``S`` and ``T``
+
+    OUTPUT:
+
+    - ``N`` -- the Poincaré normal form of ``M``
+
+    - ``S`` -- integer `2m \times 2m` non-singular transformation matrix such
+      that ``S * N * T == M`` (if ``transformation`` is ``True``)
+
+    - ``T`` -- integer `2g \times 2g` symplectic transformation matrix such
+      that ``S * N * T == M`` (if ``transformation`` is ``True``)
+
+    EXAMPLES::
+
+        sage: from sage.schemes.riemann_surfaces.riemann_surface import poincare_form
+        sage: M = Matrix(ZZ, [
+        ....:     [1, 0, 0, 0, 0, -1, 0, -1],
+        ....:     [0, 1, 0, 0, -1, -1, -1, 0],
+        ....:     [0, 0, 1, 0, 0, 1, 0, 0],
+        ....:     [0, 0, 0, 1, 1, 0, 0, 0]])
+        sage: N, S, T = poincare_form(M, transformation=True)
+        sage: N
+        [1 0 0 0 0 0 0 0]
+        [0 1 0 0 0 0 0 0]
+        [0 0 1 0 2 0 0 0]
+        [0 0 0 1 0 2 0 0]
+        sage: bool(S * N * T == M)
+        True
+
+    Matrices whose maximal subdeterminants have greatest common divisor
+    greater than `1` are handled by factoring out a lower-triangular integer
+    matrix on the left, and the returned ``T`` is symplectic::
+
+        sage: M2 = Matrix(ZZ, [[-3, 3, 0, -1], [-3, 3, 3, -3]])
+        sage: N2, S2, T2 = poincare_form(M2, transformation=True)
+        sage: N2
+        [1 0 0 0]
+        [0 1 5 0]
+        sage: bool(S2 * N2 * T2 == M2)
+        True
+        sage: J2 = block_matrix([[Matrix.zero(ZZ, 2, 2), Matrix.identity(ZZ, 2)],
+        ....:                    [-Matrix.identity(ZZ, 2), Matrix.zero(ZZ, 2, 2)]])
+        sage: bool(T2 * J2 * T2.transpose() == J2)
+        True
+
+    Matrices with invariant factors equal to `1` are also supported::
+
+        sage: M3 = Matrix(ZZ, [[1, 0, 0, 0], [0, 3, 1, 4]])
+        sage: N3, S3, T3 = poincare_form(M3, transformation=True)
+        sage: N3
+        [1 0 0 0]
+        [0 1 1 0]
+        sage: bool(S3 * N3 * T3 == M3)
+        True
+
+    When `\Delta` is not a multiple of the identity, its diagonal entries are
+    ordered in a descending divisibility chain `d_{i+1} \mid d_i`::
+
+        sage: M4 = Matrix(ZZ, [
+        ....:     [1, 0, 0, 0, 0, 0, 0, 0],
+        ....:     [0, 1, 0, 0, 0, 0, 0, 0],
+        ....:     [0, 0, 1, 0, 2, 0, 0, 0],
+        ....:     [0, 0, 0, 1, 0, 6, 0, 0]])
+        sage: N4, S4, T4 = poincare_form(M4, transformation=True)
+        sage: N4
+        [1 0 0 0 0 0 0 0]
+        [0 1 0 0 0 0 0 0]
+        [0 0 1 0 6 0 0 0]
+        [0 0 0 1 0 2 0 0]
+        sage: bool(S4 * N4 * T4 == M4)
+        True
+        sage: J4 = block_matrix([[Matrix.zero(ZZ, 4, 4), Matrix.identity(ZZ, 4)],
+        ....:                    [-Matrix.identity(ZZ, 4), Matrix.zero(ZZ, 4, 4)]])
+        sage: bool(T4 * J4 * T4.transpose() == J4)
+        True
+    """
+    M = M.change_ring(ZZ)
+    n_r, n_c = M.nrows(), M.ncols()
+
+    if n_r % 2 != 0 or n_c % 2 != 0:
+        raise ValueError("Matrix dimensions must be even")
+
+    if n_r == 0 or n_r >= n_c:
+        raise ValueError("Matrix must satisfy 0 < nrows < ncols")
+
+    if M.rank() != n_r:
+        raise ValueError("Matrix is not full rank")
+
+    m = n_r // 2
+    g = n_c // 2
+
+    I_g = Matrix.identity(ZZ, g)
+    zero_g = Matrix.zero(ZZ, g, g)
+    J = Matrix.block([[zero_g, I_g], [-I_g, zero_g]])
+
+    if (M * J * M.transpose()).det() == 0:
+        raise ValueError("MJM^T is singular")
+
+    def symplectic_matrix(type, A, size):
+        I_s = Matrix.identity(ZZ, size)
+        Z_s = Matrix.zero(ZZ, size, size)
+        if type == "1":
+            return block_matrix([[I_s, A], [Z_s, I_s]])
+        if type == "2":
+            return block_matrix([[I_s, Z_s], [A, I_s]])
+        if type == "3":
+            return block_matrix([[A, Z_s], [Z_s, A.transpose().inverse().change_ring(ZZ)]])
+        raise ValueError(f"Invalid symplectic type: {type}")
+
+    S = Matrix.identity(ZZ, n_r)
+    T = Matrix.identity(ZZ, n_c)
+
+    # Step 1: Fix/check subdeterminants
+    D_snf, U_snf, _ = M.smith_form()
+    D_sq = D_snf[:n_r, :n_r]
+    if D_sq != Matrix.identity(ZZ, n_r):
+        L_full = U_snf.inverse().change_ring(ZZ) * D_sq
+        H, _ = L_full.transpose().hermite_form(transformation=True)
+        S_step1 = H.transpose()
+        M_curr = (S_step1.inverse() * M).change_ring(ZZ)
+    else:
+        S_step1 = Matrix.identity(ZZ, n_r)
+        M_curr = M
+
+    # Step 2: Frobenius alternating form
+    MJMT = (M_curr * J * M_curr.transpose()).change_ring(ZZ)
+    _, S_trans = MJMT.skew_form(transformation=True)
+
+    # Permute 2x2 blocks to [[0, D], [-D, 0]]
+    idx = [2 * i for i in range(m)] + [2 * i + 1 for i in range(m)]
+    P_group = Matrix.identity(ZZ, 2 * m)[:, idx]
+    S_trans = S_trans * P_group
+    MJMT = S_trans.transpose() * MJMT * S_trans
+
+    # Reorder diagonal of D in descending divisibility chain
+    d_block = MJMT[:m, m : 2 * m]
+    d_values = [abs(int(d_block[i, i])) for i in range(m)]
+    order = sorted(range(m), key=lambda i: d_values[i], reverse=True)
+    P_sigma = Matrix.identity(ZZ, m)[:, order]
+    Q = Matrix.block(
+        [[P_sigma, Matrix.zero(ZZ, m, m)], [Matrix.zero(ZZ, m, m), P_sigma]]
+    )
+
+    MJMT = Q.transpose() * MJMT * Q
+    S_trans = S_trans * Q
+    d_block = MJMT[:m, m : 2 * m]
+
+    M_curr = S_trans.transpose() * M_curr
+    S = S_trans.transpose() * S
+
+    def reduce_row_pairs(row_idx, start_pair):
+        nonlocal M_curr, T
+
+        # Zero right-block entries in pairs start_pair to g-1
+        for c in range(start_pair, g):
+            a = ZZ(M_curr[row_idx, c])
+            b = ZZ(M_curr[row_idx, g + c])
+
+            if b == 0:
+                continue
+
+            if a == 0:
+                K = Matrix.identity(ZZ, 2 * g)
+                K[c, c] = 0
+                K[g + c, c] = 1
+                K[c, g + c] = -1
+                K[g + c, g + c] = 0
+                M_curr *= K
+                T *= K
+                continue
+
+            d, u, v = a.xgcd(b)
+            K = Matrix.identity(ZZ, 2 * g)
+            K[c, c] = u
+            K[g + c, c] = v
+            K[c, g + c] = -b // d
+            K[g + c, g + c] = a // d
+            M_curr *= K
+            T *= K
+
+        # Euclidean reduction in left block start_pair to g-1
+        for c in range(start_pair + 1, g):
+            b = ZZ(M_curr[row_idx, c])
+            if b == 0:
+                continue
+
+            a = ZZ(M_curr[row_idx, start_pair])
+
+            if a == 0:
+                P = Matrix.identity(ZZ, g)
+                P.swap_columns(start_pair, c)
+                K = symplectic_matrix("3", P, g)
+                M_curr *= K
+                T *= K
+                continue
+
+            d, u, v = a.xgcd(b)
+            A = Matrix.identity(ZZ, g)
+            A[start_pair, start_pair] = u
+            A[c, start_pair] = v
+            A[start_pair, c] = -b // d
+            A[c, c] = a // d
+            K = symplectic_matrix("3", A, g)
+            M_curr *= K
+            T *= K
+
+        if M_curr[row_idx, start_pair] < 0:
+            A = Matrix.identity(ZZ, g)
+            A[start_pair, start_pair] = -1
+            K = symplectic_matrix("3", A, g)
+            M_curr *= K
+            T *= K
+
+    # Step 3: Normalize first m rows to [I_m 0]
+    for j in range(m):
+        reduce_row_pairs(j, j)
+
+    m_block = M_curr[:m, :m]
+    A = Matrix.identity(ZZ, g)
+    A[:m, :m] = m_block.inverse().change_ring(ZZ)
+    K = symplectic_matrix("3", A, g)
+    M_curr *= K
+    T *= K
+
+    # Step 4: Operations on last g-m columns of each block
+    r_rank = 0
+    for j in range(min(m, g - m)):
+        r = m + j
+        reduce_row_pairs(r, m + j)
+        k = ZZ(M_curr[r, m + j])
+
+        if k == 0:
+            # By Steps 1 and 2, d_i = 1 for all i >= j; clear remaining
+            # starred entries in M_4 using columns g+j to g+m-1.
+            for i in range(j, m):
+                for tau in range(m + j, g):
+                    val = ZZ(M_curr[m + i, g + tau])
+
+                    if val == 0:
+                        continue
+
+                    U = Matrix.identity(ZZ, g)
+                    U[tau, i] = val
+                    K = symplectic_matrix("3", U, g)
+                    M_curr *= K
+                    T *= K
+            break
+
+        # Apply Picard's trick if k != 1
+        d_j = ZZ(d_block[j, j])
+        if k != 1:
+            c_gcd, alpha_p, beta = k.xgcd(d_j)
+            alpha = alpha_p - 1
+            Sg = Matrix.zero(ZZ, g, g)
+            Sg[m + j, m + j] = 1
+            K = symplectic_matrix("1", Sg, g)
+            M_curr *= K
+            T *= K
+
+            Sg = Matrix.zero(ZZ, g, g)
+            Sg[j, m + j] = beta
+            Sg[m + j, j] = beta
+            Sg[m + j, m + j] = alpha
+            K = symplectic_matrix("2", Sg, g)
+            M_curr *= K
+            T *= K
+
+            Sg = Matrix.zero(ZZ, g, g)
+            Sg[m + j, m + j] = -(k // c_gcd)
+            K = symplectic_matrix("1", Sg, g)
+            M_curr *= K
+            T *= K
+
+        # Clear column g+m+j in rows m+j+1 to2m-1
+        for s in range(m + j + 1, 2 * m):
+            val = ZZ(M_curr[s, g + m + j])
+
+            if val == 0:
+                continue
+
+            d_s = ZZ(d_block[s - m, s - m])
+            q = val // d_s
+            U = Matrix.identity(ZZ, g)
+            U[m + j, s - m] = q
+            K = symplectic_matrix("3", U, g)
+            M_curr *= K
+            T *= K
+
+        # Clear entries to the left of (r, m+j) in columns m to m+j-1
+        for c in range(m, m + j):
+            val = ZZ(M_curr[r, c])
+            if val == 0:
+                continue
+            U = Matrix.identity(ZZ, g)
+            U[m + j, c] = -val
+            K = symplectic_matrix("3", U, g)
+            M_curr *= K
+            T *= K
+
+        r_rank += 1
+
+    # Step 5: Clear remaining starred entries in M_3,
+    # then clear the lower-left m x m block Y
+    for i in range(r_rank, m):
+        for c in range(m, g):
+            val = ZZ(M_curr[m + i, c])
+
+            if val == 0:
+                continue
+
+            Sg = Matrix.zero(ZZ, g, g)
+            Sg[i, c] = -val
+            Sg[c, i] = -val
+            K = symplectic_matrix("2", Sg, g)
+            M_curr *= K
+            T *= K
+
+    Y = M_curr[m : 2 * m, 0:m]
+    if not Y.is_zero():
+        clear_matrix = symplectic_matrix("2", -Y, m)
+        M_curr = clear_matrix * M_curr
+        S = clear_matrix * S
+
+    # M_curr is now in Poincaré normal form
+    if transformation:
+        return (
+            M_curr,
+            (S_step1 * S.inverse()).change_ring(ZZ),
+            T.inverse().change_ring(ZZ),
+        )
+
+    return M_curr
+
+
+def reduce_riemann_matrix(M, Z):
+    r"""
+    Reduce the Riemann matrix `Z` of the Riemann surface to `Z'` using a
+    reduction matrix `M` following Martens' algorithm in [Mar1992]_.
+
+    The matrix `M` is a reduction matrix associated with the Riemann surface,
+    often derived from an idempotent `e` of its endomorphism algebra. The
+    row space of `e` defines `M`, which in turn encodes a specific reduction
+    of the Riemann surface.
+
+    The resulting matrix `Z'` is a Riemann matrix symplectically equivalent to
+    `Z` such that its top-left `m \times m` block is isogenous to the Riemann
+    matrix of the reduced factor of the Jacobian associated with `Z` (with a
+    rational off-diagonal `m \times (g - m)` block). More precisely, `Z'` is
+    obtained from `Z` by a symplectic change of homology basis defined by a
+    matrix `T` (from ``poincare_form(M)``) which transforms the homology basis
+    such that the reduction encoded by `M` corresponds to a projection onto the
+    first `2m` basis elements of the new lattice, where `m` is the complex
+    dimension (and `2m` the real dimension) of the reduced Jacobian factor.
+
+    INPUT:
+
+    - ``M`` -- the reduction matrix associated to the Riemann surface
+    - ``Z`` -- the Riemann matrix of the Riemann surface
+
+    OUTPUT:
+
+    - ``Z'`` -- the reduced Riemann matrix
+
+    EXAMPLES::
+
+        sage: from sage.schemes.riemann_surfaces.riemann_surface import reduce_riemann_matrix
+        sage: CC = ComplexField(53)
+        sage: Z = Matrix(CC, [[1 + I, 1/2], [1/2, 1 + I]])
+        sage: M = Matrix(ZZ, [[1, 1, 0, 0], [0, 0, 1, 1]])
+        sage: reduce_riemann_matrix(M, Z)  # abs tol 1e-10
+        [-0.230769230769231 + 0.153846153846154*I                       -0.500000000000000]
+        [                      -0.500000000000000  0.250000000000000 + 0.500000000000000*I]
+    """
+    _, _, T = poincare_form(M, transformation=True)
+    n = M.ncols() // 2
+    J = Matrix.block(
+        [
+            [Matrix.zero(ZZ, n, n), Matrix.identity(ZZ, n)],
+            [-Matrix.identity(ZZ, n), Matrix.zero(ZZ, n, n)],
+        ]
+    )
+    E = Matrix.identity(ZZ, n)
+    EZ = block_matrix([E, Z], nrows=1)
+    GZp = EZ * (J * T).inverse()
+
+    return numerical_inverse(GZp[:, :n]) * GZp[:, n:]
 
 
 class RiemannSurfaceSum(RiemannSurface):
