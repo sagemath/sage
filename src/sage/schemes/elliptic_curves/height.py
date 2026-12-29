@@ -26,14 +26,13 @@ AUTHORS:
 #
 #                  https://www.gnu.org/licenses/
 ##############################################################################
-import numpy
-import math
 import bisect
-
+import math
 from itertools import product
 
-import sage.rings.abc
+import numpy
 
+import sage.rings.abc
 from sage.arith.functions import lcm
 from sage.arith.misc import factorial
 from sage.ext.fast_callable import fast_callable
@@ -1174,6 +1173,7 @@ class EllipticCurveCanonicalHeight:
 
         An example over `\QQ`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a')
             sage: v = QQ.places()[0]
             sage: L = E.period_lattice(v)
@@ -1237,6 +1237,7 @@ class EllipticCurveCanonicalHeight:
 
         An example over `\QQ`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a')
             sage: v = QQ.places()[0]
             sage: H = E.height_function()
@@ -1289,6 +1290,7 @@ class EllipticCurveCanonicalHeight:
 
         An example over `\QQ`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a')
             sage: v = QQ.places()[0]
             sage: H = E.height_function()
@@ -1339,6 +1341,7 @@ class EllipticCurveCanonicalHeight:
 
         An example over `\QQ`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a')
             sage: v = QQ.places()[0]
             sage: H = E.height_function()
@@ -1348,6 +1351,7 @@ class EllipticCurveCanonicalHeight:
         height strictly greater than 0.2, but fail to prove the same
         for 0.3::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: H.real_intersection_is_empty([H.B(n,0.2) for n in srange(1,10)], v)
             True
             sage: H.real_intersection_is_empty([H.B(n,0.3) for n in srange(1,10)], v)
@@ -1394,6 +1398,7 @@ class EllipticCurveCanonicalHeight:
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: H = E.height_function()
             sage: H.tau(QQ.places()[0])
@@ -1423,12 +1428,12 @@ class EllipticCurveCanonicalHeight:
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: H = E.height_function()
             sage: H.wp_c(QQ.places()[0])
             2.68744508779950
 
-            sage: # needs sage.rings.number_field
             sage: K.<i> = QuadraticField(-1)
             sage: E = EllipticCurve([0, 0, 0, 1 + 5*i, 3 + i])
             sage: H = E.height_function()
@@ -1467,6 +1472,7 @@ class EllipticCurveCanonicalHeight:
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: L = E.period_lattice()
             sage: w1, w2 = L.normalised_basis()
@@ -1476,11 +1482,13 @@ class EllipticCurveCanonicalHeight:
         (scaled since ``fk`` is with respect to the normalised
         lattice)::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: L.elliptic_exponential(z*w2, to_curve=False)[0] * w2 ** 2
             -1.82543539306049 - 2.49336319992847*I
 
         to the value given by this function, and see the error::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: fk, err = E.height_function().fk_intervals(N=10)
             sage: fk(CIF(z))
             -1.82543539306049? - 2.49336319992847?*I
@@ -1489,6 +1497,7 @@ class EllipticCurveCanonicalHeight:
 
         The same, but in the domain ``CDF`` instead of ``CIF``::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: fk, err = E.height_function().fk_intervals(N=10, domain=CDF)
             sage: fk(z)
             -1.8254353930604... - 2.493363199928...*I
@@ -1568,17 +1577,20 @@ class EllipticCurveCanonicalHeight:
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: wp = E.height_function().wp_intervals()
             sage: z = CDF(0.3, 0.4)
             sage: wp(CIF(z))
             -1.82543539306049? - 2.4933631999285?*I
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: L = E.period_lattice()
             sage: w1, w2 = L.normalised_basis()
             sage: L.elliptic_exponential(z*w2, to_curve=False)[0] * w2^2
             -1.82543539306049 - 2.49336319992847*I
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: z = CDF(0.3, 0.1)
             sage: wp(CIF(z))
             8.5918243572165? - 5.4751982004351?*I
@@ -1649,6 +1661,7 @@ class EllipticCurveCanonicalHeight:
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: H = E.height_function()
             sage: v = QQ.places()[0]
@@ -1656,6 +1669,7 @@ class EllipticCurveCanonicalHeight:
         The array of values on the grid shows symmetry, since `\wp` is
         even::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: H.wp_on_grid(v,4)
             array([[25.43920182,  5.28760943,  5.28760943, 25.43920182],
                    [ 6.05099485,  1.83757786,  1.83757786,  6.05099485],
@@ -1664,6 +1678,7 @@ class EllipticCurveCanonicalHeight:
 
         The array of values on the half-grid::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: H.wp_on_grid(v,4,True)
             array([[25.43920182,  5.28760943],
                    [ 6.05099485,  1.83757786],
@@ -1891,9 +1906,8 @@ class EllipticCurveCanonicalHeight:
                     if v(self.K.gen()) in RR:
                         if self.real_intersection_is_empty(Bk, v):
                             return True
-                    else:
-                        if self.complex_intersection_is_empty(Bk, v):
-                            return True
+                    elif self.complex_intersection_is_empty(Bk, v):
+                        return True
                     ok = True
                 except ArithmeticError:
                     v = refine_embedding(v)
@@ -2095,6 +2109,7 @@ class EllipticCurveCanonicalHeight:
 
         More examples over `\QQ`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: h = E.height_function()
             sage: h.min(.01, 5)
@@ -2104,10 +2119,12 @@ class EllipticCurveCanonicalHeight:
 
         After base change the lower bound can decrease::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: K.<a> = QuadraticField(-5)                                            # needs sage.rings.number_field
             sage: E.change_ring(K).height_function().min(0.5, 10)       # long time, needs sage.rings.number_field
             0.04419417382415922
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a')
             sage: h = E.height_function()
             sage: h.min(0.1, 5)

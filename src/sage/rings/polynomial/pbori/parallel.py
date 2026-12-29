@@ -52,7 +52,8 @@ def to_fast_pickable(l) -> list:
     EXAMPLES::
 
         sage: # needs brial
-        sage: from sage.rings.polynomial.pbori import Ring, Polynomial
+        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
+        sage: from sage.rings.polynomial.pbori.pbori import Polynomial
         sage: from sage.rings.polynomial.pbori.parallel import to_fast_pickable, from_fast_pickable
         sage: r = Ring(1000)
         sage: x = r.variable
@@ -131,7 +132,7 @@ def from_fast_pickable(l, r) -> list:
     EXAMPLES::
 
         sage: # needs brial
-        sage: from sage.rings.polynomial.pbori import Ring
+        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
         sage: from sage.rings.polynomial.pbori.parallel import from_fast_pickable
         sage: r = Ring(1000)
         sage: x = r.variable

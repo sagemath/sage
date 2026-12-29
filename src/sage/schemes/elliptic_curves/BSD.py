@@ -1,3 +1,4 @@
+# sage.doctest: needs database_cremona_mini_ellcurve
 "Birch and Swinnerton-Dyer formulas"
 
 from sage.arith.misc import prime_divisors
