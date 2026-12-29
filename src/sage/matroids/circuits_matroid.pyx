@@ -697,7 +697,20 @@ cdef class CircuitsMatroid(Matroid):
             SetSystem of 2 sets over 3 elements
             sage: sorted([sorted(X) for X in _])
             [[0], [2]]
+
+        TESTS:
+
+        In a matroid with loops, the empty set is a broken circuit, and every
+        set contains it::
+
+            sage: Matroid(circuits=[[0]]).no_broken_circuits_facets()
+            SetSystem of 0 sets over 1 elements
         """
+        if self.loops():
+            return SetSystem(self._groundset)
+        if not self._groundset:
+            return SetSystem(self._groundset, [frozenset()])
+
         from itertools import combinations
         from sage.matroids.utilities import cmp_elements_key
         if ordering is None:
@@ -778,7 +791,15 @@ cdef class CircuitsMatroid(Matroid):
             sage: C2 = SimplicialComplex(M.no_broken_circuits_sets())
             sage: C1 == C2
             True
+
+        A matroid with loops has no NBC sets, not even the empty set::
+
+            sage: Matroid(circuits=[[0], [1, 2, 3]]).no_broken_circuits_sets()
+            SetSystem of 0 sets over 4 elements
         """
+        if self.loops():
+            return SetSystem(self._groundset)
+
         from sage.topology.simplicial_complex import SimplicialComplex
         cdef SetSystem NBC = SetSystem(self._groundset)
         for f in SimplicialComplex(self.no_broken_circuits_facets(ordering, reduced),

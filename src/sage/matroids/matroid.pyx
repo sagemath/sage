@@ -2835,6 +2835,17 @@ cdef class Matroid(SageObject):
             sage: frozenset({'a', 'c', 'e'}) in S
             True
 
+        TESTS:
+
+        The empty set is the only independent set of a matroid of rank 0::
+
+            sage: M = Matroid(graphs.DiamondGraph())                                    # needs sage.graphs
+            sage: N = M.contract(M.basis())                                             # needs sage.graphs
+            sage: N.loops() == N.groundset()                                            # needs sage.graphs
+            True
+            sage: list(N.independent_sets())                                            # needs sage.graphs
+            [frozenset()]
+
         .. SEEALSO::
 
             :meth:`M.bases() <sage.matroids.matroid.Matroid.bases>`
@@ -2857,6 +2868,8 @@ cdef class Matroid(SageObject):
         """
         cdef int r
         cdef int full_rank = self.full_rank()
+        if full_rank == 0:
+            return SetSystem(self.groundset(), [frozenset()])
         cdef list T = [set() for r in range(full_rank)]
         cdef list I = [frozenset()] * (full_rank+1)
         r = 0
@@ -2902,6 +2915,12 @@ cdef class Matroid(SageObject):
             sage: frozenset({'a', 'c', 'e'}) in S
             True
 
+        TESTS::
+
+            sage: M = Matroid(circuits=[[0], [1]])
+            sage: list(M.independent_sets_iterator())
+            [frozenset()]
+
         .. SEEALSO::
 
             :meth:`M.bases_iterator() <sage.matroids.matroid.Matroid.bases_iterator>`
@@ -2914,6 +2933,8 @@ cdef class Matroid(SageObject):
         if k is None:
             r = 0
             yield frozenset()
+            if full_rank == 0:
+                return
             T[0] = set(self.groundset()) - self.closure([])
             while r >= 0:
                 if r + 1 == full_rank:
@@ -3099,7 +3120,16 @@ cdef class Matroid(SageObject):
             sage: M = matroids.Uniform(2, 3)
             sage: sorted([sorted(F) for F in M.hyperplanes()])
             [[0], [1], [2]]
+
+        A matroid of rank 0 has no hyperplanes::
+
+            sage: M = matroids.Uniform(0, 3)
+            sage: M.hyperplanes()
+            SetSystem of 0 sets over 3 elements
         """
+        if self.full_rank() == 0:
+            # flats(-1) would return all flats
+            return SetSystem(self.groundset())
         return self.flats(self.full_rank() - 1)
 
     cpdef list f_vector(self):

@@ -177,6 +177,20 @@ cdef class GraphicMatroid(Matroid):
             running ._test_new() . . . pass
             running ._test_not_implemented_methods() . . . pass
             running ._test_pickling() . . . pass
+
+        Components that consist of a single vertex with loops are connected
+        to the other components as well::
+
+            sage: G = Graph([(0, 1), (0, 2), (1, 2), (3, 3), (4, 4)], loops=True)
+            sage: M = GraphicMatroid(G)
+            sage: M.graph().is_connected()
+            True
+            sage: M.corank()
+            3
+            sage: sorted(sorted(C) for C in M.cocircuits())
+            [[0, 1], [0, 2], [1, 2]]
+            sage: M.tutte_polynomial()
+            x^2*y^2 + x*y^2 + y^3
         """
         from sage.graphs.graph import Graph
 
@@ -198,12 +212,10 @@ cdef class GraphicMatroid(Matroid):
         # Map vertices on input graph to vertices in self._G
         self._vertex_map = {v: v for v in G.vertex_iterator()}
         comps = G.connected_components(sort=False)
-        while len(comps) > 1:
-            comp = comps.pop()
-            v1 = comps[-1][-1]
-            v2 = comp[0]
-            self._vertex_map[v2] = v1
-            comps[-1].extend(comp)
+        for comp, next_comp in zip(comps, comps[1:]):
+            # If comp is a single vertex, that vertex has already been mapped
+            # to a vertex of the component before it.
+            self._vertex_map[next_comp[0]] = self._vertex_map[comp[-1]]
 
         # Construct a graph and assign edge labels corresponding to the groundset
         edge_list = []
