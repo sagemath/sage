@@ -36,8 +36,26 @@ REFERENCES:
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import (
+    TYPE_CHECKING,
+    Any,
+    Literal,
+    Self,
+    TypedDict,
+    Unpack,
+    overload,
+)
+
 from sage.ext.fast_callable import fast_callable
-from sage.manifolds.calculus_method import CalculusMethod
+from sage.manifolds.calculus_method import (
+    CalculusMethod,
+    CalculusMethodName,
+    ExpressionLike,
+    SymbolicExpression,
+)
 from sage.manifolds.chart_func import ChartFunctionRing
 from sage.misc.decorators import options
 from sage.misc.latex import latex
@@ -46,6 +64,44 @@ from sage.structure.sage_object import SageObject
 from sage.structure.unique_representation import UniqueRepresentation
 from sage.symbolic.expression import Expression
 from sage.symbolic.ring import SR
+
+if TYPE_CHECKING:
+    from collections.abc import Container, Iterable, Sequence
+
+    from sage.geometry.convex_set import ConvexSet_base
+    from sage.manifolds.chart_func import ChartFunction, MultiCoordFunction
+    from sage.manifolds.manifold import TopologicalManifold
+    from sage.manifolds.point import ManifoldPoint
+    from sage.manifolds.subset import ManifoldSubset
+    from sage.rings.integer import Integer
+    from sage.sets.set import Set_generic
+    from sage.structure.parent import Parent
+    from sage.tensor.modules.format_utilities import FormattedExpansion
+
+
+CoordinateRestriction = (
+    Expression | tuple[Any, ...] | list[Any] | set[Any] | frozenset[Any]
+)
+CoordinateRestrictions = CoordinateRestriction | Callable[..., CoordinateRestriction]
+CoordinateBound = tuple[ExpressionLike, bool | Literal["periodic"]]
+
+
+class CoordinateOptions(TypedDict, total=False):
+    r"""
+    Options describing the coordinates of a chart.
+    """
+
+    periods: tuple[ExpressionLike | None, ...]
+    bounds: tuple[tuple[CoordinateBound, CoordinateBound], ...]
+
+
+class ValidateCoordinateOptions(TypedDict, total=False):
+    r"""
+    Options for checking whether coordinates are valid in a chart.
+    """
+
+    parameters: dict[Expression, ExpressionLike] | None
+    tolerance: ExpressionLike
 
 
 class Chart(UniqueRepresentation, SageObject):
@@ -289,14 +345,14 @@ class Chart(UniqueRepresentation, SageObject):
 
     @staticmethod
     def __classcall__(
-        cls,
-        domain,
-        coordinates='',
-        calc_method=None,
-        names=None,
-        coord_restrictions=None,
-        **coordinate_options,
-    ):
+        cls: type[Chart],
+        domain: TopologicalManifold,
+        coordinates: str | tuple[Expression, ...] = "",
+        calc_method: CalculusMethodName | None = None,
+        names: tuple[str, ...] | None = None,
+        coord_restrictions: CoordinateRestrictions | None = None,
+        **coordinate_options: Unpack[CoordinateOptions],
+    ) -> Chart:
         r"""
         Normalize init args and implement unique representation behavior.
 
@@ -340,11 +396,11 @@ class Chart(UniqueRepresentation, SageObject):
 
     def __init__(
         self,
-        domain,
-        coordinates,
-        calc_method=None,
-        periods=None,
-        coord_restrictions=None,
+        domain: TopologicalManifold,
+        coordinates: tuple[Expression, ...],
+        calc_method: CalculusMethodName | None = None,
+        periods: tuple[ExpressionLike | None, ...] | None = None,
+        coord_restrictions: CoordinateRestrictions | None = None,
     ):
         r"""
         Construct a chart.
@@ -422,11 +478,9 @@ class Chart(UniqueRepresentation, SageObject):
         # Initialization of the set of charts which the current chart is a
         # restriction of:
         self._supercharts = set([self])
-
-        # dict. of the restrictions of self to
-        # subsets of self._domain, with the
+        # dict. of the restrictions of self to subsets of self._domain, with the
         # subsets as keys
-        self._dom_restrict = {}
+        self._dom_restrict: dict[TopologicalManifold, Self] = {}
         # The null and one functions of the coordinates:
         # Expression in self of the zero and one scalar fields of open sets
         # containing the domain of self:
@@ -435,13 +489,15 @@ class Chart(UniqueRepresentation, SageObject):
             dom._one_scalar_field._express[self] = self.function_ring().one()
 
     @classmethod
-    def _parse_coordinates(cls, domain, coordinates):
+    def _parse_coordinates(
+        cls, domain: TopologicalManifold, coordinates: str | Iterable[str]
+    ) -> tuple[tuple[Expression, ...], CoordinateOptions]:
         r"""
         Initialization of the coordinates as symbolic variables.
 
         INPUT:
 
-        - ``coord_list`` -- list (or space-separated concatenation) of
+        - ``coordinates`` -- list (or space-separated concatenation) of
           coordinate fields.  Each field is a string of at most 3 items,
           separated by ":". These items are: the coordinate symbol, the
           (optional) indicator of the periodic character of the
@@ -494,7 +550,10 @@ class Chart(UniqueRepresentation, SageObject):
         return tuple(xx_list), dict(periods=tuple(period_list))
 
     @staticmethod
-    def _normalize_coord_restrictions(coordinates, coord_restrictions):
+    def _normalize_coord_restrictions(
+        coordinates: Iterable[Expression],
+        coord_restrictions: CoordinateRestrictions | None,
+    ) -> frozenset[Any]:
         r"""
         Rewrite ``coord_restrictions`` as a ``frozenset``, representing a logical "and", of other clauses.
 
@@ -536,7 +595,7 @@ class Chart(UniqueRepresentation, SageObject):
 
         return normalize(coord_restrictions)
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         String representation of the object.
 
@@ -549,7 +608,7 @@ class Chart(UniqueRepresentation, SageObject):
         """
         return 'Chart ({}, {})'.format(self.domain()._name, self._xx)
 
-    def _latex_(self):
+    def _latex_(self) -> str:
         r"""
         LaTeX representation of the object.
 
@@ -572,7 +631,7 @@ class Chart(UniqueRepresentation, SageObject):
         description += latex(self._xx[n - 1]).strip() + r')\right)'
         return description
 
-    def _first_ngens(self, n):
+    def _first_ngens(self, n: int | Integer) -> tuple[Expression, ...]:
         r"""
         Return the list of coordinates.
 
@@ -583,7 +642,17 @@ class Chart(UniqueRepresentation, SageObject):
         """
         return self[:]
 
-    def __getitem__(self, i):
+    @overload
+    def __getitem__(self, i: int | Integer) -> Expression:
+        ...
+
+    @overload
+    def __getitem__(self, i: slice) -> tuple[Expression, ...]:
+        ...
+
+    def __getitem__(
+        self, i: int | Integer | slice
+    ) -> Expression | tuple[Expression, ...]:
         r"""
         Access to the coordinates.
 
@@ -636,7 +705,7 @@ class Chart(UniqueRepresentation, SageObject):
             return self._xx[start : stop : i.step]
         return self._xx[i - self._sindex]
 
-    def __call__(self, point):
+    def __call__(self, point: ManifoldPoint) -> Sequence[ExpressionLike]:
         r"""
         Return the coordinates of a given point.
 
@@ -658,7 +727,7 @@ class Chart(UniqueRepresentation, SageObject):
         """
         return point.coord(self)
 
-    def domain(self):
+    def domain(self) -> TopologicalManifold:
         r"""
         Return the open subset on which the chart is defined.
 
@@ -675,7 +744,7 @@ class Chart(UniqueRepresentation, SageObject):
         """
         return self._domain
 
-    def manifold(self):
+    def manifold(self) -> TopologicalManifold:
         r"""
         Return the manifold on which the chart is defined.
 
@@ -691,7 +760,7 @@ class Chart(UniqueRepresentation, SageObject):
         """
         return self._manifold
 
-    def periods(self):
+    def periods(self) -> tuple[ExpressionLike | None, ...] | None:
         r"""
         Return the coordinate periods.
 
@@ -735,7 +804,7 @@ class Chart(UniqueRepresentation, SageObject):
         """
         return self._periods
 
-    def add_restrictions(self, restrictions):
+    def add_restrictions(self, restrictions: CoordinateRestrictions) -> None:
         r"""
         Add some restrictions on the coordinates.
 
@@ -786,7 +855,11 @@ class Chart(UniqueRepresentation, SageObject):
             self._normalize_coord_restrictions(self._xx, restrictions)
         )
 
-    def restrict(self, subset, restrictions=None):
+    def restrict(
+        self,
+        subset: TopologicalManifold,
+        restrictions: CoordinateRestrictions | None = None,
+    ) -> Self:
         r"""
         Return the restriction of ``self`` to some open subset of its domain.
 
@@ -867,7 +940,11 @@ class Chart(UniqueRepresentation, SageObject):
             self._dom_restrict[subset] = res
         return self._dom_restrict[subset]
 
-    def valid_coordinates(self, *coordinates, **kwds):
+    def valid_coordinates(
+        self,
+        *coordinates: ExpressionLike,
+        **kwds: Unpack[ValidateCoordinateOptions],
+    ) -> bool:
         r"""
         Check whether a tuple of coordinates can be the coordinates of a
         point in the chart domain.
@@ -922,7 +999,11 @@ class Chart(UniqueRepresentation, SageObject):
             return self._check_restrictions(self._restrictions, substitutions)
         return True
 
-    def _check_restrictions(self, restrict, substitutions):
+    def _check_restrictions(
+        self,
+        restrict: CoordinateRestriction,
+        substitutions: dict[Expression, ExpressionLike],
+    ) -> bool:
         r"""
         Recursive helper function to check the validity of coordinates
         given some restrictions
@@ -971,7 +1052,7 @@ class Chart(UniqueRepresentation, SageObject):
         # Case of a single condition:
         return bool(restrict.subs(substitutions))
 
-    def codomain(self):
+    def codomain(self) -> Parent:
         r"""
         Return the codomain of ``self`` as a set.
 
@@ -989,7 +1070,11 @@ class Chart(UniqueRepresentation, SageObject):
             return self._restrict_set(ambient, self._restrictions)
         return ambient
 
-    def _restrict_set(self, universe, coord_restrictions):
+    def _restrict_set(
+        self,
+        universe: Parent,
+        coord_restrictions: Expression | tuple[Any, ...] | list[Any],
+    ) -> Set_generic:
         """
         Return a set corresponding to coordinate restrictions.
 
@@ -1034,12 +1119,14 @@ class Chart(UniqueRepresentation, SageObject):
 
     def transition_map(
         self,
-        other,
-        transformations,
-        intersection_name=None,
-        restrictions1=None,
-        restrictions2=None,
-    ):
+        other: Chart,
+        transformations: ExpressionLike
+        | tuple[ExpressionLike, ...]
+        | list[ExpressionLike],
+        intersection_name: str | None = None,
+        restrictions1: CoordinateRestrictions | None = None,
+        restrictions2: CoordinateRestrictions | None = None,
+    ) -> CoordChange:
         r"""
         Construct the transition map between the current chart,
         `(U, \varphi)` say, and another one, `(V, \psi)` say.
@@ -1160,7 +1247,12 @@ class Chart(UniqueRepresentation, SageObject):
             transformations = [transformations]
         return CoordChange(chart1, chart2, *transformations)
 
-    def preimage(self, codomain_subset, name=None, latex_name=None):
+    def preimage(
+        self,
+        codomain_subset: ConvexSet_base | Container[Any],
+        name: str | None = None,
+        latex_name: str | None = None,
+    ) -> ManifoldSubset:
         """
         Return the preimage (pullback) of ``codomain_subset`` under ``self``.
 
@@ -1269,7 +1361,7 @@ class Chart(UniqueRepresentation, SageObject):
 
     pullback = preimage
 
-    def function_ring(self):
+    def function_ring(self) -> ChartFunctionRing:
         """
         Return the ring of coordinate functions on ``self``.
 
@@ -1283,7 +1375,13 @@ class Chart(UniqueRepresentation, SageObject):
 
         return ChartFunctionRing(self)
 
-    def function(self, expression, calc_method=None, expansion_symbol=None, order=None):
+    def function(
+        self,
+        expression: ExpressionLike,
+        calc_method: CalculusMethodName | None = None,
+        expansion_symbol: Expression | None = None,
+        order: int | Integer | None = None,
+    ) -> ChartFunction:
         r"""
         Define a coordinate function to the base field.
 
@@ -1372,7 +1470,7 @@ class Chart(UniqueRepresentation, SageObject):
             order=order,
         )
 
-    def zero_function(self):
+    def zero_function(self) -> ChartFunction:
         r"""
         Return the zero function of the coordinates.
 
@@ -1426,7 +1524,7 @@ class Chart(UniqueRepresentation, SageObject):
         """
         return self.function_ring().zero()
 
-    def one_function(self):
+    def one_function(self) -> ChartFunction:
         r"""
         Return the constant function of the coordinates equal to one.
 
@@ -1480,7 +1578,7 @@ class Chart(UniqueRepresentation, SageObject):
         """
         return self.function_ring().one()
 
-    def calculus_method(self):
+    def calculus_method(self) -> CalculusMethod:
         r"""
         Return the interface governing the calculus engine for expressions
         involving coordinates of this chart.
@@ -1543,7 +1641,7 @@ class Chart(UniqueRepresentation, SageObject):
         """
         return self._calc_method
 
-    def multifunction(self, *expressions):
+    def multifunction(self, *expressions: ExpressionLike) -> MultiCoordFunction:
         r"""
         Define a coordinate function to some Cartesian power of the base field.
 
@@ -1887,12 +1985,12 @@ class RealChart(Chart):
 
     def __init__(
         self,
-        domain,
-        coordinates,
-        calc_method=None,
-        bounds=None,
-        periods=None,
-        coord_restrictions=None,
+        domain: TopologicalManifold,
+        coordinates: tuple[Expression, ...],
+        calc_method: CalculusMethodName | None = None,
+        bounds: tuple[tuple[CoordinateBound, CoordinateBound], ...] | None = None,
+        periods: tuple[ExpressionLike | None, ...] | None = None,
+        coord_restrictions: CoordinateRestrictions | None = None,
     ):
         r"""
         Construct a chart on a real topological manifold.
@@ -1922,7 +2020,9 @@ class RealChart(Chart):
         self._fast_valid_coordinates = None
 
     @classmethod
-    def _parse_coordinates(cls, domain, coordinates):
+    def _parse_coordinates(
+        cls, domain: TopologicalManifold, coordinates: str | Iterable[str]
+    ) -> tuple[tuple[Expression, ...], CoordinateOptions]:
         r"""
         Initialization of the coordinates as symbolic variables.
 
@@ -1968,7 +2068,8 @@ class RealChart(Chart):
         else:
             coord_list = coordinates
         xx_list = []  # will contain the coordinates as Sage symbolic variables
-        bounds_list = []  # will contain the coordinate bounds
+        # will contain the coordinate bounds:
+        bounds_list: list[tuple[CoordinateBound, CoordinateBound]] = []
         period_list = []
         for coord_index, coord_field in enumerate(coord_list):
             coord_properties = coord_field.split(':')
@@ -2046,7 +2147,24 @@ class RealChart(Chart):
             bounds=tuple(bounds_list), periods=tuple(period_list)
         )
 
-    def coord_bounds(self, i=None):
+    @overload
+    def coord_bounds(
+        self, i: None = None
+    ) -> tuple[tuple[CoordinateBound, CoordinateBound], ...]:
+        ...
+
+    @overload
+    def coord_bounds(
+        self, i: int | Integer
+    ) -> tuple[CoordinateBound, CoordinateBound]:
+        ...
+
+    def coord_bounds(
+        self, i: int | Integer | None = None
+    ) -> (
+        tuple[tuple[CoordinateBound, CoordinateBound], ...]
+        | tuple[CoordinateBound, CoordinateBound]
+    ):
         r"""
         Return the lower and upper bounds of the range of a coordinate.
 
@@ -2107,7 +2225,7 @@ class RealChart(Chart):
             return self._bounds
         return self._bounds[i - self._sindex]
 
-    def codomain(self):
+    def codomain(self) -> Parent:
         r"""
         Return the codomain of ``self`` as a set.
 
@@ -2156,7 +2274,7 @@ class RealChart(Chart):
             return self._restrict_set(ambient, self._restrictions)
         return ambient
 
-    def coord_range(self, xx=None):
+    def coord_range(self, xx: Expression | None = None) -> FormattedExpansion:
         r"""
         Display the range of a coordinate (or all coordinates), as an
         interval.
@@ -2243,7 +2361,7 @@ class RealChart(Chart):
             resu_txt, resu_latex = _display_coord_range(self, xx, resu_txt, resu_latex)
         return FormattedExpansion(resu_txt, resu_latex)
 
-    def add_restrictions(self, restrictions):
+    def add_restrictions(self, restrictions: CoordinateRestrictions) -> None:
         r"""
         Add some restrictions on the coordinates.
 
@@ -2375,7 +2493,11 @@ class RealChart(Chart):
         self._restrictions = new_restrictions
         self._fast_valid_coordinates = None
 
-    def restrict(self, subset, restrictions=None):
+    def restrict(
+        self,
+        subset: TopologicalManifold,
+        restrictions: CoordinateRestrictions | None = None,
+    ) -> Self:
         r"""
         Return the restriction of the chart to some open subset of its domain.
 
@@ -2486,7 +2608,11 @@ class RealChart(Chart):
             self._dom_restrict[subset] = res
         return self._dom_restrict[subset]
 
-    def valid_coordinates(self, *coordinates, **kwds):
+    def valid_coordinates(
+        self,
+        *coordinates: ExpressionLike,
+        **kwds: Unpack[ValidateCoordinateOptions],
+    ) -> bool:
         r"""
         Check whether a tuple of coordinates can be the coordinates of a
         point in the chart domain.
@@ -3442,7 +3568,9 @@ class CoordChange(SageObject):
         v = x - y
     """
 
-    def __init__(self, chart1, chart2, *transformations):
+    def __init__(
+        self, chart1: Chart, chart2: Chart, *transformations: ExpressionLike
+    ) -> None:
         r"""
         Construct a transition map.
 
@@ -3477,7 +3605,7 @@ class CoordChange(SageObject):
             for sdom in domain.open_supersets():
                 sdom._coord_changes[(chart1, chart2)] = self
 
-    def _repr_(self):
+    def _repr_(self) -> str:
         r"""
         String representation of the transition map.
 
@@ -3496,7 +3624,7 @@ class CoordChange(SageObject):
         """
         return "Change of coordinates from {} to {}".format(self._chart1, self._chart2)
 
-    def _latex_(self):
+    def _latex_(self) -> str:
         r"""
         LaTeX representation of the transition map.
 
@@ -3513,7 +3641,7 @@ class CoordChange(SageObject):
         """
         return latex(self._chart1) + r' \rightarrow ' + latex(self._chart2)
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         r"""
         Equality operator.
 
@@ -3546,7 +3674,7 @@ class CoordChange(SageObject):
             and (self._transf == other._transf)
         )
 
-    def __ne__(self, other):
+    def __ne__(self, other: object) -> bool:
         r"""
         Non-equality operator.
 
@@ -3562,7 +3690,7 @@ class CoordChange(SageObject):
         """
         return not (self == other)
 
-    def __call__(self, *coords):
+    def __call__(self, *coords: ExpressionLike) -> tuple[SymbolicExpression, ...]:
         r"""
         Compute the new coordinates from old ones.
 
@@ -3583,7 +3711,7 @@ class CoordChange(SageObject):
         """
         return self._transf(*coords)
 
-    def inverse(self):
+    def inverse(self) -> CoordChange:
         r"""
         Return the inverse coordinate transformation.
 
@@ -3722,7 +3850,7 @@ class CoordChange(SageObject):
         SR.cleanup_var(xp2)
         return self._inverse
 
-    def set_inverse(self, *transformations, **kwds):
+    def set_inverse(self, *transformations: ExpressionLike, **kwds: bool) -> None:
         r"""
         Set the inverse of the coordinate transformation.
 
@@ -3867,7 +3995,7 @@ class CoordChange(SageObject):
                 for li in infos:
                     print(li)
 
-    def __mul__(self, other):
+    def __mul__(self, other: CoordChange) -> CoordChange:
         r"""
         Composition with another change of coordinates.
 
@@ -3905,7 +4033,9 @@ class CoordChange(SageObject):
         transf = self._transf(*(other._transf.expr()))
         return type(self)(other._chart1, self._chart2, *transf)
 
-    def restrict(self, dom1, dom2=None):
+    def restrict(
+        self, dom1: TopologicalManifold, dom2: TopologicalManifold | None = None
+    ) -> CoordChange:
         r"""
         Restriction to subsets.
 
@@ -3950,7 +4080,7 @@ class CoordChange(SageObject):
             *(self._transf.expr()),
         )
 
-    def display(self):
+    def display(self) -> FormattedExpansion:
         r"""
         Display of the coordinate transformation.
 
