@@ -1,15 +1,55 @@
-diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 8d959fb..5dcbf6e 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -12,10 +12,6 @@
- 
- cmake_minimum_required(VERSION 3.22)
+@@ -28,10 +28,6 @@
+   HOMEPAGE_URL https://flintlib.org/
+   LANGUAGES C CXX)
  
 -if(NOT WIN32)
 -    message(FATAL_ERROR "Detected system is not Windows.  Please use the Autotools configuration along with the Makefile instead as it is more up-to-date.  Read INSTALL.md.")
 -endif()
 -
- include(CheckCCompilerFlag)
- include(CheckCSourceRuns)
- include(CheckIPOSupported)
+ file(READ "${CMAKE_CURRENT_SOURCE_DIR}/configure.ac" CONFIGURE_CONTENTS)
+ foreach(version in MAJOR MINOR PATCH)
+   # Set soname version for the library
+@@ -57,7 +53,7 @@
+ 
+ # MSVC has no equivalent to "-march=<arch>"
+ if(NOT MSVC)
+-    set(ENABLE_ARCH "native" CACHE STRING "Enable and push -march=ARCH option to C compiler")
++    set(ENABLE_ARCH "NO" CACHE STRING "Enable and push -march=ARCH option to C compiler")
+     if(NOT "${ENABLE_ARCH}" STREQUAL "NO")
+         check_c_compiler_flag("-march=${ENABLE_ARCH}" HAS_FLAG_ARCH)
+     endif()
+@@ -70,7 +66,7 @@
+ endif()
+ check_c_compiler_flag("${avx2_flag}" HAS_FLAG_AVX2)
+ 
+-option(ENABLE_AVX2 "Enable AVX2 instructions" ${HAS_FLAG_AVX2})
++option(ENABLE_AVX2 "Enable AVX2 instructions" OFF)
+ option(ENABLE_AVX512 "Enable AVX512 instructions" OFF)
+ 
+ # Check if AVX2 is available
+@@ -451,10 +447,19 @@
+ 
+ # Versioning
+ 
+-set_target_properties(flint PROPERTIES
+-    VERSION ${FLINT_MAJOR_SO}.${FLINT_MINOR_SO}.${FLINT_PATCH_SO}
+-    SOVERSION ${FLINT_MAJOR_SO}
+-)
++if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
++    # meson-python packages real files, not CMake's SONAME symlinks.
++    # Give the installed file the same name as the loader dependency.
++    set_target_properties(flint PROPERTIES
++        VERSION ${FLINT_MAJOR_SO}
++        SOVERSION ${FLINT_MAJOR_SO}
++    )
++else()
++    set_target_properties(flint PROPERTIES
++        VERSION ${FLINT_MAJOR_SO}.${FLINT_MINOR_SO}.${FLINT_PATCH_SO}
++        SOVERSION ${FLINT_MAJOR_SO}
++    )
++endif()
+ 
+ # Following versioning parts are optional
+ # Match versioning scheme in configure based build system.
