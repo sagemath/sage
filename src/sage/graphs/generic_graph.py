@@ -8123,6 +8123,23 @@ class GenericGraph(GenericGraph_pyx):
             sage: G.edge_cut(0, 2, weight_function=lambda e: e[2]['w'])
             6
 
+        An edge of weight 0 between the two sides is part of the cut::
+
+            sage: G = Graph([(0, 1, 2), (1, 2, 1), (0, 2, 0)])
+            sage: G.edge_cut(0, 2, vertices=True, by_weight=True)
+            [1, [(0, 2, 0), (1, 2, 1)], [[0, 1], [2]]]
+            sage: D = DiGraph([(0, 1, 2), (1, 2, 1), (0, 2, 0)])
+            sage: D.edge_cut(0, 2, value_only=False, by_weight=True)
+            [1, [(0, 2, 0), (1, 2, 1)]]
+
+        A loop is never in a cut::
+
+            sage: G = Graph([(0, 0, 9), (0, 1, 3), (1, 2, 2), (2, 2, 9)], loops=True)
+            sage: G.edge_cut(0, 2, value_only=False, by_weight=True, algorithm='FF')
+            [2, [(1, 2, 2)]]
+            sage: G.edge_cut(0, 2, value_only=False, algorithm='FF', vertices=True)[2]
+            [[0], [1, 2]]
+
         The ``use_edge_labels`` keyword is deprecated in favour of
         ``by_weight``::
 
@@ -8149,6 +8166,11 @@ class GenericGraph(GenericGraph_pyx):
 
             from sage.graphs.digraph import DiGraph
             g = DiGraph(self)
+            if by_weight:
+                # An edge of capacity 0 never carries flow, so it is not in
+                # flow_graph and has to be removed from the residual graph here
+                g.delete_edges([e for e in g.edge_iterator()
+                                if weight_function(e) <= 0])
 
             flow_value, flow_graph = self.flow(s, t, value_only=value_only,
                                                by_weight=by_weight,
@@ -10999,6 +11021,19 @@ class GenericGraph(GenericGraph_pyx):
            sage: flow_igraph = g.flow(0, 1, algorithm='igraph')  # optional - python_igraph
            sage: abs(flow_ff - flow_igraph) < 0.00001            # optional - python_igraph
            True
+
+        Loops do not change the flow, whatever their capacity::
+
+            sage: D = DiGraph([(0, 0, 9), (0, 1, 3), (1, 1, 1), (1, 2, 2)], loops=True)
+            sage: D.flow(0, 2, algorithm='FF')
+            2
+            sage: D.flow(0, 2, algorithm='FF', value_only=False)[1].edges(sort=True)
+            [(0, 1, 2), (1, 2, 2)]
+            sage: D.flow(0, 2, algorithm='LP')                                          # needs sage.numerical.mip
+            2.0
+            sage: G = Graph([(0, 0, 9), (0, 1, 3), (1, 2, 2), (0, 2, 1)], loops=True)
+            sage: G.flow(0, 2, algorithm='FF')
+            3
         """
         self._scream_if_not_simple(allow_loops=True)
         if vertex_bound and algorithm in ["FF", "igraph"]:
@@ -11475,7 +11510,8 @@ class GenericGraph(GenericGraph_pyx):
             for e in self.edge_iterator():
                 u, v = e[0], e[1]
                 c = l_capacity(e)
-                if c > 0:
+                # A loop does not change the flow
+                if c > 0 and u != v:
                     capacity[u, v] = c + capacity.get((u, v), 0)
                     capacity[v, u] = capacity.get((v, u), 0)
                     residual.add_edge(u, v)
@@ -11485,7 +11521,8 @@ class GenericGraph(GenericGraph_pyx):
             for e in self.edge_iterator():
                 u, v = e[0], e[1]
                 c = l_capacity(e)
-                if c > 0:
+                # A loop does not change the flow
+                if c > 0 and u != v:
                     capacity[u, v] = c + capacity.get((u, v), 0)
                     capacity[v, u] = c + capacity.get((v, u), 0)
                     residual.add_edge(u, v)
@@ -11952,6 +11989,14 @@ class GenericGraph(GenericGraph_pyx):
             []
             sage: Graph([(0, 1), (2, 3)]).edge_disjoint_paths(0, 2)
             []
+
+        The graph can have loops::
+
+            sage: g = graphs.CompleteBipartiteGraph(2, 3)
+            sage: g.allow_loops(True)
+            sage: g.add_edges([(0, 0), (3, 3)])
+            sage: g.edge_disjoint_paths(0, 1)
+            [[0, 2, 1], [0, 3, 1], [0, 4, 1]]
         """
         obj, flow_graph = self.flow(s, t, value_only=False, integer=True, by_weight=False,
                                     algorithm=algorithm, solver=solver, verbose=verbose,
