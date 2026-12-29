@@ -740,8 +740,25 @@ cdef class SBox(SageObject):
             sage: S = SBox(7,6,0,4,2,5,1,3)
             sage: S.maximal_difference_probability()
             0.25
+
+        TESTS:
+
+        The input size and the output size can be different. In the first
+        S-box of DES, which maps 6 bits to 4 bits, the best difference occurs
+        for 16 of the 64 inputs::
+
+            sage: rows = [[14,4,13,1,2,15,11,8,3,10,6,12,5,9,0,7],
+            ....:         [0,15,7,4,14,2,13,1,10,6,12,11,9,5,3,8],
+            ....:         [4,1,14,8,13,6,2,11,15,12,9,7,3,10,5,0],
+            ....:         [15,12,8,2,4,9,1,7,5,11,3,14,10,0,6,13]]
+            sage: S = SBox([rows[2*(x >> 5) + (x & 1)][(x >> 1) & 15]
+            ....:           for x in range(64)])
+            sage: S.maximal_difference_probability_absolute()
+            16
+            sage: S.maximal_difference_probability()
+            0.25
         """
-        return self.maximal_difference_probability_absolute() / (2.0**self.output_size())
+        return self.maximal_difference_probability_absolute() / (2.0**self.input_size())
 
     @cached_method
     def linear_approximation_table(self, scale='absolute_bias'):
@@ -1424,6 +1441,15 @@ cdef class SBox(SageObject):
             sage: S = SBox([12,5,6,11,9,0,10,13,3,14,15,8,4,7,1,2])
             sage: S.differential_branch_number()
             3
+
+        TESTS:
+
+        The input size and the output size can be different::
+
+            sage: SBox([0, 1, 1, 0, 1, 0, 0, 0]).differential_branch_number()
+            1
+            sage: SBox([0, 2]).differential_branch_number()
+            2
         """
         cdef Py_ssize_t m = self.m
         cdef Py_ssize_t n = self.n
@@ -1432,7 +1458,7 @@ cdef class SBox(SageObject):
         cdef Py_ssize_t a, b
         cdef Py_ssize_t x, y, w
         for a in range(1 << m):
-            for b in range(1 << n):
+            for b in range(1 << m):
                 if a != b:
                     x = a ^ b
                     y = self._S_list[a] ^ self._S_list[b]
