@@ -1001,12 +1001,30 @@ cdef class P1List():
             100
             sage: all(L.index(L[i][0],L[i][1])==i for i in range(len(L)))
             True
+
+        TESTS:
+
+        This also works for `N > 46340` (:issue:`43400`)::
+
+            sage: L = P1List(46349)
+            sage: L.index(3, 5)
+            30902
+            sage: L[30902] == L.normalize(3, 5)
+            True
+            sage: all(L.index(L[i][0], L[i][1]) == i
+            ....:     for i in [0, 1, 2, 1000, 30902, len(L) - 1])
+            True
+            sage: L.index(46349 + 3, -5) == L.index(3, 46349 - 5)
+            True
         """
         if self.__N == 1:
             # there is exactly 1 class [(0,0)].
             return 0
         cdef int uu, vv, ss
-        p1_normalize_xgcdtable(self.__N, u, v, 0, self.g, self.s, self.t, &uu, &vv, &ss)
+        if self.__N <= 46340:
+            p1_normalize_xgcdtable(self.__N, u, v, 0, self.g, self.s, self.t, &uu, &vv, &ss)
+        else:
+            self._normalize(self.__N, u, v, &uu, &vv, &ss, 0)
         if uu == 1:
             return vv + 1
         elif uu == 0:
@@ -1042,7 +1060,10 @@ cdef class P1List():
             return
 
         cdef int uu, vv
-        p1_normalize_xgcdtable(self.__N, u, v, 1, self.g, self.s, self.t, &uu, &vv, s)
+        if self.__N <= 46340:
+            p1_normalize_xgcdtable(self.__N, u, v, 1, self.g, self.s, self.t, &uu, &vv, s)
+        else:
+            self._normalize(self.__N, u, v, &uu, &vv, s, 1)
         if uu == 1:
             i[0] = vv + 1
             return
