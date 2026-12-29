@@ -2225,7 +2225,7 @@ class SimplicialComplex(Parent, GenericCellComplex):
     def _homology_(self, dim=None, base_ring=ZZ, subcomplex=None,
                    cohomology=False, enlarge=True, algorithm='pari',
                    verbose=False, reduced=True, generators=False):
-        """
+        r"""
         The (reduced) homology of this simplicial complex.
 
         INPUT:
@@ -2326,6 +2326,26 @@ class SimplicialComplex(Parent, GenericCellComplex):
             sage: T._homology_(subcomplex=U)
             {0: 0, 1: 0, 2: Z}
 
+        The generators relative to a subcomplex consist of simplices which
+        are not in the subcomplex::
+
+            sage: path = SimplicialComplex([[0,1], [1,2]], immutable=True)
+            sage: A = SimplicialComplex([[0,1], [2]])
+            sage: path._homology_(1, subcomplex=A, generators=True)
+            [(Z, (1, 2))]
+
+        Generators in dimension 0::
+
+            sage: X = SimplicialComplex([[0,1], [2]], immutable=True)
+            sage: X._homology_(0, generators=True)
+            [(Z, -(0,) + (2,))]
+            sage: X._homology_(0, generators=True, reduced=False)
+            [(Z, (0,)), (Z, (2,))]
+            sage: X._homology_(0, generators=True, reduced=False, cohomology=True)
+            [(Z, \chi_(0,) + \chi_(1,) + \chi_(2,)), (Z, \chi_(2,))]
+            sage: SimplicialComplex(immutable=True)._homology_(generators=True)
+            {}
+
         Generators::
 
             sage: simplicial_complexes.Torus().homology(generators=True)
@@ -2365,7 +2385,7 @@ class SimplicialComplex(Parent, GenericCellComplex):
                     print("The difference between the f-vectors is:")
                     print("  %s" % vec)
             else:
-                L = SimplicialComplex([[self.vertices()[0]]])
+                L = SimplicialComplex([self.vertices()[:1]])
         else:
             if enlarge:
                 if verbose:
@@ -2394,15 +2414,25 @@ class SimplicialComplex(Parent, GenericCellComplex):
             for i in answer:
                 H_with_gens = answer[i]
                 if H_with_gens:
-                    chains = self.n_chains(i, base_ring=base_ring)
-                    new_H = []
-                    for H, gen in H_with_gens:
-                        v = gen.vector(i)
-                        new_gen = chains.zero()
-                        for coeff, chaine in zip(v, chains.gens()):
-                            new_gen += coeff * chaine
-                        new_H.append((H, new_gen))
-                    answer[i] = new_H
+                    groups, gens = zip(*H_with_gens)
+                    chains = self._chains_from_vectors([gen.vector(i) for gen in gens], i,
+                                                       base_ring=base_ring,
+                                                       subcomplex=L,
+                                                       cochains=cohomology)
+                    answer[i] = list(zip(groups, chains))
+            if subcomplex is None and self.dimension() >= 0:
+                # The answer is relative to the vertex in L.
+                chains = self.n_chains(0, base_ring=base_ring,
+                                       cochains=cohomology)
+                vertex = chains.basis()[L.facets()[0]]
+                if not reduced:
+                    # Add the missing class.
+                    one = chains.sum(chains.basis()) if cohomology else vertex
+                    answer[0] = [(HomologyGroup(1, base_ring), one)] + list(answer.get(0, []))
+                    reduced = True
+                elif 0 in answer and not cohomology:
+                    answer[0] = [(H, gen - sum(gen.coefficients()) * vertex)
+                                 for H, gen in answer[0]]
 
         if dim is None:
             dim = range(self.dimension() + 1)

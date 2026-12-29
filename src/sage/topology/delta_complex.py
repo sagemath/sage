@@ -1522,6 +1522,37 @@ class DeltaComplex(GenericCellComplex):
             return Cochains(self, n, n_cells, base_ring)
         return Chains(self, n, n_cells, base_ring)
 
+    def _chains_from_vectors(self, vectors, n, base_ring=ZZ, subcomplex=None,
+                             cochains=False):
+        r"""
+        Return the chains in this complex given by vectors in degree ``n``
+        of its chain complex.
+
+        See :meth:`.cell_complex.GenericCellComplex._chains_from_vectors`.
+
+        EXAMPLES::
+
+            sage: T = delta_complexes.Torus()
+            sage: T._chains_from_vectors([[1, 2, 3]], 1)
+            [(0, (0, 0)) + 2*(1, (0, 0)) + 3*(2, (0, 0))]
+            sage: A = T.subcomplex({1: [0]})
+            sage: T._chains_from_vectors([[2, 3]], 1, subcomplex=A)
+            [2*(1, (0, 0)) + 3*(2, (0, 0))]
+
+        The generators relative to a subcomplex consist of cells which
+        are not in the subcomplex::
+
+            sage: T.homology(1, subcomplex=A, generators=True)
+            [(Z, (1, (0, 0)))]
+        """
+        # Cells in the subcomplex are listed as None.
+        cells = [(i, cell)
+                 for i, cell in enumerate(self.n_cells(n, subcomplex=subcomplex))
+                 if cell is not None]
+        chains = self.n_chains(n, base_ring=base_ring, cochains=cochains)
+        return [chains.sum_of_terms(zip(cells, v), distinct=True)
+                for v in vectors]
+
     # the second barycentric subdivision is a simplicial complex.  implement this somehow?
 #     def simplicial_complex(self):
 #         X = self.barycentric_subdivision().barycentric_subdivision()

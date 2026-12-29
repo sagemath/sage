@@ -2167,6 +2167,67 @@ class SimplicialSet_arbitrary(Parent):
             return Cochains(self, n, n_cells, base_ring)
         return Chains(self, n, n_cells, base_ring)
 
+    def _chains_from_vectors(self, vectors, n, base_ring=ZZ, subcomplex=None,
+                             cochains=False):
+        r"""
+        Return the chains in this simplicial set given by vectors in
+        degree ``n`` of its chain complex.
+
+        If ``subcomplex`` is given, the vectors describe chains in the
+        quotient by this subcomplex. Return chains in this simplicial set
+        which map to them. For cochains, return their pullbacks.
+
+        See :meth:`.cell_complex.GenericCellComplex._chains_from_vectors`.
+
+        EXAMPLES::
+
+            sage: from sage.topology.simplicial_set import AbstractSimplex, SimplicialSet
+            sage: v = [AbstractSimplex(0, name=f'v{i}') for i in range(4)]
+            sage: e = [AbstractSimplex(1, name=f'e{i}') for i in range(3)]
+            sage: X = SimplicialSet({e[i]: (v[i+1], v[i]) for i in range(3)})
+            sage: X._chains_from_vectors([[1, 2, 3]], 1)
+            [e0 + 2*e1 + 3*e2]
+            sage: A = X.subsimplicial_set([e[0], v[2]])
+            sage: X._chains_from_vectors([[2, 3]], 1, subcomplex=A)
+            [2*e1 + 3*e2]
+
+        The vertices of the quotient are its base point and ``v3``::
+
+            sage: X.quotient(A).n_cells(0)
+            [*, v3]
+            sage: X._chains_from_vectors([[-1, 1]], 0, subcomplex=A)
+            [-v0 + v3]
+            sage: X._chains_from_vectors([[2, 3]], 0, subcomplex=A, cochains=True)
+            [2*\chi_v0 + 2*\chi_v1 + 2*\chi_v2 + 3*\chi_v3]
+
+        The generators relative to a subcomplex consist of cells which
+        are not in the subcomplex::
+
+            sage: X.homology(1, subcomplex=A, generators=True)
+            [(Z, e1)]
+        """
+        if not subcomplex:
+            return GenericCellComplex._chains_from_vectors(self, vectors, n,
+                                                           base_ring=base_ring,
+                                                           cochains=cochains)
+
+        quotient = self.quotient(subcomplex)
+        quotient_map = quotient.quotient_map()
+        # the cells of this simplicial set over each cell of the quotient
+        preimages = {cell: [] for cell in quotient._n_cells_sorted(n)}
+        for cell in self._n_cells_sorted(n):
+            image = quotient_map(cell)
+            if image in preimages:
+                preimages[image].append(cell)
+        if not cochains:
+            # Only the base point can have several cells over it.
+            preimages = {image: cells[:1] for image, cells in preimages.items()}
+        C = self.n_chains(n, base_ring=base_ring, cochains=cochains)
+        return [C.sum_of_terms(((cell, coeff)
+                                for cells, coeff in zip(preimages.values(), v)
+                                for cell in cells), distinct=True)
+                for v in vectors]
+
     def quotient(self, subcomplex, vertex_name='*'):
         """
         Return the quotient of this simplicial set by ``subcomplex``.
