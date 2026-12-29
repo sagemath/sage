@@ -62,18 +62,11 @@ abstract base classes.
 How to Define a New Element Class
 =================================
 
-Elements typically define a method ``_new_c``, e.g.,
+.. seealso::
 
-.. code-block:: cython
-
-    cdef _new_c(self, defining data):
-        cdef FreeModuleElement_generic_dense x
-        x = FreeModuleElement_generic_dense.__new__(FreeModuleElement_generic_dense)
-        x._parent = self._parent
-        x._entries = v
-
-that creates a new sibling very quickly from defining data
-with assumed properties.
+   The section :ref:`element-class-tutorial` in the
+   :mod:`category tutorial <sage.categories.tutorial>` explains how to
+   define a new element class.
 
 .. _element_arithmetic:
 

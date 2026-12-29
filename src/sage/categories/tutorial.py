@@ -50,6 +50,33 @@ endowed with union as product. What is its category? What are the
 extra functionalities available there? Implement iteration and
 cardinality.
 
+.. _element-class-tutorial:
+
+How to Define a New Element Class
+=================================
+
+The elements of a parent are instances of a class derived from
+:class:`~sage.structure.element.Element` (or one of its subclasses).
+In the category framework, this class is usually available as the
+parent's ``element_class`` attribute. See
+:ref:`category-primer-parents-elements-categories` for background.
+
+Elements typically define a method ``_new_c``, e.g.,
+
+.. code-block:: cython
+
+    cdef _new_c(self, defining data):
+        cdef FreeModuleElement_generic_dense x
+        x = FreeModuleElement_generic_dense.__new__(FreeModuleElement_generic_dense)
+        x._parent = self._parent
+        x._entries = v
+
+that creates a new sibling very quickly from defining data
+with assumed properties.
+
+For the arithmetic methods that element classes typically implement, see
+:ref:`element_arithmetic`.
+
 .. TODO::
 
    The tutorial should explain there how to reuse the enumerated
