@@ -6369,58 +6369,111 @@ cdef class Matrix(Matrix1):
             V = W
             S.append(w)
 
-    def wiedemann(self, i, t=0):
-        """
-        Application of Wiedemann's algorithm to the `i`-th standard basis
-        vector.
+  def wiedemann(self, i, t=0):
+        r"""
+        Compute an annihilating polynomial for the Krylov sequence generated
+        by the `i`-th standard basis vector, using Wiedemann's algorithm.
+
+        Let `e_i` denote the `i`-th standard basis row vector, and consider
+        the sequence of vectors
+
+        .. MATH::
+
+            v_k = e_i A^k, \qquad k \geq 0,
+
+        where `A` is the matrix ``self``.
+
+        Each coordinate of this sequence is a scalar linear recurrence
+        sequence. The algorithm applies the Berlekamp--Massey algorithm
+        to these scalar sequences and returns the least common multiple
+        of their minimal recurrence polynomials.
 
         INPUT:
 
-        - ``i`` -- integer
+        - ``i`` -- integer; index of the standard basis vector (starting
+          at 0).
 
-        - ``t`` -- integer (default: 0); if t is nonzero, use
-          only the first t linear recurrence relations
+        - ``t`` -- integer (default: 0); number of coordinate sequences
+          to use. If ``t`` is 0, all coordinate sequences are used.
+          Otherwise, only the first ``t`` coordinate sequences are used.
 
-        IMPLEMENTATION: This is a toy implementation.
+        OUTPUT:
+
+        A monic polynomial.
+
+        If ``t`` is 0, the result is the minimal polynomial of the vector
+        `e_i` with respect to `A`, that is, the monic polynomial of least
+        degree `g` such that
+
+        .. MATH::
+
+            e_i g(A) = 0.
+
+        This polynomial divides the minimal polynomial of `A`. It equals
+        the minimal polynomial of `A` if `e_i` is a cyclic vector.
+
+        If ``t`` is nonzero, the result is the least common multiple of
+        the minimal recurrence polynomials of the selected coordinate
+        sequences.
+
+        IMPLEMENTATION:
+
+        This is a toy implementation. It computes the first `2n` iterates
+        of the standard basis vector and applies the Berlekamp--Massey
+        algorithm to their coordinate sequences.
 
         EXAMPLES::
 
-            sage: t = matrix(QQ, 3, 3, range(9)); t
+            sage: A = matrix(QQ, 3, 3, range(9)); A
             [0 1 2]
             [3 4 5]
             [6 7 8]
-            sage: t.wiedemann(0)
-            x^2 - 12*x - 18
-            sage: t.charpoly()                                                          # needs sage.libs.pari
+            sage: g = A.wiedemann(0); g
             x^3 - 12*x^2 - 18*x
+
+        We check that the resulting polynomial annihilates the starting
+        vector::
+
+            sage: vector(QQ, [1, 0, 0]) * g(A)
+            (0, 0, 0)
+
+        Since the first standard basis vector is cyclic for this matrix,
+        its minimal polynomial equals its characteristic polynomial::
+
+            sage: A.charpoly() == g                                                   # needs sage.libs.pari
+            True
         """
         i = int(i)
         t = int(t)
         if self.nrows() != self.ncols():
             raise ArithmeticError("self must be a square matrix")
         n = self.nrows()
+        if t < 0 or t > n:
+            raise ValueError("t must be between 0 and the number of rows")
+
         v = sage.modules.free_module.VectorSpace(self.base_ring(), n).gen(i)
         tm = verbose('computing iterates...', level=2)
         cols = self.iterates(v, 2*n).columns()
         tm = verbose('computed iterates', level=2, t=tm)
+
         f = None
         # Compute the minimal polynomial of the linear recurrence
-        # sequence corresponding to the 0-th entries of the iterates,
-        # then the 1-th entries, etc.
-        if t == 0:
-            R = list(range(n))
-        else:
-            R = [t]
-        for i in R:
+        # sequence corresponding to each selected coordinate.
+        coordinates = range(n) if t == 0 else range(t)
+
+        for j in coordinates:
             tm = verbose('applying berlekamp-massey', level=2)
-            g = berlekamp_massey.berlekamp_massey(cols[i].list())
+            g = berlekamp_massey.berlekamp_massey(cols[j].list())
             verbose('berlekamp-massey done', level=2, t=tm)
+
             if f is None:
                 f = g
             else:
                 f = f.lcm(g)
+
             if f.degree() == n:
                 break
+
         return f
 
     def _eigenspace_format(self, format):
