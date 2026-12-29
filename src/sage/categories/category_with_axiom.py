@@ -2027,8 +2027,8 @@ class CategoryWithAxiom(Category):
         axioms so that, when a category ``Cs`` implements an axiom
         ``A`` with a nested class ``Cs.A``, the expression ``Cs().A``
         evaluates to the method defining the axiom ``A`` and not the
-        nested class. See `those design notes
-        <category-with-axiom-design>`_ for the rationale behind this
+        nested class. See :ref:`those design notes
+        <category-with-axiom-design>` for the rationale behind this
         behavior.
 
         EXAMPLES::

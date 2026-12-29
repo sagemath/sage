@@ -11,6 +11,7 @@ Sage depends.  It installs them automatically if it does not find
 equivalent system packages.
 
 .. envvar:: FC
+   :no-index:
 
    Fortran compiler command passed to ``./configure``.
 

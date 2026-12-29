@@ -1,3 +1,7 @@
+foreach file : ['conf.py', 'index.rst']
+  doc_src += fs.copyfile(file)
+endforeach
+
 subdir('reference')
 subdir('constructions')
 subdir('website')

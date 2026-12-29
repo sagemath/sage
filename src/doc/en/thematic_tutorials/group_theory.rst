@@ -11,7 +11,7 @@ This compilation collects Sage commands that are useful for a student
 in an introductory course on group theory.  It is not intended to
 teach Sage or to teach group theory.  (There are many introductory
 texts on group theory and more information on Sage can be found via
-`<www.sagemath.org>`_) Rather, by presenting commands roughly in the
+`<https://www.sagemath.org>`_) Rather, by presenting commands roughly in the
 order a student would learn the corresponding mathematics they might
 be encouraged to experiment and learn more about mathematics and learn
 more about Sage.  Not coincidentally, when Sage was the acronym SAGE,

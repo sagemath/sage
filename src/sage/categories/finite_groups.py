@@ -83,11 +83,11 @@ class FiniteGroups(CategoryWithAxiom):
             Return the cardinality of ``self``, as per
             :meth:`~sage.categories.finite_enumerated_sets.FiniteEnumeratedSets.ParentMethods.cardinality`.
 
-            This default implementation calls :meth:`.order` if
+            This default implementation calls :meth:`~sage.groups.group.Group.order` if
             available, and otherwise resorts to
             :meth:`._cardinality_from_iterator`. This is for backward
             compatibility only. Finite groups should override this
-            method instead of :meth:`.order`.
+            method instead of :meth:`~sage.groups.group.Group.order`.
 
             EXAMPLES:
 

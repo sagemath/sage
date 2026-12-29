@@ -139,7 +139,7 @@ things about it.
 
 .. index: GAP
 
-.. _section-gap:
+.. _tutorial-gap:
 
 GAP
 ===
@@ -222,7 +222,7 @@ Now that we have defined :math:`f`, we print it and factor.
     sage: F[1][2]
     x^6-2*x^3*y^2-x^2*y^3+y^4
 
-As with the GAP example in :ref:`section-gap`, we can compute the
+As with the GAP example in :ref:`tutorial-gap`, we can compute the
 above factorization without explicitly using the Singular interface
 (however, behind the scenes Sage uses the Singular interface for the
 actual computation). Do not type the ``....:``:

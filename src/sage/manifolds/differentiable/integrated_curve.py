@@ -55,20 +55,21 @@ Plot the geodesic after interpolating the solution ``sol``::
 
 .. PLOT::
 
-    M = Manifold(2, 'M', structure='Riemannian')
-    X = M.chart('x y'); x, y = X[:]
-    g = M.metric()
-    g[0,0], g[1,1] = 1/y**2, 1/y**2
-    p = M((0,1), name='p')
-    v = M.tangent_space(p)((1,3/2), name='v')
-    t = var('t')
-    c = M.integrated_geodesic(g, (t, 0, 10), v, name='c')
-    sol = c.solve()
-    interp = c.interpolate()
-    graph = c.plot_integrated()
-    p_plot = p.plot(size=30, label_offset=-0.07, fontsize=20)
-    v_plot = v.plot(label_offset=0.05, fontsize=20)
-    sphinx_plot(graph + p_plot + v_plot)
+    with assuming(*assumptions(), replace=True):
+        M = Manifold(2, 'M', structure='Riemannian')
+        X = M.chart('x y'); x, y = X[:]
+        g = M.metric()
+        g[0,0], g[1,1] = 1/y**2, 1/y**2
+        p = M((0,1), name='p')
+        v = M.tangent_space(p)((1,3/2), name='v')
+        t = var('t')
+        c = M.integrated_geodesic(g, (t, 0, 10), v, name='c')
+        sol = c.solve()
+        interp = c.interpolate()
+        graph = c.plot_integrated()
+        p_plot = p.plot(size=30, label_offset=-0.07, fontsize=20)
+        v_plot = v.plot(label_offset=0.05, fontsize=20)
+        sphinx_plot(graph + p_plot + v_plot)
 
 `c` is a differentiable curve in `M` and inherits from the properties of
 :class:`~sage.manifolds.differentiable.curve.DifferentiableCurve`::
@@ -286,27 +287,28 @@ class IntegratedCurve(DifferentiableCurve):
 
     .. PLOT::
 
-        M = Manifold(3, 'M')
-        X = M.chart('x1 x2 x3'); x1, x2, x3 = X[:]
-        t, B_0, m, q, L, T = var('t B_0 m q L T')
-        B = B_0*t/T*exp(-(x1**2 + x2**2)/L**2)
-        D = X.symbolic_velocities()
-        eqns = [q*B/m*D[1], -q*B/m*D[0], 0]
-        p = M.point((0,0,0), name='p')
-        Tp = M.tangent_space(p)
-        v = Tp((1,0,1))
-        c = M.integrated_curve(eqns, D, (t, 0, 5), v, name='c')
-        sol = c.solve(step=0.2,
-                      parameters_values={B_0:1, m:1, q:1, L:10, T:1},
-                      solution_key='carac time 1')
-        interp = c.interpolate(solution_key='carac time 1',
-                               interpolation_key='interp 1')
-        c_plot_2d_1 = c.plot_integrated(ambient_coords=[x1, x2],
-                        interpolation_key='interp 1', thickness=2.5,
-                        display_tangent=True, plot_points=200,
-                        plot_points_tangent=10, scale=0.5, color='blue',
-                        color_tangent='red')
-        sphinx_plot(c_plot_2d_1)
+        with assuming(*assumptions(), replace=True):
+            M = Manifold(3, 'M')
+            X = M.chart('x1 x2 x3'); x1, x2, x3 = X[:]
+            t, B_0, m, q, L, T = var('t B_0 m q L T')
+            B = B_0*t/T*exp(-(x1**2 + x2**2)/L**2)
+            D = X.symbolic_velocities()
+            eqns = [q*B/m*D[1], -q*B/m*D[0], 0]
+            p = M.point((0,0,0), name='p')
+            Tp = M.tangent_space(p)
+            v = Tp((1,0,1))
+            c = M.integrated_curve(eqns, D, (t, 0, 5), v, name='c')
+            sol = c.solve(step=0.2,
+                          parameters_values={B_0:1, m:1, q:1, L:10, T:1},
+                          solution_key='carac time 1')
+            interp = c.interpolate(solution_key='carac time 1',
+                                   interpolation_key='interp 1')
+            c_plot_2d_1 = c.plot_integrated(ambient_coords=[x1, x2],
+                            interpolation_key='interp 1', thickness=2.5,
+                            display_tangent=True, plot_points=200,
+                            plot_points_tangent=10, scale=0.5, color='blue',
+                            color_tangent='red')
+            sphinx_plot(c_plot_2d_1)
 
     An instance of :class:`IntegratedCurve` may store several numerical
     solutions and interpolations::
@@ -332,35 +334,36 @@ class IntegratedCurve(DifferentiableCurve):
 
     .. PLOT::
 
-        M = Manifold(3, 'M')
-        X = M.chart('x1 x2 x3'); x1, x2, x3 = X[:]
-        t, B_0, m, q, L, T = var('t B_0 m q L T')
-        B = B_0*t/T*exp(-(x1**2 + x2**2)/L**2)
-        D = X.symbolic_velocities()
-        eqns = [q*B/m*D[1], -q*B/m*D[0], 0]
-        p = M.point((0,0,0), name='p')
-        Tp = M.tangent_space(p)
-        v = Tp((1,0,1))
-        c = M.integrated_curve(eqns, D, (t, 0, 5), v, name='c')
-        sol = c.solve(step=0.2, parameters_values={B_0:1, m:1, q:1, L:10, T:1},
-                      solution_key='carac time 1')
-        interp = c.interpolate(solution_key='carac time 1',
-                               interpolation_key='interp 1')
-        sol = c.solve(step=0.2, parameters_values={B_0:1, m:1, q:1, L:10, T:100},
-                      solution_key='carac time 100')
-        interp = c.interpolate(solution_key='carac time 100',
-                               interpolation_key='interp 100')
-        c_plot_3d_1 = c.plot_integrated(interpolation_key='interp 1',
-                        thickness=2.5, display_tangent=True,
-                        plot_points=200, plot_points_tangent=10,
-                        scale=0.5, color='blue', color_tangent='red')
-        c_plot_3d_100 = c.plot_integrated(interpolation_key='interp 100',
+        with assuming(*assumptions(), replace=True):
+            M = Manifold(3, 'M')
+            X = M.chart('x1 x2 x3'); x1, x2, x3 = X[:]
+            t, B_0, m, q, L, T = var('t B_0 m q L T')
+            B = B_0*t/T*exp(-(x1**2 + x2**2)/L**2)
+            D = X.symbolic_velocities()
+            eqns = [q*B/m*D[1], -q*B/m*D[0], 0]
+            p = M.point((0,0,0), name='p')
+            Tp = M.tangent_space(p)
+            v = Tp((1,0,1))
+            c = M.integrated_curve(eqns, D, (t, 0, 5), v, name='c')
+            sol = c.solve(step=0.2, parameters_values={B_0:1, m:1, q:1, L:10, T:1},
+                          solution_key='carac time 1')
+            interp = c.interpolate(solution_key='carac time 1',
+                                   interpolation_key='interp 1')
+            sol = c.solve(step=0.2, parameters_values={B_0:1, m:1, q:1, L:10, T:100},
+                          solution_key='carac time 100')
+            interp = c.interpolate(solution_key='carac time 100',
+                                   interpolation_key='interp 100')
+            c_plot_3d_1 = c.plot_integrated(interpolation_key='interp 1',
                             thickness=2.5, display_tangent=True,
                             plot_points=200, plot_points_tangent=10,
-                            scale=0.5, color='green',
-                            color_tangent='orange')
-        graph = c_plot_3d_1 + c_plot_3d_100
-        sphinx_plot(graph)
+                            scale=0.5, color='blue', color_tangent='red')
+            c_plot_3d_100 = c.plot_integrated(interpolation_key='interp 100',
+                                thickness=2.5, display_tangent=True,
+                                plot_points=200, plot_points_tangent=10,
+                                scale=0.5, color='green',
+                                color_tangent='orange')
+            graph = c_plot_3d_1 + c_plot_3d_100
+            sphinx_plot(graph)
     """
 
     def __init__(self, parent, equations_rhs, velocities,
@@ -1561,32 +1564,33 @@ class IntegratedCurve(DifferentiableCurve):
 
         .. PLOT::
 
-            M = Manifold(2, 'M', structure='Riemannian')
-            C= M.chart(names = ("x", "y"), coord_restrictions=lambda x,y: x**2+y**2 < 3**2)
-            x, y = C[:]
-            P = M.chart(names = ("r", "th"), coord_restrictions=lambda r,th: r > 2)
-            r, th = P[:]
-            P_to_C = P.transition_map(C,(r*cos(th), r*sin(th)))
-            C_to_P = C.transition_map(P,(sqrt(x**2+y**2), atan2(y,x)))
-            g = M.metric()
-            g[0,0,C] = 1
-            g[1,1,C] = 1
-            g[P.frame(), : , P]
-            phi = M.diff_map(M, {(C,C): [x, y], (P,C): [r*cos(th), r*sin(th)]})
-            fig = P.plot(number_values=9, chart=C, mapping=phi, color='grey',
-                         ranges= {r:(2, 6), th:(0,2*pi)})
-            fig += C.plot(number_values=13, chart=C, mapping=phi, color='grey',
-                          ranges= {x:(-3, 3), y:(-3, 3)})
-            t = var('t')
-            p = M((5,pi+0.3), P)
-            Tp = M.tangent_space(p)
-            v = Tp((-1,-0.03), P.frame().at(p))
-            c = M.integrated_geodesic(g, (t, 0, 10), v, across_charts=True)
-            sol = c.solve_across_charts(step=0.1, verbose=True)
-            interp = c.interpolate()
-            fig += c.plot_integrated(mapping=phi, color=["green","red"],
-                        thickness=3, plot_points=100, across_charts=True)
-            sphinx_plot(fig)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(2, 'M', structure='Riemannian')
+                C= M.chart(names = ("x", "y"), coord_restrictions=lambda x,y: x**2+y**2 < 3**2)
+                x, y = C[:]
+                P = M.chart(names = ("r", "th"), coord_restrictions=lambda r,th: r > 2)
+                r, th = P[:]
+                P_to_C = P.transition_map(C,(r*cos(th), r*sin(th)))
+                C_to_P = C.transition_map(P,(sqrt(x**2+y**2), atan2(y,x)))
+                g = M.metric()
+                g[0,0,C] = 1
+                g[1,1,C] = 1
+                g[P.frame(), : , P]
+                phi = M.diff_map(M, {(C,C): [x, y], (P,C): [r*cos(th), r*sin(th)]})
+                fig = P.plot(number_values=9, chart=C, mapping=phi, color='grey',
+                             ranges= {r:(2, 6), th:(0,2*pi)})
+                fig += C.plot(number_values=13, chart=C, mapping=phi, color='grey',
+                              ranges= {x:(-3, 3), y:(-3, 3)})
+                t = var('t')
+                p = M((5,pi+0.3), P)
+                Tp = M.tangent_space(p)
+                v = Tp((-1,-0.03), P.frame().at(p))
+                c = M.integrated_geodesic(g, (t, 0, 10), v, across_charts=True)
+                sol = c.solve_across_charts(step=0.1, verbose=True)
+                interp = c.interpolate()
+                fig += c.plot_integrated(mapping=phi, color=["green","red"],
+                            thickness=3, plot_points=100, across_charts=True)
+                sphinx_plot(fig)
         """
         import numpy as np
 
@@ -2341,23 +2345,24 @@ class IntegratedCurve(DifferentiableCurve):
 
         .. PLOT::
 
-            M = Manifold(3, 'M')
-            X = M.chart('x1 x2 x3'); x1, x2, x3 = X[:]
-            D = X.symbolic_velocities()
-            eqns = [D[1], -D[0], 0]
-            p = M.point((0,0,0), name='p')
-            Tp = M.tangent_space(p)
-            v = Tp((1,0,1))
-            t = var('t')
-            c = M.integrated_curve(eqns, D, (t, 0, 6), v, name='c')
-            sol = c.solve()
-            interp = c.interpolate()
-            c_plot_2d_1 = c.plot_integrated(ambient_coords=[x1, x2],
-                            thickness=2.5,
-                            display_tangent=True, plot_points=200,
-                            plot_points_tangent=10, scale=0.5,
-                            color='blue', color_tangent='red')
-            sphinx_plot(c_plot_2d_1)
+            with assuming(*assumptions(), replace=True):
+                M = Manifold(3, 'M')
+                X = M.chart('x1 x2 x3'); x1, x2, x3 = X[:]
+                D = X.symbolic_velocities()
+                eqns = [D[1], -D[0], 0]
+                p = M.point((0,0,0), name='p')
+                Tp = M.tangent_space(p)
+                v = Tp((1,0,1))
+                t = var('t')
+                c = M.integrated_curve(eqns, D, (t, 0, 6), v, name='c')
+                sol = c.solve()
+                interp = c.interpolate()
+                c_plot_2d_1 = c.plot_integrated(ambient_coords=[x1, x2],
+                                thickness=2.5,
+                                display_tangent=True, plot_points=200,
+                                plot_points_tangent=10, scale=0.5,
+                                color='blue', color_tangent='red')
+                sphinx_plot(c_plot_2d_1)
         """
         from sage.manifolds.chart import RealChart
 
@@ -3050,38 +3055,39 @@ class IntegratedAutoparallelCurve(IntegratedCurve):
 
     .. PLOT::
 
-        S2 = Manifold(2, 'S^2', start_index=1)
-        polar = S2.chart('th ph'); th, ph = polar[:]
-        epolar = polar.frame()
-        ch_basis = S2.automorphism_field()
-        ch_basis[1,1], ch_basis[2,2] = 1, 1/sin(th)
-        epolar_ON = epolar.new_frame(ch_basis, 'epolar_ON')
-        nab = S2.affine_connection('nab')
-        _ = nab.set_coef(frame=epolar_ON)
-        t,tmin,tmax,th0,ph0,v_th0,v_ph0 = var('t tmin tmax th0 ph0 v_th0 v_ph0')
-        p = S2.point((th0, ph0), name='p')
-        Tp = S2.tangent_space(p)
-        v = Tp((v_th0, v_ph0), basis=epolar_ON.at(p))
-        c = S2.integrated_autoparallel_curve(nab, (t, tmin, tmax), v,
-                                                  chart=polar, name='c')
-        dict_params={'latit':{tmin:0,tmax:3,th0:pi/4,ph0:0.1,v_th0:0,v_ph0:1},
-                'longi':{tmin:0,tmax:3,th0:0.1,ph0:0.1,v_th0:1,v_ph0:0}}
-        mercator = S2.chart(r'xi:(-oo,oo):\xi ze:(0,2*pi):\zeta')
-        xi,ze = var('xi ze')
-        _ = polar.transition_map(mercator, (log(tan(th/2)), ph))
-        identity = S2.identity_map()
-        identity.coord_functions(polar, mercator)
-        graph2D_mercator = Graphics()
-        for key in dict_params:
-            sol = c.solve(solution_key='sol-'+key,
-                          parameters_values=dict_params[key])
-            interp = c.interpolate(solution_key='sol-'+key,
-                                   interpolation_key='interp-'+key)
-            graph2D_mercator += c.plot_integrated(interpolation_key='interp-'+key,
-                                            chart=mercator, thickness=2)
-        graph2D_mercator_coords = mercator.plot(chart=mercator,
-                                                number_values=8, color='yellow')
-        sphinx_plot(graph2D_mercator + graph2D_mercator_coords)
+        with assuming(*assumptions(), replace=True):
+            S2 = Manifold(2, 'S^2', start_index=1)
+            polar = S2.chart('th ph'); th, ph = polar[:]
+            epolar = polar.frame()
+            ch_basis = S2.automorphism_field()
+            ch_basis[1,1], ch_basis[2,2] = 1, 1/sin(th)
+            epolar_ON = epolar.new_frame(ch_basis, 'epolar_ON')
+            nab = S2.affine_connection('nab')
+            _ = nab.set_coef(frame=epolar_ON)
+            t,tmin,tmax,th0,ph0,v_th0,v_ph0 = var('t tmin tmax th0 ph0 v_th0 v_ph0')
+            p = S2.point((th0, ph0), name='p')
+            Tp = S2.tangent_space(p)
+            v = Tp((v_th0, v_ph0), basis=epolar_ON.at(p))
+            c = S2.integrated_autoparallel_curve(nab, (t, tmin, tmax), v,
+                                                      chart=polar, name='c')
+            dict_params={'latit':{tmin:0,tmax:3,th0:pi/4,ph0:0.1,v_th0:0,v_ph0:1},
+                    'longi':{tmin:0,tmax:3,th0:0.1,ph0:0.1,v_th0:1,v_ph0:0}}
+            mercator = S2.chart(r'xi:(-oo,oo):\xi ze:(0,2*pi):\zeta')
+            xi,ze = var('xi ze')
+            _ = polar.transition_map(mercator, (log(tan(th/2)), ph))
+            identity = S2.identity_map()
+            identity.coord_functions(polar, mercator)
+            graph2D_mercator = Graphics()
+            for key in dict_params:
+                sol = c.solve(solution_key='sol-'+key,
+                              parameters_values=dict_params[key])
+                interp = c.interpolate(solution_key='sol-'+key,
+                                       interpolation_key='interp-'+key)
+                graph2D_mercator += c.plot_integrated(interpolation_key='interp-'+key,
+                                                chart=mercator, thickness=2)
+            graph2D_mercator_coords = mercator.plot(chart=mercator,
+                                                    number_values=8, color='yellow')
+            sphinx_plot(graph2D_mercator + graph2D_mercator_coords)
 
     The resulting curves are horizontal and vertical as expected.
     It is easier to check that these are latitude and longitude lines
@@ -3111,40 +3117,41 @@ class IntegratedAutoparallelCurve(IntegratedCurve):
 
     .. PLOT::
 
-        S2 = Manifold(2, 'S^2', start_index=1)
-        polar = S2.chart('th ph'); th, ph = polar[:]
-        epolar = polar.frame()
-        ch_basis = S2.automorphism_field()
-        ch_basis[1,1], ch_basis[2,2] = 1, 1/sin(th)
-        epolar_ON = epolar.new_frame(ch_basis, 'epolar_ON')
-        nab = S2.affine_connection('nab')
-        _ = nab.set_coef(frame=epolar_ON)
-        t,tmin,tmax,th0,ph0,v_th0,v_ph0 = var('t tmin tmax th0 ph0 v_th0 v_ph0')
-        p = S2.point((th0, ph0), name='p')
-        Tp = S2.tangent_space(p)
-        v = Tp((v_th0, v_ph0), basis=epolar_ON.at(p))
-        c = S2.integrated_autoparallel_curve(nab, (t, tmin, tmax), v,
-                                             chart=polar, name='c')
-        dict_params = {'latit':{tmin:0,tmax:3,th0:pi/4,ph0:0.1,v_th0:0,v_ph0:1},
-                       'longi':{tmin:0,tmax:3,th0:0.1,ph0:0.1,v_th0:1,v_ph0:0}}
-        R3 = Manifold(3, 'R3', start_index=1)
-        cart = R3.chart('X Y Z'); X, Y, Z = cart[:]
-        euclid_embedding = S2.diff_map(R3,
-              {(polar, cart): [sin(th)*cos(ph),sin(th)*sin(ph),cos(th)]})
-        graph3D_embedded_curves = Graphics()
-        for key in dict_params:
-            sol = c.solve(solution_key='sol-'+key,
-                          parameters_values=dict_params[key])
-            interp = c.interpolate(solution_key='sol-'+key,
-                                   interpolation_key='interp-'+key)
-            graph3D_embedded_curves += c.plot_integrated(interpolation_key='interp-'+key,
-                     mapping=euclid_embedding, thickness=5,
-                     display_tangent=True, scale=0.4, width_tangent=0.5)
-        graph3D_embedded_polar_coords = polar.plot(chart=cart,
-                                       mapping=euclid_embedding,
-                                       number_values=15, color='yellow')
-        graph = graph3D_embedded_curves+graph3D_embedded_polar_coords
-        sphinx_plot(graph)
+        with assuming(*assumptions(), replace=True):
+            S2 = Manifold(2, 'S^2', start_index=1)
+            polar = S2.chart('th ph'); th, ph = polar[:]
+            epolar = polar.frame()
+            ch_basis = S2.automorphism_field()
+            ch_basis[1,1], ch_basis[2,2] = 1, 1/sin(th)
+            epolar_ON = epolar.new_frame(ch_basis, 'epolar_ON')
+            nab = S2.affine_connection('nab')
+            _ = nab.set_coef(frame=epolar_ON)
+            t,tmin,tmax,th0,ph0,v_th0,v_ph0 = var('t tmin tmax th0 ph0 v_th0 v_ph0')
+            p = S2.point((th0, ph0), name='p')
+            Tp = S2.tangent_space(p)
+            v = Tp((v_th0, v_ph0), basis=epolar_ON.at(p))
+            c = S2.integrated_autoparallel_curve(nab, (t, tmin, tmax), v,
+                                                 chart=polar, name='c')
+            dict_params = {'latit':{tmin:0,tmax:3,th0:pi/4,ph0:0.1,v_th0:0,v_ph0:1},
+                           'longi':{tmin:0,tmax:3,th0:0.1,ph0:0.1,v_th0:1,v_ph0:0}}
+            R3 = Manifold(3, 'R3', start_index=1)
+            cart = R3.chart('X Y Z'); X, Y, Z = cart[:]
+            euclid_embedding = S2.diff_map(R3,
+                  {(polar, cart): [sin(th)*cos(ph),sin(th)*sin(ph),cos(th)]})
+            graph3D_embedded_curves = Graphics()
+            for key in dict_params:
+                sol = c.solve(solution_key='sol-'+key,
+                              parameters_values=dict_params[key])
+                interp = c.interpolate(solution_key='sol-'+key,
+                                       interpolation_key='interp-'+key)
+                graph3D_embedded_curves += c.plot_integrated(interpolation_key='interp-'+key,
+                         mapping=euclid_embedding, thickness=5,
+                         display_tangent=True, scale=0.4, width_tangent=0.5)
+            graph3D_embedded_polar_coords = polar.plot(chart=cart,
+                                           mapping=euclid_embedding,
+                                           number_values=15, color='yellow')
+            graph = graph3D_embedded_curves+graph3D_embedded_polar_coords
+            sphinx_plot(graph)
 
     Finally, one may plot a general autoparallel curve with respect to
     `\nabla` that is neither a line of latitude or longitude.
@@ -3168,34 +3175,35 @@ class IntegratedAutoparallelCurve(IntegratedCurve):
 
     .. PLOT::
 
-        S2 = Manifold(2, 'S^2', start_index=1)
-        polar = S2.chart('th ph'); th, ph = polar[:]
-        epolar = polar.frame()
-        ch_basis = S2.automorphism_field()
-        ch_basis[1,1], ch_basis[2,2] = 1, 1/sin(th)
-        epolar_ON = epolar.new_frame(ch_basis, 'epolar_ON')
-        nab = S2.affine_connection('nab')
-        _ = nab.set_coef(frame=epolar_ON)
-        t,tmin,tmax,th0,ph0,v_th0,v_ph0 = var('t tmin tmax th0 ph0 v_th0 v_ph0')
-        p = S2.point((th0, ph0), name='p')
-        Tp = S2.tangent_space(p)
-        v = Tp((v_th0, v_ph0), basis=epolar_ON.at(p))
-        c = S2.integrated_autoparallel_curve(nab, (t, tmin, tmax), v,
-                                                  chart=polar, name='c')
-        mercator = S2.chart(r'xi:(-oo,oo):\xi ze:(0,2*pi):\zeta')
-        xi, ze = mercator[:]
-        trans_map = polar.transition_map(mercator, (log(tan(th/2)), ph))
-        identity = S2.identity_map()
-        _ = identity.coord_functions(polar, mercator)
-        sol = c.solve(solution_key='sol-angle',
-            parameters_values={tmin:0,tmax:2,th0:pi/4,ph0:0.1,v_th0:1,v_ph0:8})
-        interp = c.interpolate(solution_key='sol-angle',
-                               interpolation_key='interp-angle')
-        graph2D_mercator_angle_curve=c.plot_integrated(
-                      interpolation_key='interp-angle',
-                      chart=mercator, thickness=1, display_tangent=True,
-                      scale=0.2, width_tangent=0.2)
-        sphinx_plot(graph2D_mercator_angle_curve)
+        with assuming(*assumptions(), replace=True):
+            S2 = Manifold(2, 'S^2', start_index=1)
+            polar = S2.chart('th ph'); th, ph = polar[:]
+            epolar = polar.frame()
+            ch_basis = S2.automorphism_field()
+            ch_basis[1,1], ch_basis[2,2] = 1, 1/sin(th)
+            epolar_ON = epolar.new_frame(ch_basis, 'epolar_ON')
+            nab = S2.affine_connection('nab')
+            _ = nab.set_coef(frame=epolar_ON)
+            t,tmin,tmax,th0,ph0,v_th0,v_ph0 = var('t tmin tmax th0 ph0 v_th0 v_ph0')
+            p = S2.point((th0, ph0), name='p')
+            Tp = S2.tangent_space(p)
+            v = Tp((v_th0, v_ph0), basis=epolar_ON.at(p))
+            c = S2.integrated_autoparallel_curve(nab, (t, tmin, tmax), v,
+                                                      chart=polar, name='c')
+            mercator = S2.chart(r'xi:(-oo,oo):\xi ze:(0,2*pi):\zeta')
+            xi, ze = mercator[:]
+            trans_map = polar.transition_map(mercator, (log(tan(th/2)), ph))
+            identity = S2.identity_map()
+            _ = identity.coord_functions(polar, mercator)
+            sol = c.solve(solution_key='sol-angle',
+                parameters_values={tmin:0,tmax:2,th0:pi/4,ph0:0.1,v_th0:1,v_ph0:8})
+            interp = c.interpolate(solution_key='sol-angle',
+                                   interpolation_key='interp-angle')
+            graph2D_mercator_angle_curve=c.plot_integrated(
+                          interpolation_key='interp-angle',
+                          chart=mercator, thickness=1, display_tangent=True,
+                          scale=0.2, width_tangent=0.2)
+            sphinx_plot(graph2D_mercator_angle_curve)
 
     One may eventually plot such a curve on `\mathbb{S}^{2}`::
 
@@ -3207,35 +3215,36 @@ class IntegratedAutoparallelCurve(IntegratedCurve):
 
     .. PLOT::
 
-        S2 = Manifold(2, 'S^2', start_index=1)
-        polar = S2.chart('th ph'); th, ph = polar[:]
-        epolar = polar.frame()
-        ch_basis = S2.automorphism_field()
-        ch_basis[1,1], ch_basis[2,2] = 1, 1/sin(th)
-        epolar_ON = epolar.new_frame(ch_basis, 'epolar_ON')
-        nab = S2.affine_connection('nab')
-        _ = nab.set_coef(frame=epolar_ON)
-        t,tmin,tmax,th0,ph0,v_th0,v_ph0 = var('t tmin tmax th0 ph0 v_th0 v_ph0')
-        p = S2.point((th0, ph0), name='p')
-        Tp = S2.tangent_space(p)
-        v = Tp((v_th0, v_ph0), basis=epolar_ON.at(p))
-        c = S2.integrated_autoparallel_curve(nab, (t, tmin, tmax), v,
-                                                  chart=polar, name='c')
-        R3 = Manifold(3, 'R3', start_index=1)
-        cart = R3.chart('X Y Z')
-        euclid_embedding = S2.diff_map(R3,
-              {(polar, cart):[sin(th)*cos(ph),sin(th)*sin(ph),cos(th)]})
-        sol = c.solve(solution_key='sol-angle',
-            parameters_values={tmin:0,tmax:2,th0:pi/4,ph0:0.1,v_th0:1,v_ph0:8})
-        interp = c.interpolate(solution_key='sol-angle',
-                               interpolation_key='interp-angle')
-        graph3D_embedded_angle_curve = c.plot_integrated(interpolation_key='interp-angle',
-            mapping=euclid_embedding, thickness=5, display_tangent=True,
-            scale=0.1, width_tangent=0.5)
-        graph3D_embedded_polar_coords = polar.plot(chart=cart,
-             mapping=euclid_embedding, number_values=15, color='yellow')
-        graph = graph3D_embedded_angle_curve + graph3D_embedded_polar_coords
-        sphinx_plot(graph)
+        with assuming(*assumptions(), replace=True):
+            S2 = Manifold(2, 'S^2', start_index=1)
+            polar = S2.chart('th ph'); th, ph = polar[:]
+            epolar = polar.frame()
+            ch_basis = S2.automorphism_field()
+            ch_basis[1,1], ch_basis[2,2] = 1, 1/sin(th)
+            epolar_ON = epolar.new_frame(ch_basis, 'epolar_ON')
+            nab = S2.affine_connection('nab')
+            _ = nab.set_coef(frame=epolar_ON)
+            t,tmin,tmax,th0,ph0,v_th0,v_ph0 = var('t tmin tmax th0 ph0 v_th0 v_ph0')
+            p = S2.point((th0, ph0), name='p')
+            Tp = S2.tangent_space(p)
+            v = Tp((v_th0, v_ph0), basis=epolar_ON.at(p))
+            c = S2.integrated_autoparallel_curve(nab, (t, tmin, tmax), v,
+                                                      chart=polar, name='c')
+            R3 = Manifold(3, 'R3', start_index=1)
+            cart = R3.chart('X Y Z')
+            euclid_embedding = S2.diff_map(R3,
+                  {(polar, cart):[sin(th)*cos(ph),sin(th)*sin(ph),cos(th)]})
+            sol = c.solve(solution_key='sol-angle',
+                parameters_values={tmin:0,tmax:2,th0:pi/4,ph0:0.1,v_th0:1,v_ph0:8})
+            interp = c.interpolate(solution_key='sol-angle',
+                                   interpolation_key='interp-angle')
+            graph3D_embedded_angle_curve = c.plot_integrated(interpolation_key='interp-angle',
+                mapping=euclid_embedding, thickness=5, display_tangent=True,
+                scale=0.1, width_tangent=0.5)
+            graph3D_embedded_polar_coords = polar.plot(chart=cart,
+                 mapping=euclid_embedding, number_values=15, color='yellow')
+            graph = graph3D_embedded_angle_curve + graph3D_embedded_polar_coords
+            sphinx_plot(graph)
 
     All the curves presented are loxodromes, and the differential system
     defining them (displayed above) may be solved analytically,
@@ -3298,39 +3307,40 @@ class IntegratedAutoparallelCurve(IntegratedCurve):
 
     .. PLOT::
 
-        S2 = Manifold(2, 'S^2', start_index=1)
-        polar = S2.chart('th ph'); th, ph = polar[:]
-        epolar = polar.frame()
-        ch_basis = S2.automorphism_field()
-        ch_basis[1,1], ch_basis[2,2] = 1, 1/sin(th)
-        epolar_ON = epolar.new_frame(ch_basis, 'epolar_ON')
-        nab = S2.affine_connection('nab')
-        _ = nab.set_coef(frame=epolar_ON)
-        t, tmin, tmax, th0, ph0 = var('t tmin tmax th0 ph0')
-        v_th0, v_ph0, alpha = var('v_th0 v_ph0 alpha')
-        p = S2.point((th0, ph0), name='p')
-        Tp = S2.tangent_space(p)
-        v = Tp((v_th0, v_ph0), basis=epolar_ON.at(p))
-        c = S2.integrated_autoparallel_curve(nab, (t, tmin, tmax), v,
-                                                  chart=polar, name='c')
-        mercator = S2.chart(r'xi:(-oo,oo):\xi ze:(0,2*pi):\zeta')
-        xi, ze = mercator[:]
-        trans_map = polar.transition_map(mercator, (log(tan(th/2)), ph))
-        identity = S2.identity_map()
-        _ = identity.coord_functions(polar, mercator)
-        sol = c.solve(solution_key='sol-angle',
-            parameters_values={tmin:0,tmax:2,th0:pi/4,ph0:0.1,v_th0:1,v_ph0:8})
-        interp = c.interpolate(solution_key='sol-angle',
-                               interpolation_key='interp-angle')
-        graph2D_mercator_angle_curve = c.plot_integrated(interpolation_key='interp-angle',
-                                                         chart=mercator, thickness=1)
-        expr_ph = ph0+v_ph0/v_th0*(ln(tan((v_th0*t+th0)/2))-ln(tan(th0/2)))
-        c_loxo = S2.curve({polar: [th0+v_th0*t, expr_ph]}, (t,0,2), name='c_loxo')
-        expr = c_loxo.expression(chart2=mercator)
-        graph2D_mercator_loxo = c_loxo.plot(chart=mercator,
-              parameters={th0:pi/4+2*pi/180, ph0:0.1, v_th0:1, v_ph0:8},
-              thickness=1, color='blue')
-        sphinx_plot(graph2D_mercator_angle_curve+graph2D_mercator_loxo)
+        with assuming(*assumptions(), replace=True):
+            S2 = Manifold(2, 'S^2', start_index=1)
+            polar = S2.chart('th ph'); th, ph = polar[:]
+            epolar = polar.frame()
+            ch_basis = S2.automorphism_field()
+            ch_basis[1,1], ch_basis[2,2] = 1, 1/sin(th)
+            epolar_ON = epolar.new_frame(ch_basis, 'epolar_ON')
+            nab = S2.affine_connection('nab')
+            _ = nab.set_coef(frame=epolar_ON)
+            t, tmin, tmax, th0, ph0 = var('t tmin tmax th0 ph0')
+            v_th0, v_ph0, alpha = var('v_th0 v_ph0 alpha')
+            p = S2.point((th0, ph0), name='p')
+            Tp = S2.tangent_space(p)
+            v = Tp((v_th0, v_ph0), basis=epolar_ON.at(p))
+            c = S2.integrated_autoparallel_curve(nab, (t, tmin, tmax), v,
+                                                      chart=polar, name='c')
+            mercator = S2.chart(r'xi:(-oo,oo):\xi ze:(0,2*pi):\zeta')
+            xi, ze = mercator[:]
+            trans_map = polar.transition_map(mercator, (log(tan(th/2)), ph))
+            identity = S2.identity_map()
+            _ = identity.coord_functions(polar, mercator)
+            sol = c.solve(solution_key='sol-angle',
+                parameters_values={tmin:0,tmax:2,th0:pi/4,ph0:0.1,v_th0:1,v_ph0:8})
+            interp = c.interpolate(solution_key='sol-angle',
+                                   interpolation_key='interp-angle')
+            graph2D_mercator_angle_curve = c.plot_integrated(interpolation_key='interp-angle',
+                                                             chart=mercator, thickness=1)
+            expr_ph = ph0+v_ph0/v_th0*(ln(tan((v_th0*t+th0)/2))-ln(tan(th0/2)))
+            c_loxo = S2.curve({polar: [th0+v_th0*t, expr_ph]}, (t,0,2), name='c_loxo')
+            expr = c_loxo.expression(chart2=mercator)
+            graph2D_mercator_loxo = c_loxo.plot(chart=mercator,
+                  parameters={th0:pi/4+2*pi/180, ph0:0.1, v_th0:1, v_ph0:8},
+                  thickness=1, color='blue')
+            sphinx_plot(graph2D_mercator_angle_curve+graph2D_mercator_loxo)
 
     Both curves do have the same aspect.
     One may eventually compare these curves on `\mathbb{S}^{2}`::
@@ -3346,41 +3356,42 @@ class IntegratedAutoparallelCurve(IntegratedCurve):
 
     .. PLOT::
 
-        S2 = Manifold(2, 'S^2', start_index=1)
-        polar = S2.chart('th ph'); th, ph = polar[:]
-        epolar = polar.frame()
-        ch_basis = S2.automorphism_field()
-        ch_basis[1,1], ch_basis[2,2] = 1, 1/sin(th)
-        epolar_ON = epolar.new_frame(ch_basis, 'epolar_ON')
-        nab = S2.affine_connection('nab')
-        _ = nab.set_coef(frame=epolar_ON)
-        t, tmin, tmax, th0, ph0 = var('t tmin tmax th0 ph0')
-        v_th0, v_ph0, alpha = var('v_th0 v_ph0 alpha')
-        p = S2.point((th0, ph0), name='p')
-        Tp = S2.tangent_space(p)
-        v = Tp((v_th0, v_ph0), basis=epolar_ON.at(p))
-        c = S2.integrated_autoparallel_curve(nab, (t, tmin, tmax), v,
-                                             chart=polar, name='c')
-        R3 = Manifold(3, 'R3', start_index=1)
-        cart = R3.chart('X Y Z')
-        euclid_embedding = S2.diff_map(R3,
-              {(polar, cart):[sin(th)*cos(ph),sin(th)*sin(ph),cos(th)]})
-        sol = c.solve(solution_key='sol-angle',
-            parameters_values={tmin:0,tmax:2,th0:pi/4,ph0:0.1,v_th0:1,v_ph0:8})
-        interp = c.interpolate(solution_key='sol-angle',
-                               interpolation_key='interp-angle')
-        graph3D_embedded_angle_curve = c.plot_integrated(interpolation_key='interp-angle',
-                                  mapping=euclid_embedding, thickness=3)
-        expr_ph = ph0+v_ph0/v_th0*(ln(tan((v_th0*t+th0)/2))-ln(tan(th0/2)))
-        c_loxo = S2.curve({polar: [th0+v_th0*t, expr_ph]}, (t,0,2), name='c_loxo')
-        graph3D_embedded_loxo = c_loxo.plot(mapping=euclid_embedding,
-              parameters={th0:pi/4+2*pi/180, ph0:0.1, v_th0:1, v_ph0:8},
-              thickness=3, color='blue')
-        graph3D_embedded_polar_coords = polar.plot(chart=cart,
-             mapping=euclid_embedding, number_values=15, color='yellow')
-        graph = graph3D_embedded_angle_curve + graph3D_embedded_loxo
-        graph += graph3D_embedded_polar_coords
-        sphinx_plot(graph)
+        with assuming(*assumptions(), replace=True):
+            S2 = Manifold(2, 'S^2', start_index=1)
+            polar = S2.chart('th ph'); th, ph = polar[:]
+            epolar = polar.frame()
+            ch_basis = S2.automorphism_field()
+            ch_basis[1,1], ch_basis[2,2] = 1, 1/sin(th)
+            epolar_ON = epolar.new_frame(ch_basis, 'epolar_ON')
+            nab = S2.affine_connection('nab')
+            _ = nab.set_coef(frame=epolar_ON)
+            t, tmin, tmax, th0, ph0 = var('t tmin tmax th0 ph0')
+            v_th0, v_ph0, alpha = var('v_th0 v_ph0 alpha')
+            p = S2.point((th0, ph0), name='p')
+            Tp = S2.tangent_space(p)
+            v = Tp((v_th0, v_ph0), basis=epolar_ON.at(p))
+            c = S2.integrated_autoparallel_curve(nab, (t, tmin, tmax), v,
+                                                 chart=polar, name='c')
+            R3 = Manifold(3, 'R3', start_index=1)
+            cart = R3.chart('X Y Z')
+            euclid_embedding = S2.diff_map(R3,
+                  {(polar, cart):[sin(th)*cos(ph),sin(th)*sin(ph),cos(th)]})
+            sol = c.solve(solution_key='sol-angle',
+                parameters_values={tmin:0,tmax:2,th0:pi/4,ph0:0.1,v_th0:1,v_ph0:8})
+            interp = c.interpolate(solution_key='sol-angle',
+                                   interpolation_key='interp-angle')
+            graph3D_embedded_angle_curve = c.plot_integrated(interpolation_key='interp-angle',
+                                      mapping=euclid_embedding, thickness=3)
+            expr_ph = ph0+v_ph0/v_th0*(ln(tan((v_th0*t+th0)/2))-ln(tan(th0/2)))
+            c_loxo = S2.curve({polar: [th0+v_th0*t, expr_ph]}, (t,0,2), name='c_loxo')
+            graph3D_embedded_loxo = c_loxo.plot(mapping=euclid_embedding,
+                  parameters={th0:pi/4+2*pi/180, ph0:0.1, v_th0:1, v_ph0:8},
+                  thickness=3, color='blue')
+            graph3D_embedded_polar_coords = polar.plot(chart=cart,
+                 mapping=euclid_embedding, number_values=15, color='yellow')
+            graph = graph3D_embedded_angle_curve + graph3D_embedded_loxo
+            graph += graph3D_embedded_polar_coords
+            sphinx_plot(graph)
     """
 
     def __init__(self, parent, affine_connection, curve_parameter,
@@ -3771,39 +3782,40 @@ class IntegratedGeodesic(IntegratedAutoparallelCurve):
 
     .. PLOT::
 
-        S2 = Manifold(2, 'S^2', structure='Riemannian', start_index=1)
-        polar = S2.chart('th ph'); th, ph = polar[:]
-        epolar = polar.frame()
-        g = S2.metric()
-        g[1,1], g[2,2] = 1, (sin(th))**2
-        t,tmin,tmax,th0,ph0,v_th0,v_ph0 = var('t tmin tmax th0 ph0 v_th0 v_ph0')
-        p = S2.point((th0, ph0), name='p')
-        Tp = S2.tangent_space(p)
-        v = Tp((v_th0, v_ph0), basis=epolar.at(p))
-        c = S2.integrated_geodesic(g, (t, tmin, tmax), v, chart=polar,
-                                                               name='c')
-        dict_params={'equat':{tmin:0,tmax:3,th0:pi/2,ph0:0.1,v_th0:0,v_ph0:1},
-                     'longi':{tmin:0,tmax:3,th0:0.1,ph0:0.1,v_th0:1,v_ph0:0},
-                     'angle':{tmin:0,tmax:3,th0:pi/4,ph0:0.1,v_th0:1,v_ph0:1}}
-        R3 = Manifold(3, 'R3', start_index=1)
-        cart = R3.chart('X Y Z')
-        euclid_embedding = S2.diff_map(R3,
-              {(polar, cart): [sin(th)*cos(ph),sin(th)*sin(ph),cos(th)]})
-        graph3D_embedded_geods = Graphics()
-        for key in dict_params:
-            sol = c.solve(solution_key='sol-'+key,
-                          parameters_values=dict_params[key])
-            interp = c.interpolate(solution_key='sol-'+key,
-                                   interpolation_key='interp-'+key)
-            graph3D_embedded_geods += c.plot_integrated(interpolation_key='interp-'+key,
-                                  mapping=euclid_embedding, thickness=5,
-                                  display_tangent=True, scale=0.3,
-                                  width_tangent=0.5)
-        graph3D_embedded_polar_coords = polar.plot(chart=cart,
-                                       mapping=euclid_embedding,
-                                       number_values=15, color='yellow')
-        graph = graph3D_embedded_geods + graph3D_embedded_polar_coords
-        sphinx_plot(graph)
+        with assuming(*assumptions(), replace=True):
+            S2 = Manifold(2, 'S^2', structure='Riemannian', start_index=1)
+            polar = S2.chart('th ph'); th, ph = polar[:]
+            epolar = polar.frame()
+            g = S2.metric()
+            g[1,1], g[2,2] = 1, (sin(th))**2
+            t,tmin,tmax,th0,ph0,v_th0,v_ph0 = var('t tmin tmax th0 ph0 v_th0 v_ph0')
+            p = S2.point((th0, ph0), name='p')
+            Tp = S2.tangent_space(p)
+            v = Tp((v_th0, v_ph0), basis=epolar.at(p))
+            c = S2.integrated_geodesic(g, (t, tmin, tmax), v, chart=polar,
+                                                                   name='c')
+            dict_params={'equat':{tmin:0,tmax:3,th0:pi/2,ph0:0.1,v_th0:0,v_ph0:1},
+                         'longi':{tmin:0,tmax:3,th0:0.1,ph0:0.1,v_th0:1,v_ph0:0},
+                         'angle':{tmin:0,tmax:3,th0:pi/4,ph0:0.1,v_th0:1,v_ph0:1}}
+            R3 = Manifold(3, 'R3', start_index=1)
+            cart = R3.chart('X Y Z')
+            euclid_embedding = S2.diff_map(R3,
+                  {(polar, cart): [sin(th)*cos(ph),sin(th)*sin(ph),cos(th)]})
+            graph3D_embedded_geods = Graphics()
+            for key in dict_params:
+                sol = c.solve(solution_key='sol-'+key,
+                              parameters_values=dict_params[key])
+                interp = c.interpolate(solution_key='sol-'+key,
+                                       interpolation_key='interp-'+key)
+                graph3D_embedded_geods += c.plot_integrated(interpolation_key='interp-'+key,
+                                      mapping=euclid_embedding, thickness=5,
+                                      display_tangent=True, scale=0.3,
+                                      width_tangent=0.5)
+            graph3D_embedded_polar_coords = polar.plot(chart=cart,
+                                           mapping=euclid_embedding,
+                                           number_values=15, color='yellow')
+            graph = graph3D_embedded_geods + graph3D_embedded_polar_coords
+            sphinx_plot(graph)
     """
 
     def __init__(self, parent, metric, curve_parameter,

@@ -1,4 +1,4 @@
-.. _euclidean-spaces:
+.. _manifolds-euclidean-spaces:
 
 Euclidean Spaces and Vector Calculus
 ====================================

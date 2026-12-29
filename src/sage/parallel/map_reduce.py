@@ -32,7 +32,7 @@ Contents
 
 - :ref:`basic-usage`
 - :ref:`advanced-use`
-- :ref:`profiling`
+- :ref:`parallel-map-reduce-profiling`
 - :ref:`logging`
 - :ref:`protocol-description`
 - :ref:`examples`
@@ -276,7 +276,7 @@ arrive. See :class:`RESetParallelIterator` and in particular the ``__iter__``
 method for a example of consumer use.
 
 
-.. _profiling:
+.. _parallel-map-reduce-profiling:
 
 Profiling
 ---------
