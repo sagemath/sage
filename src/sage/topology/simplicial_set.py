@@ -2108,18 +2108,26 @@ class SimplicialSet_arbitrary(Parent):
             sage: BC3 = simplicial_sets.ClassifyingSpace(C3)
             sage: BC3.betti(range(4))
             {0: 1, 1: 0, 2: 0, 3: 0}
+
+        The Betti number in dimension 0 is the number of connected
+        components::
+
+            sage: BC3.betti(0)
+            1
+
+        The Betti numbers of a torus relative to its 1-skeleton::
+
+            sage: T = simplicial_sets.Torus()
+            sage: T.betti(subcomplex=T.n_skeleton(1))
+            {0: 0, 1: 0, 2: 2}
         """
-        dic = {}
-        H = self.homology(dim, base_ring=QQ, subcomplex=subcomplex)
-        try:
-            for n in H.keys():
-                dic[n] = H[n].dimension()
-                if n == 0:
-                    dic[n] += 1
-        except AttributeError:
-            return H.dimension()
-        else:
-            return dic
+        # The homology relative to a subcomplex is the reduced homology
+        # of the quotient.
+        H = self.homology(dim, base_ring=QQ, subcomplex=subcomplex,
+                          reduced=subcomplex is not None)
+        if isinstance(H, dict):
+            return {n: V.dimension() for n, V in H.items()}
+        return H.dimension()
 
     def n_chains(self, n, base_ring=ZZ, cochains=False):
         r"""
