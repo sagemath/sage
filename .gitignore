@@ -23,7 +23,6 @@
 /confdefs.h
 
 /m4/sage_spkg_configures.m4
-/m4/sage_spkg_versions*.m4
 
 # Conda environment files (auto-generated)
 /environment-3.[0-9].yml
@@ -141,20 +140,6 @@ build/pkgs/wheel/version_requirements.txt
 /pkgs/*/.tox
 /pkgs/*/venv*
 /pkgs/*/.venv*
-
-/pkgs/sagemath-objects/setup.cfg
-/pkgs/sagemath-categories/setup.cfg
-/pkgs/sagemath-environment/setup.cfg
-/pkgs/sagemath-repl/setup.cfg
-/pkgs/sagemath-objects/pyproject.toml
-/pkgs/sagemath-categories/pyproject.toml
-/pkgs/sagemath-environment/pyproject.toml
-/pkgs/sagemath-repl/pyproject.toml
-/pkgs/sagemath-objects/requirements*.txt
-/pkgs/sagemath-categories/requirements*.txt
-/pkgs/sagemath-environment/requirements*.txt
-/pkgs/sagemath-repl/requirements*.txt
-/pkgs/sagemath-categories/MANIFEST.in
 
 # same for old locations - before Issue #31577
 /build/pkgs/*/src/build

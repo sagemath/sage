@@ -180,10 +180,6 @@ SAGE_DOC_LOCAL_PORT = var("SAGE_DOC_LOCAL_PORT", "0")
 DOT_SAGE = var("DOT_SAGE", os.path.expanduser("~/.sage"))
 SAGE_STARTUP_FILE = var("SAGE_STARTUP_FILE", join(DOT_SAGE, "init.sage"))
 
-# for sage_setup.setenv
-SAGE_ARCHFLAGS = var("SAGE_ARCHFLAGS", "unset")
-SAGE_PKG_CONFIG_PATH = var("SAGE_PKG_CONFIG_PATH")
-
 # colon-separated search path for databases
 # should not be used directly; instead use sage_data_paths
 SAGE_DATA_PATH = var("SAGE_DATA_PATH")
