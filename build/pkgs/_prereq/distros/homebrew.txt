@@ -13,3 +13,6 @@ boost
 autoconf
 automake
 libtool
+gcc
+readline
+ncurses
