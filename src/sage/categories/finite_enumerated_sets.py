@@ -13,7 +13,7 @@ Finite Enumerated Sets
 
 from sage.categories.category_with_axiom import CategoryWithAxiom
 from sage.categories.enumerated_sets import EnumeratedSets
-from sage.categories.sets_cat import Sets
+from sage.categories.sets_cat import EmptySetError, Sets
 from sage.categories.cartesian_product import CartesianProductsCategory
 from sage.categories.isomorphic_objects import IsomorphicObjectsCategory
 from sage.misc.cachefunc import cached_method
@@ -476,9 +476,20 @@ class FiniteEnumeratedSets(CategoryWithAxiom):
                 sage: n = C._random_element_from_unrank()
                 sage: n in C
                 True
+
+            TESTS:
+
+            An error is raised if the set is empty::
+
+                sage: FiniteEnumeratedSet([])._random_element_from_unrank()
+                Traceback (most recent call last):
+                ...
+                EmptySetError
             """
             from sage.misc.prandom import randint
             c = self.cardinality()
+            if not c:
+                raise EmptySetError
             r = randint(0, c-1)
             return self.unrank(r)
         # Set the default implementation of random_element
@@ -489,10 +500,21 @@ class FiniteEnumeratedSets(CategoryWithAxiom):
             Check that :meth:`random_element` draws uniformly at
             random.
 
-            We apply a chi-squared test.  If :meth:`random_element`
-            of :meth:`cardinality` are generic implementations,
-            :meth:`an_element` produces a non-hashable element, or
-            the cardinality is very large, we return immediately.
+            If the set is empty, we check that :meth:`random_element`
+            raises an :exc:`~sage.categories.sets_cat.EmptySetError`.
+
+            If the set has at most 10000 elements, we apply a chi-squared
+            test.  Its statistic only depends on the number of pairs of
+            equal elements in the sample.  For larger sets, few pairs are
+            expected, and we use that their number approximately follows a
+            Poisson distribution.  This finds out if only a small part of
+            the set is produced.  If the set has its own implementation of
+            :meth:`rank`, we also apply a chi-squared test to the ranks of
+            100 of the elements, divided into 10 intervals.
+
+            If :meth:`random_element` or :meth:`cardinality` are generic
+            implementations, or :meth:`an_element` produces a non-hashable
+            element, we return immediately.
 
             EXAMPLES::
 
@@ -505,17 +527,51 @@ class FiniteEnumeratedSets(CategoryWithAxiom):
 
                 sage: C = cartesian_product([list(range(5)) for _ in range(5)])
                 sage: C._test_random()
+
+                sage: Subsets(100, 50)._test_random()
+
+            TESTS:
+
+            Large sets, of which only a part is produced::
+
+                sage: from sage.misc.prandom import randrange
+                sage: from sage.sets.integer_range import IntegerRangeFinite
+                sage: class SmallPart(IntegerRangeFinite):
+                ....:     def random_element(self):
+                ....:         return self.unrank(randrange(1000))
+                sage: SmallPart(0, 10^400)._test_random()
+                Traceback (most recent call last):
+                ...
+                AssertionError: ... pairs of equal elements ...
+
+                sage: class FirstHalf(IntegerRangeFinite):
+                ....:     def random_element(self):
+                ....:         return self.unrank(randrange(self.cardinality() // 2))
+                sage: FirstHalf(0, 10^400)._test_random()
+                Traceback (most recent call last):
+                ...
+                AssertionError: assuming the rank of random_element ...
+
+            An empty set for which ``random_element`` returns something::
+
+                sage: class NotEmpty(IntegerRangeFinite):
+                ....:     def random_element(self):
+                ....:         return 0
+                sage: NotEmpty(0, 0)._test_random()
+                Traceback (most recent call last):
+                ...
+                AssertionError: EmptySetError not raised by random_element
             """
             if (self.random_element == self._random_element_from_unrank or
                 self.cardinality == self._cardinality_from_iterator):
                 return
             from sage.misc.randstate import seed
             from sage.probability.probability_distribution import RealDistribution
-            from sage.rings.infinity import Infinity
             from collections import Counter
             tester = self._tester(**options)
             n = self.cardinality()
             if not n:
+                tester.assertRaises(EmptySetError, self.random_element)
                 return
             elt = self.an_element()
             try:
@@ -527,12 +583,10 @@ class FiniteEnumeratedSets(CategoryWithAxiom):
                     tester.assertEqual(self.an_element(), self.random_element())
                 return
 
-            T = RealDistribution('chisquared', n-1)
-            critical = T.cum_distribution_function_inv(0.99)
-            if critical.is_NaN():
-                # the cardinality is too large
-                return
-            N = min(max(3 * n, 300), 3000)
+            # the quantiles of the chi-squared distribution cannot be computed
+            # reliably for more than about 30000 elements
+            is_large = n > 10000
+            N = 500 if is_large else min(max(3 * n, 300), 3000)
             # workaround bug in current_randstate.set_seed_gap and set_seed_libgap:
             # calling random_element once seems to set the seed correctly
             self.random_element()
@@ -544,10 +598,58 @@ class FiniteEnumeratedSets(CategoryWithAxiom):
                                    [self.random_element()
                                     for _ in range(10)],
                                    f"random_element of {self} produced different elements with the same seed {random_seed}")
-            E = float(N) / float(n)
-            chi_2 = sum(float(o) ** 2
-                        for o in Counter(elements).values()) / E - float(N)
-            tester.assertLessEqual(chi_2, critical, f"assuming random_element of {self} follows a uniform distribution, this outcome would only occur with probability {1-T.cum_distribution_function(chi_2)}")
+
+            def check_chi_squared(sample, n, name):
+                T = RealDistribution('chisquared', n-1)
+                critical = T.cum_distribution_function_inv(0.99)
+                N = len(sample)
+                E = float(N) / float(n)
+                chi_2 = sum(float(o) ** 2
+                            for o in Counter(sample).values()) / E - float(N)
+                tester.assertLessEqual(chi_2, critical, f"assuming {name} of {self} follows a uniform distribution, this outcome would only occur with probability {1-T.cum_distribution_function(chi_2)}")
+
+            if not is_large:
+                check_chi_squared(elements, n, "random_element")
+                return
+
+            pairs = sum(o * (o - 1) // 2 for o in Counter(elements).values())
+            if pairs:
+                # the probability that a Poisson distributed variable with the
+                # given mean is at least ``pairs``
+                mean = float(N * (N - 1) / (2 * n))
+                T = RealDistribution('chisquared', 2 * pairs)
+                p = T.cum_distribution_function(2 * mean)
+                tester.assertGreaterEqual(p, 0.01, f"assuming random_element of {self} follows a uniform distribution, {pairs} pairs of equal elements among {N} elements would only occur with probability {p}")
+            if self._has_specialized_rank():
+                check_chi_squared([10 * self.rank(x) // n
+                                   for x in elements[:100]],
+                                  10, "the rank of random_element")
+
+        def _has_specialized_rank(self):
+            r"""
+            Return whether ``self`` has its own implementation of
+            :meth:`rank`, as opposed to the generic one or a method with a
+            different meaning.
+
+            EXAMPLES::
+
+                sage: Subsets(5)._has_specialized_rank()
+                True
+                sage: Partitions(5)._has_specialized_rank()
+                False
+                sage: SymmetricGroup(5)._has_specialized_rank()                     # needs sage.groups
+                False
+            """
+            from sage.categories.complex_reflection_groups import ComplexReflectionGroups
+            from sage.categories.finite_posets import FinitePosets
+            from sage.categories.modules_with_basis import ModulesWithBasis
+            if (self in ComplexReflectionGroups()
+                or self in FinitePosets()
+                or (self.base_ring() is not None
+                    and self in ModulesWithBasis(self.base_ring()))):
+                # the meaning of rank is different in these categories
+                return False
+            return self.rank != self._rank_from_iterator
 
         def _test_rank(self, **options):
             r"""
@@ -561,16 +663,7 @@ class FiniteEnumeratedSets(CategoryWithAxiom):
 
                 sage: Permutations([1,1,1,2,3])._test_rank()
             """
-            from sage.categories.complex_reflection_groups import ComplexReflectionGroups
-            from sage.categories.finite_posets import FinitePosets
-            from sage.categories.modules_with_basis import ModulesWithBasis
-            if (self in ComplexReflectionGroups()
-                or self in FinitePosets()
-                or (self.base_ring() is not None
-                    and self in ModulesWithBasis(self.base_ring()))):
-                # the meaning of rank is different in these categories
-                return
-            if self.rank == self._rank_from_iterator:
+            if not self._has_specialized_rank():
                 return
             from sage.misc.prandom import sample
             tester = self._tester(**options)

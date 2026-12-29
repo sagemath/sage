@@ -40,7 +40,7 @@ from collections.abc import Iterator
 import sage.rings.infinity
 from sage.categories.enumerated_sets import EnumeratedSets
 from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
-from sage.categories.sets_cat import Sets
+from sage.categories.sets_cat import EmptySetError, Sets
 from sage.misc.cachefunc import cached_method
 from sage.misc.classcall_metaclass import ClasscallMetaclass
 from sage.misc.latex import latex
@@ -889,12 +889,24 @@ class Set_object_enumerated(Set_object):
 
             sage: Set([1,2,3]).random_element() # random
             2
+
+        TESTS:
+
+        An error is raised if the set is empty::
+
+            sage: Set([]).random_element()
+            Traceback (most recent call last):
+            ...
+            EmptySetError
         """
         try:
             return self.object().random_element()
         except AttributeError:
             # TODO: this very slow!
-            return choice(self.list())
+            elements = self.list()
+            if not elements:
+                raise EmptySetError
+            return choice(elements)
 
     def is_finite(self) -> bool:
         r"""
