@@ -4589,11 +4589,13 @@ class FiniteWord_class(Word_class):
             False
             sage: Word('abaaba').is_quasiperiodic()
             True
+            sage: Word('aa').is_quasiperiodic()
+            True
         """
         l = self.length()
         if l <= 1:
             return False
-        for i in range(1, l - 1):
+        for i in range(1, l):
             return_lengths = [x.length() for x in self.return_words(self[:i])]
             if return_lengths:
                 if max(return_lengths) <= i and self[l - i:l] == self[:i]:
@@ -4619,12 +4621,16 @@ class FiniteWord_class(Word_class):
             [word: aba]
             sage: Word('abacaba').quasiperiods()
             []
+            sage: Word('aa').quasiperiods()
+            [word: a]
+            sage: Word('aaaa').quasiperiods()
+            [word: a, word: aa, word: aaa]
         """
         l = self.length()
         if l <= 1:
             return []
         Q = []
-        for i in range(1, l - 1):
+        for i in range(1, l):
             return_lengths = [x.length() for x in self.return_words(self[:i])]
             if return_lengths:
                 if max(return_lengths) <= i and self[l - i:l] == self[:i]:
