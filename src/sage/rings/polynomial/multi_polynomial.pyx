@@ -537,6 +537,21 @@ cdef class MPolynomial(CommutativePolynomial):
             sage: S(p)
             x^3 + x^2*y - x*y^2 - y^3 + z*x^2 + (-z)*y^2
 
+        The coefficients are converted into ``base_ring`` also when the
+        variable names agree; in particular, a coefficient that does not
+        convert raises an error instead of silently showing up in the
+        result::
+
+            sage: R.<t> = ZZ[]
+            sage: S.<x,y> = PolynomialRing(R.fraction_field())
+            sage: T.<x,y> = PolynomialRing(R)
+            sage: T((t + 1)*x + 3)
+            (t + 1)*x + 3
+            sage: T(1/t*x)
+            Traceback (most recent call last):
+            ...
+            TypeError: fraction must have unit denominator
+
         TESTS::
 
             sage: R = Qp(7)['x,y,z,t,p']; S = ZZ['x,z,t']['p']
@@ -580,7 +595,8 @@ cdef class MPolynomial(CommutativePolynomial):
         if vars is None:
             vars = self._parent.variable_names_recursive()
         cdef tuple my_vars = self._parent.variable_names()
-        if vars == my_vars:
+        if ((base_ring is None or base_ring is self._parent.base_ring())
+                and vars == my_vars):
             return <dict> self.monomial_coefficients()
 
         cdef Py_ssize_t i, k
