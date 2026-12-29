@@ -726,6 +726,11 @@ class Graph(GenericGraph):
             sage: G.weighted()                                                          # needs sage.modules
             True
 
+       The rows and columns of an adjacency matrix correspond to vertices
+       numbered from `0` to `n-1`. To give them custom labels, relabel the
+       resulting graph. For example, for a three-vertex matrix ``M``, use
+       ``Graph(M).relabel({0: 'a', 1: 'b', 2: 'c'}, inplace=False)``.
+
        - an incidence matrix::
 
             sage: M = Matrix(6, [-1,0,0,0,1, 1,-1,0,0,0, 0,1,-1,0,0,                    # needs sage.modules
