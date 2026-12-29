@@ -1210,9 +1210,24 @@ class Documenter:
         This is for :func:`~sphinx.util.inspect.signature`, which builds a
         namespace of its own; see :meth:`_type_alias_namespace` for the rest.
         """
-        modname = self.get_attr(obj if obj is not None else self.object,
-                                '__module__', None) or self.modname
-        aliases = _type_checking_aliases(modname)
+        subject = obj if obj is not None else self.object
+        modname = self.get_attr(subject, '__module__', None) or self.modname
+        aliases = dict(_type_checking_aliases(modname))
+        # An inherited constructor can mention type parameters of its generic
+        # class.  They are absent from the function's globals and its own
+        # __type_params__, so get_type_hints() otherwise fails and leaves
+        # *every* annotation unevaluated, including unrelated deferred imports.
+        # Follow the defining class, not the subclass being documented.
+        scope = sys.modules.get(modname)
+        parents = self.get_attr(subject, '__qualname__', '').split('.')
+        if not isinstance(subject, type):
+            parents = parents[:-1]
+        for name in parents:
+            scope = safe_getattr(scope, name, None)
+            if scope is None:
+                break
+            for parameter in safe_getattr(scope, '__type_params__', ()):
+                aliases[parameter.__name__] = parameter.__name__
         if not aliases:
             return self.config.autodoc_type_aliases
         # Configured aliases take precedence over the deferred imports.
