@@ -1668,8 +1668,26 @@ class IntegerVectorsConstraints(IntegerVectors):
             True
             sage: hash(IntegerVectors(min_slope=0)) != hash(IntegerVectors(min_slope=3))
             True
+
+        Equal sets have the same hash, whatever the order of the
+        constraints::
+
+            sage: A = IntegerVectors(3, max_part=2, min_part=1)
+            sage: B = IntegerVectors(3, min_part=1, max_part=2)
+            sage: A == B and hash(A) == hash(B)
+            True
+
+        Lists of bounds are allowed (:issue:`35869`)::
+
+            sage: A = IntegerVectors(2, 2, outer=[1, 1])
+            sage: hash(A) == hash(IntegerVectors(2, 2, outer=[1, 1]))
+            True
+            sage: vector(A.first())                                                     # needs sage.modules
+            (1, 1)
         """
-        return hash((self.n, self.k, tuple(self.constraints.items())))
+        constraints = frozenset((key, tuple(value) if isinstance(value, list) else value)
+                                for key, value in self.constraints.items())
+        return hash((self.n, self.k, constraints))
 
     def __contains__(self, x):
         """
@@ -1687,6 +1705,25 @@ class IntegerVectorsConstraints(IntegerVectors):
             True
             sage: [] in IntegerVectors(max_length=0)
             True
+
+        The bounds ``inner`` and ``outer`` apply to the entries of the
+        vector, as when listing the set::
+
+            sage: IV = IntegerVectors(4, 2, inner=[1, 1])
+            sage: [3, 1] in IV, [4, 0] in IV
+            (True, False)
+            sage: IV = IntegerVectors(2, 3, outer=[1, 2, 1])
+            sage: [0, 2, 0] in IV, [2, 0, 0] in IV
+            (True, False)
+            sage: [1, 1] in IntegerVectors(2, 2, outer=lambda i: 1)
+            True
+            sage: [2, 0] in IntegerVectors(2, 2, outer=lambda i: 1)
+            False
+            sage: IV = IntegerVectors(3, max_length=3, inner=[1, 1])
+            sage: IV.list()
+            [[3], [2, 1], [1, 2], [1, 1, 1]]
+            sage: [x for x in IntegerVectors(3, max_length=3) if x in IV]
+            [[3], [2, 1], [1, 2], [1, 1, 1]]
         """
         if isinstance(x, IntegerVector) and x.parent() is self:
             return True
@@ -1710,9 +1747,26 @@ class IntegerVectorsConstraints(IntegerVectors):
                     and length > self.constraints['max_length']):
                 return False
 
+        # ``inner`` and ``outer`` are stored as the ``floor`` and ``ceiling``
+        # of IntegerListsLex, which bound the entries that ``x`` has
+        constraints = dict(self.constraints)
+        floor = constraints.pop('floor', None)
+        ceiling = constraints.pop('ceiling', None)
+
+        def bound(b, i, default):
+            if callable(b):
+                return b(i)
+            return b[i] if i < len(b) else default
+
+        if floor is not None and any(a < bound(floor, i, 0) for i, a in enumerate(x)):
+            return False
+        if ceiling is not None and any(a > bound(ceiling, i, PlusInfinity())
+                                       for i, a in enumerate(x)):
+            return False
+
         from sage.combinat.misc import check_integer_list_constraints
         return check_integer_list_constraints(
-            x, singleton=True, **self.constraints
+            x, singleton=True, **constraints
         ) is not None
 
     def cardinality(self):
