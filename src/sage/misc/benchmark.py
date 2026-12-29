@@ -3,8 +3,11 @@
 from typing import Literal, overload
 
 from sage.misc.misc import cputime
-
-from sage.all import *
+from sage.rings.integer_ring import ZZ
+from sage.rings.polynomial.polynomial_ring import polygen
+from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
+from sage.rings.rational_field import QQ
+from sage.schemes.elliptic_curves.constructor import EllipticCurve
 
 # Type alias for a single benchmark result
 BenchmarkResult = tuple[int, float, str]
@@ -125,6 +128,8 @@ def bench1() -> tuple[str, float]:
         Find the Mordell-Weil group of the elliptic curve 5077A using mwrank
     """
     desc = """Find the Mordell-Weil group of the elliptic curve 5077A using mwrank"""
+    from sage.libs.eclib.interface import mwrank_EllipticCurve
+
     E = mwrank_EllipticCurve([0, 0, 1, -7, 6])
     t = cputime()
     E.gens()

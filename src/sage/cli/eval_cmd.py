@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from sage.repl.preparse import preparse
-from sage.all import sage_globals
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -40,6 +39,8 @@ class EvalCmd:
         r"""
         Execute the given command.
         """
+        from sage.all import sage_globals
+
         code = preparse(self.options.command)
         eval(compile(code, "<cmdline>", "exec"), sage_globals())
         return 0
