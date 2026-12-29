@@ -1,5 +1,6 @@
 py.install_sources(
   '__init__.py',
+  '_source.py',
   'all.py',
   'builtin_types.pyx',
   'cython_metaclass.h',
@@ -16,6 +17,7 @@ py.install_sources(
   'python_debug.h',
   'python_debug.pxd',
   'pyx_visit.h',
+  'source_test.py',
   'string.pxd',
   'string.pyx',
   'string_impl.h',
