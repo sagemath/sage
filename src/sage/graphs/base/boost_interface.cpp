@@ -22,6 +22,7 @@
 #include <map>
 #include <iostream>
 #include <iterator>
+#include <numeric>
 #include <utility>
 #include <vector>
 
@@ -283,6 +284,8 @@ public:
          return to_return;
      }
 
+    // Replaces and extends floyd_warshall_all_pairs_shortest_paths of Boost, which
+    // does not compute the predecessors.
     result_all_pairs floyd_warshall_shortest_paths(bool compute_predecessors) {
         const v_index N = num_verts();
         const double inf = (std::numeric_limits<double>::max)();
@@ -291,8 +294,7 @@ public:
 
         for (v_index i = 0; i < N; i++) {
             D[i][i] = 0;
-            for (v_index j = 0; j < N; j++)
-                P[i][j] = j;
+            std::iota(P[i].begin(), P[i].end(), 0);
         }
 
         // Paths with a single edge
@@ -341,6 +343,8 @@ public:
         return to_return;
     }
 
+    // Replaces and extends johnson_all_pairs_shortest_paths of Boost, which does
+    // not compute the predecessors and fails on some negative float weights.
     result_all_pairs johnson_shortest_paths(bool compute_predecessors) {
         const v_index N = num_verts();
         result_all_pairs to_return;
