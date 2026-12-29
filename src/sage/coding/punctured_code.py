@@ -293,10 +293,20 @@ class PuncturedCode(AbstractLinearCode):
            sage: m = vector(GF(7), [1, 3, 5])
            sage: Cp.encode(m)
             (1, 3, 5, 5, 0, 2)
+
+        With ``original_encode``, the message is encoded with the original
+        code and the result is punctured::
+
+           sage: C_original.encode(m)
+           (1, 3, 5, 1, 2, 4, 3)
+           sage: Cp.encode(m, original_encode=True)
+           (1, 3, 1, 2, 4, 3)
+           sage: Cp.encode(m, original_encode=True) in Cp
+           True
         """
         if original_encode:
             c = self.original_code().encode(m, encoder_name, **kwargs)
-            return _puncture(c, self.punctured_positions, self)
+            return _puncture(c, self.punctured_positions())
         return self.encoder(encoder_name, **kwargs).encode(m)
 
     @cached_method
