@@ -921,10 +921,9 @@ class Permutation(CombinatorialElement):
 
     def prev(self):
         r"""
-        Return the permutation that comes directly before ``self`` in
-        lexicographic order on the symmetric group containing ``self``.
-        If ``self`` is the first permutation, then it returns ``False``.
-        Does not support the Steinhaus-Johnson-Trotter algorithm for the moment.
+        Return the permutation directly before ``self`` in the order specified
+        by the chosen algorithm (lexicographic by default), or ``False`` if
+        ``self`` is the first permutation.
 
         EXAMPLES::
 
@@ -935,32 +934,39 @@ class Permutation(CombinatorialElement):
             sage: p.prev()
             [1, 2, 3]
 
+        In Steinhaus-Johnson-Trotter order, consecutive permutations
+        differ by a single adjacent transposition::
+
+            sage: p = Permutation([1, 2, 3], algorithm='sjt').next().next()
+            sage: p
+            [3, 1, 2]
+            sage: p.prev()
+            [1, 3, 2]
+            sage: p.prev().next() == p
+            True
+
         TESTS::
 
             sage: p = Permutation([])
             sage: p.prev()
             False
 
-            sage: p = Permutation([1,2,3], algorithm='sjt')
-            sage: p.prev()
-            Traceback (most recent call last):
-            ...
-            NotImplementedError: previous permutation for SJT algorithm is not
-            yet implemented
+        Check the first permutation in Steinhaus-Johnson-Trotter order
+        (:issue:`38270`)::
+
+            sage: for entries in ([], [1], [1, 2, 3]):
+            ....:     assert Permutation(entries, algorithm='sjt').prev() is False
 
         Check that :issue:`16913` is fixed::
 
             sage: Permutation([1,4,3,2]).prev()
             [1, 4, 2, 3]
-
-        .. TODO::
-
-            Implement the previous permutation for the Steinhaus-Johnson-Trotter
-            algorithm.
         """
         if self._algorithm == "sjt":
-            raise NotImplementedError("previous permutation for SJT algorithm "
-                                      "is not yet implemented")
+            sjt = self._sjt.prev()
+            if sjt is False:
+                return False
+            return Permutations()(sjt._list, algorithm='sjt', sjt=sjt)
 
         p = self[:]
         n = len(self)
