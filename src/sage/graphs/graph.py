@@ -2792,6 +2792,15 @@ class Graph(GenericGraph):
             sage: G.is_distance_hereditary()
             True
 
+        Check that distances in any connected induced subgraph are the same
+        as they are in the original graph::
+
+            sage: from itertools import combinations
+            sage: M = G.distance_matrix()
+            sage: for h in G.connected_subgraph_iterator(induced=True):
+            ....:     d = h.distance_all_pairs()
+            ....:     assert all(M[u, v] == d[u][v] for u, v in combinations(h, 2))
+
         Cycles of order 5 or more are not distance-hereditary::
 
             sage: [graphs.CycleGraph(n).is_distance_hereditary() for n in range(5)]
