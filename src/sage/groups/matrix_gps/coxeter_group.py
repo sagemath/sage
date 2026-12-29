@@ -20,13 +20,12 @@ AUTHORS:
 #                  http://www.gnu.org/licenses/
 ##############################################################################
 
-import sage.rings.abc
+from copy import copy
 
 from sage.categories.coxeter_groups import CoxeterGroups
 from sage.combinat.root_system.coxeter_matrix import CoxeterMatrix
 from sage.groups.matrix_gps.finitely_generated import FinitelyGeneratedMatrixGroup_generic
 from sage.groups.matrix_gps.group_element import MatrixGroupElement_generic
-from sage.matrix.args import SparseEntry
 from sage.matrix.matrix_space import MatrixSpace
 from sage.misc.cachefunc import cached_method
 from sage.rings.integer_ring import ZZ
@@ -46,7 +45,8 @@ class CoxeterMatrixGroup(UniqueRepresentation, FinitelyGeneratedMatrixGroup_gene
 
         B(\alpha_s, \alpha_t) = -\cos\left( \frac{\pi}{m_{st}} \right)
 
-    where we have `B(\alpha_s, \alpha_t) = -1` if `m_{st} = \infty`. Next we
+    for finite labels. An infinite bond contributes `-1` by default, or
+    its label `m_{st} \leq -1` in a generalized Coxeter matrix. Next we
     define a representation `\sigma_s : V \to V` by
 
     .. MATH::
@@ -59,13 +59,16 @@ class CoxeterMatrixGroup(UniqueRepresentation, FinitelyGeneratedMatrixGroup_gene
     INPUT:
 
     - ``data`` -- a Coxeter matrix or graph or a Cartan type
-    - ``base_ring`` -- (default: the universal cyclotomic field or
-      a number field) the base ring which contains all values
-      `\cos(\pi/m_{ij})` where `(m_{ij})_{ij}` is the Coxeter matrix
+    - ``base_ring`` -- (optional) a ring containing the coefficients
+      `-2B(\alpha_s, \alpha_t)` of the reflections
     - ``index_set`` -- (optional) an indexing set for the generators
 
-    For finite Coxeter groups, the default base ring is taken to be `\QQ` or
-    a quadratic number field when possible.
+    For integral labels the default is `\ZZ` if all finite labels are
+    at most `3`. If the only larger label is `4`, `5`, or `6`, the default
+    is respectively `\QQ(\sqrt{2})`, `\QQ(\sqrt{5})`, or `\QQ(\sqrt{3})`.
+    The remaining finite labels use the universal cyclotomic field.
+    Nonintegral negative labels can enlarge the base ring. Real floating-point
+    labels are interpreted as their exact binary rational values.
 
     For more on creating Coxeter groups, see
     :func:`~sage.combinat.root_system.coxeter_group.CoxeterGroup`.
@@ -210,27 +213,24 @@ class CoxeterMatrixGroup(UniqueRepresentation, FinitelyGeneratedMatrixGroup_gene
             sage: W4 = CoxeterGroup(G2)
             sage: W1 is W4
             True
+
+        The default base ring depends on the bonds. In particular, affine
+        groups can also use a quadratic field (:issue:`42345`)::
+
+            sage: # needs sage.rings.number_field
+            sage: CoxeterGroup(['B',3,1]).base_ring()
+            Number Field in a with defining polynomial x^2 - 2 with a = 1.414213562373095?
+            sage: CoxeterGroup(['G',2,1]).base_ring()
+            Number Field in a with defining polynomial x^2 - 3 with a = 1.732050807568878?
+            sage: CoxeterGroup(['A',1,1]).base_ring()
+            Integer Ring
+            sage: CoxeterGroup(['B',3]).base_ring()  # finite, unchanged
+            Number Field in a with defining polynomial x^2 - 2 with a = 1.414213562373095?
         """
         data = CoxeterMatrix(data, index_set=index_set)
 
         if base_ring is None:
-            if data.is_simply_laced():
-                base_ring = ZZ
-            elif data.is_finite():
-                from sage.rings.number_field.number_field import QuadraticField
-                letter = data.coxeter_type().cartan_type().type()
-                if letter in ['B', 'C', 'F']:
-                    base_ring = QuadraticField(2)
-                elif letter == 'G':
-                    base_ring = QuadraticField(3)
-                elif letter == 'H':
-                    base_ring = QuadraticField(5)
-                else:
-                    from sage.rings.universal_cyclotomic_field import UniversalCyclotomicField
-                    base_ring = UniversalCyclotomicField()
-            else:
-                from sage.rings.universal_cyclotomic_field import UniversalCyclotomicField
-                base_ring = UniversalCyclotomicField()
+            base_ring = data._reflection_base_ring()
         return super().__classcall__(cls, data, base_ring, data.index_set())
 
     def __init__(self, coxeter_matrix, base_ring, index_set):
@@ -249,6 +249,56 @@ class CoxeterMatrixGroup(UniqueRepresentation, FinitelyGeneratedMatrixGroup_gene
             sage: TestSuite(W).run(max_runs=30)
             sage: W = CoxeterGroup([[1,3,2],[3,1,-1],[2,-1,1]])
             sage: TestSuite(W).run(max_runs=30)
+
+        A label ``m <= -1`` represents an infinite bond and contributes the
+        off-diagonal value ``-2*m`` to the reflection matrix::
+
+            sage: W = CoxeterGroup([[1,-2],[-2,1]])
+            sage: W.base_ring()
+            Integer Ring
+            sage: W.gens()
+            (
+            [-1  4]  [ 1  0]
+            [ 0  1], [ 4 -1]
+            )
+            sage: TestSuite(W).run(max_runs=30)
+            sage: W = CoxeterGroup([[1,-4/3],[-4/3,1]])
+            sage: W.base_ring()
+            Rational Field
+            sage: W.gen(0).matrix()[0, 1]
+            8/3
+
+        The default representation satisfies finite relations exactly
+        even when an infinite bond has a floating-point label::
+
+            sage: # needs sage.rings.number_field
+            sage: m = RR(-1.5)
+            sage: W = CoxeterGroup([[1,m,4],[m,1,2],[4,2,1]])
+            sage: x = (W.gen(0) * W.gen(2))^4
+            sage: (x == W.one(), x.descents())
+            (True, [])
+            sage: W._test_coxeter_relations()
+
+        Labels can also come from an algebraic extension::
+
+            sage: # needs sage.rings.number_field
+            sage: a = QuadraticField(2).gen()
+            sage: W = CoxeterGroup([[1,-a],[-a,1]])
+            sage: W.gen(0).matrix()[0,1] == 2*a
+            True
+            sage: W.bilinear_form()[0,1] == -a
+            True
+            sage: W = CoxeterGroup([[1,-a,5],[-a,1,2],[5,2,1]])                         # needs sage.symbolic
+            sage: W.base_ring()                                                         # needs sage.symbolic
+            Algebraic Field
+            sage: W._test_coxeter_relations()                                           # needs sage.symbolic
+
+            sage: # needs sage.libs.gap sage.rings.number_field
+            sage: W = CoxeterGroup(matrix(AA, [[1,-1,7],[-1,1,2],[7,2,1]]))
+            sage: W.gen(0).matrix()[0,1]
+            2
+            sage: W.bilinear_form()[0,1]
+            -1
 
         We check that :issue:`16630` is fixed::
 
@@ -275,44 +325,18 @@ class CoxeterMatrixGroup(UniqueRepresentation, FinitelyGeneratedMatrixGroup_gene
         """
         self._matrix = coxeter_matrix
         n = coxeter_matrix.rank()
-        # Compute the matrix with entries `2 \cos( \pi / m_{ij} )`.
-        MS = MatrixSpace(base_ring, n, sparse=True)
-        one = MS.one()
-        # FIXME: Hack because there is no ZZ \cup \{ \infty \}: -1 represents \infty
-        if isinstance(base_ring, sage.rings.abc.UniversalCyclotomicField):
-            E = base_ring.gen
-
-            def val(x):
-                if x == -1:
-                    return 2
-                return E(2 * x) + ~E(2 * x)
-        elif isinstance(base_ring, sage.rings.abc.NumberField_quadratic):
-            from sage.rings.universal_cyclotomic_field import UniversalCyclotomicField
-
-            E = UniversalCyclotomicField().gen
-
-            def val(x):
-                if x == -1:
-                    return 2
-                return base_ring((E(2 * x) + ~E(2 * x)).to_cyclotomic_field())
-        else:
-            def val(x):
-                if x == -1:
-                    return 2
-                if x == 1:
-                    return -2
-                if x == 2:
-                    return 0
-                if x == 3:
-                    return 1
-                from sage.functions.trig import cos
-                from sage.symbolic.constants import pi
-                return base_ring(2 * cos(pi / x))
-        gens = [one + MS([SparseEntry(i, j, val(coxeter_matrix[index_set[i], index_set[j]]))
-                          for j in range(n)])
-                for i in range(n)]
-        # Make the generators dense matrices for consistency and speed
-        gens = [g.dense_matrix() for g in gens]
+        labels = coxeter_matrix._matrix
+        coefficients = coxeter_matrix._reflection_coefficients(base_ring)
+        identity = MatrixSpace(base_ring, n).one()
+        gens = []
+        for i in range(n):
+            g = copy(identity)
+            g[i, i] = -1
+            for j in range(n):
+                m = labels[i, j]
+                if j != i and m != 2:
+                    g[i, j] = coefficients[m]
+            gens.append(g)
         category = CoxeterGroups()
         # Now we shall see if the group is finite, and, if so, refine
         # the category to ``category.Finite()``. Otherwise the group is
@@ -607,9 +631,9 @@ class CoxeterMatrixGroup(UniqueRepresentation, FinitelyGeneratedMatrixGroup_gene
             sage: W = CoxeterGroup(['I',5], implementation='reflection')
             sage: W.positive_roots()
             ((1, 0),
-             (-E(5)^2 - E(5)^3, 1),
-             (-E(5)^2 - E(5)^3, -E(5)^2 - E(5)^3),
-             (1, -E(5)^2 - E(5)^3),
+             (1/2*a + 1/2, 1),
+             (1/2*a + 1/2, 1/2*a + 1/2),
+             (1, 1/2*a + 1/2),
              (0, 1))
         """
         return tuple(self._positive_roots_reflections().keys())
