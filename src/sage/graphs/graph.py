@@ -412,20 +412,20 @@ Methods
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 import itertools
-
 from copy import copy
-from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
+
+from sage.features.mcqd import Mcqd
+from sage.graphs.generic_graph import GenericGraph
+from sage.graphs import generic_graph_pyx
+from sage.graphs.independent_sets import IndependentSets
+from sage.graphs.views import EdgesView
+from sage.misc.cachefunc import cached_method
+from sage.misc.lazy_import import LazyImport, lazy_import
+from sage.misc.rest_index_of_methods import doc_index, gen_thematic_rest_table_index
+from sage.parallel.decorate import parallel
 from sage.rings.integer import Integer
 from sage.rings.integer_ring import ZZ
-from sage.graphs import generic_graph_pyx
-from sage.graphs.generic_graph import GenericGraph
-from sage.graphs.independent_sets import IndependentSets
-from sage.misc.rest_index_of_methods import doc_index, gen_thematic_rest_table_index
-from sage.graphs.views import EdgesView
-from sage.parallel.decorate import parallel
-from sage.misc.lazy_import import lazy_import, LazyImport
-from sage.features.mcqd import Mcqd
-from sage.misc.cachefunc import cached_method
+from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 
 lazy_import('sage.graphs.mcqd', ['mcqd'],
             feature=Mcqd())
@@ -2768,6 +2768,70 @@ class Graph(GenericGraph):
             return answer
 
         return self_complement.is_odd_hole_free(certificate=certificate)
+
+
+    @doc_index("Graph properties")
+    def is_distance_hereditary(self) -> bool:
+        r"""
+        Check whether ``self`` is distance-hereditary.
+
+        A graph is distance-hereditary (or completely separable) if the
+        distances in any of its connected induced subgraph are the same as they
+        are in the original graph. Such graph can be completely decomposed into
+        cliques and stars by a split decomposition and so can be recognized in
+        linear time [GP2012b]_.
+        See the :wikipedia:`Distance-hereditary_graph` for more details.
+
+        EXAMPLES:
+
+        Example from the :wikipedia:`Distance-hereditary_graph`::
+
+            sage: G = Graph(10)
+            sage: G.add_edges((a, b) for a in (1, 2, 6, 7) for b in (3, 4, 5))
+            sage: G.add_edges([(0, 2), (6, 7), (6, 8), (6, 9), (8, 9)])
+            sage: G.is_distance_hereditary()
+            True
+
+        Cycles of order 5 or more are not distance-hereditary::
+
+            sage: [graphs.CycleGraph(n).is_distance_hereditary() for n in range(5)]
+            [True, True, True, True, True]
+            sage: [graphs.CycleGraph(n).is_distance_hereditary() for n in range(5, 10)]
+            [False, False, False, False, False]
+
+        A disconnected graph is distance-hereditary if its components are::
+
+            sage: (2*G).is_distance_hereditary()
+            True
+            sage: (graphs.CycleGraph(3) + graphs.CycleGraph(4)).is_distance_hereditary()
+            True
+            sage: (graphs.CycleGraph(3) + graphs.CycleGraph(5)).is_distance_hereditary()
+            False
+
+        TESTS:
+
+        Small graphs::
+
+            sage: Graph().is_distance_hereditary()
+            True
+            sage: Graph(1).is_distance_hereditary()
+            True
+
+        Graphs with loops::
+
+            sage: G = graphs.RandomGNP(randint(1, 10), random())
+            sage: H = Graph(G, loops=True)
+            sage: H.add_edges([(u, u) for u in H])
+            sage: G.is_distance_hereditary() == H.is_distance_hereditary()
+            True
+        """
+        if not self.is_connected():
+            return all(g.is_distance_hereditary()
+                       for g in self.connected_components_subgraphs())
+        if self.has_loops():
+            return self.to_simple(immutable=False).is_distance_hereditary()
+        T = self.split_tree()
+        return all(T.kind(n) != 'PRIME' for n in T.nodes())
 
     @doc_index("Graph properties")
     def is_edge_transitive(self) -> bool:
@@ -5481,7 +5545,6 @@ class Graph(GenericGraph):
 
         # Create the appropriate edges
         def edges():
-            import itertools
             if self.is_connected():
                 CC = [self]
             else:
@@ -5596,9 +5659,8 @@ class Graph(GenericGraph):
             {0: 'foo', 1: None, 2: None}
         """
         from sage.graphs.orientations import _initialize_digraph
-        from itertools import chain
-        edges = chain(self.edge_iterator(),
-                      ((v, u, l) for u, v, l in self.edge_iterator()))
+        edges = itertools.chain(self.edge_iterator(),
+                                ((v, u, l) for u, v, l in self.edge_iterator()))
         if data_structure is not None:
             # parameter immutable is not used when data_structure is not None
             immutable = None
@@ -7538,8 +7600,7 @@ class Graph(GenericGraph):
 
                 if k is not None and d >= k:
                     # all vertices have degree >= k. We can return the solution
-                    from itertools import chain
-                    return verts, list(chain(*bucket))
+                    return verts, list(itertools.chain(*bucket))
 
                 while bucket[d]:
                     # Remove a vertex from the bucket and add it to the ordering
