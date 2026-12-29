@@ -24,22 +24,22 @@ The algorithm used in this file comes from
 
 from sage.arith.misc import divisors, euler_phi, factorial, gcd
 from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
-from sage.combinat.integer_vector import IntegerVector, IntegerVectors
-from sage.combinat.misc import DoublyLinkedList
 from sage.misc.misc_c import prod
 from sage.rings.integer import Integer
 from sage.rings.integer_ring import ZZ
 from sage.structure.parent import Parent
 from sage.structure.unique_representation import UniqueRepresentation
 
+from sage.combinat.integer_vector import IntegerVector, IntegerVectors
+from sage.combinat.misc import DoublyLinkedList
 
-def Necklaces(content):
+
+def Necklaces(content, length=None):
     r"""
-    Return the set of necklaces with evaluation ``content``.
+    Return necklaces with a fixed evaluation or of a fixed length.
 
-    A necklace is a list of integers that such that the list is
-    the smallest lexicographic representative of all the cyclic shifts
-    of the list.
+    A necklace is represented by the lexicographically smallest list among
+    all cyclic shifts of that list.
 
     .. SEEALSO::
 
@@ -47,7 +47,10 @@ def Necklaces(content):
 
     INPUT:
 
-    - ``content`` -- list or tuple of nonnegative integers
+    - ``content`` -- list or tuple of nonnegative integers, or a positive
+      integer giving the size of the alphabet
+    - ``length`` -- (optional) nonnegative integer; the length of the
+      necklaces when ``content`` is the alphabet size
 
     EXAMPLES::
 
@@ -65,7 +68,27 @@ def Necklaces(content):
         [[2, 2, 3, 4], [2, 2, 4, 3], [2, 3, 2, 4]]
         sage: Necklaces([2,0,1,1]).list()
         [[1, 1, 3, 4], [1, 1, 4, 3], [1, 3, 1, 4]]
+
+    To get all necklaces of a fixed length over an alphabet of size ``n``,
+    pass the alphabet size and the length::
+
+        sage: Necklaces(2, 2)
+        Necklaces from an alphabet of size 2 of length 2
+        sage: sorted(Necklaces(2, 2).list())
+        [[1, 1], [1, 2], [2, 2]]
+        sage: Necklaces(2, 3).cardinality()
+        4
+        sage: Necklaces(2, 0).list()
+        [[]]
     """
+    if isinstance(content, (int, Integer)):
+        if content <= 0:
+            raise TypeError("content must be a positive integer")
+        if not isinstance(length, (int, Integer)) or length < 0:
+            raise TypeError("length must be a nonnegative integer")
+        return Necklaces_nk(Integer(content), Integer(length))
+    if length is not None:
+        raise TypeError("content must be a positive integer when length is specified")
     return Necklaces_evaluation(content)
 
 
@@ -264,6 +287,69 @@ class Necklaces_evaluation(UniqueRepresentation, Parent):
             k += 1
         for z in _sfc(self._content[k:]):
             yield [x + 1 + k for x in z]
+
+
+class Necklaces_nk(UniqueRepresentation, Parent):
+    r"""
+    Necklaces of fixed length over a finite alphabet.
+
+    INPUT:
+
+    - ``n`` -- positive integer; the size of the alphabet ``{1, ..., n}``
+    - ``k`` -- nonnegative integer; the length of the necklaces
+
+    EXAMPLES::
+
+        sage: N = Necklaces(3, 2)
+        sage: sorted(N.list())
+        [[1, 1], [1, 2], [1, 3], [2, 2], [2, 3], [3, 3]]
+        sage: all(w in N for w in N)
+        True
+    """
+    @staticmethod
+    def __classcall_private__(cls, n, k):
+        return super().__classcall__(cls, Integer(n), Integer(k))
+
+    def __init__(self, n, k):
+        self._n = n
+        self._k = k
+        Parent.__init__(self, category=FiniteEnumeratedSets())
+
+    def __repr__(self):
+        return "Necklaces from an alphabet of size %s of length %s" % (self._n, self._k)
+
+    def __contains__(self, x):
+        try:
+            word = list(x)
+        except TypeError:
+            return False
+        if len(word) != self._k:
+            return False
+        if any(not isinstance(letter, (int, Integer)) or not 1 <= letter <= self._n
+               for letter in word):
+            return False
+        return not any(word[i:] + word[:i] < word for i in range(1, len(word)))
+
+    def cardinality(self):
+        r"""
+        Return the number of necklaces of the given length.
+
+        EXAMPLES::
+
+            sage: [Necklaces(2, k).cardinality() for k in range(5)]
+            [1, 2, 3, 4, 6]
+        """
+        if self._k == 0:
+            return ZZ.one()
+        return ZZ.sum(euler_phi(d) * self._n**(self._k // d)
+                      for d in divisors(self._k)) // self._k
+
+    def __iter__(self):
+        if self._k == 0:
+            yield []
+            return
+        for content in IntegerVectors(self._k, self._n):
+            yield from Necklaces_evaluation(content)
 
 
 ################################
