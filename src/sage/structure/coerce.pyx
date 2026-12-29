@@ -81,8 +81,8 @@ from cpython.weakref cimport PyWeakref_NewRef
 from libc.string cimport strncmp
 cimport gmpy2
 
-cdef mul, truediv
-from operator import mul, truediv
+cdef mul, truediv, pow
+from operator import mul, truediv, pow
 
 from sage.structure.richcmp cimport rich_to_bool, revop
 from sage.structure.sage_object cimport SageObject
@@ -1224,6 +1224,22 @@ cdef class CoercionModel:
             blahblahP
             sage: 80+a
             Pblahblah
+
+        Check that integral rational exponents can use integer powering
+        when there is no common parent (:issue:`43413`)::
+
+            sage: R.<x> = GF(7)[]
+            sage: y = R.quotient(x^7 - x - 1).gen()
+            sage: y^(4/2)
+            xbar^2
+            sage: y^(0/2) == y^0
+            True
+            sage: y^(-4/2) == y^(-2)
+            True
+            sage: y^(3/2)
+            Traceback (most recent call last):
+            ...
+            TypeError: unsupported operand parent(s) for ^: ... and 'Rational Field'
         """
         self._exceptions_cleared = False
 
@@ -1250,6 +1266,13 @@ cdef class CoercionModel:
             self._record_exception()
         else:
             return PyObject_CallObject(op, xy)
+
+        # Only fall back to integer powering after trying the original
+        # exponent's actions and common-parent coercions.
+        if op is pow:
+            from sage.rings.rational import Rational
+            if isinstance(y, Rational) and y.denominator() == 1:
+                return op(x, y.numerator())
 
         if op is mul:
             # elements may also act on non-elements
