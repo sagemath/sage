@@ -90,7 +90,7 @@ from sage.misc.lazy_string import lazy_string
 from sage.misc.lazy_import import LazyImport
 from sage.misc.randstate cimport current_randstate
 from sage.structure.coerce cimport py_scalar_parent
-from sage.structure.sequence import Sequence
+from sage.structure.sequence import Sequence, Sequence_generic
 from sage.structure.coerce cimport coercion_model
 from sage.structure.element import Vector
 from sage.structure.element cimport have_same_parent
@@ -7088,7 +7088,7 @@ cdef class Matrix(Matrix1):
 
     right_eigenspaces = eigenspaces_right
 
-    def eigenvalues(self, extend=True, algorithm=None) -> Sequence:
+    def eigenvalues(self, extend=True, algorithm=None) -> Sequence_generic:
         r"""
         Return a sequence of the eigenvalues of a matrix, with
         multiplicity. If the eigenvalues are roots of polynomials in ``QQ``,
@@ -7247,7 +7247,7 @@ cdef class Matrix(Matrix1):
                         extend=extend, algorithm=algorithm,
                         suppress_future_warning=False))
 
-    def singular_values(self) -> Sequence:
+    def singular_values(self) -> Sequence_generic:
         """
         Return a sequence of singular values of a matrix.
 
@@ -7294,7 +7294,7 @@ cdef class Matrix(Matrix1):
             e = Sequence([max(x, zero) for x in e], universe=e.universe())
         return Sequence([x.sqrt() for x in e])
 
-    def _eigenvectors_result_to_eigenvalues(self, eigenvectors: list) -> Sequence:
+    def _eigenvectors_result_to_eigenvalues(self, eigenvectors: list) -> Sequence_generic:
         """
         Convert the result of :meth:`eigenvectors_left` to a sequence of eigenvalues
         suitable to be returned by :meth:`eigenvalues`.
@@ -7317,7 +7317,7 @@ cdef class Matrix(Matrix1):
         """
         return Sequence([e for e, _, _ in eigenvectors])
 
-    def _eigenvalues_sage(self, extend=True) -> Sequence:
+    def _eigenvalues_sage(self, extend=True) -> Sequence_generic:
         """
         Compute the eigenvalues of a matrix using algorithm implemented in Sage.
 
@@ -19051,7 +19051,7 @@ cdef class Matrix(Matrix1):
           the priority given to rows.
         - ``degrees`` -- an integer vector of length ``self.nrows()`` defining
           the maximum degree for rows.
-        - ``row_pairs`` (default: ``None``) -- the list of pairs of row indices
+        - ``row_pairs`` -- (default: ``None``) the list of pairs of row indices
           and associated degrees to be sorted. If ``None``, the default is
           taken as `[(i, j), 0 \le i < m, 0 \le j \le d_i]` where `m` is
           ``self.nrows()`` and `d_i` is ``degrees[i]``.
@@ -19162,9 +19162,9 @@ cdef class Matrix(Matrix1):
 
         - ``M`` -- a square matrix of size equal to the number of columns of
           ``self``.
-        - ``shifts`` (default: ``None``) -- list of ``self.nrows()`` integers,
+        - ``shifts`` -- (default: ``None``) list of ``self.nrows()`` integers,
           row priority shifts.  If ``None``, defaults to all zeroes.
-        - ``degrees`` (default: ``None``) -- an integer or a list of
+        - ``degrees`` -- (default: ``None``) an integer or a list of
           ``self.nrows()`` integers. The entry ``degrees[i]`` indicates the
           number of Krylov iterates to appear in the output (that is,
           ``self[i, :] * M**j`` will appear for `j` up to ``degrees[i]``,
@@ -19646,19 +19646,19 @@ cdef class Matrix(Matrix1):
 
         - ``M`` -- a square matrix of size equal to the number of columns of
           ``self``.
-        - ``shifts`` (default: ``None``) -- list of ``self.nrows()`` integers:
+        - ``shifts`` -- (default: ``None``) list of ``self.nrows()`` integers:
           row priority shifts. If ``None``, defaults to all zeroes.
-        - ``degrees`` (default: ``None``) -- an integer or a list of
+        - ``degrees`` -- (default: ``None``) an integer or a list of
           ``self.nrows()`` integers. The entry ``degrees[i]`` indicates that
           ``self[i, :] * M**degrees[i]`` is known to be dependent on rows
           before it in the ``shifts``-ordered Krylov matrix. If ``None``,
           defaults to ``self.ncols()`` for all rows. Giving a single integer
           for ``degrees`` is equivalent to giving a list with this integer
           repeated ``self.nrows()`` times.
-        - ``output_rows`` (default: ``True``) -- boolean. Determines whether
+        - ``output_rows`` -- boolean (default: ``True``); determines whether
           information relating the output rows to their position in the Krylov
           matrix is also provided.
-        - ``algorithm`` (default: ``None``) -- either ``'naive'``,
+        - ``algorithm`` -- (default: ``None``) either ``'naive'``,
           ``'elimination'``, or ``None`` (let Sage choose).
 
         OUTPUT:
@@ -19992,24 +19992,24 @@ cdef class Matrix(Matrix1):
 
         - ``M`` -- a square matrix of size equal to the number of columns of
           ``self``.
-        - ``shifts`` (default: ``None``) -- list of ``self.nrows()`` integers:
+        - ``shifts`` -- (default: ``None``) list of ``self.nrows()`` integers:
           row priority shifts. If ``None``, defaults to all zeroes.
-        - ``degrees``  (default: ``None``) -- an integer or a list of
+        - ``degrees`` -- (default: ``None``) an integer or a list of
           ``self.nrows()`` integers. The entry ``degrees[i]`` indicates that
           ``self[i, :] * M**degrees[i]`` is known to be dependent on rows
           before it in the ``shifts``-ordered Krylov matrix. If ``None``,
           defaults to ``self.ncols()`` for all rows. Giving a single integer
           for ``degrees`` is equivalent to giving a list with this integer
           repeated ``self.nrows()`` times.
-        - ``output_rows`` (default: ``True``) -- boolean. Determines
+        - ``output_rows`` -- boolean (default: ``True``); determines
           whether information relating the output columns to the rows of the
           corresponding Krylov matrix is also provided.
-        - ``var`` (default: ``None``) -- If ``None``, this method
+        - ``var`` -- (default: ``None``) if ``None``, this method
           returns a constant matrix. If not ``None``, the polynomial matrix
           representation is used, and ``var`` must be either the generator of
           a polynomial ring over the base ring of ``self``, or a string which
           will be used as variable name for building such a polynomial ring.
-        - ``algorithm`` (default: ``None``) -- either ``'naive'``,
+        - ``algorithm`` -- (default: ``None``) either ``'naive'``,
           ``'elimination'``, or ``None`` (let Sage choose).
 
         OUTPUT:

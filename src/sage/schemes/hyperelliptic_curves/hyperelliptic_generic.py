@@ -698,7 +698,7 @@ class HyperellipticCurve_generic(WeightedProjectiveCurve):
 
         - ``x`` -- an element of the base ring of the curve
 
-        - ``all`` (bool, default ``False``) -- if ``True``, return a
+        - ``all`` -- boolean (default: ``False``); if ``True``, return a
           (possibly empty) list of all points; if ``False``, return
           just one point, or raise a :class:`ValueError` if there are none.
 
@@ -1548,7 +1548,7 @@ class HyperellipticCurve_generic(WeightedProjectiveCurve):
 
         INPUT:
 
-        - ``P = (a, b)`` -- a non-Weierstrass point on ``self``
+        - ``P`` -- a non-Weierstrass point `(a, b)` on ``self``
         - ``prec`` -- desired precision of the local coordinates
         - ``name`` -- gen of the power series ring (default: ``t``)
 

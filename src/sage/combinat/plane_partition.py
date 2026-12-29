@@ -25,7 +25,7 @@ AUTHORS:
 # ****************************************************************************
 
 from __future__ import annotations
-from typing import NewType, TYPE_CHECKING
+from typing import TYPE_CHECKING
 
 from sage.structure.richcmp import richcmp, richcmp_method
 from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
@@ -770,7 +770,7 @@ class PlanePartition(ClonableArray,
                         frame_color='black', frame=False)
                    for c in self.cells())
 
-    def complement(self, tableau_only=False) -> PP:
+    def complement(self, tableau_only=False) -> PlanePartition:
         r"""
         Return the complement of ``self``.
 
@@ -808,7 +808,7 @@ class PlanePartition(ClonableArray,
             return pp.element_class(pp, T)
         return P.element_class(P, T, check=False)
 
-    def transpose(self, tableau_only=False) -> PP:
+    def transpose(self, tableau_only=False) -> PlanePartition:
         r"""
         Return the transpose of ``self``.
 
@@ -1130,7 +1130,7 @@ class PlanePartition(ClonableArray,
                     generate.append([i, j, entry-1])
         return generate
 
-    def cyclically_rotate(self, preserve_parent=False) -> PP:
+    def cyclically_rotate(self, preserve_parent=False) -> PlanePartition:
         r"""
         Return the cyclic rotation of ``self``.
 
@@ -1206,9 +1206,6 @@ class PlanePartition(ClonableArray,
         if not self:
             return (0, 0, 0)
         return (len(self), len(self[0]), self[0][0])
-
-
-PP = NewType('PP', PlanePartition)
 
 
 class PlanePartitions(UniqueRepresentation, Parent):
@@ -1585,7 +1582,7 @@ class PlanePartitions_box(PlanePartitions):
         from sage.combinat.posets.poset_examples import posets
         return posets.ProductOfChains([a, b, c])
 
-    def from_order_ideal(self, I) -> PP:
+    def from_order_ideal(self, I) -> PlanePartition:
         r"""
         Return the plane partition corresponding to an order ideal in the
         poset given in :meth:`to_poset`.
@@ -1599,7 +1596,7 @@ class PlanePartitions_box(PlanePartitions):
         """
         return self.from_antichain(self.to_poset().order_ideal_generators(I))
 
-    def from_antichain(self, A) -> PP:
+    def from_antichain(self, A) -> PlanePartition:
         r"""
         Return the plane partition corresponding to an antichain in the poset
         given in :meth:`to_poset`.
@@ -1775,7 +1772,7 @@ class PlanePartitions_box(PlanePartitions):
 
         return prod(factors)
 
-    def random_element(self) -> PP:
+    def random_element(self) -> PlanePartition:
         r"""
         Return a uniformly random plane partition inside a box.
 
@@ -1998,7 +1995,7 @@ class PlanePartitions_SPP(PlanePartitions):
         from sage.combinat.posets.posets import Poset
         return Poset((pl, comp))
 
-    def from_order_ideal(self, I) -> PP:
+    def from_order_ideal(self, I) -> PlanePartition:
         r"""
         Return the symmetric plane partition corresponding to an order ideal
         in the poset given in :meth:`to_poset()`.
@@ -2012,7 +2009,7 @@ class PlanePartitions_SPP(PlanePartitions):
         """
         return self.from_antichain(self.to_poset().order_ideal_generators(I))
 
-    def from_antichain(self, A) -> PP:
+    def from_antichain(self, A) -> PlanePartition:
         r"""
         Return the symmetric plane partition corresponding to an antichain
         in the poset given in :meth:`to_poset()`.
@@ -2105,7 +2102,7 @@ class PlanePartitions_SPP(PlanePartitions):
                               for i in range(1, j))
         return Integer(left_prod_num * right_prod_num // left_prod_den // right_prod_den)
 
-    def random_element(self) -> PP:
+    def random_element(self) -> PlanePartition:
         r"""
         Return a uniformly random element of ``self``.
 
@@ -2205,7 +2202,7 @@ class PlanePartitions_CSPP(PlanePartitions):
         from sage.combinat.posets.posets import Poset
         return Poset((pl, comp2))
 
-    def from_antichain(self, acl) -> PP:
+    def from_antichain(self, acl) -> PlanePartition:
         r"""
         Return the cyclically symmetric plane partition corresponding to an
         antichain in the poset given in :meth:`to_poset()`.
@@ -2249,7 +2246,7 @@ class PlanePartitions_CSPP(PlanePartitions):
                         pp_matrix[i][j] = max(iValue, jValue)
         return self.element_class(self, pp_matrix)
 
-    def from_order_ideal(self, I) -> PP:
+    def from_order_ideal(self, I) -> PlanePartition:
         r"""
         Return the cyclically symmetric plane partition corresponding
         to an order ideal in the poset given in :meth:`to_poset`.
@@ -2264,7 +2261,7 @@ class PlanePartitions_CSPP(PlanePartitions):
         """
         return self.from_antichain(self.to_poset().order_ideal_generators(I))
 
-    def random_element(self) -> PP:
+    def random_element(self) -> PlanePartition:
         r"""
         Return a uniformly random element of ``self``.
 
@@ -2409,7 +2406,7 @@ class PlanePartitions_TSPP(PlanePartitions):
         from sage.combinat.posets.posets import Poset
         return Poset((pl, comp))
 
-    def from_antichain(self, acl) -> PP:
+    def from_antichain(self, acl) -> PlanePartition:
         r"""
         Return the totally symmetric plane partition corresponding to an
         antichain in the poset given in :meth:`to_poset()`.
@@ -2455,7 +2452,7 @@ class PlanePartitions_TSPP(PlanePartitions):
                         pp_matrix[i][j] = max(iValue, jValue)
         return self.element_class(self, pp_matrix)
 
-    def from_order_ideal(self, I) -> PP:
+    def from_order_ideal(self, I) -> PlanePartition:
         r"""
         Return the totally symmetric plane partition corresponding
         to an order ideal in the poset given in :meth:`to_poset`.
@@ -3247,7 +3244,7 @@ class PlanePartitions_TSSCPP(PlanePartitions):
               for z in range(A-1) if z <= A - 2 - y]
         return Poset((pl, comp))
 
-    def from_antichain(self, acl) -> PP:
+    def from_antichain(self, acl) -> PlanePartition:
         r"""
         Return the totally symmetric self-complementary plane partition
         corresponding to an antichain in the poset given in :meth:`to_poset()`.
@@ -3342,7 +3339,7 @@ class PlanePartitions_TSSCPP(PlanePartitions):
                 pp_matrix[j][i+N] = pp_matrix[i+N][j]
         return self.element_class(self, pp_matrix)
 
-    def from_order_ideal(self, I) -> PP:
+    def from_order_ideal(self, I) -> PlanePartition:
         r"""
         Return the totally symmetric self-complementary plane partition
         corresponding to an order ideal in the poset given in :meth:`to_poset`.

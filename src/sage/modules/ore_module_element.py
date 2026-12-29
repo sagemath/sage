@@ -156,7 +156,7 @@ class OreModuleElement(FreeModuleElement_generic_dense):
 
         INPUT:
 
-        - ``integral`` (default: ``False``) -- a boolean;
+        - ``integral`` -- boolean (default: ``False``);
           if ``False``, allows for an output with coordinates in
           the fraction field of the base ring
 

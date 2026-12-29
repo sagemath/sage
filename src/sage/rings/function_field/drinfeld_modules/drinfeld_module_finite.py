@@ -287,8 +287,8 @@ class DrinfeldModule_finite(DrinfeldModule):
 
         INPUT:
 
-        - ``var`` (default: ``'X'``) -- the name of the second variable
-        - ``algorithm`` (default: ``None``) -- the algorithm
+        - ``var`` -- (default: ``'X'``) the name of the second variable
+        - ``algorithm`` -- (default: ``None``) the algorithm
           used to compute the characteristic polynomial
 
         Available algorithms are:
@@ -762,7 +762,7 @@ class DrinfeldModule_finite(DrinfeldModule):
 
         INPUT:
 
-        - ``algorithm`` (default: ``None``) -- the algorithm
+        - ``algorithm`` -- (default: ``None``) the algorithm
           used to compute the characteristic polynomial
 
         Available algorithms are:

@@ -431,7 +431,7 @@ class DrinfeldModuleHomset(Homset):
 
         INPUT:
 
-        - ``degree`` (default: ``None``) -- an integer; if given,
+        - ``degree`` -- integer (default: ``None``); if given,
           return an isogeny of this degree
 
         EXAMPLES::
@@ -963,7 +963,7 @@ class DrinfeldModuleHomset(Homset):
 
         INPUT:
 
-        - ``degree`` (default: ``None``) -- the maximum degree of
+        - ``degree`` -- (default: ``None``) the maximum degree of
           the morphism
 
         EXAMPLES::

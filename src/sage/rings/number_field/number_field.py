@@ -235,13 +235,13 @@ def NumberField(polynomial, name=None, check=True, names=None, embedding=None,
 
     - ``polynomial`` -- a polynomial over `\QQ` or a number field, or a list
       of such polynomials
-    - ``names`` (or ``name``) -- string or list of strings, the names of
+    - ``names``, ``name`` -- string or list of strings, the names of
       the generators
     - ``check`` -- boolean (default: ``True``); do type checking and
       irreducibility checking
     - ``embedding`` -- ``None``, an element, or a list of elements, the
       images of the generators in an ambient field (default: ``None``)
-    - ``latex_names`` (or ``latex_name``) -- ``None``, a string, or a
+    - ``latex_names``, ``latex_name`` -- ``None``, a string, or a
       list of strings (default: ``None``); how the generators are printed
       for latex output
     - ``assume_disc_small`` -- boolean (default: ``False``); if ``True``,

@@ -15,11 +15,18 @@ AUTHORS:
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from sage.geometry.polyhedron.constructor import Polyhedron
 from sage.matrix.constructor import matrix
 from sage.modules.free_module_element import vector
 
 from math import sqrt, floor, ceil
+
+if TYPE_CHECKING:
+    from sage.geometry.polyhedron.base import Polyhedron_base
 
 
 def plane_inequality(v) -> list:
@@ -124,7 +131,7 @@ def jacobi(M):
     return matrix(q)
 
 
-def diamond_cut(V, GM, C, verbose=False) -> Polyhedron:
+def diamond_cut(V, GM, C, verbose=False) -> Polyhedron_base:
     r"""
     Perform diamond cutting on polyhedron ``V`` with basis matrix ``GM``
     and squared radius ``C``.
@@ -250,7 +257,7 @@ def diamond_cut(V, GM, C, verbose=False) -> Polyhedron:
     return V
 
 
-def calculate_voronoi_cell(basis, radius=None, verbose=False) -> Polyhedron:
+def calculate_voronoi_cell(basis, radius=None, verbose=False) -> Polyhedron_base:
     """
     Calculate the Voronoi cell of the lattice defined by basis.
 

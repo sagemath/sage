@@ -5503,7 +5503,7 @@ class DynamicalSystem_projective(SchemeMorphism_polynomial_projective_space,
           multiplier per point or one per cycle. Not implemented for
           dimension greater than 1.
 
-        - ``return polynomial`` -- boolean (default: ``False``);
+        - ``return_polynomial`` -- boolean (default: ``False``);
           ``True`` specifies returning the polynomial which generates
           the sigma invariants, see [Hutz2019]_ for the full definition.
           The polynomial is always a multivariate polynomial with variables

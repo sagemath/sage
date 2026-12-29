@@ -4752,7 +4752,7 @@ class QuaternionFractionalIdeal_rational(QuaternionFractionalIdeal):
 
         INPUT:
 
-        - ``certificate`` (boolean, default ``False``) -- if set to ``True``,
+        - ``certificate`` -- boolean (default: ``False``); if set to ``True``,
           returns a generator `\alpha` such that `I = O_L\alpha = \alpha O_R`,
           where `O_L, O_R` are the left and right orders of `I` respectively.
 

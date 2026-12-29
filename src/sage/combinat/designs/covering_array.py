@@ -182,14 +182,14 @@ def database_check(number_columns, strength, levels):
 
     INPUT:
 
-    - ``strength`` (integer) -- the parameter `t` of the covering array,
+    - ``strength`` -- integer; the parameter `t` of the covering array,
       such that in any selection of `t` columns of the array, every
       `t`-tuple appears at least once.
 
-    - ``levels`` (integer) -- the parameter `v` which is the number of
+    - ``levels`` -- integer; the parameter `v` which is the number of
       unique symbols that appear in the covering array.
 
-    - ``number_columns`` (integer) -- the number of columns desired for
+    - ``number_columns`` -- integer; the number of columns desired for
       the covering array.
 
     EXAMPLES::
@@ -222,14 +222,14 @@ def covering_array(strength, number_columns, levels):
 
     INPUT:
 
-    - ``strength`` (integer) -- the parameter `t` of the covering array,
+    - ``strength`` -- integer; the parameter `t` of the covering array,
       such that in any selection of `t` columns of the array, every
       `t`-tuple appears at least once.
 
-    - ``levels`` (integer) -- the parameter `v` which is the number of
+    - ``levels`` -- integer; the parameter `v` which is the number of
       unique symbols that appear in the covering array.
 
-    - ``number_columns`` (integer) -- the number of columns desired for
+    - ``number_columns`` -- integer; the number of columns desired for
       the covering array.
 
     EXAMPLES::

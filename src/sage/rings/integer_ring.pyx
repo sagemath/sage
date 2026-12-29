@@ -590,7 +590,7 @@ cdef class IntegerRing_class(Ring):
 
         INPUT:
 
-        - ``x``, ``y`` integers -- bounds for the result
+        - ``x``, ``y`` -- integers; bounds for the result
 
         - ``distribution`` -- string:
 

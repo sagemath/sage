@@ -420,7 +420,7 @@ class HeckeModule_generic(Module):
 
         INPUT:
 
-        - ``ModularSymbols self`` -- an arbitrary space of modular symbols
+        - ``self`` -- an arbitrary space of modular symbols
 
         OUTPUT: integer; the level
 

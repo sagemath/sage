@@ -60,7 +60,7 @@ from sage.parallel.decorate import parallel
 from sage.rings.complex_interval_field import ComplexIntervalField
 from sage.rings.complex_mpfr import ComplexField
 from sage.rings.integer_ring import ZZ
-from sage.rings.number_field.number_field import NumberField
+from sage.rings.number_field.number_field import NumberField, NumberField_generic
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.rings.qqbar import QQbar
 from sage.rings.rational_field import QQ
@@ -610,7 +610,7 @@ def newton(f, x0, i0):
     return x0 - f(x0) / f.derivative()(i0)
 
 
-def fieldI(field: NumberField) -> NumberField:
+def fieldI(field: NumberField_generic) -> NumberField_generic:
     r"""
     Return the (either double or trivial) extension of a number field which contains ``I``.
 

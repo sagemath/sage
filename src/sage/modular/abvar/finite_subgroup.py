@@ -116,7 +116,7 @@ from sage.rings.rational_field import QQ
 from sage.structure.element import coercion_model
 from sage.structure.gens_py import abelian_iterator
 from sage.structure.richcmp import richcmp_method, richcmp
-from sage.structure.sequence import Sequence
+from sage.structure.sequence import Sequence, Sequence_generic
 
 
 @richcmp_method
@@ -783,7 +783,7 @@ class FiniteSubgroup(Module):
                                       lattice, field_of_definition=QQbar)
 
     @cached_method
-    def invariants(self) -> Sequence:
+    def invariants(self) -> Sequence_generic:
         r"""
         Return elementary invariants of this abelian group.
 

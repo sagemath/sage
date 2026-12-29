@@ -40,6 +40,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+    from sage.geometry.polyhedron.base import Polyhedron_base
+
 B, N, BB = "□", "▨", "■■"
 
 
@@ -185,7 +187,7 @@ def pellytope_fan(n: int) -> Fan:
     return G.subdivide(new_rays=[v])
 
 
-def pellytope(n: int) -> Polyhedron:
+def pellytope(n: int) -> Polyhedron_base:
     r"""
     Return the pellytope of dimension ``n``.
 
