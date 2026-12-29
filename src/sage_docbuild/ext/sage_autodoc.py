@@ -2759,11 +2759,20 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
             else:
                 bases = []
 
+            # Render the bases that need special treatment first: handlers of
+            # the event, such as that of sphinx_autodoc_typehints, replace every
+            # class by its generic representation but keep strings as they are.
+            mode = _get_render_mode(self.config.autodoc_typehints_format)
+            bases = [
+                cls if (text := self._restify_base_class(cls, mode=mode)) == restify(cls, mode=mode)
+                else text
+                for cls in bases
+            ]
+
             self._events.emit(
                 'autodoc-process-bases', self.fullname, self.object, self.options, bases
             )
 
-            mode = _get_render_mode(self.config.autodoc_typehints_format)
             base_classes = [self._restify_base_class(cls, mode=mode) for cls in bases]
 
             sourcename = self.get_sourcename()

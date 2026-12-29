@@ -777,7 +777,13 @@ autodoc_type_aliases = {
 # implementation module resolves through _public_alias(), and a name that no
 # module defines usually means an annotation that Sphinx could not evaluate;
 # see _type_checking_aliases() in sage_docbuild.ext.sage_autodoc.
-nitpick_ignore = []
+nitpick_ignore = [
+    # The Sphinx manual does not document these types, which appear in the
+    # annotations of sage_docbuild.ext.sage_autodoc.
+    ('py:class', 'docutils.statemachine.StringList'),
+    ('py:class', 'sphinx.registry.SphinxComponentRegistry'),
+    ('py:obj', 'sphinx.util.typing._RestifyMode'),
+]
 
 
 
