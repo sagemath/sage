@@ -1,4 +1,3 @@
-# sage.doctest: needs sage.graphs sage.groups
 r"""
 Access to the KnotInfo database
 
@@ -155,7 +154,7 @@ Further methods::
     True
     sage: K.is_amphicheiral()
     True
-    sage: K.jones_polynomial()                                                          # needs sage.symbolic
+    sage: K.jones_polynomial()
     t^2 - t - 1/t + 1/t^2 + 1
     sage: K.kauffman_polynomial()
     a^2*z^2 + a*z^3 - a^2 - a*z + 2*z^2 + a^-1*z^3 - 1 - a^-1*z + a^-2*z^2 - a^-2
@@ -1502,7 +1501,6 @@ class KnotInfoBase(Enum):
 
         Comparison with Jones polynomial::
 
-            sage: # needs sage.symbolic
             sage: a, z = kp1.variables()
             sage: j    = K.jones_polynomial(skein_normalization=True)
             sage: t,   = j.variables()
@@ -1601,7 +1599,7 @@ class KnotInfoBase(Enum):
         EXAMPLES::
 
             sage: K = KnotInfo.K4_1
-            sage: Kj = K.jones_polynomial(); Kj                                         # needs sage.symbolic
+            sage: Kj = K.jones_polynomial(); Kj
             t^2 - t - 1/t + 1/t^2 + 1
             sage: Kjs = K.jones_polynomial(skein_normalization=True); Kjs
             A^-8 - A^-4 + 1 - A^4 + A^8
@@ -1611,17 +1609,17 @@ class KnotInfoBase(Enum):
         for proper links::
 
             sage: L = KnotInfo.L2a1_1
-            sage: Lj = L.jones_polynomial(); Lj                                         # needs sage.symbolic
+            sage: Lj = L.jones_polynomial(); Lj
             -x^5 - x
-            sage: Ljt = L.jones_polynomial(use_sqrt=True); Ljt                          # needs sage.symbolic
+            sage: Ljt = L.jones_polynomial(use_sqrt=True); Ljt
             -t^(5/2) - sqrt(t)
             sage: Ljp = L.jones_polynomial(puiseux=True); Ljp
             -t^(1/2) - t^(5/2)
             sage: Ljs = L.jones_polynomial(skein_normalization=True); Ljs
             -A^2 - A^10
-            sage: Lj.parent()                                                           # needs sage.symbolic
+            sage: Lj.parent()
             Symbolic Ring
-            sage: Ljt.parent()                                                          # needs sage.symbolic
+            sage: Ljt.parent()
             Symbolic Ring
             sage: Ljp.parent()
             Puiseux Series Ring in t over Integer Ring
@@ -1631,17 +1629,17 @@ class KnotInfoBase(Enum):
         Comparison with Sage's results::
 
             sage: k = K.link()
-            sage: kj = k.jones_polynomial()                                             # needs sage.symbolic
-            sage: bool(Kj == kj)                                                        # needs sage.symbolic
+            sage: kj = k.jones_polynomial()
+            sage: bool(Kj == kj)
             True
             sage: kjs = k.jones_polynomial(skein_normalization=True)
             sage: Kjs == kjs
             True
             sage: l = L.link()
-            sage: lj = l.jones_polynomial()                                             # needs sage.symbolic
-            sage: bool(Lj == lj)                                                        # needs sage.symbolic
+            sage: lj = l.jones_polynomial()
+            sage: bool(Lj == lj)
             False
-            sage: bool(Ljt == lj)   # see note above                                    # needs sage.symbolic
+            sage: bool(Ljt == lj)   # see note above
             True
             sage: ljs = l.jones_polynomial(skein_normalization=True)
             sage: Ljs == ljs
@@ -1652,7 +1650,6 @@ class KnotInfoBase(Enum):
 
             sage: K3_1  = KnotInfo.K3_1
 
-            sage: # needs sage.symbolic
             sage: K3_1j = K3_1.jones_polynomial()
             sage: L2a1_1j = Ljt     # see note above
             sage: R = L2a1_1j.parent()

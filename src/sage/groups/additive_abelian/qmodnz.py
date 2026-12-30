@@ -222,7 +222,7 @@ class QmodnZ(Parent, UniqueRepresentation):
             for x in QQ:
                 yield self(x)
         else:
-            d = ZZ(0)
+            d = ZZ.zero()
             while True:
                 for a in d.coprime_integers((d * self.n).floor()):
                     yield self(a / d)

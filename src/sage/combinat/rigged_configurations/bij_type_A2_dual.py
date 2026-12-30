@@ -99,7 +99,7 @@ class KRTToRCBijectionTypeA2Dual(KRTToRCBijectionTypeC):
             p = self.ret_rig_con[n-1]
             for i in range(len(p)):
                 if p._list[i] == width_n:
-                    p.rigging[i] = p.rigging[i] - QQ(1)/QQ(2)
+                    p.rigging[i] = p.rigging[i] - QQ((1, 2))
                     break
             return
 
@@ -162,7 +162,7 @@ class KRTToRCBijectionTypeA2Dual(KRTToRCBijectionTypeC):
                         partition._list.insert(j+1, max_width + 2)
                         partition.rigging[j+1] = None
                     break
-                elif partition.vacancy_numbers[i] - QQ(1)/QQ(2) == partition.rigging[i] and not case_QS:
+                elif partition.vacancy_numbers[i] - QQ((1, 2)) == partition.rigging[i] and not case_QS:
                     case_QS = True
                     partition._list[i] += 1
                     partition.rigging[i] = None
@@ -198,7 +198,7 @@ class KRTToRCBijectionTypeA2Dual(KRTToRCBijectionTypeC):
             num_rows = len(partition)
             for i in range(num_rows):
                 if partition._list[i] == width_n:
-                    partition.rigging[i] = partition.rigging[i] - QQ(1)/QQ(2)
+                    partition.rigging[i] = partition.rigging[i] - QQ((1, 2))
                     break
 
 
@@ -249,7 +249,7 @@ class RCToKRTBijectionTypeA2Dual(RCToKRTBijectionTypeC):
                         case_S[n-1] = True
                         ell[2*n-1] = i
                         break
-                    elif partition.vacancy_numbers[i] - QQ(1)/QQ(2) == partition.rigging[i] and not case_Q:
+                    elif partition.vacancy_numbers[i] - QQ((1, 2)) == partition.rigging[i] and not case_Q:
                         case_Q = True
                         # This will never be singular
                         last_size = partition[i] + 1
@@ -330,7 +330,7 @@ class RCToKRTBijectionTypeA2Dual(RCToKRTBijectionTypeC):
         if row_num_bar_next is not None:
             if case_Q:
                 # This will always be the largest value
-                self.cur_partitions[n-1].rigging[row_num_bar_next] = self.cur_partitions[n-1].vacancy_numbers[row_num_bar_next] - QQ(1)/QQ(2)
+                self.cur_partitions[n-1].rigging[row_num_bar_next] = self.cur_partitions[n-1].vacancy_numbers[row_num_bar_next] - QQ((1, 2))
             else:
                 self.cur_partitions[n-1].rigging[row_num_bar_next] = self.cur_partitions[n-1].vacancy_numbers[row_num_bar_next]
 
