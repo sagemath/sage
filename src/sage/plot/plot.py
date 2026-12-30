@@ -2178,28 +2178,26 @@ def _plot(funcs, xrange, parametric=False,
     orig_funcs = funcs  # keep the original functions (for use in legend labels)
     excluded_points = []
     imag_tol = options["imaginary_tolerance"]
-    funcs, ranges = setup_for_eval_on_grid(funcs,
-                                           [xrange],
-                                           options['plot_points'],
-                                           imaginary_tolerance=imag_tol)
-    xmin, xmax, delta = ranges[0]
-    xrange = ranges[0][:2]
-    # parametric_plot will be a list or tuple of two functions (f,g)
-    # and will plotted as (f(x), g(x)) for all x in the given range
-    if parametric:
-        f, g = funcs
-    # or we have only a single function to be plotted:
+    if parametric and isinstance(funcs, (list, tuple)) and funcs and isinstance(funcs[0], (list, tuple)):
+        multiple = True
+        options.update(parametric=True, randomize=randomize)
     else:
-        f = funcs
+        funcs, ranges = setup_for_eval_on_grid(funcs,
+                                               [xrange],
+                                               options['plot_points'],
+                                               imaginary_tolerance=imag_tol)
+        xmin, xmax, delta = ranges[0]
+        xrange = ranges[0][:2]
+        multiple = not parametric and isinstance(funcs, (list, tuple))
 
-    # Keep ``rgbcolor`` option 'automatic' only for lists of functions.
-    # Otherwise, let the plot color be 'blue'.
-    if parametric or not isinstance(funcs, (list, tuple)):
+    if not multiple:
+        if parametric:
+            f, g = funcs
+        else:
+            f = funcs
         if 'rgbcolor' in options.keys() and options['rgbcolor'] == 'automatic':
             options['rgbcolor'] = (0, 0, 1)  # default color for a single curve.
-
-    # Check to see if funcs is a list of functions that will be all plotted together.
-    if isinstance(funcs, (list, tuple)) and not parametric:
+    else:
         def golden_rainbow(i, lightness=0.4):
             # note: sage's "blue" has hue-saturation-lightness values (2/3, 1, 1/2).
             g = 0.61803398875
@@ -2578,7 +2576,8 @@ def parametric_plot(funcs, *args, **kwargs):
 
     INPUT:
 
-    - ``funcs`` -- 2 or 3-tuple of functions, or a vector of dimension 2 or 3
+    - ``funcs`` -- two or three functions, a vector of dimension 2 or 3,
+      or a list of coordinate pairs for several 2D curves sharing one range
 
     - ``other options`` -- passed to :func:`plot` or :func:`~sage.plot.plot3d.parametric_plot3d.parametric_plot3d`
 
@@ -2690,6 +2689,15 @@ def parametric_plot(funcs, *args, **kwargs):
         #g = parametric_plot( vector([t, t+1, t**2]), (t, 0, 1)) # long time
         #sphinx_plot(g)
 
+    Plot several 2D curves over the same parameter range (:issue:`34826`).
+    Colors and legend labels can be specified for each curve as in :func:`plot`::
+
+        sage: curves = [(t, t^n) for n in (1, 2, 3)]
+        sage: p = parametric_plot(curves, (t, 0, 1), color=['red', 'green', 'blue'],
+        ....:                     plot_points=3, randomize=False, adaptive_recursion=0)
+        sage: [line[1] for line in p]
+        [(0.5, 0.5), (0.5, 0.25), (0.5, 0.125)]
+
     Plotting in logarithmic scale is possible with 2D plots. The keyword
     ``aspect_ratio`` will be ignored if the scale is not ``'loglog'`` or
     ``'linear'``.::
@@ -2738,6 +2746,13 @@ def parametric_plot(funcs, *args, **kwargs):
         ...
         ValueError: there are more variables than variable ranges
 
+    All curves must have two coordinates::
+
+        sage: parametric_plot([(t, t^2), (t, t^2, t^3)], (t, 0, 1))
+        Traceback (most recent call last):
+        ...
+        ValueError: expected pairs of functions for 2D parametric curves
+
     One test for :issue:`7165`::
 
         sage: m = SR.var('m')
@@ -2752,8 +2767,16 @@ def parametric_plot(funcs, *args, **kwargs):
             break
 
     num_funcs = len(funcs)
+    multiple = isinstance(funcs, (list, tuple)) and any(isinstance(f, (list, tuple)) for f in funcs)
+    if multiple:
+        if not all(isinstance(f, (list, tuple)) and len(f) == 2 for f in funcs):
+            raise ValueError("expected pairs of functions for 2D parametric curves")
+        num_funcs = 2
+        coordinates = [f for pair in funcs for f in pair]
+    else:
+        coordinates = funcs
 
-    num_vars = len(sage.plot.misc.unify_arguments(funcs)[0])
+    num_vars = len(sage.plot.misc.unify_arguments(coordinates)[0])
     if num_vars > num_ranges:
         raise ValueError("there are more variables than variable ranges")
 
