@@ -1,23 +1,8 @@
-from sage.rings.polynomial.pbori.pbori import (
-    BooleanPolynomialVector,
-    BooleSet,
-    Monomial,
-    Polynomial,
-    if_then_else,
-    ll_red_nf_noredsb,
-    ll_red_nf_noredsb_single_recursive_call,
-    ll_red_nf_redsb,
-    substitute_variables,
-    top_index,
-)
-from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
-from sage.rings.polynomial.pbori.rank import rank
-from sage.rings.polynomial.pbori.statistics import used_vars_set
-
-lead_index = top_index
-
-
 def combine(reductors, p, reduce=None):
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleSet,
+        if_then_else
+    )
     p_nav = p.navigation()
     assert p_nav.value() < reductors.navigation().value()
     p_else = BooleSet(p_nav.else_branch(), p.ring())
@@ -27,10 +12,13 @@ def combine(reductors, p, reduce=None):
 
 
 def llredsb_Cudd_style(polys):
-
+    from sage.rings.polynomial.pbori.pbori import (
+        Polynomial,
+        ll_red_nf_redsb
+    )
     reductors = Polynomial(polys[0].ring().one()).set() if polys else None
 
-    linear_lead = sorted(polys, key=lead_index, reverse=True)
+    linear_lead = sorted(polys, key=top_index, reverse=True)
     assert len({p.lex_lead() for p in linear_lead}) == len(polys)
     assert not any(p.constant() for p in polys)
     assert len([p for p in polys if p.lex_lead_deg() == 1]) == len(polys)
@@ -41,8 +29,13 @@ def llredsb_Cudd_style(polys):
 
 
 def ll_encode(polys, reduce=False, prot=False, reduce_by_linear=True):
+    from sage.rings.polynomial.pbori.pbori import (
+        Polynomial,
+        ll_red_nf_redsb,
+        top_index
+    )
     polys = [Polynomial(p) for p in polys]
-    linear_lead = sorted(polys, key=lead_index, reverse=True)
+    linear_lead = sorted(polys, key=top_index, reverse=True)
     assert len({p.lex_lead() for p in linear_lead}) == len(polys)
     assert not any(p.constant() for p in polys)
     assert len([p for p in polys if p.lex_lead_deg() == 1]) == len(polys)
@@ -77,6 +70,12 @@ def eliminate(polys, on_the_fly=False, prot=False, reduction_function=None,
     r"""
     There exists an optimized variant, which reorders the variable in a different ring.
     """
+    from sage.rings.polynomial.pbori.pbori import (
+        Polynomial,
+        ll_red_nf_noredsb,
+        ll_red_nf_noredsb_single_recursive_call,
+        ll_red_nf_redsb
+    )
     polys = [Polynomial(p) for p in polys]
     rest = []
     linear_leads = []
@@ -128,6 +127,9 @@ def eliminate(polys, on_the_fly=False, prot=False, reduction_function=None,
 
 
 def construct_map_by_indices(to_ring, idx_mapping):
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleanPolynomialVector
+    )
     v = BooleanPolynomialVector((max(idx_mapping.keys()) + 1) * [to_ring.zero()])
     for (from_idx, to_idx) in idx_mapping.items():
         val = to_ring.variable(to_idx)
@@ -136,9 +138,18 @@ def construct_map_by_indices(to_ring, idx_mapping):
 
 
 def eliminate_ll_ranked(ll_system, to_reduce,
-                        reduction_function=ll_red_nf_noredsb,
+                        reduction_function=None,
                         reduce_ll_system=False, prot=False):
-
+    from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
+    from sage.rings.polynomial.pbori.rank import rank
+    from sage.rings.polynomial.pbori.statistics import used_vars_set
+    from sage.rings.polynomial.pbori.pbori import (
+        Monomial,
+        ll_red_nf_noredsb,
+        substitute_variables
+    )
+    if reduction_function is None:
+        reduction_function = ll_red_nf_noredsb
     assert ll_system
     from_ring = ll_system[0].ring()
 
@@ -240,6 +251,9 @@ class RingMap:
             sage: mapping(x(1)+1)
             x(1) + 1
         """
+        from sage.rings.polynomial.pbori.pbori import (
+            BooleanPolynomialVector
+        )
         def vars(ring):
             return [ring.variable(i) for i in range(ring.n_variables())]
 
@@ -281,6 +295,7 @@ class RingMap:
             sage: mapping(x(1)+1)
             x(1) + 1
         """
+        from sage.rings.polynomial.pbori.pbori import substitute_variables
         return substitute_variables(self.to_ring, self.to_map, poly)
 
     def invert(self, poly):
@@ -299,4 +314,5 @@ class RingMap:
             sage: mapping.invert(mapping(x(1)+1))
             x(1) + 1
         """
+        from sage.rings.polynomial.pbori.pbori import substitute_variables
         return substitute_variables(self.from_ring, self.from_map, poly)

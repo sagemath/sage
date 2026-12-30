@@ -1667,9 +1667,14 @@ class PolynomialSequence_gf2(PolynomialSequence_generic):
         from sage.features.brial import Brial
         Brial().require()
 
-        from sage.rings.polynomial.pbori.ll import (eliminate, ll_encode,
-                                                    ll_red_nf_redsb)
-        from sage.rings.polynomial.pbori.pbori import gauss_on_polys
+        from sage.rings.polynomial.pbori.ll import (
+            eliminate,
+            ll_encode
+        )
+        from sage.rings.polynomial.pbori.pbori import (
+            gauss_on_polys,
+            ll_red_nf_redsb
+        )
 
         F = self
         reductors = []

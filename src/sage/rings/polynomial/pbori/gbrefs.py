@@ -4,8 +4,6 @@ import re
 from io import StringIO
 from types import ModuleType
 
-from sage.rings.polynomial.pbori.pbori import Polynomial
-
 AUTO = "auto"
 SINGLE = "single"
 
@@ -100,6 +98,7 @@ def declare_ring(blocks, context=None):
 """
     exec(import_header + content, module.__dict__)
     if hasattr(module, "ideal"):
+        from sage.rings.polynomial.pbori.pbori import Polynomial
         module.ideal = [Polynomial(p) for p in module.ideal]
     return module
 

@@ -1,21 +1,14 @@
-from sage.rings.polynomial.pbori.pbori import (
-    BooleConstant,
-    BooleSet,
-    Monomial,
-    Polynomial,
-    Variable,
-    if_then_else,
-    mod_mon_set,
-    top_index,
-)
-
-
 def all_monomials_of_degree_d_old(d, variables):
     """
     Return monomials of degree d in the given variables.
 
     Obsolete version ?
     """
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleConstant,
+        Polynomial,
+        top_index
+    )
     if d == 0:
         return BooleConstant(1)
 
@@ -39,6 +32,13 @@ def all_monomials_of_degree_d(d, variables):
     """
     Return monomials of degree d in the given variables.
     """
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleConstant,
+        BooleSet,
+        Monomial,
+        Polynomial,
+        if_then_else
+    )
     variables = Monomial(variables)
     variables = list(variables.variables())
     if not variables:
@@ -73,6 +73,12 @@ def power_set(variables):
     """
     Return all subsets of the given variables.
     """
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleConstant,
+        Polynomial,
+        if_then_else,
+        top_index
+    )
     if not variables:
         return BooleConstant(1)
     variables = sorted(set(variables), reverse=True, key=top_index)
@@ -83,6 +89,11 @@ def power_set(variables):
 
 
 if __name__ == '__main__':
+    from sage.rings.polynomial.pbori.pbori import (
+        Polynomial,
+        Variable,
+        mod_mon_set
+    )
     from .blocks import Block, declare_ring
     r = declare_ring([Block("x", 10000)], globals())
     print(list(all_monomials_of_degree_d(0, [Variable(i) for i in range(100)])))
@@ -111,6 +122,7 @@ if __name__ == '__main__':
 
 
 def monomial_from_indices(ring, indices):
+    from sage.rings.polynomial.pbori.pbori import Monomial
     res = Monomial(ring)
     for i in sorted(indices, reverse=True):
         res = res * ring.variable(i)

@@ -30,7 +30,6 @@ Classes and Methods
 
 from random import Random
 
-from sage.rings.polynomial.pbori.pbori import if_then_else as ite
 from sage.rings.integer_ring import ZZ
 from sage.functions.other import ceil
 from sage.misc.cachefunc import cached_method, cached_function
@@ -213,6 +212,9 @@ class CNFEncoder(ANF2CNFConverter):
         res = list()
 
         def choose(s):
+            from sage.rings.polynomial.pbori.pbori import (
+                if_then_else as ite
+            )
             indices = []
             assert not s.empty()
             nav = s.navigation()

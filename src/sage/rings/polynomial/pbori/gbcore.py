@@ -15,13 +15,7 @@ from sage.rings.polynomial.pbori.nf import (
     symmGB_F2_C,
     symmGB_F2_python,
 )
-from sage.rings.polynomial.pbori.pbori import (
-    GroebnerStrategy,
-    Monomial,
-    OrderCode,
-    Polynomial,
-    ll_red_nf_redsb,
-)
+
 from sage.rings.polynomial.pbori.statistics import used_vars_set
 
 
@@ -52,6 +46,10 @@ def filter_newstyle_options(func, **options):
 
 
 def want_interpolation_gb(G):
+    from sage.rings.polynomial.pbori.pbori import (
+        OrderCode,
+        Polynomial
+    )
     if not G or G[0].ring().get_order_code() != OrderCode.lp or len(G) != 1:
         return False
     p = Polynomial(G[0])
@@ -85,6 +83,8 @@ def ll_heuristic(d):
 
 
 def change_order_heuristic(d):
+    from sage.rings.polynomial.pbori.pbori import OrderCode
+
     d_orig = d
     d = copy(d)
     I = d["I"]
@@ -196,6 +196,7 @@ def with_heuristic(heuristic_function):
 
 
 def clean_polys_pre(I):
+    from sage.rings.polynomial.pbori.pbori import Polynomial
     wrap = (Polynomial(p) for p in I)
     return (list({p for p in wrap if not p.is_zero()}), None)
 
@@ -276,6 +277,8 @@ def llfirst_pre(I, prot):
 
 
 def ll_constants_pre(I):
+    from sage.rings.polynomial.pbori.pbori import ll_red_nf_redsb
+
     ll_res = []
 
     while any(p.lex_lead_deg() == 1 and (p + p.lex_lead()).constant()
@@ -338,6 +341,8 @@ def variety_size_from_gb(I):
         sage: variety_size_from_gb(mons)
         1.2676506002282294e+30
     """
+    from sage.rings.polynomial.pbori.pbori import Monomial, Polynomial
+
     I = (Polynomial(p) for p in I)
     I = [p for p in I if not p.is_zero()]
     if not I:
@@ -456,12 +461,15 @@ def result_to_list_post(I, state):
 
 
 def fix_deg_bound_post(I, state):
+    from sage.rings.polynomial.pbori.pbori import GroebnerStrategy
     if isinstance(I, GroebnerStrategy):
         return I.all_generators()
     return I
 
 
 def incremental_pre(I, prot, kwds):
+    from sage.rings.polynomial.pbori.pbori import Polynomial
+
     def sort_key(p):
         p = Polynomial(p)
         return (p.navigation().value(), -p.deg())
@@ -508,6 +516,7 @@ def eliminate_identical_variables_pre(I, prot):
                 chosen = sleads[0]
                 ll_system.extend(chosen + v for v in sleads[1:])
     if ll_system:
+        from sage.rings.polynomial.pbori.pbori import ll_red_nf_redsb
         ll_encoded = ll_encode(ll_system, reduce=True)
         I = {ll_red_nf_redsb(p, ll_encoded) for p in I}
     return (I, ll_system)
@@ -562,6 +571,11 @@ def groebner_basis(I, heuristic=True, unique_ideal_generator=False,
 
     if not I:
         return I
+
+    from sage.rings.polynomial.pbori.pbori import (
+        OrderCode,
+        Polynomial
+    )
 
     if full_prot:
         prot = True

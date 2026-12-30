@@ -73,18 +73,11 @@ AUTHOR:
         [a, b, c, d, e, y2]
 """
 
-import weakref
-
-from sage.rings.polynomial.pbori.pbori import (
-    BooleanPolynomialRing,
-    BooleanPolynomialVector,
-    TermOrder_from_pb_order,
-    add_up_polynomials,
-    gauss_on_polys as _gauss_on_polys
-)
-
-
 def Ring(n, order='lp', names=None, blocks=None):
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleanPolynomialRing,
+        TermOrder_from_pb_order
+    )
     if blocks is None:
         blocks = []
     pbnames = names
@@ -97,10 +90,8 @@ def Ring(n, order='lp', names=None, blocks=None):
 
 # todo: PolyBoRi's original interface uses its WeakRingPtr here
 def WeakRingRef(ring):
+    import weakref
     return weakref.weakref(ring)
-
-
-_add_up_polynomials = add_up_polynomials
 
 
 def add_up_polynomials(polys, init):
@@ -108,6 +99,10 @@ def add_up_polynomials(polys, init):
     Add up the polynomials in polys (which should be a
     ``BooleanPolynomialVector`` or a sequence of ???
     """
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleanPolynomialVector,
+        add_up_polynomials as _add_up_polynomials
+    )
     if not isinstance(polys, BooleanPolynomialVector):
         vec = BooleanPolynomialVector
         for p in polys:
@@ -118,5 +113,9 @@ def add_up_polynomials(polys, init):
 
 
 def gauss_on_polys(l):
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleanPolynomialVector,
+        gauss_on_polys as _gauss_on_polys
+    )
     vec = BooleanPolynomialVector(l)
     return list(_gauss_on_polys(vec))

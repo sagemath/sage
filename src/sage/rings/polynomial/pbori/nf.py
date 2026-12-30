@@ -4,18 +4,6 @@ from warnings import warn
 from sage.rings.polynomial.pbori.easy_polynomials import (
     easy_linear_polynomials as easy_linear_polynomials_func,
 )
-from sage.rings.polynomial.pbori.pbori import (
-    BooleanPolynomialVector,
-    BooleSet,
-    GroebnerStrategy,
-    Monomial,
-    Polynomial,
-    ReductionStrategy,
-    Variable,
-    easy_linear_factors,
-    mod_mon_set,
-    parallel_reduce,
-)
 from sage.rings.polynomial.pbori.statistics import used_vars_set
 
 
@@ -40,6 +28,11 @@ def build_and_print_matrices(v, strat):
     Old solution using PIL, the currently used implementation is done in C++
     and plots the same matrices, as being calculated
     """
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleSet,
+        Monomial,
+        Polynomial
+    )
     treated = BooleSet()
     v = list(v)
     if not v:
@@ -99,6 +92,7 @@ def multiply_polynomials(l, ring):
         sage: multiply_polynomials([x(3), x(2)+x(5)*x(6), x(0), x(0)+1], r)
         0
     """
+    from sage.rings.polynomial.pbori.pbori import Polynomial
     l = [Polynomial(p) for p in l]
 
     def sort_key(p):
@@ -116,6 +110,12 @@ def build_and_print_matrices_deg_colored(v, strat):
     """
     if not v:
         return
+
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleSet,
+        Monomial,
+        Polynomial
+    )
 
     treated = BooleSet()
     v = list(v)
@@ -166,6 +166,9 @@ def build_and_print_matrices_deg_colored(v, strat):
 
 
 def high_probability_polynomials_trick(p, strat):
+    from sage.rings.polynomial.pbori.pbori import (
+        easy_linear_factors
+    )
     lead_deg = p.lead_deg()
     if lead_deg <= 4:
         return
@@ -226,6 +229,15 @@ def symmGB_F2_python(G, deg_bound=1000000000000, over_deg_bound=0,
                      easy_linear_polynomials=True):
     if use_noro and use_faugere:
         raise ValueError('both use_noro and use_faugere specified')
+
+    from sage.rings.polynomial.pbori.pbori import (
+        BooleanPolynomialVector,
+        BooleSet,
+        GroebnerStrategy,
+        Polynomial,
+        mod_mon_set,
+        parallel_reduce
+    )
 
     def add_to_basis(strat, p):
         if p.is_zero():
@@ -380,6 +392,13 @@ def symmGB_F2_python(G, deg_bound=1000000000000, over_deg_bound=0,
 
 
 def GPS(G, vars_start, vars_end):
+    from sage.rings.polynomial.pbori.pbori import (
+        GroebnerStrategy,
+        Monomial,
+        Polynomial,
+        Variable
+    )
+
     def step(strat, trace, var, val):
         print("plugin: ", var, val)
         print("npairs", strat.npairs())
@@ -417,6 +436,11 @@ def GPS(G, vars_start, vars_end):
 
 
 def GPS_with_proof_path(G, proof_path, deg_bound, over_deg_bound):
+    from sage.rings.polynomial.pbori.pbori import (
+        GroebnerStrategy,
+        Polynomial
+    )
+
     def step(strat, trace, proof_path, pos, val):
         print(proof_path)
         print("plugin: ", pos, val, proof_path[pos])
@@ -467,6 +491,13 @@ def GPS_with_proof_path(G, proof_path, deg_bound, over_deg_bound):
 
 def GPS_with_suggestions(G, deg_bound, over_deg_bound, opt_lazy=True,
                          opt_red_tail=True, initial_bb=True):
+    from sage.rings.polynomial.pbori.pbori import (
+        GroebnerStrategy,
+        Monomial,
+        Polynomial,
+        Variable
+    )
+
     def step(strat, trace, var, val):
         print(trace)
         plug_p = val + var
@@ -544,6 +575,11 @@ def GPS_with_suggestions(G, deg_bound, over_deg_bound, opt_lazy=True,
 
 
 def GPS_with_non_binary_proof_path(G, proof_path, deg_bound, over_deg_bound):
+    from sage.rings.polynomial.pbori.pbori import (
+        GroebnerStrategy,
+        Polynomial
+    )
+
     def step(strat, trace, proof_path, pos, choice):
         print(proof_path)
         print("plugin: ", pos)
@@ -602,6 +638,12 @@ def symmGB_F2_C(G, opt_exchange=True,
                 draw_matrices=False):
     if use_noro:
         raise NotImplementedError("noro not implemented for symmgb")
+
+    from sage.rings.polynomial.pbori.pbori import (
+        GroebnerStrategy,
+        Polynomial
+    )
+
     if isinstance(G, list):
         if not G:
             return []
@@ -646,6 +688,11 @@ def normal_form(poly, ideal, reduced=True):
         sage: normal_form(x+y,[x,y])
         0
     """
+    from sage.rings.polynomial.pbori.pbori import (
+        Polynomial,
+        ReductionStrategy
+    )
+
     ring = poly.ring()
     strat = ReductionStrategy(ring)
     strat.opt_red_tail = reduced
