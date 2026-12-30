@@ -166,6 +166,9 @@ def plot_vector_field(f_g, xrange, yrange, **options):
 
     ``plot_vector_field((f,g), (xvar,xmin,xmax), (yvar,ymin,ymax))``
 
+    Alternatively, pass a single function of two variables returning
+    the two components of the vector at each point.
+
     EXAMPLES:
 
     Plot some vector fields involving sin and cos::
@@ -190,6 +193,17 @@ def plot_vector_field(f_g, xrange, yrange, **options):
         x, y = var('x y')
         g = plot_vector_field((y,(cos(x)-2) * sin(x)), (x,-pi,pi), (y,-pi,pi))
         sphinx_plot(g)
+
+    A function returning a vector can use the numerical coordinates to
+    choose a direction at each point (:issue:`22115`)::
+
+        sage: def field(x, y):
+        ....:     return vector((0, 1)) if x < y else vector((1, 0))
+        sage: p = plot_vector_field(field, (0, 1), (0, 1), plot_points=2)
+        sage: p[0].xvec_array.tolist()
+        [1.0, 0.0, 1.0, 1.0]
+        sage: p[0].yvec_array.tolist()
+        [0.0, 1.0, 0.0, 0.0]
 
     Plot a gradient field::
 
@@ -255,20 +269,30 @@ def plot_vector_field(f_g, xrange, yrange, **options):
         g = plot_vector_field((x,y), (x,-2,2), (y,-2,2), xmax=10)
         sphinx_plot(g)
     """
-    f, g = f_g
     from sage.plot.graphics import Graphics
     from sage.plot.misc import setup_for_eval_on_grid
-    z, ranges = setup_for_eval_on_grid([f, g], [xrange, yrange],
-                                       options['plot_points'])
-    f, g = z
+
+    # Symbolic vectors are callable too, so try the component pair first.
+    try:
+        f, g = f_g
+    except TypeError:
+        if not callable(f_g):
+            raise
+        field, ranges = setup_for_eval_on_grid(f_g, [xrange, yrange], options['plot_points'])
+    else:
+        (f, g), ranges = setup_for_eval_on_grid([f, g], [xrange, yrange], options['plot_points'])
+
+        def field(x, y):
+            return f(x, y), g(x, y)
 
     xpos_array, ypos_array, xvec_array, yvec_array = [], [], [], []
     for x in xsrange(*ranges[0], include_endpoint=True):
         for y in xsrange(*ranges[1], include_endpoint=True):
             xpos_array.append(x)
             ypos_array.append(y)
-            xvec_array.append(f(x, y))
-            yvec_array.append(g(x, y))
+            dx, dy = field(x, y)
+            xvec_array.append(dx)
+            yvec_array.append(dy)
 
     import numpy
     xvec_array = numpy.ma.masked_invalid(numpy.array(xvec_array, dtype=float))
