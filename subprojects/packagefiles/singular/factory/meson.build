@@ -33,6 +33,7 @@ inc_dirs = [include_directories('include', 'include/factory', '.'), src, interna
 
 # Compiler flags
 cpp_args = [
+  # On Windows, the headers otherwise declare all functions as dllimport but we build a static library
   '-DFACTORY_BUILDING_DLL',
 ]
 
@@ -283,4 +284,5 @@ factory_dep = declare_dependency(
   link_with: libfactory,
   dependencies: [gmp, flint, ntl],
   sources: gen_headers,
+  compile_args: cpp_args,
 )
