@@ -1019,6 +1019,37 @@ class FiniteDynamicalSystem(DiscreteDynamicalSystem):
         return "A finite discrete dynamical system with ground set " \
                + repr(self._X)
 
+    def is_permutation(self) -> bool:
+        r"""
+        Return whether the evolution permutes the ground set.
+
+        On a finite set, a map is a permutation if and only if its image
+        equals the ground set. This test evaluates the evolution once per
+        element and requires hashable elements.
+
+        EXAMPLES::
+
+            sage: from sage.dynamics.finite_dynamical_system import FiniteDynamicalSystem
+            sage: F = FiniteDynamicalSystem(GF(5), lambda x: x**3)
+            sage: F.is_permutation()
+            True
+            sage: FiniteDynamicalSystem(GF(5), lambda x: x**2).is_permutation()
+            False
+
+        Distinct images alone do not suffice if they lie outside the
+        ground set::
+
+            sage: FiniteDynamicalSystem(range(3), lambda x: x + 1).is_permutation()
+            False
+
+        TESTS::
+
+            sage: FiniteDynamicalSystem([], lambda x: x).is_permutation()
+            True
+        """
+        ground_set = set(self)
+        return {self._phi(x) for x in ground_set} == ground_set
+
     def is_invariant(self, f) -> bool:
         r"""
         Check if ``f`` is an invariant of ``self``.
