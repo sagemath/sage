@@ -2721,6 +2721,12 @@ class DocTestTask:
                 sage_options=options,
                 optionflags=doctest.NORMALIZE_WHITESPACE | doctest.ELLIPSIS,
                 baseline=baseline)
+            if options.junitxml:
+                from io import StringIO
+
+                from sage.doctest.control import Logger
+                messages = StringIO()
+                runner.msgfile = Logger(runner.msgfile, messages)
             runner.basename = self.source.basename
             runner.filename = self.source.path
             N = options.file_iterations
@@ -2733,6 +2739,8 @@ class DocTestTask:
                 doctests, extras = self._run(runner, options, results)
                 runner.summarize(options.verbose)
                 if runner.update_results(results):
+                    if options.junitxml:
+                        results.failure_output = messages.getvalue()
                     break
 
             if extras['tab']:

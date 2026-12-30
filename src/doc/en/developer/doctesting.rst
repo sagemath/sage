@@ -1392,6 +1392,16 @@ To specify a logfile (rather than use the default which is created for
         cumulative wall time: 4.3 seconds
 
 
+For a JUnit XML report, use ``--junitxml``. The ``sage.doctest`` suite
+contains one test case per source file for each global iteration. Failed
+examples include their diagnostics, and timeouts and crashes appear as
+errors. Files with no doctests to run are marked as skipped. If the
+command also runs pytest, its results appear in a separate suite.
+
+.. code-block:: console
+
+    $ ./sage -tp 2 --junitxml results.xml src/sage/doctest
+
 To give a json file storing the timings and pass/fail status for each file, use the
 ``--stats-path`` flag; the default location of this file is ``~/.sage/timings2.json``.
 The doctester reads it if it exists, for the purpose of sorting the files

@@ -4,8 +4,29 @@ import os
 import subprocess
 import sys
 import textwrap
+import xml.etree.ElementTree as ET
 
 import pytest
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="doctest workers require fork")
+def test_junit_xml(tmp_path):
+    """Combine parallel doctests and pytest results without changing the exit status."""
+    (tmp_path / "example.rst").write_text("::\n\n    sage: print('<&>' + chr(1))\n    expected\n")
+    (tmp_path / "other.rst").write_text("::\n\n    sage: 2 + 2\n    4\n")
+    (tmp_path / "sample_test.py").write_text("def test_sample():\n    pass\n")
+    report = tmp_path / "results.xml"
+    report.touch()
+    result = subprocess.run(
+        [sys.executable, "-m", "sage.doctest", "-p2", "--optional=sage", "--junitxml", str(report),
+         "example.rst", "other.rst", "sample_test.py"],
+        cwd=tmp_path, capture_output=True, text=True, timeout=120, check=False)
+    assert result.returncode == 1, result.stdout + result.stderr
+    root = ET.parse(report).getroot()
+    suite = root.find("testsuite[@name='sage.doctest']")
+    assert suite.get("failures") == "1"
+    assert "<&>\ufffd" in suite.find("testcase/failure").text
+    assert root.find("testsuite/testcase[@name='test_sample']") is not None
 
 
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="doctest workers require fork")

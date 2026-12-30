@@ -60,6 +60,7 @@ def _make_parser():
     what.add_argument("--installed", action="store_true", default=False, help="test all installed modules of the Sage library")
     parser.add_argument("--logfile", type=argparse.FileType('a'), metavar="FILE", help="log all output to FILE")
 
+    parser.add_argument("--junitxml", metavar="FILE", help="write a JUnit XML test report to FILE")
     parser.add_argument("--format", choices=["sage", "github"], default="sage",
                         help="set format of error messages and warnings")
     parser.add_argument("-l", "--long", action="store_true", default=False, help="include lines with the phrase 'long time'")
@@ -184,7 +185,7 @@ def main():
             in_filenames = True
             new_arguments.append('--')
         new_arguments.append(arg)
-        afterlog = arg in ['--logfile', '--stats_path', '--stats-path',
+        afterlog = arg in ['--logfile', '--junitxml', '--stats_path', '--stats-path',
                            '--baseline_stats_path', '--baseline-stats-path']
 
     args = parser.parse_args(new_arguments)
@@ -265,12 +266,20 @@ def main():
             for f in args.filenames
             if f.endswith("_test.py") or os.path.isdir(f) or not os.path.exists(f)
         ]
+    pytest_xml = None
     if filenames:
+        if args.junitxml:
+            from sage.misc.temporary_file import tmp_filename
+            pytest_xml = tmp_filename(ext=".xml")
+            pytest_options.append(f"--junitxml={pytest_xml}")
         print(f"Running pytest on {filenames} with options {pytest_options}")
         exit_code_pytest = pytest.main(filenames + pytest_options)
         if exit_code_pytest == 5:
             # Exit code 5 means there were no test files, pass in this case
             exit_code_pytest = 0
+
+    if args.junitxml and hasattr(DC, 'reporter'):
+        DC.reporter.write_junit_xml(pytest_xml)
 
     if err == 0:
         return exit_code_pytest
