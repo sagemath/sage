@@ -8,3 +8,8 @@ array_auto_collapse = false
 reorder_arrays = true
 reorder_inline_tables = true
 reorder_keys = true
+
+[[rule]]
+# The order matters here as coverage has special handling for the first specified path
+formatting = { reorder_arrays = false }
+keys = ["tool.coverage.paths"]
