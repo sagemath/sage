@@ -5933,6 +5933,13 @@ class Permutations(UniqueRepresentation, Parent):
          ['t', 'c', 'a'],
          ['t', 'a', 'c']]
 
+    The elements of the input list must be hashable (:issue:`38814`).
+    To permute rows given as lists, convert each row to a tuple::
+
+        sage: rows = [[1, 2], [3, 4]]
+        sage: Permutations([tuple(row) for row in rows]).list()
+        [[(1, 2), (3, 4)], [(3, 4), (1, 2)]]
+
     ::
 
         sage: p = Permutations(['c', 'a', 't'], 2); p

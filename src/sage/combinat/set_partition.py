@@ -2029,6 +2029,13 @@ class SetPartitions(UniqueRepresentation, Parent):
         sage: SetPartitions(7, [3,3,1]).cardinality()                                   # needs sage.libs.flint
         70
 
+    The elements of ``s`` must be hashable (:issue:`38814`). To partition
+    a list of points given as lists, convert each point to a tuple::
+
+        sage: points = [[1, 2], [3, 4]]
+        sage: SetPartitions([tuple(p) for p in points]).list()
+        [{{(1, 2), (3, 4)}}, {{(1, 2)}, {(3, 4)}}]
+
     In strings, repeated letters are not considered distinct as of
     :issue:`14140`::
 
