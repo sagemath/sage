@@ -354,10 +354,18 @@ class Arrow(GraphicPrimitive):
             sage: p1.shrinkB == p2.shrinkB
             True
 
-        Dashed arrows should have solid arrowheads, :issue:`12852`. We tried to
-        make up a test for this, which turned out to be fragile and hence was
-        removed. In general, robust testing of graphics seems basically need a
-        human eye or AI.
+        Dashed arrows should have solid arrowheads (:issue:`12852`). Check
+        that both heads are drawn for a double-ended arrow (:issue:`22846`)::
+
+            sage: from matplotlib.backends.backend_agg import RendererAgg
+            sage: from unittest.mock import patch
+            sage: a = arrow((2, 2), (3, 5), head=2, linestyle='dashdot')
+            sage: p = a[0]._render_on_subplot(sp)
+            sage: renderer = RendererAgg(640, 480, 72)
+            sage: with patch.object(renderer, 'draw_path') as draw:
+            ....:     p.draw(renderer)
+            sage: draw.call_count
+            3
         """
         from sage.plot.misc import get_matplotlib_linestyle
 
@@ -441,9 +449,11 @@ class Arrow(GraphicPrimitive):
                         for pe1 in self._pe_list:
                             pe1.draw_path(renderer, gc, tpath, affine, rgbFace)
 
-            pe1 = ConditionalStroke(CheckNthSubPath(p, 0), [pe.Stroke()])
-            pe2 = ConditionalStroke(CheckNthSubPath(p, 1), [pe.Stroke(dashes={'dash_offset': 0, 'dash_list': None})])
-            p.set_path_effects([pe1, pe2])
+            effects = [ConditionalStroke(CheckNthSubPath(p, 0), [pe.Stroke()])]
+            solid = pe.Stroke(dashes={'dash_offset': 0, 'dash_list': None})
+            for n in ((1, 2) if head == 2 else (1,)):
+                effects.append(ConditionalStroke(CheckNthSubPath(p, n), [solid]))
+            p.set_path_effects(effects)
 
         subplot.add_patch(p)
         return p
