@@ -1,4 +1,3 @@
-# sage.doctest: needs sage.graphs sage.groups
 r"""
 Links
 
@@ -1285,13 +1284,13 @@ class Link(SageObject):
         EXAMPLES::
 
             sage: K = Link([[[1, -2, 3, -1, 2, -3]],[-1, -1, -1]])
-            sage: K._khovanov_homology_cached(-5, 'native')                             # needs sage.modules
+            sage: K._khovanov_homology_cached(-5, 'native')
             ((-3, 0), (-2, Z), (-1, 0), (0, 0))
 
         The figure eight knot::
 
             sage: L = Link([[1, 6, 2, 7], [5, 2, 6, 3], [3, 1, 4, 8], [7, 5, 8, 4]])
-            sage: L._khovanov_homology_cached(-1, 'native')                             # needs sage.modules
+            sage: L._khovanov_homology_cached(-1, 'native')
             ((-2, 0), (-1, Z), (0, Z), (1, 0), (2, 0))
         """
         crossings = self.pd_code()
@@ -1399,24 +1398,23 @@ class Link(SageObject):
         EXAMPLES::
 
             sage: K = Link([[[1, -2, 3, -1, 2, -3]],[-1, -1, -1]])
-            sage: K.khovanov_homology()                                                 # needs sage.modules
+            sage: K.khovanov_homology()
             {-9: {-3: Z},
              -7: {-3: 0, -2: C2},
              -5: {-3: 0, -2: Z, -1: 0, 0: 0},
              -3: {-3: 0, -2: 0, -1: 0, 0: Z},
              -1: {0: Z}}
-            sage: K.khovanov_homology(implementation='Khoca')                           # optional khoca, needs sage.modules
+            sage: K.khovanov_homology(implementation='Khoca')                           # optional khoca
             {-9: {-3: Z}, -7: {-3: 0, -2: C2}, -5: {-3: 0, -2: Z}, -3: {0: Z}, -1: {0: Z}}
 
         The figure eight knot::
 
             sage: L = Link([[1, 6, 2, 7], [5, 2, 6, 3], [3, 1, 4, 8], [7, 5, 8, 4]])
-            sage: L.khovanov_homology(height=-1)                                        # needs sage.modules
+            sage: L.khovanov_homology(height=-1)
             {-1: {-2: 0, -1: Z, 0: Z, 1: 0, 2: 0}}
 
         The Hopf link::
 
-            sage: # needs sage.modules
             sage: B = BraidGroup(2)
             sage: b = B([1, 1])
             sage: K = Link(b)
@@ -1436,7 +1434,6 @@ class Link(SageObject):
 
         Check that :issue:`31001` is fixed::
 
-            sage: # needs sage.modules
             sage: L = Link([])
             sage: L.khovanov_homology()
             {-1: {0: Z}, 1: {0: Z}}
@@ -1857,7 +1854,6 @@ class Link(SageObject):
 
         EXAMPLES::
 
-            sage: # needs sage.modules
             sage: B = BraidGroup(4)
             sage: L = Link(B([-1, 3, 1, 3]))
             sage: L._homology_generators()
@@ -1897,7 +1893,6 @@ class Link(SageObject):
 
         EXAMPLES::
 
-            sage: # needs sage.modules
             sage: B = BraidGroup(4)
             sage: L = Link(B([-1, 3, 1, 3]))
             sage: L.seifert_matrix()
@@ -2060,7 +2055,6 @@ class Link(SageObject):
 
         EXAMPLES::
 
-            sage: # needs sage.modules
             sage: B = BraidGroup(4)
             sage: L = Link(B([-1, 3, 1, 3]))
             sage: L.signature()
@@ -2103,7 +2097,6 @@ class Link(SageObject):
 
         EXAMPLES::
 
-            sage: # needs sage.modules sage.rings.number_field
             sage: B = BraidGroup(4)
             sage: K = Knot(B([1,1,1,2,-1,2,-3,2,-3]))
             sage: omega = QQbar.zeta(3)
@@ -2129,7 +2122,6 @@ class Link(SageObject):
         We begin by computing the Alexander polynomial for the
         figure-eight knot::
 
-            sage: # needs sage.modules
             sage: B = BraidGroup(3)
             sage: L = Link(B([1, -2, 1, -2]))
             sage: L.alexander_polynomial()
@@ -2140,12 +2132,11 @@ class Link(SageObject):
             sage: L = Link([[3,1,2,4],[8,9,1,7],[5,6,7,3],[4,18,6,5],
             ....:           [17,19,8,18],[9,10,11,14],[10,12,13,11],
             ....:           [12,19,15,13],[20,16,14,15],[16,20,17,2]])
-            sage: L.alexander_polynomial()                                              # needs sage.modules
+            sage: L.alexander_polynomial()
             1
 
         Some additional examples::
 
-            sage: # needs sage.modules
             sage: B = BraidGroup(2)
             sage: L = Link(B([1]))
             sage: L.alexander_polynomial()
@@ -2161,7 +2152,6 @@ class Link(SageObject):
         When the Seifert surface is disconnected, the Alexander
         polynomial is defined to be `0`::
 
-            sage: # needs sage.modules
             sage: B = BraidGroup(4)
             sage: L = Link(B([1,3]))
             sage: L.alexander_polynomial()
@@ -2169,7 +2159,6 @@ class Link(SageObject):
 
         TESTS::
 
-            sage: # needs sage.modules
             sage: B = BraidGroup(4)
             sage: L = Link(B([-1, 3, 1, 3]))
             sage: L.alexander_polynomial()
@@ -2207,7 +2196,6 @@ class Link(SageObject):
 
         EXAMPLES::
 
-            sage: # needs sage.modules
             sage: B = BraidGroup(3)
             sage: L = Link(B([1, -2, 1, -2]))
             sage: L.conway_polynomial()
@@ -2288,27 +2276,26 @@ class Link(SageObject):
         EXAMPLES::
 
             sage: K = Link([[[1, -2, 3, -1, 2, -3]],[-1, -1, -1]])
-            sage: K.khovanov_polynomial()                                               # needs sage.modules
+            sage: K.khovanov_polynomial()
             q^-1 + q^-3 + q^-5*t^-2 + q^-7*t^-2*T^2 + q^-9*t^-3
-            sage: K.khovanov_polynomial(implementation='Khoca') == _                    # optional khoca, needs sage.modules
+            sage: K.khovanov_polynomial(implementation='Khoca') == _                    # optional khoca
             True
-            sage: K.khovanov_polynomial(ring=GF(2))                                     # needs sage.modules
+            sage: K.khovanov_polynomial(ring=GF(2))
             q^-1 + q^-3 + q^-5*t^-2 + q^-7*t^-2 + q^-7*t^-3 + q^-9*t^-3
-            sage: K.khovanov_polynomial(ring=GF(2), implementation='Khoca') == _        # optional khoca, needs sage.modules
+            sage: K.khovanov_polynomial(ring=GF(2), implementation='Khoca') == _        # optional khoca
             True
 
         The figure eight knot::
 
-            sage: # needs sage.modules
             sage: L = Link([[1, 6, 2, 7], [5, 2, 6, 3], [3, 1, 4, 8], [7, 5, 8, 4]])
-            sage: L.khovanov_polynomial(var1='p')                                       # needs sage.modules
+            sage: L.khovanov_polynomial(var1='p')
             p^5*t^2 + p^3*t^2*T^2 + p*t + p + p^-1 + p^-1*t^-1
               + p^-3*t^-1*T^2 + p^-5*t^-2
-            sage: L.khovanov_polynomial(var1='p', var2='s', ring=GF(4))                 # needs sage.modules sage.rings.finite_rings
+            sage: L.khovanov_polynomial(var1='p', var2='s', ring=GF(4))
             p^5*s^2 + p^3*s^2 + p^3*s + p*s + p + p^-1 + p^-1*s^-1
               + p^-3*s^-1 + p^-3*s^-2 + p^-5*s^-2
-            sage: L.khovanov_polynomial(var1='p', var2='s', ring=GF(4),                 # optional khoca, sage.rings.finite_rings
-            ....:                       implementation='Khoca') == _                    # optional khoca, sage.rings.finite_rings
+            sage: L.khovanov_polynomial(var1='p', var2='s', ring=GF(4),                 # optional khoca
+            ....:                       implementation='Khoca') == _                    # optional khoca
             True
 
         The Hopf link::
@@ -2316,9 +2303,9 @@ class Link(SageObject):
             sage: B = BraidGroup(2)
             sage: b = B([1, 1])
             sage: K = Link(b)
-            sage: K.khovanov_polynomial()                                               # needs sage.modules
+            sage: K.khovanov_polynomial()
             q^6*t^2 + q^4*t^2 + q^2 + 1
-            sage: K.khovanov_polynomial(implementation='Khoca') == _                    # optional khoca, needs sage.modules
+            sage: K.khovanov_polynomial(implementation='Khoca') == _                    # optional khoca
             True
 
         .. SEEALSO:: :meth:`khovanov_homology`
@@ -2364,7 +2351,6 @@ class Link(SageObject):
 
         EXAMPLES::
 
-            sage: # needs sage.modules
             sage: B = BraidGroup(4)
             sage: L = Link(B([-1, 2, 1, 2]))
             sage: L.determinant()
@@ -2382,7 +2368,6 @@ class Link(SageObject):
 
         TESTS::
 
-            sage: # needs sage.modules
             sage: B = BraidGroup(3)
             sage: Link(B([1, 2, 1, -2, -1])).determinant()
             0
@@ -2956,7 +2941,7 @@ class Link(SageObject):
             sage: L = Link([[3,1,2,4],[8,9,1,7],[5,6,7,3],[4,18,6,5],
             ....:           [17,19,8,18],[9,10,11,14],[10,12,13,11],
             ....:           [12,19,15,13],[20,16,14,15],[16,20,17,2]])
-            sage: L.jones_polynomial()                                                  # needs sage.symbolic
+            sage: L.jones_polynomial()
             1
 
         The Ochiai unknot::
@@ -2964,21 +2949,21 @@ class Link(SageObject):
             sage: L = Link([[[1,-2,-3,-8,-12,13,-14,15,-7,-1,2,-4,10,11,-13,12,
             ....:             -11,-16,4,3,-5,6,-9,7,-15,14,16,-10,8,9,-6,5]],
             ....:           [-1,-1,1,1,1,1,-1,1,1,-1,1,-1,-1,-1,-1,-1]])
-            sage: L.jones_polynomial()          # long time                             # needs sage.symbolic
+            sage: L.jones_polynomial()          # long time
             1
 
         Two unlinked unknots::
 
             sage: B = BraidGroup(4)
             sage: b = B([1, 3])
-            sage: Link(b).jones_polynomial()                                            # needs sage.symbolic
+            sage: Link(b).jones_polynomial()
             -sqrt(t) - 1/sqrt(t)
 
         The Hopf link::
 
             sage: B = BraidGroup(2)
             sage: b = B([-1,-1])
-            sage: Link(b).jones_polynomial()                                            # needs sage.symbolic
+            sage: Link(b).jones_polynomial()
             -1/sqrt(t) - 1/t^(5/2)
 
         Different representations of the trefoil and one of its mirror::
@@ -3007,13 +2992,13 @@ class Link(SageObject):
             sage: B = BraidGroup(4)
             sage: K11n42 = Link(B([1, -2, 3, -2, 3, -2, -2, -1, 2, -3, -3, 2, 2]))
             sage: K11n34 = Link(B([1, 1, 2, -3, 2, -3, 1, -2, -2, -3, -3]))
-            sage: bool(K11n42.jones_polynomial() == K11n34.jones_polynomial())          # needs sage.symbolic
+            sage: bool(K11n42.jones_polynomial() == K11n34.jones_polynomial())
             True
 
         The four algorithms for computation give the same result when the
         trace closure of the braid representation is the link itself::
 
-            sage: # needs sage.symbolic libhomfly
+            sage: # needs libhomfly
             sage: L = Link([[[-1, 2, -3, 4, 5, 1, -2, 6, 7, 3, -4, -7, -6, -5]],
             ....:           [-1, -1, -1, -1, 1, -1, 1]])
             sage: jonesrep = L.jones_polynomial(algorithm='jonesrep')
@@ -3023,9 +3008,9 @@ class Link(SageObject):
             sage: homfly = L.jones_polynomial(algorithm='homfly')
             sage: bool(jonesrep == homfly)
             True
-            sage: homflys = L.jones_polynomial(algorithm='snappy')  # optional snappy, needs sage.symbolic
+            sage: homflys = L.jones_polynomial(algorithm='snappy')  # optional snappy
             ...
-            sage: bool(jonesrep == homflys)                         # optional snappy, needs sage.symbolic
+            sage: bool(jonesrep == homflys)                         # optional snappy
             True
             sage: jonesrep = L.jones_polynomial(skein_normalization=True, algorithm='jonesrep')
             sage: statesum = L.jones_polynomial(skein_normalization=True, algorithm='statesum')
@@ -3034,8 +3019,8 @@ class Link(SageObject):
             sage: homfly = L.jones_polynomial(skein_normalization=True, algorithm='homfly')
             sage: bool(jonesrep == homfly)
             True
-            sage: homflys = L.jones_polynomial(skein_normalization=True, algorithm='snappy')  # optional snappy, needs sage.symbolic
-            sage: bool(jonesrep == homflys)                                                   # optional snappy, needs sage.symbolic
+            sage: homflys = L.jones_polynomial(skein_normalization=True, algorithm='snappy')  # optional snappy
+            sage: bool(jonesrep == homflys)                                                   # optional snappy
             True
 
 
@@ -3050,17 +3035,17 @@ class Link(SageObject):
             2
             sage: L.number_of_components()
             1
-            sage: b.jones_polynomial()                                                  # needs sage.symbolic
+            sage: b.jones_polynomial()
             -sqrt(t) - 1/sqrt(t)
-            sage: L.jones_polynomial()                                                  # needs sage.symbolic
+            sage: L.jones_polynomial()
             1
-            sage: L.jones_polynomial(algorithm='statesum')                              # needs sage.symbolic
+            sage: L.jones_polynomial(algorithm='statesum')
             1
 
         TESTS::
 
             sage: L = Link([])
-            sage: L.jones_polynomial(algorithm='statesum')                              # needs sage.symbolic
+            sage: L.jones_polynomial(algorithm='statesum')
             1
 
             sage: L.jones_polynomial(algorithm='other')
@@ -3500,7 +3485,6 @@ class Link(SageObject):
 
         EXAMPLES::
 
-            sage: # needs sage.libs.pari sage.modules
             sage: K = Link([[[1, -2, 3, -1, 2, -3]], [1, 1, 1]])
             sage: K._coloring_matrix(3)
             [2 2 2]
@@ -3556,13 +3540,13 @@ class Link(SageObject):
         We show that the trefoil knot is 3-colorable::
 
             sage: K = Link([[[1, -2, 3, -1, 2, -3]], [1, 1, 1]])
-            sage: K.is_colorable(3)                                                     # needs sage.libs.pari sage.modules
+            sage: K.is_colorable(3)
             True
 
         But the figure eight knot is not::
 
             sage: K8 = Link([[[1, -2, 4, -3, 2, -1, 3, -4]], [1, 1, -1, -1]])
-            sage: K8.is_colorable(3)                                                    # needs sage.libs.pari sage.modules
+            sage: K8.is_colorable(3)
             False
 
         But it is colorable with respect to the value of its determinant::
@@ -3613,7 +3597,7 @@ class Link(SageObject):
         EXAMPLES::
 
             sage: K = Link([[[1, -2, 3, -1, 2, -3]], [1, 1, 1]])
-            sage: K.colorings(3)                                                        # needs sage.libs.pari sage.modules
+            sage: K.colorings(3)
             [{(1, 2): 0, (3, 4): 1, (5, 6): 2},
              {(1, 2): 0, (3, 4): 2, (5, 6): 1},
              {(1, 2): 1, (3, 4): 0, (5, 6): 2},
@@ -3782,7 +3766,7 @@ class Link(SageObject):
         We construct the simplest version of the unknot::
 
             sage: L = Link([[2, 1, 1, 2]])
-            sage: L.plot()                                                              # needs sage.plot
+            sage: L.plot()
             Graphics object consisting of ... graphics primitives
 
         .. PLOT::
@@ -3795,7 +3779,7 @@ class Link(SageObject):
         We construct a more interesting example of the unknot::
 
             sage: L = Link([[2, 1, 4, 5], [3, 5, 6, 7], [4, 1, 9, 6], [9, 2, 3, 7]])
-            sage: L.plot()                                                              # needs sage.plot
+            sage: L.plot()
             Graphics object consisting of ... graphics primitives
 
         .. PLOT::
@@ -3809,7 +3793,7 @@ class Link(SageObject):
             sage: L = Link([[3,1,2,4], [8,9,1,7], [5,6,7,3], [4,18,6,5],
             ....:           [17,19,8,18], [9,10,11,14], [10,12,13,11],
             ....:           [12,19,15,13], [20,16,14,15], [16,20,17,2]])
-            sage: L.plot()                                                              # needs sage.plot
+            sage: L.plot()
             Graphics object consisting of ... graphics primitives
 
         .. PLOT::
@@ -3825,7 +3809,7 @@ class Link(SageObject):
             sage: L = Link([[[1,-2,-3,-8,-12,13,-14,15,-7,-1,2,-4,10,11,-13,12,
             ....:             -11,-16,4,3,-5,6,-9,7,-15,14,16,-10,8,9,-6,5]],
             ....:           [-1,-1,1,1,1,1,-1,1,1,-1,1,-1,-1,-1,-1,-1]])
-            sage: L.plot()                                                              # needs sage.plot
+            sage: L.plot()
             Graphics object consisting of ... graphics primitives
 
         .. PLOT::
@@ -3839,7 +3823,7 @@ class Link(SageObject):
         One of the representations of the trefoil knot::
 
             sage: L = Link([[1, 5, 2, 4], [5, 3, 6, 2], [3, 1, 4, 6]])
-            sage: L.plot()                                                              # needs sage.plot
+            sage: L.plot()
             Graphics object consisting of 14 graphics primitives
 
         .. PLOT::
@@ -3851,7 +3835,7 @@ class Link(SageObject):
         The figure-eight knot::
 
             sage: L = Link([[2, 1, 4, 5], [5, 6, 7, 3], [6, 4, 1, 9], [9, 2, 3, 7]])
-            sage: L.plot()                                                              # needs sage.plot
+            sage: L.plot()
             Graphics object consisting of ... graphics primitives
 
         .. PLOT::
@@ -3865,7 +3849,7 @@ class Link(SageObject):
             sage: L = Link([[4,2,5,1], [10,3,11,4], [5,16,6,17], [7,12,8,13],
             ....:           [18,9,19,10], [2,11,3,12], [13,20,14,21], [15,6,16,7],
             ....:           [22,18,1,17], [8,19,9,20], [21,14,22,15]])
-            sage: L.plot()                                                              # needs sage.plot
+            sage: L.plot()
             Graphics object consisting of ... graphics primitives
 
         .. PLOT::
@@ -3879,7 +3863,7 @@ class Link(SageObject):
         One of the representations of the Hopf link::
 
             sage: L = Link([[1, 4, 2, 3], [4, 1, 3, 2]])
-            sage: L.plot()                                                              # needs sage.plot
+            sage: L.plot()
             Graphics object consisting of ... graphics primitives
 
         .. PLOT::
@@ -3892,7 +3876,7 @@ class Link(SageObject):
 
             sage: L = Link([[[-1, 2, -3, 1, -2, 3], [4, -5, 6, -4, 5, -6]],
             ....:            [1, 1, 1, 1, 1, 1]])
-            sage: L.plot()                                                              # needs sage.plot
+            sage: L.plot()
             Graphics object consisting of ... graphics primitives
 
         .. PLOT::
@@ -3907,7 +3891,7 @@ class Link(SageObject):
             sage: B = BraidGroup(4)
             sage: b = B([1,2,3,1,2,-1,-3,2,3])
             sage: L = Link(b)
-            sage: L.plot(color=L.colorings()[0])                                        # needs sage.plot
+            sage: L.plot(color=L.colorings()[0])
             Graphics object consisting of ... graphics primitives
 
         .. PLOT::
@@ -3922,11 +3906,10 @@ class Link(SageObject):
 
         Check that :issue:`20315` is fixed::
 
-            sage: # needs sage.plot
             sage: L = Link([[2,1,4,5], [5,6,7,3], [6,4,1,9], [9,2,3,7]])
             sage: L.plot()
             Graphics object consisting of ... graphics primitives
-            sage: L.plot(solver='Coin')    # optional - sage_numerical_backends_coin
+            sage: L.plot(solver='Coin')    # optional - cbc
             Graphics object consisting of ... graphics primitives
             sage: L.plot(solver='CPLEX')   # optional - CPLEX
             Graphics object consisting of ... graphics primitives

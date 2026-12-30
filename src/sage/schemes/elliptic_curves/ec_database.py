@@ -1,3 +1,4 @@
+# sage.doctest: needs database_ellcurves
 r"""
 Tables of elliptic curves of given rank
 

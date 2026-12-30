@@ -32,9 +32,6 @@ conf_data.set_quoted('SAGE_THREEJS_DIR', threejs_dir)
 # It can be found, so we don't have to set anything here:
 conf_data.set('NTL_INCDIR', '')
 conf_data.set('NTL_LIBDIR', '')
-conf_data.set('SAGE_ARCHFLAGS', 'unset')
-# not needed when using conda, as we then don't build any pc files
-conf_data.set('SAGE_PKG_CONFIG_PATH', '')
 openmp = dependency('openmp', required: false)
 if openmp.found()
   if host_machine.system() == 'darwin'
@@ -94,7 +91,6 @@ no_processing = [
   'logic',
   'manifolds',
   'parallel',
-  'repl',
   'sandpiles',
   'tensor',
   'topology',
@@ -158,17 +154,7 @@ subdir('sat')
 # meson-python maps 'datadir' currently the python prefix, see
 # https://github.com/mesonbuild/meson-python/issues/517
 kernel_dir = get_option('datadir') / 'share/jupyter/kernels/sagemath'
-install_data('ext_data/notebook-ipython/logo.svg', install_dir: kernel_dir)
-install_data('ext_data/notebook-ipython/logo-64x64.png', install_dir: kernel_dir)
-kernel_data = configuration_data()
-kernel_data.set('SAGE_VERSION', meson.project_version())
-configure_file(
-  input: 'ext_data/notebook-ipython/kernel.json.in',
-  output: 'kernel.json',
-  install_dir: kernel_dir,
-  install: true,
-  configuration: kernel_data,
-)
+subdir('repl')
 
 # Record what build-time features (e.g. external package support) were
 # enabled or disabled, and whether or not we should defer detection to

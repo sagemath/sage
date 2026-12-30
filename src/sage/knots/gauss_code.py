@@ -1,4 +1,3 @@
-# sage.doctest: needs sage.graphs
 """
 Helper functions related to Gauss codes of knots
 
@@ -70,7 +69,7 @@ def recover_orientations(gauss):
 
     INPUT:
 
-    - signed Gauss code
+    - ``gauss`` -- signed Gauss code
 
     OUTPUT:
 
@@ -185,7 +184,7 @@ def rectangular_diagram(gauss):
 
     INPUT:
 
-    - signed Gauss code
+    - ``gauss`` -- signed Gauss code
 
     OUTPUT:
 

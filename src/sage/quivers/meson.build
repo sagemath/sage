@@ -2,6 +2,7 @@ py.install_sources(
   '__init__.py',
   'algebra.py',
   'algebra_elements.pxd',
+  'algebra_elements.pxi',
   'algebra_elements.pyx',
   'all.py',
   'ar_quiver.py',

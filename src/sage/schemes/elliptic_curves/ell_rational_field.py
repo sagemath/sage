@@ -31,6 +31,10 @@ AUTHORS:
   numbers of higher level
 
 - Simon Spicer (2014-08): Added new analytic rank computation functionality
+
+- Maya Lin (2026): Added sturm_bound and optimized is_isogenous
+
+- Julianne Grageda (2026-11): Added is_congruent
 """
 
 ##############################################################################
@@ -111,6 +115,27 @@ CMJ = { 0: -3, 54000: -12, -12288000: -27, 1728: -4, 287496: -16,
       -3375: -7, 16581375: -28, 8000: -8, -32768: -11, -884736: -19,
       -884736000: -43, -147197952000: -67, -262537412640768000: -163}
 
+def sturm_bound(N: Integer) -> Integer:
+    r"""
+    Helper function for
+    :meth:`sage.schemes.elliptic_curves.ell_rational_field.EllipticCurve_rational_field.is_isogenous`
+    and :meth:`sage.schemes.elliptic_curves.ell_rational_field.EllipticCurve_rational_field.is_congruent`.
+
+    INPUT:
+
+    - ``N`` -- a positive integer
+
+    EXAMPLE::
+
+        sage: from sage.schemes.elliptic_curves.ell_rational_field import sturm_bound
+        sage: sturm_bound(14)
+        4
+    """
+    N_pdiv = N.prime_divisors()
+    a = N*prod(q+1 for q in N_pdiv)
+    b = prod(q for q in N_pdiv)
+
+    return a.divide_knowing_divisible_by(b) // 6
 
 class EllipticCurve_rational_field(EllipticCurve_number_field):
     r"""
@@ -142,11 +167,13 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
     Constructor from a Cremona label::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: EllipticCurve('389a1')
         Elliptic Curve defined by y^2 + y = x^3 + x^2 - 2*x over Rational Field
 
     Constructor from an LMFDB label::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: EllipticCurve('462.f3')
         Elliptic Curve defined by y^2 + x*y = x^3 - 363*x + 1305 over Rational Field
     """
@@ -168,6 +195,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         right curve (see :issue:`10999`: the following used not to work when
         the large database was installed)::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('389a1')
             sage: [P.curve() is E for P in E.gens()]
             [True, True]
@@ -219,12 +247,13 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E._set_rank(99)  # bogus value -- not checked
             sage: E.rank()         # returns bogus cached value
             99
             sage: E._EllipticCurve_rational_field__rank = None # undo the damage
-            sage: E.rank()         # the correct rank
+            sage: E.rank()         # the correct rank, needs eclib
             1
         """
         self.__rank = (Integer(r), True)
@@ -240,6 +269,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E._set_torsion_order(99)  # bogus value -- not checked
             sage: E.torsion_order()         # returns bogus cached value
@@ -261,6 +291,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E._set_cremona_label('bogus')
             sage: E.label()
@@ -288,6 +319,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E._set_conductor(99)      # bogus value -- not checked
             sage: E.conductor()             # returns bogus cached value
@@ -307,6 +339,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('5077a1')
             sage: E.modular_degree()
             1984
@@ -328,6 +361,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('5077a1')
             sage: E.rank()
             3
@@ -351,6 +385,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('5077a1')
             sage: E.lmfdb_page()  # optional -- webbrowser
         """
@@ -362,7 +397,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             url = lmfdb_url.format(self.cremona_label())
         webbrowser.open(url)
 
-    def is_p_integral(self, p):
+    def is_p_integral(self, p) -> bool:
         r"""
         Return ``True`` if this elliptic curve has `p`-integral
         coefficients.
@@ -390,7 +425,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             return True
         return bool(mul([x.valuation(p) >= 0 for x in self.ainvs()]))
 
-    def is_integral(self):
+    def is_integral(self) -> bool:
         r"""
         Return ``True`` if this elliptic curve has integral coefficients (in
         Z).
@@ -442,6 +477,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1')
             sage: E.mwrank() # random
             ...
@@ -463,14 +499,14 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         Run mwrank with ``'verbose'`` flag set to 0 but list generators if
         found::
 
-            sage: print(E.mwrank('-v0 -l'))
+            sage: print(E.mwrank('-v0 -l'))  # needs eclib
             Curve [0,0,0,877,0] :   0 <= rank <= 1
             Regulator = 1
 
         Run mwrank again, this time with a higher bound for point searching
         on homogeneous spaces::
 
-            sage: print(E.mwrank('-v0 -l -b11'))
+            sage: print(E.mwrank('-v0 -l -b11'))  # needs eclib
             Curve [0,0,0,877,0] :   Rank = 1
             Generator 1 is [29604565304828237474403861024284371796799791624792913256602210:-256256267988926809388776834045513089648669153204356603464786949:490078023219787588959802933995928925096061616470779979261000]; height 95.98037...
             Regulator = 95.98037...
@@ -514,13 +550,13 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: E = EllipticCurve([1, -1, 1, -29372, -1932937])
             sage: E.conductor(algorithm='pari')
             3006
-            sage: E.conductor(algorithm='mwrank')
+            sage: E.conductor(algorithm='mwrank')  # needs eclib
             3006
             sage: E.conductor(algorithm='gp')
             3006
             sage: E.conductor(algorithm='generic')
             3006
-            sage: E.conductor(algorithm='all')
+            sage: E.conductor(algorithm='all')  # needs eclib
             3006
 
         .. NOTE::
@@ -608,6 +644,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         When doing certain computations, PARI caches the results::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: _ = E.__dict__.pop('_pari_curve', None)  # clear cached data
             sage: Epari = E.pari_curve()
@@ -620,6 +657,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         This shows that the bug uncovered by :issue:`4715` is fixed::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: Ep = EllipticCurve('903b3').pari_curve()
 
         This still works, even when the curve coefficients are large
@@ -671,6 +709,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve((0, 0, 1, -1, 0))
             sage: data = E.database_attributes()
             sage: data['conductor']
@@ -682,6 +721,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: data['torsion_order']
             1
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve((8, 13, 21, 34, 55))
             sage: E.database_attributes()
             Traceback (most recent call last):
@@ -708,6 +748,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve([0,1,2,3,4])
             sage: E.database_curve()
             Elliptic Curve defined by y^2  = x^3 + x^2 + 3*x + 5 over Rational Field
@@ -757,6 +798,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         This even works when the prime is large::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: E.Np(next_prime(10^30))
             1000000000000001426441464441649
@@ -777,6 +819,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('11a1')
             sage: EE = E.mwrank_curve()
             sage: EE
@@ -791,7 +834,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             return self.__mwrank_curve
         except AttributeError:
             pass
-        from sage.libs.eclib.all import mwrank_EllipticCurve
+        from sage.libs.eclib.interface import mwrank_EllipticCurve
         self.__mwrank_curve = mwrank_EllipticCurve(self.ainvs(), verbose=verbose)
         return self.__mwrank_curve
 
@@ -844,6 +887,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1')
             sage: E.two_descent(verbose=False)
             True
@@ -879,6 +923,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: e = EllipticCurve('37a')
             sage: e.aplist(1)
             []
@@ -995,6 +1040,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E.q_expansion(20)
             q - 2*q^2 - 3*q^3 + 2*q^4 - 2*q^5 + 6*q^6 - q^7 + 6*q^9 + 4*q^10
@@ -1009,6 +1055,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: f = E.modular_form()
             sage: f
@@ -1016,6 +1063,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         If you need to see more terms in the `q`-expansion::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: f.q_expansion(20)
             q - 2*q^2 - 3*q^3 + 2*q^4 - 2*q^5 + 6*q^6 - q^7 + 6*q^9 + 4*q^10
              - 5*q^11 - 6*q^12 - 2*q^13 + 2*q^14 + 6*q^15 - 4*q^16 - 12*q^18 + O(q^20)
@@ -1045,6 +1093,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: f = EllipticCurve('37b')
             sage: f.modular_symbol_space()
             Modular Symbols subspace of dimension 1 of Modular Symbols space
@@ -1080,10 +1129,12 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a')
             sage: E.abelian_variety()
             Abelian variety J0(11) of dimension 1
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('33a')
             sage: E.abelian_variety()
             Abelian subvariety of dimension 1 of J0(33)
@@ -1096,6 +1147,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         TESTS::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1')
             sage: E.modular_symbol(implementation = 'eclib') is E.modular_symbol(implementation = 'eclib', normalize = 'L_ratio')
             True
@@ -1192,6 +1244,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1')
             sage: M = E.modular_symbol(); M
             Modular symbol with sign 1 over Rational Field attached to
@@ -1203,6 +1256,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('121b1')
             sage: M = E.modular_symbol(implementation='sage')
             Warning : Could not normalize the modular symbols, maybe all further results
@@ -1213,6 +1267,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         With the numerical version, rather high conductors can
         be computed::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve([999,997])
             sage: E.conductor()
             16059400956
@@ -1223,6 +1278,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         Different curves in an isogeny class have modular symbols
         which differ by a nonzero rational factor::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E1 = EllipticCurve('11a1')
             sage: M1 = E1.modular_symbol()
             sage: M1(0)
@@ -1245,8 +1301,9 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         periods.  Here is an example where the symbol is already
         normalized::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a2')
-            sage: E.modular_symbol(implementation = 'eclib')(0)
+            sage: E.modular_symbol(implementation = 'eclib')(0)  # needs eclib
             1
             sage: E.modular_symbol(implementation = 'sage', normalize='L_ratio')(0)
             1
@@ -1258,8 +1315,9 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         Here is an example where both normalization methods work,
         while the non-normalized symbol is incorrect::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a3')
-            sage: E.modular_symbol(implementation = 'eclib')(0)
+            sage: E.modular_symbol(implementation = 'eclib')(0)  # needs eclib
             1/25
             sage: E.modular_symbol(implementation = 'sage', normalize='none')(0)
             1
@@ -1270,6 +1328,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         Since :issue:`10256`, the interface for negative modular symbols in eclib is available::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('11a1')
             sage: Mplus = E.modular_symbol(+1); Mplus
             Modular symbol with sign 1 over Rational Field attached to
@@ -1289,14 +1348,18 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         automatically. The following used to give incorrect results.
         See :issue:`31443`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('1590g1')
-            sage: m = E.modular_symbol(nap=300)     # long time
-            sage: [m(a/5) for a in [1..4]]          # long time
+
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
+            sage: m = E.modular_symbol(nap=300)
+            sage: [m(a/5) for a in [1..4]]
             [13/2, -13/2, -13/2, 13/2]
 
         These values are correct, as verified by the numerical
         implementation::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: m = E.modular_symbol(implementation='num')
             sage: [m(a/5) for a in [1..4]]
             [13/2, -13/2, -13/2, 13/2]
@@ -1345,12 +1408,14 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('19a1')
             sage: f = E.modular_symbol_numerical(1)
             sage: g = E.modular_symbol(1)
             sage: f(0), g(0)  # abs tol 1e-11
             (0.333333333333333, 1/3)
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('5077a1')
             sage: f = E.modular_symbol_numerical(-1, prec=2)
             sage: f(0)        # abs tol 1e-11
@@ -1358,6 +1423,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: f(1/7)      # abs tol 1e-11
             0.999844176260303
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve([123,456])
             sage: E.conductor()
             104461920
@@ -1388,6 +1454,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('113a1')
             sage: symb = E.pollack_stevens_modular_symbol()
             sage: symb
@@ -1395,6 +1462,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: symb.values()
             [-1/2, 1, -1, 0, 0, 1, 1, -1, 0, -1, 0, 0, 0, 1, -1, 0, 0, 0, 1, 0, 0]
 
+            sage: # needs eclib
             sage: E = EllipticCurve([0,1])
             sage: symb = E.pollack_stevens_modular_symbol(+1)
             sage: symb.values()
@@ -1420,6 +1488,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E.newform()
             q - 2*q^2 - 3*q^3 + 2*q^4 - 2*q^5 + O(q^6)
@@ -1434,6 +1503,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E.q_eigenform(10)
             q - 2*q^2 - 3*q^3 + 2*q^4 - 2*q^5 + 6*q^6 - q^7 + 6*q^9 + O(q^10)
@@ -1489,6 +1559,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a')
             sage: E.analytic_rank(algorithm='pari')
             2
@@ -1680,6 +1751,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve("11a")
             sage: E.rank()
             0
@@ -1695,6 +1767,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_ellcurves eclib
             sage: for r in range(9):
             ....:     E = elliptic_curves.rank(r)[0]
             ....:     print((r, E.analytic_rank_upper_bound(max_Delta=1,
@@ -1715,6 +1788,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve("974b1")
             sage: r = E.rank(); r
             0
@@ -1728,6 +1802,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.analytic_rank_upper_bound(max_Delta=0.6, root_number='compute')
             0
 
@@ -1799,6 +1874,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES: A rank 0 curve::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('11a').three_selmer_rank()       # optional - magma
             0
 
@@ -1806,16 +1882,19 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('14a3').three_selmer_rank()      # optional - magma
             0
 
         A rank 0 curve with rational 3-torsion::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('14a1').three_selmer_rank()      # optional - magma
             1
 
         A rank 1 curve with rational 3-isogeny::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('91b').three_selmer_rank()       # optional - magma
             2
 
@@ -1824,6 +1903,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('681b').three_selmer_rank(algorithm='Heuristic')   # long time (10 seconds); optional - magma
             2
         """
@@ -1877,6 +1957,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: EllipticCurve('11a').rank()
             0
             sage: EllipticCurve('37a').rank()
@@ -1894,6 +1975,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         Examples with denominators in defining equations::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve([0, 0, 0, 0, -675/4])
             sage: E.rank()
             0
@@ -1905,6 +1987,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         A large example where mwrank doesn't determine the result with certainty, but pari does::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: EllipticCurve([1,0,0,0,37455]).rank(proof=False)
             0
             sage: EllipticCurve([1,0,0,0,37455]).rank(proof=True)
@@ -1916,6 +1999,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         TESTS::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve([1,10000]).rank(algorithm='garbage')
             Traceback (most recent call last):
             ...
@@ -1923,6 +2007,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         An example to check if the points are saturated::
 
+            sage: # needs eclib
             sage: E = EllipticCurve([0,0, 1, -7, 6])
             sage: E.gens(use_database=False, algorithm='pari') # random
             [(2 : 0 : 1), (-1 : 3 : 1), (11 : 35 : 1)]
@@ -1932,6 +2017,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         Since :issue:`23962`, the default is to use the Cremona
         database. We also check that the result is cached correctly::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve([-517, -4528])  # 1888b1
             sage: E.rank(use_database=False)
             Traceback (most recent call last):
@@ -2137,6 +2223,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('389a')
             sage: E.gens()                 # random output
             [(-1 : 1 : 1), (0 : 0 : 1)]
@@ -2148,12 +2235,14 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         A non-integral example::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve([-3/8,-2/3])
             sage: E.gens() # random (up to sign)
             [(10/9 : 29/54 : 1)]
 
         A non-minimal example::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('389a1')
             sage: E1 = E.change_weierstrass_model([1/20,0,0,0]); E1
             Elliptic Curve defined by y^2 + 8000*y = x^3 + 400*x^2 - 320000*x
@@ -2165,6 +2254,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         TESTS::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('389a')
             sage: len(E.gens())
             2
@@ -2181,7 +2271,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         Check that :issue:`38813` has been fixed::
 
-            sage: # long time
+            sage: # long time, needs eclib
             sage: E = EllipticCurve([-127^2,0])
             sage: l = E.gens(use_database=False, algorithm='pari', pari_effort=4); l   # random
             [(611429153205013185025/9492121848205441 : 15118836457596902442737698070880/924793900700594415341761 : 1)]
@@ -2233,21 +2323,24 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve([-3/8, -2/3])
             sage: gens, proved = E._compute_gens(proof=False)
             sage: proved
             True
 
+            sage: # long time, needs eclib
             sage: E = EllipticCurve([-127^2,0])
-            sage: E.gens(use_database=False, algorithm='pari', pari_effort=4)   # long time, random
+            sage: E.gens(use_database=False, algorithm='pari', pari_effort=4)  # random
             [(611429153205013185025/9492121848205441 : 15118836457596902442737698070880/924793900700594415341761 : 1)]
 
         TESTS::
 
+            sage: # long time, needs eclib
             sage: E = EllipticCurve([-127^2,0])
             sage: P = E.lift_x(611429153205013185025/9492121848205441)
-            sage: ge = set(E.gens(use_database=False, algorithm='pari',pari_effort=4))   # long time
-            sage: ge <= set([P+T for T in E.torsion_points()]  # long time
+            sage: ge = set(E.gens(use_database=False, algorithm='pari',pari_effort=4))
+            sage: ge <= set([P+T for T in E.torsion_points()]
             ....:        + [-P+T for T in E.torsion_points()])
             True
         """
@@ -2386,6 +2479,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1')
             sage: E.gens()                   # random (up to sign)
             [(0 : -1 : 1)]
@@ -2394,6 +2488,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         TESTS::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1')
             sage: P = E([0,-1])
             sage: set(E.gens()) <= set([P,-P])
@@ -2425,20 +2520,24 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         This method is now deprecated::
 
+            sage: # needs eclib
             sage: EllipticCurve([0,0,1,-1,0]).mwrank()
             ...DeprecationWarning...
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1')
             sage: E.ngens()
             1
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve([0,0,0,877,0])
             sage: E.ngens()
             1
 
-            sage: print(E.mwrank('-v0 -b12 -l'))
+            sage: E = EllipticCurve([0,0,0,877,0])
+            sage: print(E.mwrank('-v0 -b12 -l'))  # needs eclib
             Curve [0,0,0,877,0] :   Rank = 1
             Generator 1 is [29604565304828237474403861024284371796799791624792913256602210:-256256267988926809388776834045513089648669153204356603464786949:490078023219787588959802933995928925096061616470779979261000]; height 95.98037...
             Regulator = 95.980...
@@ -2462,6 +2561,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve([0, 0, 1, -1, 0])
             sage: E.regulator()  # abs tol 1e-15
             0.0511114082399688
@@ -2575,6 +2675,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve('37a1')
             sage: P=E(0,0)
             sage: Q=5*P; Q
@@ -2588,6 +2689,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         ``v20190909``, this example would loop forever at default
         precision.  Since version ``v20210310`` it runs fine::
 
+            sage: # needs eclib
             sage: E = EllipticCurve([1, 0, 1, -977842, -372252745])
             sage: P = E([-192128125858676194585718821667542660822323528626273/336995568430319276695106602174283479617040716649, 70208213492933395764907328787228427430477177498927549075405076353624188436/195630373799784831667835900062564586429333568841391304129067339731164107, 1])
             sage: P.height()
@@ -2605,6 +2707,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         See :issue:`10840`.  This used to cause eclib to crash since the
         curve is non-minimal at 2::
 
+            sage: # needs eclib
             sage: E = EllipticCurve([0,0,0,-13711473216,0])
             sage: P = E([-19992,16313472])
             sage: Q = E([-24108,-17791704])
@@ -2615,6 +2718,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         See :issue:`34029`.  With eclib versions prior to 20220621 this failed to saturate::
 
+            sage: # needs eclib
             sage: E = EllipticCurve([0, 0, 0, -17607, -889490])
             sage: Q = E([-82,54])
             sage: E.saturation([2*Q], max_prime=10)
@@ -2647,7 +2751,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             v.append((x*d, y*d, d))
 
         c = Emin.mwrank_curve()
-        from sage.libs.eclib.all import mwrank_MordellWeil
+        from sage.libs.eclib.interface import mwrank_MordellWeil
         mw = mwrank_MordellWeil(c, verbose)
         mw.process(v) # by default, this does no saturation yet
         ok, index, unsat = mw.saturate(max_prime=max_prime, min_prime=min_prime)
@@ -2675,6 +2779,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve("11a")
             sage: E.CPS_height_bound()
             2.8774743273580445
@@ -2740,12 +2845,13 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E.silverman_height_bound()
             4.825400758180918
-            sage: E.silverman_height_bound(algorithm='mwrank')
+            sage: E.silverman_height_bound(algorithm='mwrank')  # needs eclib
             4.825400758180918
-            sage: E.CPS_height_bound()
+            sage: E.CPS_height_bound()  # needs eclib
             0.16397076103046915
         """
         if algorithm == 'default':
@@ -2799,14 +2905,16 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a1')
-            sage: E.point_search(1, verbose=False)
+            sage: E.point_search(1, verbose=False)  # needs eclib
             [(-1 : 1 : 1), (0 : 0 : 1)]
 
         Increasing the height_limit takes longer, but finds no more
         points::
 
-            sage: E.point_search(10, verbose=False)  # long time
+            sage: # needs database_cremona_mini_ellcurve
+            sage: E.point_search(10, verbose=False)  # long time, needs eclib
             [(-1 : 1 : 1), (0 : 0 : 1)]
 
         In fact this curve has rank 2 so no more than 2 points will ever be
@@ -2814,7 +2922,8 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
-            sage: E.saturation(_)
+            sage: # needs database_cremona_mini_ellcurve
+            sage: E.saturation(_)  # needs eclib
             ([(-1 : 1 : 1), (0 : 0 : 1)], 1, 0.152460177943144)
 
         What this shows is that if the rank is 2 then the points listed do
@@ -2822,12 +2931,14 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
-            sage: E.rank()
+            sage: # needs database_cremona_mini_ellcurve
+            sage: E.rank()  # needs eclib
             2
 
         If we only need one independent generator::
 
-            sage: E.point_search(5, verbose=False, rank_bound=1)
+            sage: # needs database_cremona_mini_ellcurve
+            sage: E.point_search(5, verbose=False, rank_bound=1)  # needs eclib
             [(-2 : 0 : 1)]
         """
         # Convert logarithmic height to height
@@ -2861,7 +2972,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: E = EllipticCurve([1, 1, 1, 508, -2551])
             sage: E.selmer_rank()
             4
-            sage: E.selmer_rank(algorithm='mwrank')
+            sage: E.selmer_rank(algorithm='mwrank')  # needs eclib
             4
 
         The following is the curve 960d1, which has rank 0, but
@@ -2870,7 +2981,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: E = EllipticCurve([0, -1, 0, -900, -10098])
             sage: E.selmer_rank()
             3
-            sage: E.selmer_rank(algorithm='mwrank')
+            sage: E.selmer_rank(algorithm='mwrank')  # needs eclib
             3
 
         This curve has rank 1, and 4 elements in Sha[2].
@@ -2886,7 +2997,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: E = EllipticCurve([1, 0, 0, -49280, -4214808])
             sage: E.selmer_rank()
             5
-            sage: E.rank()
+            sage: E.rank()  # needs database_cremona_mini_ellcurve eclib
             0
         """
         try:
@@ -2917,6 +3028,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve("389a1")
             sage: E.rank_bound()
             2
@@ -2929,15 +3041,16 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: E = EllipticCurve([0, -1, 1, -929, -10595])
             sage: E.rank_bound()
             0
-            sage: E.rank_bound(algorithm='mwrank')
+            sage: E.rank_bound(algorithm='mwrank')  # needs eclib
             2
 
         In the following last example, both algorithm only determine a rank bound larger than the actual rank::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve([1, 1, 1, -896670, -327184905])
             sage: E.rank_bound()
             2
-            sage: E.rank_bound(algorithm='mwrank')
+            sage: E.rank_bound(algorithm='mwrank')  # needs eclib
             2
             sage: E.rank(only_use_mwrank=False) # uses L-function
             0
@@ -2962,6 +3075,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: [E.an(n) for n in range(20) if n>0]
             [1, -2, -3, 2, -2, 6, -1, 0, 6, 4, -5, -6, -2, 2, 6, -4, 0, -12, 0]
@@ -2975,6 +3089,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: [E.ap(p) for p in prime_range(50)]
             [-2, -3, -2, -1, -5, -2, 0, 0, 2, 6, -4, -1, -9, 2, -9]
@@ -3004,7 +3119,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             self.__minimal_model = constructor.EllipticCurve([Q(F[i]) for i in range(5)])
             return self.__minimal_model
 
-    def is_minimal(self):
+    def is_minimal(self) -> bool:
         r"""
         Return ``True`` iff this elliptic curve is a reduced minimal model.
 
@@ -3029,7 +3144,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         """
         return self.ainvs() == self.minimal_model().ainvs()
 
-    def is_p_minimal(self, p):
+    def is_p_minimal(self, p) -> bool:
         r"""
         Test if curve is `p`-minimal at a given prime `p`.
 
@@ -3044,6 +3159,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('441a2')
             sage: E.is_p_minimal(7)
             True
@@ -3079,6 +3195,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('124a')
             sage: E.kodaira_type(2)
             IV
@@ -3102,6 +3219,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('124a')
             sage: E.kodaira_type_old(2)
             IV
@@ -3129,6 +3247,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a')
             sage: E.tamagawa_number(11)
             5
@@ -3147,6 +3266,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a')
             sage: E.tamagawa_number_old(11)
             5
@@ -3174,6 +3294,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('816a1')
             sage: E.tamagawa_number(2)
             4
@@ -3184,6 +3305,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('200c4')
             sage: E.kodaira_symbol(5)
             I4*
@@ -3194,6 +3316,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         See :issue:`4715`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('117a3')
             sage: E.tamagawa_exponent(13)
             4
@@ -3214,6 +3337,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('54a')
             sage: E.tamagawa_product ()
             3
@@ -3230,6 +3354,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: E.real_components ()
             2
@@ -3260,6 +3385,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('11a1').has_good_reduction_outside_S([11])
             True
             sage: EllipticCurve('11a1').has_good_reduction_outside_S([2])
@@ -3291,6 +3417,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: E.period_lattice()
             Period lattice associated to
@@ -3338,6 +3465,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a')
             sage: Q = E([3,5])
             sage: E.elliptic_exponential(Q.elliptic_logarithm())
@@ -3350,12 +3478,14 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         Some torsion examples::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: w1,w2 = E.period_lattice().basis()
             sage: E.two_division_polynomial().roots(CC,multiplicities=False)
             [-2.0403022002854..., 0.13540924022175..., 0.90489296006371...]
             sage: [E.elliptic_exponential((a*w1+b*w2)/2)[0] for a,b in [(0,1),(1,1),(1,0)]]
             [-2.0403022002854..., 0.13540924022175..., 0.90489296006371...]
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.division_polynomial(3).roots(CC,multiplicities=False)
             [-2.88288879135...,
              1.39292799513...,
@@ -3368,6 +3498,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         Observe that this is a group homomorphism (modulo rounding error)::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: z = CC.random_element()
             sage: v = 2 * E.elliptic_exponential(z)
             sage: w = E.elliptic_exponential(2 * z)
@@ -3390,6 +3521,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E.lseries()
             Complex L-series of the Elliptic Curve defined by y^2 + y = x^3 - x over Rational Field
@@ -3421,6 +3553,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: K.<a> = QuadraticField(-40)
             sage: A = K.class_group().gen(0); A
@@ -3436,6 +3569,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         These should be equal::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: L(2) + E.lseries_gross_zagier(A^2)(2) # rel tol 5e-14
             0.502803417587467
             sage: E.lseries()(2) * E.quadratic_twist(-40).lseries()(2)
@@ -3465,6 +3599,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a')
             sage: E.Lambda(1.4 + 0.5*I, 50)
             -0.354172680517... + 0.874518681720...*I
@@ -3482,7 +3617,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             return gamma_inc(t+1, 2*pi*n/sqrtN) * C(sqrtN/(2*pi*n))**(t+1)
         return sum(a[n]*(_F(n,s-1) + eps*_F(n,1-s)) for n in range(1, prec+1))
 
-    def is_local_integral_model(self, *p):
+    def is_local_integral_model(self, *p) -> bool:
         r"""
         Test if ``self`` is integral at the prime `p`, or at all the
         primes if `p` is a list or tuple of primes.
@@ -3516,7 +3651,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             Elliptic Curve defined by y^2 + 1/27*y = x^3 - 7/81*x + 2/243 over Rational Field
             sage: E.local_integral_model(3)
             Elliptic Curve defined by y^2 + 1/8*y = x^3 - 7/16*x + 3/32 over Rational Field
-            sage: E.local_integral_model(2).local_integral_model(3) == EllipticCurve('5077a1')
+            sage: E.local_integral_model(2).local_integral_model(3) == EllipticCurve('5077a1')  # needs database_cremona_mini_ellcurve
             True
         """
         assert p.is_prime(), "p must be prime in local_integral_model()"
@@ -3524,7 +3659,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         e = min([(ai[i].valuation(p)/[1,2,3,4,6][i]) for i in range(5)]).floor()
         return constructor.EllipticCurve([ai[i]/p**(e*[1,2,3,4,6][i]) for i in range(5)])
 
-    def is_global_integral_model(self):
+    def is_global_integral_model(self) -> bool:
         r"""
         Return ``True`` iff ``self`` is integral at all primes.
 
@@ -3548,7 +3683,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: E = EllipticCurve([0, 0, 1/216, -7/1296, 1/7776])
             sage: F = E.global_integral_model(); F
             Elliptic Curve defined by y^2 + y = x^3 - 7*x + 6 over Rational Field
-            sage: F == EllipticCurve('5077a1')
+            sage: F == EllipticCurve('5077a1')  # needs database_cremona_mini_ellcurve
             True
         """
         ai = self.a_invariants()
@@ -3571,6 +3706,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('17a1')
             sage: E.integral_short_weierstrass_model()
             Elliptic Curve defined by y^2  = x^3 - 11*x - 890 over Rational Field
@@ -3618,6 +3754,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: for M in range(2, 8):  # long time (22s on 2009 MBP)
             ....:     print((M, E.modular_degree(M=M), E.congruence_number(M=M)))
@@ -3732,8 +3869,8 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             Elliptic Curve defined by y^2 + y = x^3 - x^2 - 10*x - 20 over Rational Field
             sage: E.modular_degree()
             1
-            sage: E = EllipticCurve('5077a')
-            sage: E.modular_degree()
+            sage: E = EllipticCurve('5077a')  # needs database_cremona_mini_ellcurve
+            sage: E.modular_degree()  # needs database_cremona_mini_ellcurve
             1984
             sage: factor(1984)
             2^6 * 31
@@ -3758,6 +3895,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         Higher level cases::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a')
             sage: for M in range(1,11): print(E.modular_degree(M=M)) # long time (20s on 2009 MBP)
             1
@@ -3803,6 +3941,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('15a')
             sage: phi = E.modular_parametrization(); phi
             Modular parameterization
@@ -3816,11 +3955,13 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         This map is actually a map on `X_0(N)`, so equivalent representatives
         in the upper half plane map to the same point::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: phi((-7*z-1)/(15*z+2))
             (8.20822465478524 - 13.1562816054681*I : -8.79855099049... + 69.4006129342...*I : 1.00000000000000)
 
         We can also get a series expansion of this modular parameterization::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a1')
             sage: X, Y = E.modular_parametrization().power_series()
             sage: X
@@ -3830,6 +3971,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         The following should give 0, but only approximately::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: q = X.parent().gen()
             sage: E.defining_polynomial()(X,Y,1) + O(q^11) == 0
             True
@@ -3863,6 +4005,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: E.congruence_number()
             2
@@ -3881,6 +4024,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         Higher level cases::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a')
             sage: for M in range(1,11): print(E.congruence_number(M)) # long time (20s on 2009 MBP)
             1
@@ -3900,6 +4044,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         TESTS::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a')
             sage: E.congruence_number()
             1
@@ -3937,6 +4082,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a1')
             sage: E.cremona_label()
             '389a1'
@@ -3956,7 +4102,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: E = EllipticCurve((0, 0, 1, -79, 342))
             sage: E.conductor()
             19047851
-            sage: E.cremona_label()
+            sage: E.cremona_label()  # needs database_cremona_mini_ellcurve
             Traceback (most recent call last):
             ...
             LookupError: Cremona database does not contain entry for
@@ -3992,6 +4138,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a1')
             sage: E.reduction(2)
             Elliptic Curve defined by y^2 + y = x^3 + x^2 over Finite Field of size 2
@@ -4028,6 +4175,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: e = EllipticCurve('11a')
             sage: e.torsion_order()
             5
@@ -4088,6 +4236,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('11a').torsion_points()
             [(0 : 1 : 0), (5 : -6 : 1), (5 : 5 : 1), (16 : -61 : 1), (16 : 60 : 1)]
             sage: EllipticCurve('37b').torsion_points()
@@ -4095,6 +4244,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         Some curves with large torsion groups::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve([-1386747, 368636886])
             sage: T = E.torsion_subgroup(); T
             Torsion Subgroup isomorphic to Z/8 + Z/2 associated to the
@@ -4164,6 +4314,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('11a1').root_number()
             1
             sage: EllipticCurve('37a1').root_number()
@@ -4173,6 +4324,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: type(EllipticCurve('389a1').root_number())
             <... 'sage.rings.integer.Integer'>
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('100a1')
             sage: E.root_number(2)
             -1
@@ -4183,6 +4335,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         The root number is cached::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.root_number(2) is E.root_number(2)
             True
             sage: E.root_number()
@@ -4219,6 +4372,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E.has_cm()
             False
@@ -4240,6 +4394,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('32a1')
             sage: E.cm_discriminant()
             -4
@@ -4301,6 +4456,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: E.has_rational_cm(QuadraticField(-3))                                 # needs sage.rings.number_field
             True
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve(j=8000)
             sage: E.has_cm()
             True
@@ -4312,12 +4468,14 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         Again, we may extend scalars to a field in which the
         discriminant is a square, where the CM becomes rational::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.has_rational_cm(QuadraticField(-2))                                 # needs sage.rings.number_field
             True
 
         The field need not be a number field provided that it is an
         extension of `\QQ`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.has_rational_cm(RR)
             False
             sage: E.has_rational_cm(CC)
@@ -4326,6 +4484,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         An error is raised if a field is given which is not an
         extension of `\QQ`, i.e., not of characteristic `0`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.has_rational_cm(GF(2))
             Traceback (most recent call last):
             ...
@@ -4353,6 +4512,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E7 = E.quadratic_twist(7); E7
             Elliptic Curve defined by y^2 = x^3 - 784*x + 5488 over Rational Field
@@ -4385,6 +4545,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('121d1')
             sage: E.minimal_quadratic_twist()
             (Elliptic Curve defined by y^2 + y = x^3 - x^2 over Rational Field, -11)
@@ -4392,6 +4553,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: D
             1
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: Et, D = E.quadratic_twist(-24).minimal_quadratic_twist()
             sage: E == Et
@@ -4409,6 +4571,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         If the curve has square-free conductor then it is already
         minimal (see :issue:`14060`)::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = next(cremona_optimal_curves([2*3*5*7*11]))
             sage: (E, 1) == E.minimal_quadratic_twist()
             True
@@ -4502,6 +4665,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: isocls = EllipticCurve('37b').isogeny_class(order='lmfdb')
             sage: isocls
             Elliptic curve isogeny class 37b
@@ -4516,6 +4680,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: isocls = EllipticCurve('37b').isogeny_class('database', order='lmfdb'); isocls.curves
             (Elliptic Curve defined by y^2 + y = x^3 + x^2 - 1873*x - 31833 over Rational Field,
              Elliptic Curve defined by y^2 + y = x^3 + x^2 - 23*x - 50 over Rational Field,
@@ -4569,6 +4734,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('14a1')
             sage: isocls = E.isogeny_class(); isocls.matrix()
             [ 1  2  3  3  6  6]
@@ -4601,6 +4767,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: isocls = E.isogeny_class(); isocls.matrix()
             [ 1  5  5]
@@ -4668,6 +4835,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
               from Elliptic Curve defined by y^2 = x^3 - 94285835957031797981376080*x + 352385311612420041387338054224547830898 over Rational Field
                 to Elliptic Curve defined by y^2 = x^3 - 2505080375542377840567181069520*x - 1526091631109553256978090116318797845018020806 over Rational Field]
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('14a1')
             sage: E.isogenies_prime_degree(2)
             [Isogeny of degree 2
@@ -4717,39 +4885,29 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
                 i += 1
             return isogs
 
-    def is_isogenous(self, other, proof=True, maxp=200):
+    def is_isogenous(self, other: EllipticCurve_generic, *args, **kwds) -> bool:
         r"""
-        Return whether or not ``self`` is isogenous to other.
+        Return whether or not ``self`` is isogenous to ``other``.
 
         INPUT:
 
         - ``other`` -- another elliptic curve
 
-        - ``proof`` -- boolean (default: ``True``); if ``False``, the function
-          will return ``True`` whenever the two curves have the same
-          conductor and are isogenous modulo `p` for `p` up to ``maxp``;
-          otherwise this test is followed by a rigorous test (which
-          may be more time-consuming)
+        - ``*args`` -- does nothing (only for backwards compatibility, will be removed in the future)
 
-        - ``maxp`` -- (default: 200) the maximum prime `p` for
-          which isogeny modulo `p` will be checked
-
-        OUTPUT:
-
-        boolean; ``True`` if there is an isogeny from curve ``self`` to
-        curve ``other``.
+        - ``**kwds`` -- does nothing (only for backwards compatibility, will be removed in the future)
 
         ALGORITHM:
 
-        First the conductors are compared as well as the Traces of
-        Frobenius for good primes up to ``maxp``.  If any of these
-        tests fail, ``False`` is returned.  If they all pass and
-        ``proof`` is ``False`` then ``True`` is returned, otherwise a
-        complete set of curves isogenous to ``self`` is computed and
-        ``other`` is checked for isomorphism with any of these,
+        First the `a_p` values are compared one by one for primes up to 20.
+        If any `a_p` value does not match, ``False`` is returned. If they all match
+        up to 20 and the conductors are equal, the Sturm bound is computed and
+        the `a_p` values are compared for all primes up to the Sturm bound.
+        See Theorem 9.21 of [St2007]_.
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E1 = EllipticCurve('14a1')
             sage: E6 = EllipticCurve('14a6')
             sage: E1.is_isogenous(E6)
@@ -4759,6 +4917,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('37a1').is_isogenous(EllipticCurve('37b1'))
             False
 
@@ -4770,29 +4929,78 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             False
         """
         if not isinstance(other, EllipticCurve_generic):
-            raise ValueError("Second argument is not an Elliptic Curve.")
+            raise ValueError("second argument must be an elliptic curve.")
         if other.base_field() is not QQ:
-            raise ValueError("If first argument is an elliptic curve over QQ then the second argument must be also.")
+            raise ValueError("the base field of the second elliptic curve must be the rationals")
 
-        if self.is_isomorphic(other):
-            return True
-
-        E1 = self.minimal_model()
-        E2 = other.minimal_model()
-        D1 = E1.discriminant()
-        D2 = E2.discriminant()
-
-        if any(E1.change_ring(GF(p)).cardinality() != E2.change_ring(GF(p)).cardinality()
-               for p in prime_range(2, maxp)
-               if D1.valuation(p) == 0 and D2.valuation(p) == 0):
+        if any(self.ap(p) != other.ap(p) for p in prime_range(2, 20)):
             return False
 
-        if E1.conductor() != E2.conductor():
+        N = self.conductor()
+
+        if N != other.conductor():
             return False
 
-        if not proof:
-            return True
-        return E2 in E1.isogeny_class().curves
+        maxp = sturm_bound(N)
+
+        return self.aplist(maxp, python_ints=True) == other.aplist(maxp, python_ints=True)
+
+    def is_congruent(self, other: EllipticCurve_generic, l: Integer | int) -> bool:
+        r"""
+        Check if two elliptic curves are congruent modulo the prime ``l``.
+
+        INPUT:
+
+        - ``other`` -- another elliptic curve
+        - ``l`` -- prime integer
+
+        ALGORITHM:
+
+        The Frey-Mazur conjecture predicts that there are no non-isogenous
+        congruences for ``l \geq 19``, and has been verified for all pairs
+        of elliptic curves up to conductor 500000 in [CF2021]_. So, if
+        ``l \geq 19`` we check if the curves are isogenous first, and if
+        additionally the curves both have conductor less than 500000 we do not
+        do any further checks. Otherwise, we compare the `a_p` values modulo
+        `l` of the elliptic curves for all good primes up to the Sturm bound.
+        See Theorem 9.21 of [St2007]_.
+
+
+        EXAMPLES::
+
+            sage: # needs database_cremona_mini_ellcurve
+            sage: E1 = EllipticCurve('11a1')
+            sage: E2 = EllipticCurve('26a1')
+            sage: E3 = EllipticCurve('34a1')
+            sage: E1.is_congruent(E1, 5)
+            True
+            sage: E1.is_congruent(E2, 2)
+            False
+            sage: E2.is_congruent(E3, 3)
+            True
+        """
+        if not isinstance(other, EllipticCurve_generic):
+            raise ValueError("second argument is not an elliptic curve")
+        if other.base_field() is not QQ:
+            raise ValueError("the base field of the second elliptic curve must be the rationals")
+        l = ZZ(l)
+        if not l.is_prime():
+            raise ValueError("l must be a prime")
+
+        N1 = self.conductor()
+        N2 = other.conductor()
+        if l >= 19:
+            # Frey-Mazur conjecture has been proven up to conductor 500000
+            if N1 < 500000 and N2 < 500000:
+                return self.is_isogenous(other)
+            if self.is_isogenous(other):
+                return True
+
+        bound = sturm_bound(N1.lcm(N2))
+        for p in prime_range(bound):
+            if p != l and self.is_good(p) and other.is_good(p) and (self.ap(p) - other.ap(p)) % l != 0:
+                return False
+        return True
 
     def isogeny_degree(self, other):
         r"""
@@ -4817,6 +5025,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E1 = EllipticCurve('14a1')
             sage: E2 = EllipticCurve('14a2')
             sage: E3 = EllipticCurve('14a3')
@@ -4838,6 +5047,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E1 = EllipticCurve('30a1')
             sage: E2 = EllipticCurve('30a2')
             sage: E3 = EllipticCurve('30a3')
@@ -4865,6 +5075,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E1 = EllipticCurve('15a1')
             sage: E2 = EllipticCurve('15a2')
             sage: E3 = EllipticCurve('15a3')
@@ -4890,6 +5101,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         0 is returned when the curves are not isogenous::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: A = EllipticCurve('37a1')
             sage: B = EllipticCurve('37b1')
             sage: A.isogeny_degree(B)
@@ -4928,6 +5140,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         The following curve is not optimal::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a2'); E
             Elliptic Curve defined by y^2 + y = x^3 - x^2 - 7820*x - 263580 over Rational Field
             sage: E.optimal_curve()
@@ -4938,6 +5151,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         Note that 990h is the special case where the optimal curve
         isn't the first in the Cremona labeling::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('990h4'); E
             Elliptic Curve defined by y^2 + x*y + y = x^3 - x^2 + 6112*x - 41533 over Rational Field
             sage: F = E.optimal_curve(); F
@@ -4950,6 +5164,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         If the input curve is optimal, this function returns that
         curve (not just a copy of it or a curve isomorphic to it!)::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E.optimal_curve() is E
             True
@@ -4960,6 +5175,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: F = E.short_weierstrass_model(); F
             Elliptic Curve defined by y^2  = x^3 - 16*x + 16 over Rational Field
             sage: F.optimal_curve()
@@ -4988,6 +5204,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: LL = []
             sage: for e in cremona_optimal_curves(range(1, 38)):  # long time
             ....:  G = e.isogeny_graph()
@@ -5002,6 +5219,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('195a')
             sage: G = E.isogeny_graph()
             sage: for v in G: print("{} {}".format(v, G.get_vertex(v)))
@@ -5041,6 +5259,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('11a1').manin_constant()
             1
             sage: EllipticCurve('11a2').manin_constant()
@@ -5050,11 +5269,13 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         Check that it works even if the curve is non-minimal::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('11a3').change_weierstrass_model([1/35,0,0,0]).manin_constant()
             5
 
         Rather complicated examples (see :issue:`12080`) ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: [ EllipticCurve('27a%s'%i).manin_constant() for i in [1,2,3,4]]
             [1, 1, 3, 3]
             sage: [ EllipticCurve('80b%s'%i).manin_constant() for i in [1,2,3,4]]
@@ -5109,6 +5330,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve('11a1')._shortest_paths()
             ((Elliptic Curve defined by y^2 + y = x^3 - x^2 - 10*x - 20 over Rational Field,
               Elliptic Curve defined by y^2 + y = x^3 - x^2 over Rational Field,
@@ -5130,7 +5352,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         G.set_vertices({v: isocls[v] for v in G.vertices(sort=False)})
         v = G.shortest_path_lengths(0, by_weight=True)
         # Now exponentiate and round to get degrees of isogenies
-        v = {i: j.exp().round() if j else 0 for i,j in v.items()}
+        v = {i: RR(j).exp().round() if j else 0 for i,j in v.items()}
         return isocls.curves, v
 
     def _multiple_of_degree_of_isogeny_to_optimal_curve(self):
@@ -5147,6 +5369,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: E._multiple_of_degree_of_isogeny_to_optimal_curve()
             5
@@ -5186,6 +5409,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: rho = EllipticCurve('11a1').galois_representation()
             sage: rho
             Compatible family of Galois representations associated to the
@@ -5214,12 +5438,13 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             self.__rho = GaloisRepresentation(self)
         return self.__rho
 
-    def is_semistable(self):
+    def is_semistable(self) -> bool:
         """
         Return ``True`` iff this elliptic curve is semi-stable at all primes.
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E.is_semistable()
             True
@@ -5229,7 +5454,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         """
         return self.conductor().is_squarefree()
 
-    def is_ordinary(self, p, ell=None):
+    def is_ordinary(self, p, ell=None) -> bool:
         r"""
         Return ``True`` precisely when the mod-``p`` representation attached
         to this elliptic curve is ordinary at ``ell``.
@@ -5243,6 +5468,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E.is_ordinary(37)
             True
@@ -5256,7 +5482,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             ell = p
         return self.ap(ell) % p != 0
 
-    def is_good(self, p, check=True):
+    def is_good(self, p, check=True) -> bool:
         r"""
         Return ``True`` if ``p`` is a prime of good reduction for `E`.
 
@@ -5268,6 +5494,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: e = EllipticCurve('11a')
             sage: e.is_good(-8)
             Traceback (most recent call last):
@@ -5281,7 +5508,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
                 raise ValueError("p must be prime")
         return self.conductor() % p != 0
 
-    def is_supersingular(self, p, ell=None):
+    def is_supersingular(self, p, ell=None) -> bool:
         r"""
         Return ``True`` precisely when `p` is a prime of good reduction and the
         mod-`p` representation attached to this elliptic curve is
@@ -5296,6 +5523,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E.is_supersingular(37)
             False
@@ -5318,6 +5546,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: e = EllipticCurve('11a')
             sage: e.aplist(20)
             [-2, -1, 1, -2, 1, 4, -2, 0]
@@ -5326,6 +5555,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: e = EllipticCurve('27a')
             sage: e.aplist(20)
             [0, 0, 0, -1, 0, 5, 0, -7]
@@ -5353,6 +5583,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: e = EllipticCurve('11a')
             sage: e.aplist(20)
             [-2, -1, 1, -2, 1, 4, -2, 0]
@@ -5394,17 +5625,20 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: E.eval_modular_form([1.5+I,2.0+I,2.5+I],100)
             [-0.0018743978548152085...,
              0.0018604485340371083...,
             -0.0018743978548152085...]
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.eval_modular_form(2.1+I, 100) # abs tol 1e-16
             [0.00150864362757267079 + 0.00109100341113449845*I]
 
         TESTS::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.eval_modular_form(CDF(2.1+I), 100) # abs tol 1e-16
             [0.00150864362757267079 + 0.00109100341113449845*I]
         """
@@ -5441,12 +5675,13 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a1')
             sage: S = E.sha()
             sage: S
             Tate-Shafarevich group for the Elliptic Curve
              defined by y^2 + y = x^3 - x over Rational Field
-            sage: S.bound_kolyvagin()
+            sage: S.bound_kolyvagin()  # needs eclib
             ([2], 1)
         """
         try:
@@ -5502,6 +5737,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('32a1')
             sage: E.mod5family()
             Elliptic Curve defined by y^2 = x^3 + 4*x
@@ -5530,6 +5766,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: e = EllipticCurve('130a1')
             sage: e.tate_curve(2)
             2-adic Tate curve associated to the Elliptic Curve
@@ -5539,6 +5776,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: e.tate_curve(3)
             Traceback (most recent call last):
             ...
@@ -5546,17 +5784,20 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         We compute with `p=5`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: T = e.tate_curve(5); T
             5-adic Tate curve associated to the Elliptic Curve
              defined by y^2 + x*y + y = x^3 - 33*x + 68 over Rational Field
 
         We find the Tate parameter `q`::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: T.parameter(prec=5)
             3*5^3 + 3*5^4 + 2*5^5 + 2*5^6 + 3*5^7 + O(5^8)
 
         We compute the `\mathcal{L}`-invariant of the curve::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: T.L_invariant(prec=10)
             5^3 + 4*5^4 + 2*5^5 + 2*5^6 + 2*5^7 + 3*5^8 + 5^9 + O(5^10)
         """
@@ -5584,6 +5825,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('5077a1')
             sage: E.height()
             17.4513334798896
@@ -5655,6 +5897,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('32a1')
             sage: E.faltings_height()
             -0.617385745351564
@@ -5663,6 +5906,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         These differ since the curve is not semistable::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E.is_semistable()
             False
 
@@ -5670,6 +5914,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         stable height does not.  It is reduced by `\log(u)` where `u`
         is the scale factor::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E1 = E.change_weierstrass_model([10,0,0,0])
             sage: E1.faltings_height()
             -2.91997083834561
@@ -5683,6 +5928,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
         we also show that one can specify the (bit) precision of the
         result::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('210a1')
             sage: E.is_semistable()
             True
@@ -5721,6 +5967,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a')
             sage: P = E(-1,1)
             sage: z = P.elliptic_logarithm()
@@ -5735,6 +5982,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
             sage: E.antilogarithm(z, max_denominator=10)
             (0 : -1 : 1)
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('11a1')
             sage: w1,w2 = E.period_lattice().basis()
             sage: [E.antilogarithm(a*w1/5,1) for a in range(5)]
@@ -5781,6 +6029,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         The bug reported on :issue:`22719` is now fixed::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve("141d1")
             sage: E.integral_points()
             [(0 : -1 : 1), (2 : -2 : 1)]
@@ -5829,7 +6078,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
             sage: E = EllipticCurve([0,0,1,-7,6])
             sage: P1 = E.point((2,0)); P2 = E.point((-1,3)); P3 = E.point((4,6))
-            sage: a = E.integral_points([P1,P2,P3]); a
+            sage: a = E.integral_points([P1,P2,P3]); a  # needs eclib
             [(-3 : -1 : 1), (-2 : -4 : 1), (-1 : -4 : 1), (0 : -3 : 1),
              (1 : -1 : 1), (2 : -1 : 1), (3 : -4 : 1), (4 : -7 : 1),
              (8 : -22 : 1), (11 : -36 : 1), (14 : -52 : 1), (21 : -96 : 1),
@@ -5838,6 +6087,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs eclib
             sage: a = E.integral_points([P1,P2,P3], verbose=True)
             Using mw_basis  [(2 : 0 : 1), (3 : -4 : 1), (8 : -22 : 1)]
             e1,e2,e3:  -3.0124303725933... 1.0658205476962... 1.94660982489710
@@ -5857,6 +6107,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve([0,0,1,-7,6])
             sage: a = E.integral_points(both_signs=True); a
             [(-3 : -1 : 1), (-3 : 0 : 1), (-2 : -4 : 1), (-2 : 3 : 1), (-1 : -4 : 1),
@@ -5870,6 +6121,7 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         An example with negative discriminant::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: EllipticCurve('900d1').integral_points()
             [(-11 : -27 : 1), (-4 : -34 : 1), (4 : -18 : 1), (16 : -54 : 1)]
 
@@ -5886,21 +6138,25 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         The bug reported on :issue:`4525` is now fixed::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: EllipticCurve('91b1').integral_points()
             [(-1 : -4 : 1), (1 : -1 : 1), (3 : -5 : 1)]
 
         ::
 
-            sage: [len(e.integral_points(both_signs=False)) for e in cremona_curves([11..100])]  # long time (15s on sage.math, 2011)
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
+            sage: [len(e.integral_points(both_signs=False)) for e in cremona_curves([11..100])]
             [2, 0, 2, 3, 2, 1, 3, 0, 2, 4, 2, 4, 3, 0, 0, 1, 2, 1, 2, 0, 2, 1, 0, 1, 3, 3, 1, 1, 4, 2, 3, 2, 0, 0, 5, 3, 2, 2, 1, 1, 1, 0, 1, 3, 0, 1, 0, 1, 1, 3, 6, 1, 2, 2, 2, 0, 0, 2, 3, 1, 2, 2, 1, 1, 0, 3, 2, 1, 0, 1, 0, 1, 3, 3, 1, 1, 5, 1, 0, 1, 1, 0, 1, 2, 0, 2, 0, 1, 1, 3, 1, 2, 2, 4, 4, 2, 1, 0, 0, 5, 1, 0, 1, 2, 0, 2, 2, 0, 0, 0, 1, 0, 3, 1, 5, 1, 2, 4, 1, 0, 1, 0, 1, 0, 1, 0, 2, 2, 0, 0, 1, 0, 1, 1, 4, 1, 0, 1, 1, 0, 4, 2, 0, 1, 1, 2, 3, 1, 1, 1, 1, 6, 2, 1, 1, 0, 2, 0, 6, 2, 0, 4, 2, 2, 0, 0, 1, 2, 0, 2, 1, 0, 3, 1, 2, 1, 4, 6, 3, 2, 1, 0, 2, 2, 0, 0, 5, 4, 1, 0, 0, 1, 0, 2, 2, 0, 0, 2, 3, 1, 3, 1, 1, 0, 1, 0, 0, 1, 2, 2, 0, 2, 0, 0, 1, 2, 0, 0, 4, 1, 0, 1, 1, 0, 1, 2, 0, 1, 4, 3, 1, 2, 2, 1, 1, 1, 1, 6, 3, 3, 3, 3, 1, 1, 1, 1, 1, 0, 7, 3, 0, 1, 3, 2, 1, 0, 3, 2, 1, 0, 2, 2, 6, 0, 0, 6, 2, 2, 3, 3, 5, 5, 1, 0, 6, 1, 0, 3, 1, 1, 2, 3, 1, 2, 1, 1, 0, 1, 0, 1, 0, 5, 5, 2, 2, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1]
 
         The bug reported at :issue:`4897` is now fixed::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: [P[0] for P in EllipticCurve([0,0,0,-468,2592]).integral_points()]
             [-24, -18, -14, -6, -3, 4, 6, 18, 21, 24, 36, 46, 102, 168, 186, 381, 1476, 2034, 67246]
 
         See :issue:`22063`::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: for n in [67,71,74,91]:  # long time
             ....:     assert 4*n^6 + 4*n^2 in [P[0] for P in EllipticCurve([0,0,0,2,n^2]).integral_points()]
 
@@ -6319,12 +6575,14 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         ::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: a = E.S_integral_points([2,3])
             sage: len(a)
             43
 
         An example with negative discriminant::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: EllipticCurve('900d1').S_integral_points([17], both_signs=True)
             [(-11 : -27 : 1), (-11 : 27 : 1), (-4 : -34 : 1), (-4 : 34 : 1), (4 : -18 : 1),
              (4 : 18 : 1), (2636/289 : -98786/4913 : 1), (2636/289 : 98786/4913 : 1),
@@ -6332,17 +6590,20 @@ class EllipticCurve_rational_field(EllipticCurve_number_field):
 
         Output checked with Magma (corrected in 3 cases)::
 
-            sage: [len(e.S_integral_points([2], both_signs=False)) for e in cremona_curves([11..100])] # long time (17s on sage.math, 2011)
+            sage: # long time, needs database_cremona_mini_ellcurve eclib
+            sage: [len(e.S_integral_points([2], both_signs=False)) for e in cremona_curves([11..100])]
             [2, 0, 2, 3, 3, 1, 3, 1, 3, 5, 3, 5, 4, 1, 1, 2, 2, 2, 3, 1, 2, 1, 0, 1, 3, 3, 1, 1, 5, 3, 4, 2, 1, 1, 5, 3, 2, 2, 1, 1, 1, 0, 1, 3, 0, 1, 0, 1, 1, 3, 7, 1, 3, 3, 3, 1, 1, 2, 3, 1, 2, 3, 1, 2, 1, 3, 3, 1, 1, 1, 0, 1, 3, 3, 1, 1, 7, 1, 0, 1, 1, 0, 1, 2, 0, 3, 1, 2, 1, 3, 1, 2, 2, 4, 5, 3, 2, 1, 1, 6, 1, 0, 1, 3, 1, 3, 3, 1, 1, 1, 1, 1, 3, 1, 5, 1, 2, 4, 1, 1, 1, 1, 1, 0, 1, 0, 2, 2, 0, 0, 1, 0, 1, 1, 6, 1, 0, 1, 1, 0, 4, 3, 1, 2, 1, 2, 3, 1, 1, 1, 1, 8, 3, 1, 2, 1, 2, 0, 8, 2, 0, 6, 2, 3, 1, 1, 1, 3, 1, 3, 2, 1, 3, 1, 2, 1, 6, 9, 3, 3, 1, 1, 2, 3, 1, 1, 5, 5, 1, 1, 0, 1, 1, 2, 3, 1, 1, 2, 3, 1, 3, 1, 1, 1, 1, 0, 0, 1, 3, 3, 1, 3, 1, 1, 2, 2, 0, 0, 6, 1, 0, 1, 1, 1, 1, 3, 1, 2, 6, 3, 1, 2, 2, 1, 1, 1, 1, 7, 5, 4, 3, 3, 1, 1, 1, 1, 1, 1, 8, 5, 1, 1, 3, 3, 1, 1, 3, 3, 1, 1, 2, 3, 6, 1, 1, 7, 3, 3, 4, 5, 9, 6, 1, 0, 7, 1, 1, 3, 1, 1, 2, 3, 1, 2, 1, 1, 1, 1, 1, 1, 1, 7, 8, 2, 3, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1]
 
         An example from [PZGH1999]_::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E = EllipticCurve([0,0,0,-172,505])
             sage: E.rank(), len(E.S_integral_points([3,5,7]))  # long time (5s on sage.math, 2011)
             (4, 72)
 
         This is curve "7690e1" which failed until :issue:`4805` was fixed::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: EllipticCurve([1,1,1,-301,-1821]).S_integral_points([13,2])
             [(-13 : -4 : 1), (-9 : -12 : 1), (-7 : 2 : 1), (21 : -52 : 1),
              (23 : -76 : 1), (63 : -516 : 1), (71 : -620 : 1), (87 : -844 : 1),
@@ -6875,6 +7136,7 @@ def cremona_curves(conductors):
 
     EXAMPLES::
 
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: [(E.label(), E.rank()) for E in cremona_curves(srange(35,40))]
         [('35a1', 0),
          ('35a2', 0),
@@ -6909,6 +7171,7 @@ def cremona_optimal_curves(conductors):
 
     EXAMPLES::
 
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: [(E.label(), E.rank()) for E in cremona_optimal_curves(srange(35,40))]
         [('35a1', 0),
          ('36a1', 0),
@@ -6920,6 +7183,7 @@ def cremona_optimal_curves(conductors):
 
     There is one case -- 990h3 -- when the optimal curve isn't labeled with a 1::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: [e.cremona_label() for e in cremona_optimal_curves([990])]
         ['990a1', '990b1', '990c1', '990d1', '990e1', '990f1', '990g1',
          '990h3', '990i1', '990j1', '990k1', '990l1']
@@ -6952,11 +7216,12 @@ def integral_points_with_bounded_mw_coeffs(E, mw_base, N, x_bound):
 
     We check that some large integral points in a paper of Zagier are found::
 
+        sage: # long time, needs eclib
         sage: def t(a, b, x): # indirect doctest
         ....:     E = EllipticCurve([0,0,0,a,b])
         ....:     xs = [P[0] for P in E.integral_points()]
         ....:     return x in xs
-        sage: all(t(a,b,x) for a,b,x in [(-2,5, 1318), (4,-1, 4321),  # long time
+        sage: all(t(a,b,x) for a,b,x in [(-2,5, 1318), (4,-1, 4321),
         ....: (0,17, 5234), (11,4, 16833), (-13,37, 60721), (-12,-10, 80327),
         ....: (-7,22, 484961), (-9,28, 764396), (-13,4, 1056517), (-19,-51,
         ....: 2955980), (-24,124, 4435710), (-30,133, 5143326), (-37,60,
@@ -7085,6 +7350,7 @@ def elliptic_curve_congruence_graph(curves):
 
     EXAMPLES::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: from sage.schemes.elliptic_curves.ell_rational_field import elliptic_curve_congruence_graph
         sage: curves = list(cremona_optimal_curves([11..30]))
         sage: G = elliptic_curve_congruence_graph(curves)

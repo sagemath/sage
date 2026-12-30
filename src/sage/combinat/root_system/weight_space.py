@@ -203,7 +203,7 @@ class WeightSpace(CombinatorialFreeModule):
                                    codomain=self
                                    ).register_as_coercion()
 
-    def is_extended(self):
+    def is_extended(self) -> bool:
         """
         Return whether this is an extended weight lattice.
 
@@ -508,7 +508,7 @@ class WeightSpaceElement(CombinatorialFreeModule.Element):
             return sum( (lambdacheck[i]*c for (i,c) in self), zero)
         return sum( (self[i]*c for (i,c) in lambdacheck), zero)
 
-    def is_dominant(self):
+    def is_dominant(self) -> bool:
         r"""
         Check whether an element in the weight space lies in the positive
         cone spanned by the basis elements (fundamental weights).
@@ -538,7 +538,7 @@ class WeightSpaceElement(CombinatorialFreeModule.Element):
         index_set = set(self.parent().index_set())
         return all(c >= 0 for i, c in self._monomial_coefficients.items() if i in index_set)
 
-    def is_dominant_weight(self):
+    def is_dominant_weight(self) -> bool:
         r"""
         Check whether an element in the weight space lies in the positive
         `\ZZ`-lattice cone spanned by the basis elements (fundamental weights).

@@ -31,13 +31,14 @@ Python 初学者指南 [PyB]_ 列出了许多选择。如果你只是想快速�
     [-3  1]
     [ 2  3]
 
+    sage: # needs database_cremona_mini_ellcurve
     sage: E = EllipticCurve([1,2,3,4,5]);
     sage: E
     Elliptic Curve defined by y^2 + x*y + 3*y = x^3 + 2*x^2 + 4*x + 5
     over Rational Field
     sage: E.anlist(10)
     [0, 1, 1, 0, -1, -3, 0, -1, -3, -3, -3]
-    sage: E.rank()
+    sage: E.rank()  # needs eclib
     1
 
     sage: k = 1/(sqrt(3)*I + 3/4 + sqrt(73)*5/9); k

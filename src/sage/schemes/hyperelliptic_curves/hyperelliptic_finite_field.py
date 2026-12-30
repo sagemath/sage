@@ -35,6 +35,9 @@ AUTHORS:
 # ****************************************************************************
 
 from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from sage.arith.misc import binomial
 from sage.matrix.constructor import identity_matrix, matrix
 from sage.misc.cachefunc import cached_method
@@ -43,11 +46,11 @@ from sage.misc.lazy_import import lazy_import
 from sage.misc.prandom import choice
 from sage.rings.finite_rings.finite_field_constructor import FiniteField as GF
 from sage.rings.integer_ring import ZZ
+from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.rings.power_series_ring import PowerSeriesRing
 from sage.rings.rational_field import QQ
 from sage.rings.real_mpfr import RR
 from sage.schemes.hyperelliptic_curves import hyperelliptic_generic
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from sage.rings.integer import Integer
@@ -127,8 +130,36 @@ class HyperellipticCurve_finite_field(hyperelliptic_generic.HyperellipticCurve_g
             (4 : 1 : 1)
             sage: type(C.random_point())
             <class 'sage.schemes.weighted_projective.weighted_projective_point.SchemeMorphism_point_weighted_projective_ring'>
+
+        Some hyperelliptic curves do not have any rational points over
+        the chosen base field (:issue:`43166`)::
+
+            sage: K.<a> = GF(4)
+            sage: R.<x> = K[]
+            sage: H = HyperellipticCurve(x^6 + a*x^4 + a*x^3 + a*x + a, a*x^3 + 1)
+            sage: H.rational_points()
+            []
+            sage: H.random_point()
+            Traceback (most recent call last):
+            ...
+            ValueError: cannot sample a random point since the curve is pointless
         """
         k = self.base_ring()
+
+        # For inert curves and very small base fields, we simply enumerate
+        # all the points and choose one at random: If there aren't any rational
+        # points, the loop below would keep going forever.
+        # Hasse-Weil says |#C(F_q) - (q+1)| <= 2 g sqrt(q)
+        # hence if #C(F_q) = 0 then q+1 <= 2 g sqrt(q)
+        # ...which is equivalent to (q+1)^2 / q <= 4 g^2
+        # ...which implies q+2+1/q <= 4 g^2
+        # ...which implies q <= 4 g^2 - 3 since q,g are integers
+        if self.is_inert() and k.order() <= 4 * self.genus()**2 - 3:
+            pts = self.rational_points()
+            if not pts:
+                raise ValueError('cannot sample a random point since the curve is pointless')
+            return choice(pts)
+
         n = 2 * k.order() + 1
 
         while True:
@@ -694,8 +725,8 @@ class HyperellipticCurve_finite_field(hyperelliptic_generic.HyperellipticCurve_g
 
         INPUT:
 
-        - ``self`` - Hyperelliptic Curve over a finite field, `\GF{q}`
-        - ``extensions_degree`` - positive integer (default: ``1```)
+        - ``self`` -- Hyperelliptic Curve over a finite field, `\GF{q}`
+        - ``extension_degree`` -- positive integer (default: ``1``)
 
         OUTPUT:
 
@@ -1095,7 +1126,7 @@ class HyperellipticCurve_finite_field(hyperelliptic_generic.HyperellipticCurve_g
             coeffs.append(c / i)
         coeffs = coeffs + [coeffs[g - i] * q ** (i) for i in range(1, g + 1)]
 
-        return ZZ["x"](coeffs).reverse()
+        return PolynomialRing(ZZ, "x")(coeffs).reverse()
 
     def frobenius_polynomial_matrix(self, M=None, algorithm="hypellfrob"):
         r"""
@@ -1163,7 +1194,7 @@ class HyperellipticCurve_finite_field(hyperelliptic_generic.HyperellipticCurve_g
         # get a_{2g}, ..., a_{g+1}
         f = [f[g - i] * q ** (g - i) for i in range(g)] + f
 
-        return ZZ["x"](f)
+        return PolynomialRing(ZZ, "x")(f)
 
     def frobenius_polynomial_pari(self):
         r"""
@@ -1224,7 +1255,7 @@ class HyperellipticCurve_finite_field(hyperelliptic_generic.HyperellipticCurve_g
             x^8 + 2*x^7 + 6*x^6 + 9*x^5 + 18*x^4 + 27*x^3 + 54*x^2 + 54*x + 81
         """
         f, h = self.hyperelliptic_polynomials()
-        return ZZ["x"](pari([f, h]).hyperellcharpoly())
+        return PolynomialRing(ZZ, "x")(pari([f, h]).hyperellcharpoly())
 
     @cached_method
     def frobenius_polynomial(self):
@@ -1329,7 +1360,7 @@ class HyperellipticCurve_finite_field(hyperelliptic_generic.HyperellipticCurve_g
         r"""
         INPUT:
 
-        - 'E' - Hyperelliptic Curve of the form `y^2 = f(x)` over a
+        - ``self`` -- Hyperelliptic Curve of the form `y^2 = f(x)` over a
           finite field, `\GF{q}`
 
         OUTPUT:
@@ -1466,7 +1497,8 @@ class HyperellipticCurve_finite_field(hyperelliptic_generic.HyperellipticCurve_g
 
         INPUT:
 
-        - ``H`` : Hyperelliptic Curve of the form `y^2 = f(x)` over a finite field, `\GF{q}`
+        - ``self`` -- Hyperelliptic Curve of the form `y^2 = f(x)` over a
+          finite field, `\GF{q}`
 
         OUTPUT:
 
@@ -1666,7 +1698,8 @@ class HyperellipticCurve_finite_field(hyperelliptic_generic.HyperellipticCurve_g
 
         INPUT:
 
-        - ``H`` : Hyperelliptic Curve of the form `y^2 = f(x)` over a finite field, `\GF{q}`
+        - ``self`` -- Hyperelliptic Curve of the form `y^2 = f(x)` over a
+          finite field, `\GF{q}`
 
         OUTPUT:
 
@@ -1726,7 +1759,8 @@ class HyperellipticCurve_finite_field(hyperelliptic_generic.HyperellipticCurve_g
 
         INPUT:
 
-        - ``E``: Hyperelliptic Curve of the form `y^2 = f(x)` over a finite field, `\GF{q}`
+        - ``self`` -- Hyperelliptic Curve of the form `y^2 = f(x)` over a
+          finite field, `\GF{q}`
 
         OUTPUT:
 
@@ -1771,7 +1805,8 @@ class HyperellipticCurve_finite_field(hyperelliptic_generic.HyperellipticCurve_g
 
         INPUT:
 
-        - ``H`` : Hyperelliptic Curve of the form `y^2 = f(x)` over a finite field, `\GF{q}`
+        - ``self`` -- Hyperelliptic Curve of the form `y^2 = f(x)` over a
+          finite field, `\GF{q}`
 
         OUTPUT:
 

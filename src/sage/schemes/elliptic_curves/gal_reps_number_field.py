@@ -76,6 +76,7 @@ class GaloisRepresentation(SageObject):
 
     EXAMPLES::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: x = polygen(ZZ, 'x')
         sage: K = NumberField(x**2 + 1, 'a')
         sage: E = EllipticCurve('11a1').change_ring(K)
@@ -92,6 +93,7 @@ class GaloisRepresentation(SageObject):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: x = polygen(ZZ, 'x')
             sage: K = NumberField(x**2 + 1, 'a')
             sage: E = EllipticCurve('11a1').change_ring(K)
@@ -111,6 +113,7 @@ class GaloisRepresentation(SageObject):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: x = polygen(ZZ, 'x')
             sage: K = NumberField(x**2 + 1, 'a')
             sage: E = EllipticCurve('11a1').change_ring(K)
@@ -224,7 +227,7 @@ class GaloisRepresentation(SageObject):
             return [0]
         return _non_surjective(self.E, A)
 
-    def is_surjective(self, p, A=100):
+    def is_surjective(self, p, A=100) -> bool:
         r"""
         Return ``True`` if the mod-p representation is (provably)
         surjective onto `Aut(E[p]) = GL_2(\GF{p})`.  Return
@@ -518,6 +521,7 @@ def Frobenius_filter(E, L, patience=100):
 
     EXAMPLES::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('11a1') # has a 5-isogeny
         sage: sage.schemes.elliptic_curves.gal_reps_number_field.Frobenius_filter(E,primes(40))  # long time
         [5]
@@ -1294,14 +1298,10 @@ def Billerey_B_bound(E, max_l=200, num_l=8, small_prime_bound=0, debug=False):
 
     - ``E`` -- an elliptic curve over a number field `K`, given by a
       global integral model
-
     - ``max_l`` -- integer (default: 200); maximum size of primes l to check
-
-    - ``num_l`` integer (default: 8); maximum number of primes l to check
-
+    - ``num_l`` -- integer (default: 8); maximum number of primes l to check
     - ``small_prime_bound`` -- integer (default: 0); remove primes less
       than this from the output
-
     - ``debug`` -- boolean (default: ``False``); if ``True`` prints details
 
     .. NOTE::

@@ -17,11 +17,12 @@ Fusion rings
 
 from itertools import product, zip_longest
 from multiprocessing import Pool, set_start_method
-from sage.combinat.q_analogues import q_int
+
 from sage.algebras.fusion_rings.fast_parallel_fusion_ring_braid_repn import (
     executor,
     _unflatten_entries
 )
+from sage.combinat.q_analogues import q_int
 from sage.combinat.root_system.weyl_characters import WeylCharacterRing
 from sage.matrix.constructor import matrix
 from sage.matrix.special import diagonal_matrix
@@ -29,6 +30,7 @@ from sage.misc.cachefunc import cached_method
 from sage.misc.misc import inject_variable
 from sage.rings.integer_ring import ZZ
 from sage.rings.number_field.number_field import CyclotomicField
+from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.rings.qqbar import QQbar
 
 
@@ -1568,7 +1570,7 @@ class FusionRing(WeylCharacterRing):
                     powers[val] -= 1
                 else:
                     powers[val] = -1
-            R = ZZ['q']
+            R = PolynomialRing(ZZ, 'q')
             q = R.gen()
             expr = R.fraction_field().one()
             for val, exp in powers.items():

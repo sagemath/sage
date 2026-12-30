@@ -90,6 +90,37 @@ class Tuples(Parent, UniqueRepresentation):
         """
         return "Tuples of %s of length %s" % (self.S, self.k)
 
+    def __contains__(self, x) -> bool:
+        """
+        Return whether ``x`` is a tuple of length `k` of elements of `S`.
+
+        EXAMPLES::
+
+            sage: T = Tuples([1, 2], 3)
+            sage: all(t in T for t in T)
+            True
+            sage: (1, 2, 1) in T
+            True
+            sage: [1, 2, 1] in T
+            True
+            sage: (1, 2) in T
+            False
+            sage: (1, 2, 3) in T
+            False
+            sage: 1 in T
+            False
+
+        TESTS::
+
+            sage: TestSuite(Tuples([1, 2], 3)).run()
+            sage: TestSuite(Tuples([1, 1, 2], 2)).run()
+            sage: () in Tuples([1, 2], 0)
+            True
+        """
+        if not isinstance(x, (tuple, list)):
+            return False
+        return len(x) == self.k and all(e in self.S for e in x)
+
     def unrank(self, i):
         """
         Return the `i`-th element of the set of Tuples.
@@ -298,7 +329,7 @@ class UnorderedTuples(Parent, UniqueRepresentation):
         """
         TESTS::
 
-            sage: T = Tuples([1,2,3],2)
+            sage: T = UnorderedTuples([1,2,3],2)
             sage: T == loads(dumps(T))
             True
         """
@@ -316,6 +347,34 @@ class UnorderedTuples(Parent, UniqueRepresentation):
             'Unordered tuples of (1, 2, 3) of length 2'
         """
         return "Unordered tuples of %s of length %s" % (self.S, self.k)
+
+    def __contains__(self, x) -> bool:
+        """
+        Return whether ``x`` is an unordered tuple of length `k` of
+        elements of `S`.
+
+        The entries of ``x`` can be in any order.
+
+        EXAMPLES::
+
+            sage: U = UnorderedTuples([1, 2], 2)
+            sage: all(t in U for t in U)
+            True
+            sage: (2, 1) in U
+            True
+            sage: (1, 3) in U
+            False
+            sage: (1, 1, 1) in U
+            False
+
+        TESTS::
+
+            sage: TestSuite(UnorderedTuples([1, 2], 3)).run()
+            sage: TestSuite(UnorderedTuples([1, 1, 2], 2)).run()
+        """
+        if not isinstance(x, (tuple, list)):
+            return False
+        return len(x) == self.k and all(e in self.S for e in x)
 
     def __iter__(self):
         """
