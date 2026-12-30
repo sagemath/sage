@@ -586,6 +586,9 @@ latex_elements['preamble'] = r"""
 # this is for long decimal expansions or possibly long string identifiers)
 latex_elements['sphinxsetup'] = "verbatimforcewraps=true"
 
+# LaTeX allows only 6 nested lists by default and nested lists in an INPUT block may exceed the limit
+latex_elements['maxlistdepth'] = '12'
+
 # Documents to append as an appendix to all manuals.
 # latex_appendices = []
 
