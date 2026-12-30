@@ -57,7 +57,7 @@ Check slow doctest warnings are correctly raised::
     **********************************************************************
     File "sleep2.rst", line 4, in sage.doctest.tests.sleep2
     Warning: slow doctest:
-        while walltime(t) < 2: pass
+        while cputime(t) < 2: pass
     Test ran for ...s cpu, ...s wall
     Check ran for ...s cpu, ...s wall
         [2 tests, ...s wall]
@@ -73,7 +73,7 @@ Check slow doctest warnings are correctly raised::
     ... --warn-long --random-seed=0 sleep2.rst
     **********************************************************************
     ::warning title=Warning: slow doctest:,file=sleep2.rst,line=4::slow doctest:: Test ran for ...s cpu, ...s wall%0ACheck ran for ...s cpu, ...s wall%0A
-        while walltime(t) < 2: pass
+        while cputime(t) < 2: pass
     Test ran for ...s cpu, ...s wall
     Check ran for ...s cpu, ...s wall
         [2 tests, ...s wall]
