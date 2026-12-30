@@ -2880,14 +2880,29 @@ class BipartiteGraph(Graph):
             sage: H = B._subgraph_by_deleting(vertices=B.vertices(sort=False), edge_property=(lambda e: e[2] == 1))
             sage: H.order(), H.size()
             (5, 2)
+
+        TESTS:
+
+        Deleting vertices does not require comparable labels (:issue:`35902`)
+        and preserves isolated vertices and their part of the bipartition::
+
+            sage: B = BipartiteGraph([(0, 1), ('a', 1)])
+            sage: B.add_vertex(2, left=True)
+            sage: H = B.subgraph(['a', 1, 2], algorithm='delete')
+            sage: set(H) == {'a', 1, 2} and H.has_edge('a', 1)
+            True
+            sage: 2 in H.left and 0 in B
+            True
+
+        Parallel edges and weights are preserved even for immutable input::
+
+            sage: B = BipartiteGraph([(0, 1, 3), (0, 1, 4)], multiedges=True,
+            ....:                    weighted=True, immutable=True)
+            sage: H = B.subgraph(algorithm='delete')
+            sage: H.weighted(), sorted(H.edge_label(0, 1))
+            (True, [3, 4])
         """
-        if inplace:
-            B = self
-        else:
-            # We make a copy of the graph
-            B = BipartiteGraph(data=self.edges(sort=True), partition=[self.left, self.right])
-            B._copy_attribute_from(self, '_pos')
-            B._copy_attribute_from(self, '_assoc')
+        B = self if inplace else self.copy(immutable=False)
         B.name("Subgraph of ({})".format(self.name()))
 
         vertices = set(vertices)
