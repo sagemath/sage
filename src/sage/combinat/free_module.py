@@ -1394,6 +1394,65 @@ class CombinatorialFreeModule_Tensor(CombinatorialFreeModule):
         if 'tensor_symbol' in options:
             self._print_options['tensor_symbol'] = options['tensor_symbol']
 
+    def _element_constructor_(self, x):
+        """
+        Convert ``x`` into ``self``.
+
+        A tuple of basis indices of the tensor factors is converted
+        to the corresponding monomial.  This is needed because the
+        indices of ``self`` form the image of a Cartesian product
+        under ``tuple``, and that image set does not implement
+        membership testing or conversion.
+
+        EXAMPLES::
+
+            sage: m1 = CombinatorialFreeModule(QQ, ["a", "b", "c"], prefix="m1")
+            sage: m2 = CombinatorialFreeModule(QQ, ["x", "y", "z"], prefix="m2")
+            sage: t = tensor([m1, m2])
+            sage: t(("a", "x"))
+            m1['a'] # m2['x']
+            sage: t(("a", "x")) == t.monomial(("a", "x"))
+            True
+
+        TESTS:
+
+        Check that :issue:`41882` is fixed, including when the basis
+        indices of a factor are themselves tuples::
+
+            sage: F = CombinatorialFreeModule(ZZ, [(1, 2), (3, 4)])
+            sage: G = CombinatorialFreeModule(ZZ, [5, 6])
+            sage: T = tensor([F, G])
+            sage: T(((1, 2), 5))
+            B[(1, 2)] # B[5]
+
+        Invalid indices raise a :exc:`TypeError`, not a
+        :exc:`NotImplementedError` from the image set of indices::
+
+            sage: t(("a", "w"))
+            Traceback (most recent call last):
+            ...
+            TypeError: do not know how to make x (= ('a', 'w')) an element of self (=...)
+            sage: t(("a",))
+            Traceback (most recent call last):
+            ...
+            TypeError: do not know how to make x (= ('a',)) an element of self (=...)
+        """
+        if isinstance(x, tuple) and len(x) == len(self._sets):
+            try:
+                indices = tuple(module._indices(component)
+                                  for component, module in zip(x, self._sets))
+            except (TypeError, ValueError, NotImplementedError):
+                pass
+            else:
+                if all(component in module._indices
+                       for component, module in zip(indices, self._sets)):
+                    return self.monomial(indices)
+        try:
+            return super()._element_constructor_(x)
+        except NotImplementedError:
+            raise TypeError("do not know how to make x (= %s) an element of self (=%s)"
+                            % (x, self))
+
     def _repr_(self):
         r"""
         This is customizable by setting
