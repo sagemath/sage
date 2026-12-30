@@ -2108,7 +2108,7 @@ def fibonacci_sequence(start, stop=None, algorithm=None) -> Iterator:
     """
     if stop is None:
         stop = ZZ(start)
-        start = ZZ(0)
+        start = ZZ.zero()
     else:
         start = ZZ(start)
         stop = ZZ(stop)
@@ -2156,7 +2156,7 @@ def fibonacci_xrange(start, stop=None, algorithm='pari') -> Iterator:
     """
     if stop is None:
         stop = ZZ(start)
-        start = ZZ(0)
+        start = ZZ.zero()
     else:
         start = ZZ(start)
         stop = ZZ(stop)

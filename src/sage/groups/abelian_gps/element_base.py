@@ -292,10 +292,9 @@ class AbelianGroupElementBase(MultiplicativeGroupElement):
         """
         m = Integer(n)
         if n != m:
-            raise TypeError('argument n (= '+str(n)+') must be an integer.')
+            raise TypeError(f'argument n (= {n} must be an integer.')
         G = self.parent()
-        exponents = [m * e for e in self._exponents]
-        return G.element_class(G, exponents)
+        return G.element_class(G, [m * e for e in self._exponents])
 
     def __invert__(self):
         """
@@ -318,10 +317,9 @@ class AbelianGroupElementBase(MultiplicativeGroupElement):
             (-1, 4)
         """
         G = self.parent()
-        exponents = [-e for e in self._exponents]
-        return G.element_class(G, exponents)
+        return G.element_class(G, [-e for e in self._exponents])
 
-    def is_trivial(self):
+    def is_trivial(self) -> bool:
         """
         Test whether ``self`` is the trivial group element ``1``.
 

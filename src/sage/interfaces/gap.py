@@ -292,6 +292,15 @@ class Gap_generic(ExtraTabCompletion, Expect):
             sage: gap._synchronize(timeout=2)  # allow the CI more time
             sage: gap(123)
             123
+
+        A stale response left in the output stream must not be
+        mistaken for the response to the next command
+        (:issue:`43354`)::
+
+            sage: gap._expect.sendline()  # stale response, never consumed
+            1
+            sage: gap(123)
+            123
         """
         if self._expect is None:
             return
@@ -552,13 +561,33 @@ class Gap_generic(ExtraTabCompletion, Expect):
             return (b'', b'')
         if len(line) == 0:
             return (b'', b'')
+        # GAP echoes every input line back with an @r marker.  We use
+        # that echo to tell the response to ``line`` apart from a
+        # stale response left in the stream by _synchronize() or
+        # interrupt() (see :issue:`43354`): without this check, the
+        # first @i in the stream ends the read, so a stale prompt
+        # makes the command appear to return empty output and shifts
+        # every following response by one command.  The GAP line
+        # editor may transform tabs, control characters and "@", so
+        # only verify the echo of plain printable lines without "@".
+        verify_echo = '@' not in line and all(32 <= ord(c) < 127
+                                               for c in line)
+        expected_echo = line.strip().encode()
         try:
             terminal_echo = []   # to be discarded
             normal_outputs = []  # GAP stdout
             error_outputs = []   # GAP stderr
             current_outputs = terminal_echo
+            echo = None          # @r echo of the current response
+            seen_our_echo = not verify_echo
+            stale = False        # discarding a stale response
             while True:
                 x = E.expect_list(self._compiled_full_pattern)
+                if echo is not None and x != 2:
+                    # Still inside the @r echo; markers contained in
+                    # the echoed line itself are part of the echo.
+                    echo += E.before + E.after
+                    continue
                 current_outputs.append(E.before)
                 if x == 0:   # @p
                     if E.after != b'@p1.':
@@ -568,9 +597,19 @@ class Gap_generic(ExtraTabCompletion, Expect):
                 elif x == 1:  # @@
                     current_outputs.append(b'@')
                 elif x == 2:  # special char
-                    c = ord(E.after[1:2]) - ord(b'A') + 1
-                    s = bytes([c])
-                    current_outputs.append(s)
+                    if echo is not None:
+                        # @J ends the @r echo of the current response.
+                        echo += E.before
+                        if verify_echo and echo.strip() != expected_echo:
+                            stale = True
+                        else:
+                            seen_our_echo = True
+                        echo = None
+                        current_outputs = terminal_echo
+                    else:
+                        c = ord(E.after[1:2]) - ord(b'A') + 1
+                        s = bytes([c])
+                        current_outputs.append(s)
                 elif x == 3:  # garbage collection info, ignore
                     pass
                 elif x == 4:  # @e -- break loop
@@ -582,12 +621,23 @@ class Gap_generic(ExtraTabCompletion, Expect):
                 elif x == 7:  # @h help text, but this stopped happening with new help
                     warnings.warn("I didn't think GAP could do this")
                 elif x == 8:  # @i awaiting normal input
+                    if stale or not seen_our_echo:
+                        # Prompt of a stale response, or a prompt
+                        # with no preceding echo of our line: discard
+                        # it and keep reading our own response.
+                        stale = False
+                        terminal_echo = []
+                        normal_outputs = []
+                        error_outputs = []
+                        current_outputs = terminal_echo
+                        continue
                     break
                 elif x == 9:  # @m finished running a child
                     pass   # there is no need to do anything
                 elif x == 10:  # @n normal output line
                     current_outputs = normal_outputs
                 elif x == 11:  # @r echoing input
+                    echo = b''
                     current_outputs = terminal_echo
                 elif x == 12:  # @sN shouldn't happen
                     warnings.warn("this should never happen")
