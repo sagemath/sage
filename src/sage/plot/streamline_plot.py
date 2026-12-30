@@ -94,6 +94,7 @@ class StreamlinePlot(GraphicPrimitive):
             'Controls the closeness of streamlines'
         """
         return {'plot_points': 'How many points to use for plotting precision',
+                'alpha': 'Opacity of the streamlines and arrows',
                 'color': 'The color of the arrows',
                 'density': 'Controls the closeness of streamlines',
                 'start_points': 'Coordinates of starting points for the streamlines',
@@ -118,6 +119,7 @@ class StreamlinePlot(GraphicPrimitive):
             verbose 0 (...: primitive.py, options) WARNING: Ignoring option 'wrong_option'=nonsense
             verbose 0 (...: primitive.py, options)
             The allowed options for StreamlinePlot defined by a 20 x 20 vector grid are:
+                alpha          Opacity of the streamlines and arrows
                 color          The color of the arrows
                 density        Controls the closeness of streamlines
                 plot_points    How many points to use for plotting precision
@@ -135,13 +137,28 @@ class StreamlinePlot(GraphicPrimitive):
 
             sage: x, y = var('x y')
             sage: P = streamline_plot((sin(x), cos(y)), (x,-3,3), (y,-3,3))
+
+        Check that opacity applies to both the lines and the arrows (:issue:`23104`)::
+
+            sage: P = streamline_plot((1, 1), (x, 0, 1), (y, 0, 1), alpha=0.5)
+            sage: ax = P.matplotlib().axes[0]
+            sage: ax.collections[0].get_alpha()
+            0.5
+            sage: {arrow.get_alpha() for arrow in ax.patches}
+            {0.5}
         """
         options = self.options()
-        streamplot_options = options.copy()
-        streamplot_options.pop('plot_points')
-        subplot.streamplot(self.xpos_array, self.ypos_array,
-                       self.xvec_array, self.yvec_array,
-                       **streamplot_options)
+        options.pop('plot_points')
+        alpha = options.pop('alpha', None)
+        num_patches = len(subplot.patches)
+        stream = subplot.streamplot(self.xpos_array, self.ypos_array,
+                                    self.xvec_array, self.yvec_array, **options)
+        if alpha is not None:
+            alpha = float(alpha)
+            stream.lines.set_alpha(alpha)
+            # Matplotlib draws individual patches instead of stream.arrows.
+            for arrow in subplot.patches[num_patches:]:
+                arrow.set_alpha(alpha)
 
 
 @options(plot_points=20, density=1., frame=True)
@@ -166,6 +183,9 @@ def streamline_plot(f_g, xrange, yrange, **options):
     PLOT OPTIONS:
 
     - ``plot_points`` -- (default: 200) the minimal number of plot points
+
+    - ``alpha`` -- opacity of the streamlines and arrows, from 0 (transparent)
+      to 1 (opaque)
 
     - ``density`` -- float (default: 1.); controls the closeness of
       streamlines
