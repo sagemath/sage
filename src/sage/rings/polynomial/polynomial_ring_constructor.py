@@ -1089,6 +1089,8 @@ def BooleanPolynomialRing_constructor(n=None, names=None, order='lex'):
     if R is not None:
         return R
 
+    from sage.features.brial import Brial
+    Brial().require()
     from sage.rings.polynomial.pbori.pbori import BooleanPolynomialRing
     R = BooleanPolynomialRing(n, names, order)
 
