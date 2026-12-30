@@ -1437,21 +1437,20 @@ class CombinatorialFreeModule_Tensor(CombinatorialFreeModule):
             ...
             TypeError: do not know how to make x (= ('a',)) an element of self (=...)
         """
-        if isinstance(x, tuple) and len(x) == len(self._sets):
-            try:
-                indices = tuple(module._indices(component)
-                                  for component, module in zip(x, self._sets))
-            except (TypeError, ValueError, NotImplementedError):
-                pass
-            else:
-                if all(component in module._indices
-                       for component, module in zip(indices, self._sets)):
-                    return self.monomial(indices)
-        try:
-            return super()._element_constructor_(x)
-        except NotImplementedError:
+        if isinstance(x, tuple):
+            if len(x) == len(self._sets):
+                try:
+                    indices = tuple(module._indices(component)
+                                      for component, module in zip(x, self._sets))
+                except (TypeError, ValueError, NotImplementedError):
+                    pass
+                else:
+                    if all(component in module._indices
+                           for component, module in zip(indices, self._sets)):
+                        return self.monomial(indices)
             raise TypeError("do not know how to make x (= %s) an element of self (=%s)"
                             % (x, self))
+        return super()._element_constructor_(x)
 
     def _repr_(self):
         r"""
