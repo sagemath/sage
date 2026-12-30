@@ -1418,9 +1418,14 @@ it is possible to distinguish files with known doctest failures
 from new failures. The file ``known-test-failures.json`` should be
 prepared in the same format as ``timings2.json``.
 
-Source files marked as failed there will be marked as "[failed in baseline]"
-failures in the doctest report; and if there are only baseline failures, no
-new failures, then ``sage -t`` will exit with status code 0 (success).
+The ``failed`` entry lists the source line numbers of failing examples,
+counting from 1. For example, ``"failed": [4, 14]`` marks failures on
+lines 4 and 14 as known. A failure on another line still causes ``sage -t``
+to exit with a nonzero status. Update the baseline if the examples move.
+
+A file-level failure such as a timeout is recorded as ``"failed": true``.
+This value also occurs in older statistics files and continues to mark
+all failures in the file as known.
 
 
 .. _section-doctesting-venv:

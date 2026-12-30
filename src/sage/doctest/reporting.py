@@ -97,6 +97,28 @@ def signal_name(sig: int | Signals) -> str:  # noqa: PLR0911
     return "signal %s" % sig
 
 
+def _failed_in_baseline(baseline, lines=()):
+    """
+    Return whether the baseline covers all failing lines or the whole file.
+
+    EXAMPLES::
+
+        sage: from sage.doctest.reporting import _failed_in_baseline
+        sage: _failed_in_baseline({'failed': True}, [4, 14])
+        True
+        sage: _failed_in_baseline({'failed': [4]}, [4, 14])
+        False
+        sage: _failed_in_baseline({'failed': [4, 14]}, [14])
+        True
+        sage: _failed_in_baseline({'failed': [4]})
+        False
+    """
+    failed = baseline.get('failed', False)
+    if isinstance(failed, list):
+        return bool(lines) and set(lines).issubset(failed)
+    return bool(failed)
+
+
 class DocTestReporter(SageObject):
     """
     This class reports to the users on the results of doctests.
@@ -209,6 +231,8 @@ class DocTestReporter(SageObject):
                 cmd += "  #"
             if failed is True:
                 cmd += " [failed in baseline]"
+            elif isinstance(failed, list):
+                cmd += f" [baseline failure lines: {failed}]"
             else:
                 cmd += f" [failed in baseline: {failed}]"
         return cmd
@@ -509,7 +533,7 @@ class DocTestReporter(SageObject):
                 self._log_failure(source, fail_msg, f"{process_name} timed out", output, process_tree_before_kill=process_tree_before_kill)
                 postscript['lines'].append(self.report_head(source, fail_msg))
                 stats[basename] = {"failed": True, "walltime": 1e6, "ntests": ntests}
-                if not baseline.get('failed', False):
+                if not _failed_in_baseline(baseline):
                     self.error_status |= 4
             elif return_code:
                 if return_code > 0:
@@ -521,7 +545,7 @@ class DocTestReporter(SageObject):
                 self._log_failure(source, fail_msg, f"{process_name} failed", output)
                 postscript['lines'].append(self.report_head(source, fail_msg))
                 stats[basename] = {"failed": True, "walltime": 1e6, "ntests": ntests}
-                if not baseline.get('failed', False):
+                if not _failed_in_baseline(baseline):
                     self.error_status |= (8 if return_code > 0 else 16)
             else:
                 if hasattr(result_dict, 'walltime') and hasattr(result_dict.walltime, '__len__') and len(result_dict.walltime) > 0:
@@ -575,19 +599,18 @@ class DocTestReporter(SageObject):
                     # ("AlarmInterrupt in doctesting framework") or other signal handling
                     # behavior. This is why we handle the baseline in this codepath,
                     # in contrast to other "Error in doctesting framework" codepaths.
-                    if not baseline.get('failed', False):
+                    if not _failed_in_baseline(baseline):
                         self.error_status |= 64
                 if result_dict.err is None or result_dict.err == 'tab':
                     f = result_dict.failures
                     if f:
                         fail_msg = "%s failed" % (count_noun(f, "doctest"))
                         postscript['lines'].append(self.report_head(source, fail_msg))
-                        if not baseline.get('failed', False):
+                        if not _failed_in_baseline(baseline, result_dict.get('failed_lines')):
                             self.error_status |= 1
+                    stats[basename] = {"walltime": wall, "ntests": ntests}
                     if f or result_dict.err == 'tab':
-                        stats[basename] = {"failed": True, "walltime": wall, "ntests": ntests}
-                    else:
-                        stats[basename] = {"walltime": wall, "ntests": ntests}
+                        stats[basename]['failed'] = result_dict.get('failed_lines', True)
                     postscript['cputime'] += cpu
                     postscript['walltime'] += wall
 
