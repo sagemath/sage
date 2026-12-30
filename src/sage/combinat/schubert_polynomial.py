@@ -75,6 +75,7 @@ We can also check the properties listed in :wikipedia:`Schubert_polynomial`::
 # ****************************************************************************
 
 from sage.categories.graded_algebras_with_basis import GradedAlgebrasWithBasis
+from sage.categories.infinite_enumerated_sets import InfiniteEnumeratedSets
 from sage.combinat.free_module import CombinatorialFreeModule
 from sage.combinat.permutation import Permutations, Permutation
 from sage.misc.cachefunc import cached_method
@@ -84,6 +85,7 @@ from sage.rings.integer_ring import ZZ
 from sage.rings.polynomial.infinite_polynomial_element import InfinitePolynomial
 from sage.rings.polynomial.multi_polynomial import MPolynomial
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
+from sage.sets.condition_set import ConditionSet
 
 lazy_import('sage.combinat.key_polynomial', 'OperatorPolynomial')
 lazy_import('sage.libs.symmetrica', 'all', as_='symmetrica')
@@ -93,7 +95,9 @@ def SchubertPolynomialRing(R):
     """
     Return the Schubert polynomial ring over ``R`` on the X basis.
 
-    This is the basis made of the Schubert polynomials.
+    The Schubert basis is indexed by finitely supported permutations of
+    the positive integers. We omit trailing fixed points and represent
+    the identity by ``[1]``.
 
     EXAMPLES::
 
@@ -111,6 +115,19 @@ def SchubertPolynomialRing(R):
         sage: a = X([2,1,3])+X([3,1,2,4])
         sage: a^2
         X[3, 1, 2] + 2*X[4, 1, 2, 3] + X[5, 1, 2, 3, 4]
+
+    Each permutation occurs only once in the basis (:issue:`33766`)::
+
+        sage: B = X.basis()
+        sage: it = iter(B)
+        sage: [next(it) for _ in range(6)]
+        [X[1], X[2, 1], X[1, 3, 2], X[2, 3, 1], X[3, 1, 2], X[3, 2, 1]]
+        sage: Permutation([2, 1, 3]) in B.keys()
+        False
+        sage: B[Permutation([2, 1, 3])] == X([2, 1])
+        True
+        sage: B[Permutation([])] == B[Permutation([1, 2])] == X.one()
+        True
     """
     return SchubertPolynomialRing_xbasis(R)
 
@@ -387,9 +404,40 @@ class SchubertPolynomialRing_xbasis(CombinatorialFreeModule):
         """
         self._name = "Schubert polynomial ring with X basis"
         self._repr_option_bracket = False
-        CombinatorialFreeModule.__init__(self, R, Permutations(),
+        indices = ConditionSet(Permutations(), self._is_basis_index,
+                               category=InfiniteEnumeratedSets())
+        CombinatorialFreeModule.__init__(self, R, indices,
                                          category=GradedAlgebrasWithBasis(R),
                                          prefix='X')
+
+    @staticmethod
+    def _is_basis_index(p):
+        """
+        Return whether the permutation ``p`` has no extra fixed points at the end.
+
+        TESTS::
+
+            sage: X = SchubertPolynomialRing(ZZ)
+            sage: [p for p in Permutations(3) if X._is_basis_index(p)]
+            [[1, 3, 2], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
+        """
+        return len(p) == 1 or (len(p) > 1 and p[-1] != len(p))
+
+    def _monomial(self, index):
+        """
+        Return the Schubert polynomial indexed by ``index``.
+
+        TESTS::
+
+            sage: X = SchubertPolynomialRing(ZZ)
+            sage: X.monomial(Permutation([2, 1, 3, 4]))
+            X[2, 1]
+        """
+        # Check the input to avoid symmetrica crashing Sage, see :issue:`12924`.
+        if index not in Permutations():
+            raise ValueError(f"the input {index} is not a valid permutation")
+        perm = Permutation(index).remove_extra_fixed_points()
+        return self._from_dict({perm: self.base_ring().one()})
 
     @cached_method
     def one_basis(self):
@@ -465,15 +513,8 @@ class SchubertPolynomialRing_xbasis(CombinatorialFreeModule):
             ....:     P = next(it)
             ....:     assert X(a(X(P))) == X(P), P
         """
-        if isinstance(x, list):
-            # checking the input to avoid symmetrica crashing Sage, see trac 12924
-            if x not in Permutations():
-                raise ValueError(f"the input {x} is not a valid permutation")
-            perm = Permutation(x).remove_extra_fixed_points()
-            return self._from_dict({perm: self.base_ring().one()})
-        if isinstance(x, Permutation):
-            perm = x.remove_extra_fixed_points()
-            return self._from_dict({perm: self.base_ring().one()})
+        if isinstance(x, (list, Permutation)):
+            return self._monomial(x)
         if isinstance(x, MPolynomial):
             return symmetrica.t_POLYNOM_SCHUBERT(x)
         if isinstance(x, InfinitePolynomial):
