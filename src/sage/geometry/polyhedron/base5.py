@@ -414,6 +414,24 @@ class Polyhedron_base5(Polyhedron_base4):
 
             sage: polytopes.simplex(backend='cdd').bipyramid().backend()
             'cdd'
+
+        The bipyramid over a point is a segment, and the point is not a vertex
+        of it::
+
+            sage: B = Polyhedron([[1, 2]]).bipyramid(); B
+            A 1-dimensional polyhedron in ZZ^3 defined as the convex hull of 2 vertices
+            sage: B.vertices()
+            (A vertex at (-1, 1, 2), A vertex at (1, 1, 2))
+            sage: Polyhedron([[1, 2]], backend='field').bipyramid().vertices_list()
+            [[-1, 1, 2], [1, 1, 2]]
+            sage: Polyhedron([[]]).bipyramid() == Polyhedron([[-1], [1]])
+            True
+
+        A polyhedron without inequalities is an affine space. The bipyramid over
+        a line is a strip::
+
+            sage: Polyhedron(lines=[[1]]).bipyramid() == Polyhedron([[-1, 0], [1, 0]], lines=[[0, 1]])
+            True
         """
         c = self.center()
         from itertools import chain
@@ -428,8 +446,10 @@ class Polyhedron_base5(Polyhedron_base4):
         pref_rep = 'Hrep' if 2 + (self.n_vertices() + self.n_rays()) >= 2*self.n_inequalities() else 'Vrep'
         parent = self.parent().base_extend(self.center().parent(), ambient_dim=self.ambient_dim()+1)
 
-        if c not in self.relative_interior():
-            # Fix polyhedra with non-proper center.
+        if c not in self.relative_interior() or not self.n_inequalities():
+            # Fix polyhedra with non-proper center. Without inequalities, there
+            # are none in ``new_ieqs`` to bound the new coordinate, and the
+            # vertex of a point is not a vertex of its bipyramid.
             return parent.element_class(parent, [new_verts, new_rays, new_lines], None)
 
         return parent.element_class(parent, [new_verts, new_rays, new_lines],
