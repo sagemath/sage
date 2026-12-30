@@ -104,7 +104,7 @@ for code coverage analysis.
 If invoked as ``./sage -tox -e coverage.py-html``, additionally a
 detailed HTML report is generated.
 
-*Configuration:* ``[coverage:run]`` block in :sage_root:`src/tox.ini`
+*Configuration:* ``[tool.coverage.*]`` tables in :sage_root:`pyproject.toml`
 
 *Documentation:* https://coverage.readthedocs.io
 

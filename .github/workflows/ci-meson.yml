@@ -156,6 +156,7 @@ jobs:
         run: pip check
 
       - name: Test
+        id: test
         shell: bash -l {0}
         run: |
           if [[ "$RUNNER_OS" == "Windows" ]]; then
@@ -164,28 +165,32 @@ jobs:
           else
             pytest -n 4 -rfEs -s src
             if [[ "${{ matrix.tests }}" == "long" ]]; then
-              src/bin/sage-runtests --force-lib --long -p4 --format github src/sage/arith src/sage/calculus src/sage/combinat src/sage/geometry src/sage/groups src/sage/matrix src/sage/numerical src/sage/rings src/sage/sets src/sage/topology
-              #coverage combine
-              #coverage xml
-              #coverage report
+              coverage run src/bin/sage-runtests --force-lib --long -p4 --format github src/sage
             else
               ./sage -t ${{
               (matrix.tests == 'short' &&
               '--all-except="$SEPARATELY_TESTED_FLAKY_FILES"')  ||
-              '--new' }} -p4 --format github
+              '--new --long' }} -p4 --format github
             fi
           fi
 
+      - name: Prepare coverage results
+        id: coverage
+        if: (success() || failure()) && matrix.tests == 'long' && steps.test.outcome != 'skipped'
+        shell: bash -l {0}
+        run: |
+          coverage combine && coverage xml
+
       - name: Upload coverage to codecov
-        if: matrix.tests == 'long'
-        uses: codecov/codecov-action@v5
+        if: (success() || failure()) && steps.coverage.outcome == 'success'
+        uses: codecov/codecov-action@v7
         with:
           files: ./coverage.xml
 
       - name: Test flaky files
         # unknown issues with plural.pyx causes sporadic failure: https://github.com/sagemath/sage/issues/29528
         # we rerun a few times, this step succeeds if any of the 5 runs succeed
-        if: runner.os != 'windows' && matrix.tests == 'all'
+        if: runner.os != 'windows' && matrix.tests == 'short'
         shell: bash -l {0}
         run: |
           for i in {1..5}; do
@@ -215,5 +220,5 @@ jobs:
         uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: ${{ runner.os }}-meson-${{ matrix.python }}${{ matrix.editable && '-editable' || '' }}${{ matrix.tests == 'new' && '-new' || '' }}-log
+          name: ${{ runner.os }}-meson-${{ matrix.python }}${{ matrix.editable && '-editable' || '' }}${{ matrix.tests != 'short' && format('-{0}', matrix.tests) || '' }}-log
           path: builddir/meson-logs/

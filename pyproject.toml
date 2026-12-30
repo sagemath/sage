@@ -755,7 +755,10 @@ disable_warnings = [
   "no-data-collected",
 ]
 parallel = true
-source = ["src/sage"]
+source_pkgs = ["sage"]
+
+[tool.coverage.paths]
+source = ["src/sage", "*/site-packages/sage"]
 
 [tool.coverage.report]
 ignore_errors = true

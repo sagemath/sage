@@ -47,7 +47,7 @@ def is_package_or_sage_namespace_package_dir(path):
         sage: # optional - !meson_editable
         sage: directory = os.path.join(sage.libs.__path__[0], 'mpfr'); directory
         '.../sage/libs/mpfr'
-        sage: is_package_or_sage_namespace_package_dir(directory)       # known bug (seen in build.yml)
+        sage: is_package_or_sage_namespace_package_dir(directory)       # known bug (seen in CI)
         True
 
     ``sage`` is designated to become an implicit namespace package::

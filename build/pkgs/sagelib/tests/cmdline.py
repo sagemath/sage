@@ -195,7 +195,7 @@ Test ``sage-run`` on a Python file, both with an absolute and with a relative pa
     ....:     with open(fullname, 'w') as F:
     ....:         _ = F.write("print(3^33)\n")
     ....:     check_executable(["./sage", fullname])
-    ....:     check_executable(["./sage", name], cwd=dir)
+    ....:     check_executable([os.path.abspath("sage"), name], cwd=dir)
     ('34\n', '', 0)
     ('34\n', '', 0)
 
@@ -209,7 +209,7 @@ also tests the preparser::
     ....:     with open(fullname, 'w') as F:
     ....:         _ = F.write("k.<a> = GF(5^3); print(a^124)\n")
     ....:     check_executable(["./sage", fullname])
-    ....:     check_executable(["./sage", name], cwd=dir)
+    ....:     check_executable([os.path.abspath("sage"), name], cwd=dir)
     ('1\n', '', 0)
     ('1\n', '', 0)
 
@@ -228,7 +228,7 @@ Test running a ``.spyx`` file::
     ....:         _ = F.write("sig_off()\n")
     ....:         _ = F.write("print(Integer(s))")
     ....:     check_executable(["./sage", fullname], pydebug_ignore_warnings=True)
-    ....:     check_executable(["./sage", name], cwd=dir, pydebug_ignore_warnings=True)
+    ....:     check_executable([os.path.abspath("sage"), name], cwd=dir, pydebug_ignore_warnings=True)
     ('10\n', 'Compiling .../sage_test_file.spyx...\n', 0)
     ('10\n', 'Compiling sage_test_file.spyx...\n', 0)
 
