@@ -81,6 +81,7 @@ from sage.doctest.parsing import (
     reduce_hex,
     unparse_optional_tags,
 )
+from sage.doctest.reporting import _failed_in_baseline
 from sage.doctest.sources import DictAsObject
 from sage.doctest.util import RecordingDict, Timer, count_noun
 from sage.misc import randstate
@@ -569,6 +570,7 @@ class SageDocTestRunner(doctest.DocTestRunner):
         if self.msgfile is None:
             self.msgfile = self._fakeout.real_stdout
         self.history = []
+        self.failed_lines = []
         self.references = []
         self.setters = defaultdict(dict)
         self.running_global_digest = hashlib.md5()
@@ -851,6 +853,10 @@ class SageDocTestRunner(doctest.DocTestRunner):
                 failures += 1
             else:
                 assert False, ("unknown outcome", outcome)
+
+            if outcome is not SUCCESS and not probed_tags:
+                if test.lineno is not None and example.lineno is not None:
+                    self.failed_lines.append(test.lineno + example.lineno + 1)
 
         # Restore the option flags (in case they were modified)
         self.optionflags = original_optionflags
@@ -1281,10 +1287,13 @@ class SageDocTestRunner(doctest.DocTestRunner):
                 out.append(message)
             elif self.options.format == 'github':
                 # https://docs.github.com/en/actions/using-workflows/workflow-commands-for-github-actions#using-workflow-commands-to-access-toolkit-functions
+                lineno = None
+                if test.lineno is not None and example.lineno is not None:
+                    lineno = test.lineno + example.lineno + 1
                 if message.startswith('Warning: '):
                     command = f'::warning title={message}'
                     message = message[len('Warning: '):]
-                elif self.baseline.get('failed', False):
+                elif _failed_in_baseline(self.baseline, [lineno]):
                     command = f'::notice title={message}'
                     message += ' [failed in baseline]'
                 else:
@@ -1295,10 +1304,8 @@ class SageDocTestRunner(doctest.DocTestRunner):
                     message += f': {extra}'
                 if test.filename:
                     command += f',file={test.filename}'
-                    if test.lineno is not None and example.lineno is not None:
-                        lineno = test.lineno + example.lineno + 1
+                    if lineno is not None:
                         command += f',line={lineno}'
-                    lineno = None
                 else:
                     command += f',line={example.lineno + 1}'
                 #
@@ -1735,6 +1742,8 @@ class SageDocTestRunner(doctest.DocTestRunner):
         D['walltime_skips'] = self.total_walltime_skips
         if hasattr(self, 'failures'):
             D['failures'] = self.failures
+            if self.failures and len(self.failed_lines) == self.failures:
+                D['failed_lines'] = self.failed_lines
             return self.failures
         return False
 

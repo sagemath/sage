@@ -153,10 +153,15 @@ Check handling of tolerances::
     ...
     1
 
-Test the ``--initial`` option::
+Test the ``--initial`` option. The statistics still include failures hidden
+by this option (:issue:`35788`)::
+
+    sage: import json
+    sage: stats_path = os.path.join(tmp_dir(), 'stats.json')
 
     sage: subprocess.call(["python3", "-m", "sage.doctest", "--warn-long", "0",    # long time
-    ....:      "--random-seed=0", "--optional=sage", "-i", "initial.rst"], **kwds)
+    ....:      "--random-seed=0", "--optional=sage", "--stats-path", stats_path,
+    ....:      "-i", "initial.rst"], **kwds)
     Running doctests...
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 initial.rst
@@ -183,11 +188,15 @@ Test the ``--initial`` option::
     ----------------------------------------------------------------------
     ...
     1
+    sage: with open(stats_path) as f:  # long time
+    ....:     print(json.load(f)['sage.doctest.tests.initial']['failed'])
+    [4, 5, 7, 9, 14]
 
 Test the ``--exitfirst`` option::
 
     sage: subprocess.call(["python3", "-m", "sage.doctest", "--warn-long", "0",    # long time
-    ....:      "--random-seed=0", "--optional=sage", "--exitfirst", "initial.rst"], **kwds)
+    ....:      "--random-seed=0", "--optional=sage", "--stats-path", stats_path,
+    ....:      "--exitfirst", "initial.rst"], **kwds)
     Running doctests...
     Doctesting 1 file.
     ... --warn-long 0.0 --random-seed=0 initial.rst
@@ -206,6 +215,9 @@ Test the ``--exitfirst`` option::
     ----------------------------------------------------------------------
     ...
     1
+    sage: with open(stats_path) as f:  # long time
+    ....:     print(json.load(f)['sage.doctest.tests.initial']['failed'])
+    [4]
 
 Test a timeout using the ``SAGE_TIMEOUT`` environment variable.  Also set
 ``CYSIGNALS_CRASH_NDEBUG`` to help ensure the test times out in a timely
