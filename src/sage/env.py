@@ -180,10 +180,6 @@ SAGE_DOC_LOCAL_PORT = var("SAGE_DOC_LOCAL_PORT", "0")
 DOT_SAGE = var("DOT_SAGE", os.path.expanduser("~/.sage"))
 SAGE_STARTUP_FILE = var("SAGE_STARTUP_FILE", join(DOT_SAGE, "init.sage"))
 
-# for sage_setup.setenv
-SAGE_ARCHFLAGS = var("SAGE_ARCHFLAGS", "unset")
-SAGE_PKG_CONFIG_PATH = var("SAGE_PKG_CONFIG_PATH")
-
 # colon-separated search path for databases
 # should not be used directly; instead use sage_data_paths
 SAGE_DATA_PATH = var("SAGE_DATA_PATH")
@@ -197,7 +193,6 @@ POLYTOPE_DATA_DIR = var("POLYTOPE_DATA_DIR")
 
 # installation directories for various packages
 JMOL_DIR = var("JMOL_DIR")
-MATHJAX_DIR = var("MATHJAX_DIR", join(SAGE_SHARE, "mathjax"))
 MTXLIB = var("MTXLIB", join(SAGE_SHARE, "meataxe"))
 THREEJS_DIR = var("THREEJS_DIR")
 PPLPY_DOCS = var("PPLPY_DOCS", join(SAGE_SHARE, "doc", "pplpy"))

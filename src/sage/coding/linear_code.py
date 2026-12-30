@@ -961,9 +961,9 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
         Test  whether the code is projective.
 
         A linear code `C` over a field is called *projective* when its dual `Cd`
-        has minimum weight `\geq 3`, i.e. when no two coordinate positions of
+        has minimum weight `\geq 3`, i.e. when any two coordinate positions of
         `C` are linearly independent (cf. definition 3 from [BS2011]_ or 9.8.1 from
-        [BH2012]_).
+        [BH2012]_). In particular, no coordinate is zero in all codewords.
 
         EXAMPLES::
 
@@ -978,20 +978,32 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
             sage: C = codes.LinearCode(matrix(GF(2), [[1,0,1],[1,1,1]]))
             sage: C.is_projective()
             False
+
+        TESTS:
+
+        A code with a coordinate that is always zero is not projective, since
+        its dual contains a word of weight 1::
+
+            sage: C = codes.LinearCode(matrix(GF(2), [[1,0,0],[0,1,0]]))
+            sage: C.dual_code().minimum_distance()                                      # needs sage.libs.gap
+            1
+            sage: C.is_projective()
+            False
         """
         M = self.generator_matrix().transpose()
 
         def projectivize(row):
-            if not row.is_zero():
-                for i in range(len(row)):
-                    if row[i]:
-                        break
-                row = ~(row[i]) * row
+            for i in range(len(row)):
+                if row[i]:
+                    break
+            row = ~(row[i]) * row
             row.set_immutable()
             return row
 
         rows = set()
         for row in M.rows():
+            if row.is_zero():
+                return False
             row = projectivize(row)
             if row in rows:
                 return False

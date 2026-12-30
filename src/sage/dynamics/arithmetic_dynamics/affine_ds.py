@@ -163,7 +163,6 @@ class DynamicalSystem_affine(SchemeMorphism_polynomial_affine_space,
 
     If you pass in quotient ring elements, they are reduced::
 
-        sage: # needs sage.libs.singular
         sage: A.<x,y,z> = AffineSpace(QQ, 3)
         sage: X = A.subscheme([x - y])
         sage: u,v,w = X.coordinate_ring().gens()
@@ -176,7 +175,6 @@ class DynamicalSystem_affine(SchemeMorphism_polynomial_affine_space,
 
     ::
 
-        sage: # needs sage.libs.singular
         sage: R.<t> = PolynomialRing(QQ)
         sage: A.<x,y,z> = AffineSpace(R, 3)
         sage: X = A.subscheme(x^2 - y^2)
@@ -191,8 +189,8 @@ class DynamicalSystem_affine(SchemeMorphism_polynomial_affine_space,
 
     ::
 
-        sage: x = var('x')                                                              # needs sage.symbolic
-        sage: DynamicalSystem_affine(x^2 + 1)                                           # needs sage.symbolic
+        sage: x = var('x')
+        sage: DynamicalSystem_affine(x^2 + 1)
         Traceback (most recent call last):
         ...
         TypeError: symbolic ring cannot be the base ring
@@ -400,11 +398,10 @@ class DynamicalSystem_affine(SchemeMorphism_polynomial_affine_space,
 
         ::
 
-            sage: # needs sage.rings.number_field
             sage: R.<a> = PolynomialRing(QQbar)
             sage: A.<x,y> = AffineSpace(R, 2)
-            sage: f = DynamicalSystem_affine([QQbar(sqrt(2))*x*y, a*x^2])               # needs sage.symbolic
-            sage: f.homogenize(2)                                                       # needs sage.symbolic
+            sage: f = DynamicalSystem_affine([QQbar(sqrt(2))*x*y, a*x^2])
+            sage: f.homogenize(2)
             Dynamical System of Projective Space of dimension 2 over Univariate
             Polynomial Ring in a over Algebraic Field
               Defn: Defined on coordinates by sending (x0 : x1 : x2) to
@@ -457,7 +454,7 @@ class DynamicalSystem_affine(SchemeMorphism_polynomial_affine_space,
 
             sage: A.<x> = AffineSpace(ZZ, 1)
             sage: f = DynamicalSystem_affine([(x^2+1)/x])
-            sage: f.dynatomic_polynomial(4)                                             # needs sage.libs.pari
+            sage: f.dynatomic_polynomial(4)
             2*x^12 + 18*x^10 + 57*x^8 + 79*x^6 + 48*x^4 + 12*x^2 + 1
 
         ::
@@ -511,8 +508,8 @@ class DynamicalSystem_affine(SchemeMorphism_polynomial_affine_space,
         ::
 
             sage: A.<x> = AffineSpace(CC,1)
-            sage: F = DynamicalSystem_affine([1/2*x^2 + CC(sqrt(3))])                   # needs sage.symbolic
-            sage: F.dynatomic_polynomial([1,1])                                         # needs sage.symbolic
+            sage: F = DynamicalSystem_affine([1/2*x^2 + CC(sqrt(3))])
+            sage: F.dynatomic_polynomial([1,1])
             (0.125000000000000*x^4 + 0.366025403784439*x^2 + 1.50000000000000)/(0.500000000000000*x^2 - x + 1.73205080756888)
 
         TESTS::
@@ -771,7 +768,7 @@ class DynamicalSystem_affine(SchemeMorphism_polynomial_affine_space,
 
             sage: P.<x> = AffineSpace(CC, 1)
             sage: f = DynamicalSystem_affine([x^2 + 1/2])
-            sage: f.multiplier(P([0.5 + 0.5*I]), 1)                                     # needs sage.symbolic
+            sage: f.multiplier(P([0.5 + 0.5*I]), 1)
             [1.00000000000000 + 1.00000000000000*I]
 
         ::
@@ -840,7 +837,6 @@ class DynamicalSystem_affine(SchemeMorphism_polynomial_affine_space,
 
         ::
 
-            sage: # needs sage.rings.number_field
             sage: R.<x> = PolynomialRing(QQ)
             sage: K.<i> = NumberField(x^2 + 1)
             sage: A.<x> = AffineSpace(ZZ,1)
@@ -860,7 +856,6 @@ class DynamicalSystem_affine(SchemeMorphism_polynomial_affine_space,
 
         EXAMPLES::
 
-            sage: # needs sage.rings.number_field
             sage: R.<c> = QuadraticField(7)
             sage: A.<x,y,z> = AffineSpace(R, 3)
             sage: f = DynamicalSystem_affine([x^2 + y^5 + c, x^11, z^19])
@@ -913,7 +908,6 @@ class DynamicalSystem_affine_field(DynamicalSystem_affine,
 
         EXAMPLES::
 
-            sage: # needs sage.rings.number_field
             sage: K.<v> = QuadraticField(5)
             sage: A.<x,y> = AffineSpace(K, 2)
             sage: f = DynamicalSystem_affine([x^2 - y^2, y^2])
@@ -924,7 +918,6 @@ class DynamicalSystem_affine_field(DynamicalSystem_affine,
 
         ::
 
-            sage: # needs sage.rings.number_field
             sage: K.<v> = QuadraticField(5)
             sage: PS.<x,y> = AffineSpace(K, 2)
             sage: f = DynamicalSystem_affine([x, y])
@@ -951,7 +944,6 @@ class DynamicalSystem_affine_field(DynamicalSystem_affine,
 
         EXAMPLES::
 
-            sage: # needs sage.rings.finite_rings
             sage: K.<t> = GF(5^2)
             sage: A.<x,y> = AffineSpace(K, 2)
             sage: f = DynamicalSystem_affine([x^2 + 3*y^2, 3*y^2])
@@ -962,7 +954,6 @@ class DynamicalSystem_affine_field(DynamicalSystem_affine,
 
         ::
 
-            sage: # needs sage.rings.number_field sage.symbolic
             sage: A.<x,y> = AffineSpace(QQbar, 2)
             sage: f = DynamicalSystem_affine([x^2 + QQbar(sqrt(3))*y^2,
             ....:                             QQbar(sqrt(-1))*y^2])
@@ -975,7 +966,6 @@ class DynamicalSystem_affine_field(DynamicalSystem_affine,
 
         ::
 
-            sage: # needs sage.rings.number_field
             sage: K.<v> = CyclotomicField(5)
             sage: A.<x,y> = AffineSpace(K, 2)
             sage: f = DynamicalSystem_affine([(3*x^2 + y) / (5*x), (y^2+1) / (x+y)])
@@ -1012,7 +1002,6 @@ class DynamicalSystem_affine_finite_field(DynamicalSystem_affine_field,
 
         ::
 
-            sage: # needs sage.rings.finite_rings
             sage: A.<x,y,z> = AffineSpace(GF(49, 't'), 3)
             sage: f = DynamicalSystem_affine([x^2 - z, x - y + z, y^2 - x^2])
             sage: f.orbit_structure(A(1, 1, 2))
@@ -1041,15 +1030,14 @@ class DynamicalSystem_affine_finite_field(DynamicalSystem_affine_field,
 
             sage: P.<x,y> = AffineSpace(GF(5), 2)
             sage: f = DynamicalSystem_affine([x^2 - y, x*y + 1])
-            sage: f.cyclegraph()                                                        # needs sage.graphs
+            sage: f.cyclegraph()
             Looped digraph on 25 vertices
 
         ::
 
-            sage: # needs sage.rings.finite_rings
             sage: P.<x> = AffineSpace(GF(3^3, 't'), 1)
             sage: f = DynamicalSystem_affine([x^2 - 1])
-            sage: f.cyclegraph()                                                        # needs sage.graphs
+            sage: f.cyclegraph()
             Looped digraph on 27 vertices
 
         ::
@@ -1057,7 +1045,7 @@ class DynamicalSystem_affine_finite_field(DynamicalSystem_affine_field,
             sage: P.<x,y> = AffineSpace(GF(7), 2)
             sage: X = P.subscheme(x - y)
             sage: f = DynamicalSystem_affine([x^2, y^2], domain=X)
-            sage: f.cyclegraph()                                                        # needs sage.graphs
+            sage: f.cyclegraph()
             Looped digraph on 7 vertices
         """
         V = []

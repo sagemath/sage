@@ -97,6 +97,17 @@ def multiply_variable(self, c, i, in_place=False):
         [ * 9 0 0 ]
         [ * * 5 0 ]
         [ * * * 7 ]
+
+    TESTS:
+
+    Cached values are recomputed after a change in place (:issue:`5417`)::
+
+        sage: Q = DiagonalQuadraticForm(ZZ, [1,1,1])
+        sage: Q.det()
+        8
+        sage: Q.multiply_variable(5, 0, in_place=True)
+        sage: Q.det()
+        200
     """
     if not in_place:
         Q = self.parent()(self.base_ring(), self.dim(), self.coefficients())

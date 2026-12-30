@@ -9893,6 +9893,7 @@ class Graph(GenericGraph):
     from sage.graphs.matching import is_matching_covered
     from sage.graphs.matching import matching
     from sage.graphs.matching import perfect_matchings
+    from sage.graphs.polytopes import quantum_clebsch_gordan_polytope
 
 
 _additional_categories = {
@@ -9958,6 +9959,7 @@ _additional_categories = {
     "matching"                  : "Matching",
     "perfect_matchings"         : "Matching",
     "quotient_graph"            : "Leftovers",
+    "quantum_clebsch_gordan_polytope"  : "Leftovers",
     "split_tree"                : "Leftovers",
 }
 
