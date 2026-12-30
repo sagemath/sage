@@ -1,0 +1,26 @@
+Subject: [PATCH] Fill the root bag when the graph fits in one bag
+
+The old shortcut uses the root vertex as the seed for a leaf bag.
+The leaf expansion excludes the parent bag, so it can miss vertices.
+Put all vertices in the root bag when they fit.
+
+diff --git a/src/exact_cutset.hpp b/src/exact_cutset.hpp
+--- a/src/exact_cutset.hpp
++++ b/src/exact_cutset.hpp
+@@ -600,12 +600,10 @@
+     // assert(cut.size()); no!
+     assert(cutred_bag.size() < _bagsize);
+     if(cutred_bag.size() + cmps <= _bagsize){ untested();
+-        incomplete(); // can still happen in q_root_cutset. cleanup...
+-        // use leaf trick...
+-        td_vd leaf=boost::add_vertex(*this);
+-        BOOST_AUTO(& target, bagdraft::bag(*this, leaf));
+-        target.push_back(celt);
+-        boost::add_edge(leaf, parent, *this); // HERE??!
++        // The whole graph fits in the root bag.
++        auto vertices = boost::vertices(_g);
++        auto& target = bagdraft::bag(*this, parent);
++        target.assign(vertices.first, vertices.second);
+         return true;
+     }else{
+ #ifdef EXTRABAG
