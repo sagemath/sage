@@ -864,6 +864,15 @@ class SageDocTestParser(doctest.DocTestParser):
             sage: parsed2
             ['Explanatory text::\n\n', '\nLater text']
 
+        A negated optional tag excludes examples when the corresponding
+        tag was explicitly requested (:issue:`39493`)::
+
+            sage: negated = 'sage: 2 # optional - !xx'
+            sage: SageDocTestParser(('xx',)).parse(negated)
+            ['', '']
+            sage: DTP2.parse(negated)[1].sage_source
+            '2 # optional - !xx\n'
+
         You can mark doctests as having a particular tolerance::
 
             sage: example2 = 'sage: gamma(1.6) # tol 2.0e-11\n0.893515349287690'
@@ -1102,7 +1111,7 @@ class SageDocTestParser(doctest.DocTestParser):
                         for tag in optional_tags:
                             if tag not in self.optional_tags:
                                 if tag.startswith('!'):
-                                    if tag[1:] in available_software:
+                                    if tag[1:] in self.optional_tags or tag[1:] in available_software:
                                         extra.add(tag)
                                 elif tag not in available_software:
                                     extra.add(tag)
