@@ -142,12 +142,476 @@ from sage.cpython.string import FS_ENCODING
 
 cdef extern from *:
     """
+    #include <m4ri/m4ri.h>
+
     static inline int sage_interrupt_received(const cysigs_t *s)
     {
         return s->interrupt_received;
     }
+
+    typedef int (*sage_m4ri_interrupt_pending_t)(void);
+
+    #if !__M4RI_HAVE_INTERRUPT_CHECK
+    #define SAGE_M4RI_SAFE_CUTOFF 1024
+
+    static inline rci_t sage_m4ri_split_even(rci_t n)
+    {
+        return (((n - 1) / m4ri_radix + 1) >> 1) * m4ri_radix;
+    }
+
+    static int sage_m4ri_addmul_safe(mzd_t *C, mzd_t const *A, mzd_t const *B,
+                                     sage_m4ri_interrupt_pending_t pending)
+    {
+        if (pending())
+            return -2;
+        rci_t m = A->nrows;
+        rci_t k = A->ncols;
+        rci_t n = B->ncols;
+        if (m == 0 || k == 0 || n == 0)
+            return 0;
+
+        if (m <= SAGE_M4RI_SAFE_CUTOFF && k <= SAGE_M4RI_SAFE_CUTOFF && n <= SAGE_M4RI_SAFE_CUTOFF) {
+            mzd_addmul(C, A, B, 0);
+            return pending() ? -2 : 0;
+        }
+
+        int rc = 0;
+        if (m > SAGE_M4RI_SAFE_CUTOFF && k > SAGE_M4RI_SAFE_CUTOFF && n > SAGE_M4RI_SAFE_CUTOFF) {
+            /* Bodrato's Strassen-Winograd sequence (matching M4RI's _mzd_addmul_even)
+             * with interrupt checks between recursive calls so interrupts never jump
+             * out of M4RI's allocator or MMC cache. */
+            rci_t mmm = (m / (2 * m4ri_radix)) * m4ri_radix;
+            rci_t kkk = (k / (2 * m4ri_radix)) * m4ri_radix;
+            rci_t nnn = (n / (2 * m4ri_radix)) * m4ri_radix;
+            if (mmm >= m4ri_radix && kkk >= m4ri_radix && nnn >= m4ri_radix) {
+                mzd_t const *A11 = mzd_init_window_const(A, 0, 0, mmm, kkk);
+                mzd_t const *A12 = mzd_init_window_const(A, 0, kkk, mmm, 2 * kkk);
+                mzd_t const *A21 = mzd_init_window_const(A, mmm, 0, 2 * mmm, kkk);
+                mzd_t const *A22 = mzd_init_window_const(A, mmm, kkk, 2 * mmm, 2 * kkk);
+
+                mzd_t const *B11 = mzd_init_window_const(B, 0, 0, kkk, nnn);
+                mzd_t const *B12 = mzd_init_window_const(B, 0, nnn, kkk, 2 * nnn);
+                mzd_t const *B21 = mzd_init_window_const(B, kkk, 0, 2 * kkk, nnn);
+                mzd_t const *B22 = mzd_init_window_const(B, kkk, nnn, 2 * kkk, 2 * nnn);
+
+                mzd_t *C11 = mzd_init_window(C, 0, 0, mmm, nnn);
+                mzd_t *C12 = mzd_init_window(C, 0, nnn, mmm, 2 * nnn);
+                mzd_t *C21 = mzd_init_window(C, mmm, 0, 2 * mmm, nnn);
+                mzd_t *C22 = mzd_init_window(C, mmm, nnn, 2 * mmm, 2 * nnn);
+
+                mzd_t *S = mzd_init(mmm, kkk);
+                mzd_t *T = mzd_init(kkk, nnn);
+                mzd_t *U = mzd_init(mmm, nnn);
+
+                mzd_add(S, A22, A21);
+                mzd_add(T, B22, B21);
+                rc = sage_m4ri_addmul_safe(U, S, T, pending);
+                if (rc == 0) {
+                    mzd_add(C22, U, C22);
+                    mzd_add(C12, U, C12);
+                    mzd_set_ui(U, 0);
+                    rc = sage_m4ri_addmul_safe(U, A12, B21, pending);
+                }
+                if (rc == 0) {
+                    mzd_add(C11, U, C11);
+                    rc = sage_m4ri_addmul_safe(C11, A11, B11, pending);
+                }
+                if (rc == 0) {
+                    mzd_add(S, S, A12);
+                    mzd_add(T, T, B12);
+                    rc = sage_m4ri_addmul_safe(U, S, T, pending);
+                }
+                if (rc == 0) {
+                    mzd_add(C12, C12, U);
+                    mzd_add(S, A11, S);
+                    rc = sage_m4ri_addmul_safe(C12, S, B12, pending);
+                }
+                if (rc == 0) {
+                    mzd_add(T, B11, T);
+                    rc = sage_m4ri_addmul_safe(C21, A21, T, pending);
+                }
+                if (rc == 0) {
+                    mzd_add(S, A22, A12);
+                    mzd_add(T, B22, B12);
+                    rc = sage_m4ri_addmul_safe(U, S, T, pending);
+                }
+                if (rc == 0) {
+                    mzd_add(C21, C21, U);
+                    mzd_add(C22, C22, U);
+                }
+
+                mzd_free(S);
+                mzd_free(T);
+                mzd_free(U);
+                mzd_free_window((mzd_t *)A11);
+                mzd_free_window((mzd_t *)A12);
+                mzd_free_window((mzd_t *)A21);
+                mzd_free_window((mzd_t *)A22);
+                mzd_free_window((mzd_t *)B11);
+                mzd_free_window((mzd_t *)B12);
+                mzd_free_window((mzd_t *)B21);
+                mzd_free_window((mzd_t *)B22);
+                mzd_free_window(C11);
+                mzd_free_window(C12);
+                mzd_free_window(C21);
+                mzd_free_window(C22);
+
+                if (rc != 0)
+                    return rc;
+
+                rci_t m2 = 2 * mmm, k2 = 2 * kkk, n2 = 2 * nnn;
+                if (n > n2) {
+                    mzd_t const *Bcol = mzd_init_window_const(B, 0, n2, k, n);
+                    mzd_t *Ccol = mzd_init_window(C, 0, n2, m, n);
+                    rc = sage_m4ri_addmul_safe(Ccol, A, Bcol, pending);
+                    mzd_free_window((mzd_t *)Bcol);
+                    mzd_free_window(Ccol);
+                    if (rc != 0)
+                        return rc;
+                }
+                if (m > m2) {
+                    mzd_t const *Arow = mzd_init_window_const(A, m2, 0, m, k);
+                    mzd_t const *Bsub = mzd_init_window_const(B, 0, 0, k, n2);
+                    mzd_t *Crow = mzd_init_window(C, m2, 0, m, n2);
+                    rc = sage_m4ri_addmul_safe(Crow, Arow, Bsub, pending);
+                    mzd_free_window((mzd_t *)Arow);
+                    mzd_free_window((mzd_t *)Bsub);
+                    mzd_free_window(Crow);
+                    if (rc != 0)
+                        return rc;
+                }
+                if (k > k2) {
+                    mzd_t const *Acol = mzd_init_window_const(A, 0, k2, m2, k);
+                    mzd_t const *Brow = mzd_init_window_const(B, k2, 0, k, n2);
+                    mzd_t *Csub = mzd_init_window(C, 0, 0, m2, n2);
+                    rc = sage_m4ri_addmul_safe(Csub, Acol, Brow, pending);
+                    mzd_free_window((mzd_t *)Acol);
+                    mzd_free_window((mzd_t *)Brow);
+                    mzd_free_window(Csub);
+                }
+                return rc;
+            }
+        }
+
+        if (k >= m && k >= n && k > m4ri_radix) {
+            rci_t k1 = sage_m4ri_split_even(k);
+            mzd_t const *A0 = mzd_init_window_const(A, 0, 0, m, k1);
+            mzd_t const *A1 = mzd_init_window_const(A, 0, k1, m, k);
+            mzd_t const *B0 = mzd_init_window_const(B, 0, 0, k1, n);
+            mzd_t const *B1 = mzd_init_window_const(B, k1, 0, k, n);
+            rc = sage_m4ri_addmul_safe(C, A0, B0, pending);
+            if (rc == 0)
+                rc = sage_m4ri_addmul_safe(C, A1, B1, pending);
+            mzd_free_window((mzd_t *)A0);
+            mzd_free_window((mzd_t *)A1);
+            mzd_free_window((mzd_t *)B0);
+            mzd_free_window((mzd_t *)B1);
+        } else if (m >= n && m > m4ri_radix) {
+            rci_t m1 = sage_m4ri_split_even(m);
+            mzd_t *C0 = mzd_init_window(C, 0, 0, m1, n);
+            mzd_t *C1 = mzd_init_window(C, m1, 0, m, n);
+            mzd_t const *A0 = mzd_init_window_const(A, 0, 0, m1, k);
+            mzd_t const *A1 = mzd_init_window_const(A, m1, 0, m, k);
+            rc = sage_m4ri_addmul_safe(C0, A0, B, pending);
+            if (rc == 0)
+                rc = sage_m4ri_addmul_safe(C1, A1, B, pending);
+            mzd_free_window(C0);
+            mzd_free_window(C1);
+            mzd_free_window((mzd_t *)A0);
+            mzd_free_window((mzd_t *)A1);
+        } else if (n > m4ri_radix) {
+            rci_t n1 = sage_m4ri_split_even(n);
+            mzd_t *C0 = mzd_init_window(C, 0, 0, m, n1);
+            mzd_t *C1 = mzd_init_window(C, 0, n1, m, n);
+            mzd_t const *B0 = mzd_init_window_const(B, 0, 0, k, n1);
+            mzd_t const *B1 = mzd_init_window_const(B, 0, n1, k, n);
+            rc = sage_m4ri_addmul_safe(C0, A, B0, pending);
+            if (rc == 0)
+                rc = sage_m4ri_addmul_safe(C1, A, B1, pending);
+            mzd_free_window(C0);
+            mzd_free_window(C1);
+            mzd_free_window((mzd_t *)B0);
+            mzd_free_window((mzd_t *)B1);
+        } else {
+            mzd_addmul(C, A, B, 0);
+            rc = pending() ? -2 : 0;
+        }
+        return rc;
+    }
+
+    static int sage_m4ri_trsm_lower_left_safe(mzd_t const *L, mzd_t *B,
+                                              sage_m4ri_interrupt_pending_t pending)
+    {
+        if (pending())
+            return -2;
+        rci_t mb = B->nrows;
+        rci_t nb = B->ncols;
+        if (mb == 0 || nb == 0)
+            return 0;
+        if (mb <= SAGE_M4RI_SAFE_CUTOFF) {
+            mzd_trsm_lower_left(L, B, 0);
+            return pending() ? -2 : 0;
+        }
+        rci_t mb1 = sage_m4ri_split_even(mb);
+        mzd_t *B0 = mzd_init_window(B, 0, 0, mb1, nb);
+        mzd_t *B1 = mzd_init_window(B, mb1, 0, mb, nb);
+        mzd_t const *L00 = mzd_init_window_const(L, 0, 0, mb1, mb1);
+        mzd_t const *L10 = mzd_init_window_const(L, mb1, 0, mb, mb1);
+        mzd_t const *L11 = mzd_init_window_const(L, mb1, mb1, mb, mb);
+        int rc = sage_m4ri_trsm_lower_left_safe(L00, B0, pending);
+        if (rc == 0)
+            rc = sage_m4ri_addmul_safe(B1, L10, B0, pending);
+        if (rc == 0)
+            rc = sage_m4ri_trsm_lower_left_safe(L11, B1, pending);
+        mzd_free_window(B0);
+        mzd_free_window(B1);
+        mzd_free_window((mzd_t *)L00);
+        mzd_free_window((mzd_t *)L10);
+        mzd_free_window((mzd_t *)L11);
+        return rc;
+    }
+
+    static int sage_m4ri_trsm_upper_left_safe(mzd_t const *U, mzd_t *B,
+                                              sage_m4ri_interrupt_pending_t pending)
+    {
+        if (pending())
+            return -2;
+        rci_t mb = B->nrows;
+        rci_t nb = B->ncols;
+        if (mb == 0 || nb == 0)
+            return 0;
+        if (mb <= SAGE_M4RI_SAFE_CUTOFF) {
+            mzd_trsm_upper_left(U, B, 0);
+            return pending() ? -2 : 0;
+        }
+        rci_t mb1 = sage_m4ri_split_even(mb);
+        mzd_t *B0 = mzd_init_window(B, 0, 0, mb1, nb);
+        mzd_t *B1 = mzd_init_window(B, mb1, 0, mb, nb);
+        mzd_t const *U00 = mzd_init_window_const(U, 0, 0, mb1, mb1);
+        mzd_t const *U01 = mzd_init_window_const(U, 0, mb1, mb1, mb);
+        mzd_t const *U11 = mzd_init_window_const(U, mb1, mb1, mb, mb);
+        int rc = sage_m4ri_trsm_upper_left_safe(U11, B1, pending);
+        if (rc == 0)
+            rc = sage_m4ri_addmul_safe(B0, U01, B1, pending);
+        if (rc == 0)
+            rc = sage_m4ri_trsm_upper_left_safe(U00, B0, pending);
+        mzd_free_window(B0);
+        mzd_free_window(B1);
+        mzd_free_window((mzd_t *)U00);
+        mzd_free_window((mzd_t *)U01);
+        mzd_free_window((mzd_t *)U11);
+        return rc;
+    }
+
+    static rci_t sage_m4ri_ple_safe(mzd_t *A, mzp_t *P, mzp_t *Q,
+                                    sage_m4ri_interrupt_pending_t pending)
+    {
+        if (pending())
+            return -2;
+        rci_t ncols = A->ncols;
+        rci_t nrows = mzd_first_zero_row(A);
+        for (rci_t i = nrows; i < A->nrows; ++i)
+            P->values[i] = i;
+        for (rci_t i = 0; i < A->ncols; ++i)
+            Q->values[i] = i;
+        if (!nrows)
+            return 0;
+
+        if (ncols <= SAGE_M4RI_SAFE_CUTOFF) {
+            rci_t r = mzd_ple(A, P, Q, 0);
+            return pending() ? -2 : r;
+        }
+
+        rci_t n1 = sage_m4ri_split_even(ncols);
+        mzd_t *A0 = mzd_init_window(A, 0, 0, nrows, n1);
+        mzd_t *A1 = mzd_init_window(A, 0, n1, nrows, ncols);
+        mzp_t *P1 = mzp_init_window(P, 0, nrows);
+        mzp_t *Q1 = mzp_init_window(Q, 0, A0->ncols);
+        rci_t r1 = sage_m4ri_ple_safe(A0, P1, Q1, pending);
+        if (r1 < 0) {
+            mzp_free_window(Q1);
+            mzp_free_window(P1);
+            mzd_free_window(A1);
+            mzd_free_window(A0);
+            return -2;
+        }
+
+        int rc = 0;
+        mzd_t *A10 = NULL;
+        mzd_t *A11 = NULL;
+        if (r1) {
+            mzd_apply_p_left(A1, P1);
+            mzd_t *A00 = mzd_init_window(A, 0, 0, r1, r1);
+            mzd_t *A01 = mzd_init_window(A, 0, n1, r1, ncols);
+            rc = sage_m4ri_trsm_lower_left_safe(A00, A01, pending);
+            mzd_free_window(A00);
+            if (rc == 0 && r1 < nrows) {
+                A10 = mzd_init_window(A, r1, 0, nrows, r1);
+                A11 = mzd_init_window(A, r1, n1, nrows, ncols);
+                rc = sage_m4ri_addmul_safe(A11, A10, A01, pending);
+            }
+            mzd_free_window(A01);
+        } else {
+            A11 = mzd_init_window(A, 0, n1, nrows, ncols);
+        }
+        mzp_free_window(P1);
+        mzp_free_window(Q1);
+
+        if (rc < 0) {
+            if (A10)
+                mzd_free_window(A10);
+            if (A11)
+                mzd_free_window(A11);
+            mzd_free_window(A1);
+            mzd_free_window(A0);
+            return -2;
+        }
+
+        rci_t r2 = 0;
+        if (r1 < nrows) {
+            mzp_t *P2 = mzp_init_window(P, r1, nrows);
+            mzp_t *Q2 = mzp_init_window(Q, n1, ncols);
+            r2 = sage_m4ri_ple_safe(A11, P2, Q2, pending);
+            if (r2 < 0) {
+                mzp_free_window(Q2);
+                mzp_free_window(P2);
+                if (A10)
+                    mzd_free_window(A10);
+                mzd_free_window(A11);
+                mzd_free_window(A1);
+                mzd_free_window(A0);
+                return -2;
+            }
+            if (A10)
+                mzd_apply_p_left(A10, P2);
+            for (rci_t i = 0; i < nrows - r1; ++i)
+                P2->values[i] += r1;
+            for (rci_t i = 0, j = n1; j < ncols; ++i, ++j)
+                Q2->values[i] += n1;
+            for (rci_t i = n1, j = r1; i < n1 + r2; ++i, ++j)
+                Q->values[j] = Q->values[i];
+            mzp_free_window(Q2);
+            mzp_free_window(P2);
+        }
+        _mzd_compress_l(A, r1, n1, r2);
+
+        if (A10)
+            mzd_free_window(A10);
+        if (A11)
+            mzd_free_window(A11);
+        mzd_free_window(A1);
+        mzd_free_window(A0);
+        return pending() ? -2 : (r1 + r2);
+    }
+
+    static int sage_m4ri_solve_left_safe(mzd_t *A, mzd_t *B, int check,
+                                         sage_m4ri_interrupt_pending_t pending)
+    {
+        if (check && B->nrows > A->nrows) {
+            mzd_t const *Bpad = mzd_init_window_const(B, A->nrows, 0, B->nrows, B->ncols);
+            int nz = !mzd_is_zero(Bpad);
+            mzd_free_window((mzd_t *)Bpad);
+            if (nz)
+                return -1;
+        }
+
+        mzp_t *P = mzp_init(A->nrows);
+        mzp_t *Q = mzp_init(A->ncols);
+        int retval = 0;
+
+        rci_t rank = sage_m4ri_ple_safe(A, P, Q, pending);
+        if (rank < 0) {
+            retval = -2;
+            goto cleanup;
+        }
+        if (rank && rank < A->nrows) {
+            mzd_t *A0 = mzd_init_window(A, 0, 0, rank, A->ncols);
+            mzd_apply_p_right_trans_tri(A0, Q);
+            mzd_free_window(A0);
+        } else {
+            mzd_apply_p_right_trans_tri(A, Q);
+        }
+        if (pending()) {
+            retval = -2;
+            goto cleanup;
+        }
+
+        mzd_apply_p_left(B, P);
+        if (rank > 0) {
+            mzd_t const *LU = mzd_init_window_const(A, 0, 0, rank, rank);
+            mzd_t *Y1 = mzd_init_window(B, 0, 0, rank, B->ncols);
+
+            if (sage_m4ri_trsm_lower_left_safe(LU, Y1, pending) < 0) {
+                mzd_free_window((mzd_t *)LU);
+                mzd_free_window(Y1);
+                retval = -2;
+                goto cleanup;
+            }
+            if (check && rank < A->nrows) {
+                mzd_t const *H = mzd_init_window_const(A, rank, 0, A->nrows, rank);
+                mzd_t *Y2 = mzd_init_window(B, rank, 0, A->nrows, B->ncols);
+                if (A->nrows < B->nrows) {
+                    mzd_t *Y3 = mzd_init_window(B, A->nrows, 0, B->nrows, B->ncols);
+                    mzd_set_ui(Y3, 0);
+                    mzd_free_window(Y3);
+                }
+                int rc = sage_m4ri_addmul_safe(Y2, H, Y1, pending);
+                if (rc < 0) {
+                    mzd_free_window((mzd_t *)H);
+                    mzd_free_window(Y2);
+                    mzd_free_window((mzd_t *)LU);
+                    mzd_free_window(Y1);
+                    retval = -2;
+                    goto cleanup;
+                }
+                if (!mzd_is_zero(Y2))
+                    retval = -1;
+                mzd_free_window((mzd_t *)H);
+                mzd_free_window(Y2);
+            }
+            if (sage_m4ri_trsm_upper_left_safe(LU, Y1, pending) < 0) {
+                mzd_free_window((mzd_t *)LU);
+                mzd_free_window(Y1);
+                retval = -2;
+                goto cleanup;
+            }
+            mzd_free_window((mzd_t *)LU);
+            mzd_free_window(Y1);
+        } else if (check && !mzd_is_zero(B)) {
+            retval = -1;
+        }
+
+        if (!check) {
+            for (rci_t i = rank; i < B->nrows; ++i) {
+                for (rci_t j = 0; j < B->ncols; j += m4ri_radix) {
+                    rci_t rem = B->ncols - j;
+                    mzd_clear_bits(B, i, j, rem < m4ri_radix ? rem : m4ri_radix);
+                }
+            }
+        }
+        mzd_apply_p_left_trans(B, Q);
+
+    cleanup:
+        mzp_free(P);
+        mzp_free(Q);
+        return retval;
+    }
+    #else
+    static inline int sage_m4ri_solve_left_safe(mzd_t *A, mzd_t *B, int check,
+                                                sage_m4ri_interrupt_pending_t pending)
+    {
+        (void)pending;
+        return mzd_solve_left(A, B, 0, check);
+    }
+    #endif
     """
+    ctypedef int (*sage_m4ri_interrupt_pending_t)() noexcept nogil
     int sage_interrupt_received(const cysigs_t *s) noexcept nogil
+    int sage_m4ri_solve_left_safe(mzd_t *A, mzd_t *B, int check,
+                                  sage_m4ri_interrupt_pending_t pending) noexcept nogil
+
+cdef int m4ri_raw_interrupt_pending() noexcept nogil:
+    return sage_interrupt_received(&cysigs)
 
 cdef bint m4ri_sig_blocked = False
 
@@ -2367,6 +2831,24 @@ cdef class Matrix_mod2_dense(matrix_dense.Matrix_dense):   # dense or sparse
             sage: B = A*x
             sage: from sage.doctest.util import ensure_interruptible_after
             sage: with ensure_interruptible_after(0.5): sol = A.solve_right(B)
+
+        Check that repeated interruption does not corrupt M4RI memory state
+        and subsequent solves still succeed (see :issue:`43357`)::
+
+            sage: for _ in range(3):
+            ....:     with ensure_interruptible_after(0.2):
+            ....:         A.solve_right(B)
+            sage: A_small = random_matrix(GF(2), 1200, 1100)
+            sage: x_small = random_vector(GF(2), 1100)
+            sage: B_small = A_small * x_small
+            sage: A_small * A_small.solve_right(B_small) == B_small
+            True
+            sage: A_small.solve_right(B_small + vector(GF(2), [1] + [0] * 1199), check=False).length()
+            1100
+            sage: A_small.solve_right(B_small + vector(GF(2), [1] + [0] * 1199), check=True)
+            Traceback (most recent call last):
+            ...
+            ValueError: matrix equation has no solutions
         """
         cdef mzd_t *B_entries = (<Matrix_mod2_dense>B)._entries
 
@@ -2387,18 +2869,30 @@ cdef class Matrix_mod2_dense(matrix_dense.Matrix_dense):   # dense or sparse
         mzd_copy(rhs, B_entries)
 
         cdef int ret
+        cdef rci_t orig_rhs_nrows
         try:
             sig_on()
             # although it is called mzd_solve_left, it does the same thing as solve_right
-            m4ri_sig_block()
-            ret = mzd_solve_left(lhs, rhs, 0, check)
-            m4ri_sig_unblock()
+            if M4RI_HAVE_INTERRUPT_CHECK:
+                m4ri_sig_block()
+                ret = mzd_solve_left(lhs, rhs, 0, check)
+                m4ri_sig_unblock()
+            else:
+                # Without M4RI's cooperative interrupt hooks, asynchronously jumping
+                # out of mzd_solve_left() can leave m4ri_mmc_cache or libc malloc in
+                # a corrupted state (issue #43357). Defer signals across each leaf
+                # M4RI call and poll cleanly between them.
+                sig_block()
+                ret = sage_m4ri_solve_left_safe(lhs, rhs, check, m4ri_raw_interrupt_pending)
+                sig_unblock()
             sig_off()
 
             if ret == 0:
-                # solution is placed in rhs
+                # solution is placed in the top ncols rows of rhs
+                orig_rhs_nrows = rhs.nrows
                 rhs.nrows = self._entries.ncols
                 mzd_copy(X._entries, rhs)
+                rhs.nrows = orig_rhs_nrows
                 return X
             else:
                 raise ValueError("matrix equation has no solutions")
