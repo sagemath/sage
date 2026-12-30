@@ -2457,6 +2457,125 @@ def is_skew_hadamard_matrix(M, normalized=False, verbose=False) -> bool:
     return is_hadamard_matrix(M, skew=True, normalized=normalized, verbose=verbose)
 
 
+def _farrell_7924_seeds():
+    """
+    Expand Farrell's four words into signed symbols indexed by Z/71Z.
+
+    The absolute values 1, 2, 3 denote X, Y, Z. Exponent classes
+    modulo 10 in the nonzero field elements have size 7.
+
+    TESTS:
+
+    Verify the two periodic correlation certificates without constructing
+    the large matrix::
+
+        sage: from sage.combinat.matrices.hadamard_matrix import _farrell_7924_seeds
+        sage: words = _farrell_7924_seeds()
+        sage: for weights, total in [([1, 2, 0], 990), ([3, -1, 7], 1980)]:
+        ....:     rows = [[weights[abs(c) - 1] * (1 if c > 0 else -1) for c in w]
+        ....:             for w in words]
+        ....:     assert [sum(r[i] * r[(i + j) % 71] for r in rows for i in range(71))
+        ....:             for j in range(71)] == [total] + [0]*70
+    """
+    words = ("XYYyyYyYYyy", "YZYYYyYyyzy", "XYYyyyYyyyY", "YYzYZyyYYyZ")
+    classes = [0] * 71
+    for e in range(70):
+        classes[pow(7, e, 71)] = 1 + e % 10
+    symbols = dict(zip("XYZxyz", (1, 2, 3, -1, -2, -3)))
+    return [[symbols[word[c]] for c in classes] for word in words]
+
+
+def _farrell_7924_array():
+    r"""
+    Construct Farrell's Hadamard matrix of order 7924 as a signed-byte array.
+
+    The construction combines two weighing matrices of weight 1981 by
+    sum-and-difference operations on paired rows and columns. The first
+    comes from a Goethals--Seidel array over the group
+    `\ZZ/71\ZZ \times \ZZ/7\ZZ`, and the second from a Paley conference
+    matrix and signed shifts on the projective line over `\GF{1973}`.
+
+    See `Farrell's note <https://hexagonmath.org/2612.10590v1>`_ and its
+    `order-7924 companion <https://github.com/paf0186/math/tree/571ea5c00e1e0c1c6f9633963bfaebceb7309610/hadamard/search/order-7924>`_
+    for the certificate and ordering.
+
+    """
+    import numpy as np
+
+    # Develop the four words on Z/71Z x Z/7Z in Goethals--Seidel order.
+    q = 1973
+    a = q + 1
+    w = 4 * 71 * 7
+    idx = np.arange(w)
+    slot = 2 * (idx // 14) + idx % 2
+    block = slot // 142 + 2 * (slot % 2)
+    pos = (slot // 2 % 71) * (1 - 2 * (slot % 2))
+    phase = idx // 2 % 7
+    u, v = block[:, None], block[None, :]
+    i, j = pos[:, None], pos[None, :]
+    lag = np.where(u == v, j - i, np.where((u == 0) | (v == 0), -i - j, i + j))
+    gs = np.array([[1, 2, 3, 4], [-2, 1, -4, 3],
+                   [-3, 4, 1, -2], [-4, -3, 2, 1]], dtype=np.int8)
+    entry = gs[u, v]
+    letter = np.array(_farrell_7924_seeds(), dtype=np.int8)[abs(entry) - 1, lag % 71]
+    d = np.array([0, 1, 1, 0, 1, 0, 0], dtype=np.int8)
+    alphabet = np.array([d, 2*d - 1, np.ones(7, dtype=np.int8)])
+    p = np.sign(entry) * np.sign(letter) * alphabet[
+        abs(letter) - 1, (phase[None, :] - phase[:, None]) % 7]
+    del lag, entry, letter
+
+    # Iterate multiplication by 2 + sqrt(2) on projective representatives.
+    pts = []
+    x, y = 1, 0
+    for _ in range(a):
+        pts.append((x, y))
+        x, y = (2*x + 2*y) % q, (x + 2*y) % q
+    step, half = 2*a // 7, a // 2
+    order = ((np.arange(a // 14)[:, None, None]
+              + step * np.arange(7)[None, :, None]
+              + half * np.arange(2)) % a).ravel()
+    x, y = np.array(pts)[order].T
+    chi = -np.ones(q, dtype=np.int8)
+    chi[np.arange(1, q)**2 % q] = 1
+    chi[0] = 0
+    c = chi[(x[:, None]*y[None, :] - y[:, None]*x[None, :]) % q]
+
+    # The two off-diagonal blocks are (I + J)F and (I + J)F^T,
+    # not transposes of one another: J is skew.
+    inverse = np.argsort(order)
+
+    def off_diagonal(direction):
+        out = np.zeros((a, a), dtype=np.int8)
+        for k, coeff in [(0, -1), (1, 1), (2, 1), (4, 1)]:
+            for shift in (0, half):
+                wraps, rows = np.divmod(order + direction * step * k + shift, a)
+                out[inverse[rows], np.arange(a)] = coeff * (1 - 2*(wraps % 2))
+        return out
+
+    n = 2 * (w + a)
+    weighing = np.zeros((n, n), dtype=np.int8)
+    weighing[:w, :w] = p
+    weighing[w:2*w, w:2*w] = -p.T
+    weighing[idx, w + idx] = weighing[w + idx, idx] = 1
+    weighing[2*w:2*w+a, 2*w:2*w+a] = c
+    weighing[2*w+a:, 2*w+a:] = -c
+    weighing[2*w:2*w+a, 2*w+a:] = off_diagonal(-1)
+    weighing[2*w+a:, 2*w:2*w+a] = off_diagonal(1)
+
+    # Apply the sum-and-difference transforms without forming their matrices.
+    right = np.r_[2*w:2*w+a, w+a:2*w, 2*w+a:n]
+    pairs = ([(i, 2*w+a+i) for i in range(a)]
+             + [(w+i, 2*w+i) for i in range(a)]
+             + [(i, w+(i ^ 1)) for i in range(a, w)])
+    result = np.empty_like(weighing)
+    for i, j in pairs:
+        for dest, row in ((i, weighing[i] + weighing[j]),
+                          (j, weighing[i] - weighing[j])):
+            result[dest, :n//2] = row[:n//2] + row[right]
+            result[dest, right] = row[:n//2] - row[right]
+    return result
+
+
 @matrix_method
 def hadamard_matrix(n, existence=False, check=True, construction_name=False):
     r"""
@@ -2560,6 +2679,13 @@ def hadamard_matrix(n, existence=False, check=True, construction_name=False):
         True
         sage: matrix.hadamard(2060, existence=True, construction_name=True)
         'cooper-wallis small cases: 2060'
+
+    Farrell's compact construction also gives its double::
+
+        sage: matrix.hadamard(7924, existence=True, construction_name=True)
+        'Farrell 7924'
+        sage: matrix.hadamard(15848, existence=True, construction_name=True)
+        'doubling 15848'
     """
     name = str(n)
     precomputed = False
@@ -2655,6 +2781,19 @@ def hadamard_matrix(n, existence=False, check=True, construction_name=False):
             return report_name(name)
         M = hadamard_matrix_bordered_goethals_seidel(n, check=False)
         precomputed = n in _STORED_BORDERED
+    elif n == 7924:
+        if existence:
+            return report_name("Farrell 7924")
+        import numpy as np
+
+        entries = _farrell_7924_array()
+        # Normalize before converting the dense byte array to Sage integers.
+        entries *= entries[0, :].copy()
+        entries *= entries[:, :1].copy()
+        packed = np.packbits(entries < 0, axis=1, bitorder="little")
+        signs = [ZZ.one(), -ZZ.one()]
+        M = matrix(ZZ, n, n, [ZZ(int.from_bytes(row, "little")).digits(
+            2, digits=signs, padto=n) for row in packed])
     elif skew_hadamard_matrix(n, existence=True) is True:
         name = "skew " + name
         if existence:
