@@ -1657,8 +1657,8 @@ cpdef min_cycle_basis(g_sage, weight_function=None, by_weight=False):
     - ``weight_function`` -- function (default: ``None``); a function that takes
       as input an edge ``(u, v, l)`` and outputs its weight. If not ``None``,
       ``by_weight`` is automatically set to ``True``. If ``None`` and
-      ``by_weight`` is ``True``, the weights of ``g_sage`` are used, if
-      ``g_sage.weighted()==True``, otherwise all edges have weight 1.
+      ``by_weight`` is ``True``, we use the edge label ``l``, if ``l`` is not
+      ``None``, else ``1`` as a weight.
 
     - ``by_weight`` -- boolean (default: ``False``); if ``True``, the edges in
       the graph are weighted, otherwise all edges have weight 1
@@ -1689,23 +1689,28 @@ cpdef min_cycle_basis(g_sage, weight_function=None, by_weight=False):
         [[0, 1, 2, 3], [0, 1, 3]]
         sage: sorted(sorted(c) for c in min_cycle_basis(g, weight_function=weight, by_weight=True))
         [[0, 1, 2, 3], [0, 1, 3]]
+
+    An edge without a label has weight 1::
+
+        sage: g = Graph([(0, 1), (0, 2, 5), (0, 3), (1, 3), (2, 3)])
+        sage: sorted(sorted(c) for c in min_cycle_basis(g, by_weight=True))
+        [[0, 1, 3], [0, 2, 3]]
     """
     cdef Py_ssize_t u_int, v_int, i, j
     cdef Py_ssize_t n = g_sage.n_vertices()
     cdef list int_to_vertex = list(g_sage)
     cdef dict vertex_to_int = {u: u_int for u_int, u in enumerate(int_to_vertex)}
     cdef list edgelist
-    if weight_function is not None:
-        edgelist = [(vertex_to_int[e[0]], vertex_to_int[e[1]], float(weight_function(e)))
-                    for e in g_sage.edge_iterator()]
-    elif by_weight:
-        edgelist = [(vertex_to_int[e[0]], vertex_to_int[e[1]], float(e[2]))
-                    for e in g_sage.edge_iterator()]
-    else:
-        edgelist = [(vertex_to_int[u], vertex_to_int[v], 1) for u, v in g_sage.edge_iterator(labels=False)]
+    by_weight, weight_function = g_sage._get_weight_function(by_weight=by_weight,
+                                                             weight_function=weight_function,
+                                                             check_weight=False)
+    edgelist = [(vertex_to_int[e[0]], vertex_to_int[e[1]], float(weight_function(e)))
+                for e in g_sage.edge_iterator()]
 
-    # We just need the edges of any spanning tree here not necessarily a
-    # minimum spanning tree. So we ignore the edge labels, which may not be
+    # Any spanning tree works here, not only one of minimum weight. The edges
+    # outside of it are the initial basis ``orth_set`` of the vectors that each
+    # new cycle is checked against. The weights only matter when we search for
+    # the shortest cycle below. So we ignore the edge labels, which may not be
     # numbers.
     cdef set tree_edges = {frozenset((vertex_to_int[e[0]], vertex_to_int[e[1]]))
                            for e in min_spanning_tree(g_sage, weight_function=_unit_weight)}
