@@ -18,10 +18,25 @@ AUTHORS:
 # ****************************************************************************
 
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any, Literal
+
 from sage.misc.misc import try_read
 
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+    from typing import IO
 
-def from_whatever(data, immutable=False):
+    from sage.graphs.generic_graph import GenericGraph
+    from sage.graphs.graph import Graph
+    from sage.plot.multigraphics import GraphicsArray
+
+
+def from_whatever(
+    data: str | Iterable[str] | IO[str],
+    immutable: bool = False,
+) -> list[Any]:
     r"""
     Return a list of Sage Graphs, given a list of whatever kind of data.
 
@@ -64,7 +79,11 @@ def from_whatever(data, immutable=False):
     return _from_whatever(data, immutable=immutable)
 
 
-def _from_whatever(data, fmt=None, immutable=False):
+def _from_whatever(
+    data: str | Iterable[str] | IO[str],
+    fmt: Literal['graph6', 'sparse6'] | None = None,
+    immutable: bool = False,
+) -> list[Any]:
     """
     Implementation details of :func:`from_whatever`.
 
@@ -140,7 +159,10 @@ def _from_whatever(data, fmt=None, immutable=False):
     return out
 
 
-def from_graph6(data, immutable=False):
+def from_graph6(
+    data: str | Iterable[str] | IO[str],
+    immutable: bool = False,
+) -> list[Any]:
     """
     Return a list of Sage Graphs, given a list of graph6 data.
 
@@ -167,7 +189,10 @@ def from_graph6(data, immutable=False):
     return _from_whatever(data, fmt='graph6', immutable=immutable)
 
 
-def from_sparse6(data, immutable=False):
+def from_sparse6(
+    data: str | Iterable[str] | IO[str],
+    immutable: bool = False,
+) -> list[Any]:
     r"""
     Return a list of Sage Graphs, given a list of sparse6 data.
 
@@ -199,7 +224,11 @@ def from_sparse6(data, immutable=False):
     return _from_whatever(data, fmt='sparse6', immutable=immutable)
 
 
-def to_graph6(graphs, file=None, output_list=False):
+def to_graph6(
+    graphs: Iterable[Graph],
+    file: IO[str] | None = None,
+    output_list: bool = False,
+) -> str | list[str] | None:
     r"""
     Convert a list of Sage graphs to a single string of graph6 graphs.
 
@@ -226,7 +255,11 @@ def to_graph6(graphs, file=None, output_list=False):
     return _to_graph6(graphs, file=file, output_list=output_list)
 
 
-def to_sparse6(graphs, file=None, output_list=False):
+def to_sparse6(
+    graphs: Iterable[Graph],
+    file: IO[str] | None = None,
+    output_list: bool = False,
+) -> str | list[str] | None:
     r"""
     Convert a list of Sage graphs to a single string of sparse6 graphs.
 
@@ -253,7 +286,12 @@ def to_sparse6(graphs, file=None, output_list=False):
     return _to_graph6(graphs, file=file, output_list=output_list, sparse=True)
 
 
-def _to_graph6(graphs, file=None, output_list=False, sparse=False):
+def _to_graph6(
+    graphs: Iterable[Graph],
+    file: IO[str] | None = None,
+    output_list: bool = False,
+    sparse: bool = False,
+) -> str | list[str] | None:
     r"""
     Internal implementation of :func:`to_graph6` and :func:`to_sparse6`.
 
@@ -282,7 +320,10 @@ def _to_graph6(graphs, file=None, output_list=False, sparse=False):
     file.flush()
 
 
-def to_graphics_array(graph_list, **kwds):
+def to_graphics_array(
+    graph_list: Iterable[GenericGraph],
+    **kwds: Any,
+) -> GraphicsArray:
     """
     Draw all graphs in a graphics array.
 
@@ -338,7 +379,10 @@ def to_graphics_array(graph_list, **kwds):
     return graphics_array(plist, ncols=4)
 
 
-def show_graphs(graph_list, **kwds):
+def show_graphs(
+    graph_list: Iterable[GenericGraph],
+    **kwds: Any,
+) -> None:
     """
     Show a maximum of 20 graphs from ``graph_list`` in a sage graphics array.
 
