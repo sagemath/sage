@@ -14,11 +14,14 @@ mpfr = dependency('mpfr', version: '>= 4.0.1')
 conf = configuration_data()
 conf.set('PACKAGE_VERSION', '"' + meson.project_version() + '"')
 # Check for functions
-conf.set('HAVE_DUP2', c.has_function('dup2') ? 1 : 0)
-conf.set('HAVE_GETTIMEOFDAY', c.has_function('gettimeofday') ? 1 : 0)
-conf.set('HAVE_MPFR_Q_SUB', c.has_function('mpfr_q_sub') ? 1 : 0)
-conf.set('HAVE_MPFR_Z_SUB', c.has_function('mpfr_z_sub') ? 1 : 0)
-conf.set('HAVE_MPFR_Z_DIV', c.has_function('mpfr_z_div') ? 1 : 0)
+conf.set('HAVE_DUP2', c.has_function('dup2'))
+conf.set('HAVE_GETTIMEOFDAY', c.has_function('gettimeofday'))
+foreach func : ['mpfr_q_sub', 'mpfr_z_sub', 'mpfr_z_div']
+  conf.set(
+    'HAVE_' + func.to_upper(),
+    c.has_function(func, prefix: '#include <mpfr.h>', dependencies: [mpfr, gmp]),
+  )
+endforeach
 
 configure_file(
   output: 'mpfi_config.h',
