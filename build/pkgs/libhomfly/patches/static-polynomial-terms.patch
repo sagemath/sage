@@ -1,0 +1,75 @@
+diff --git a/lib/control.c b/lib/control.c
+--- a/lib/control.c
++++ b/lib/control.c
+@@ -15,29 +15,24 @@
+ #include "model.h"
+ #include "control.h"
+ 
++/* Keep these fixed terms in static storage even if the collector
++   does not scan shared libraries. */
++static Term llplus_terms[] = {{-1, 0, 2}};
++static Term lplusm_terms[] = {{-1, 1, 1}};
++static Term lminusm_terms[] = {{-1, 1, -1}};
++static Term llminus_terms[] = {{-1, 0, -2}};
++static Term mll_terms[] = {{-1, -1, -1}, {-1, -1, 1}};
++
+ Instruct   plan;
+-Poly   llplus;
+-Poly   lplusm;
+-Poly   lminusm;
+-Poly   llminus;
+-Poly   mll;
++Poly   llplus = {llplus_terms, 1};
++Poly   lplusm = {lplusm_terms, 1};
++Poly   lminusm = {lminusm_terms, 1};
++Poly   llminus = {llminus_terms, 1};
++Poly   mll = {mll_terms, 2};
+ ub4    total_weaves_handled;
+ 
+-/* these variables are global, and may be because nobody ever changes them */
+ void c_init()
+ {
+-  Poly          blank[1];
+-
+-  p_init(blank);
+-  p_term((-1), 0, 2, blank, &llplus);
+-  p_term((-1), 1, 1, blank, &lplusm);
+-  p_term((-1), 1, (-1), blank, &lminusm);
+-  p_term((-1), 0, (-2), blank, &llminus);
+-  p_init(&mll);
+-  p_term((-1), (-1), 1, &mll, blank);
+-  p_kill(&mll);
+-  p_term((-1), (-1), (-1), blank, &mll);
+-  p_kill(blank);
+   total_weaves_handled = 0;
+ }
+ 
+diff --git a/lib/control.h b/lib/control.h
+--- a/lib/control.h
++++ b/lib/control.h
+@@ -27,7 +27,7 @@
+ ------------------------------------------------------------------------------
+ */
+ 
+-void   c_init(void);                        /* Initialize global polynomials */
++void   c_init(void);                        /* Reset the weave counter */
+ 
+ /* c_handle: Merge the tag of a new weave with the list of all new weaves */
+ void   c_handle(word *list, struct weave *thisweave, struct weave *newweaves);
+diff --git a/lib/homfly.c b/lib/homfly.c
+--- a/lib/homfly.c
++++ b/lib/homfly.c
+@@ -25,13 +25,6 @@
+   //free((char *)*knot);
+   //free((char *)*plan);
+   //p_kill(answer);
+-  /* If you want to be thorough, free the polynomials defined in c_init */
+-
+-  //free (llplus.term);
+-  //free (lplusm.term);
+-  //free (lminusm.term);
+-  //free (llminus.term);
+-  //free (mll.term);
+ 
+   return out;
+ }
