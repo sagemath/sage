@@ -271,6 +271,28 @@ all-build-docs: toolchain-deps
 
 all-sage-docs:  $(SAGE_DOCS_INSTALLED_PACKAGE_INSTS) $(SAGE_DOCS_UNINSTALLED_PACKAGES_UNINSTALLS)
 
+active_packages = $(foreach pkg,$(filter $(BUILT_PACKAGES),$(1)),\
+	$(if $(strip $(inst_$(pkg))),$(pkg))) \
+	$(if $(filter $(SAGE_LOCAL)/$(SPKG_INST_RELDIR)/%,$(1)),\
+		$(foreach pkg,$(NORMAL_PACKAGES),\
+			$(if $(filter $(SAGE_LOCAL)/$(SPKG_INST_RELDIR)/$(pkg)-$(vers_$(pkg)),$(1)),$(pkg))))
+
+# Follow dependencies of the new packages (2), skipping those already visited (1).
+download_deps = $(sort $(call active_packages,$(foreach pkg,$(1),$(deps_$(pkg)))))
+download_closure = $(if $(strip $(2)),\
+	$(call download_closure,$(1) $(2),$(filter-out $(1) $(2),$(call download_deps,$(2)))),\
+	$(sort $(filter $(NORMAL_PACKAGES),$(1))))
+
+configured_packages = $(call active_packages,$(INSTALLED_PACKAGES) $(TOOLCHAIN) $(TOOLCHAIN_DEPS))
+configured_archives = $(strip $(call download_closure,,$(configured_packages)))
+
+# Wheel selection uses packaging.tags in Sage's Python.
+.PHONY: download-configured
+download-configured: $(inst_$(PYTHON)) $(inst_packaging)
+	$(if $(configured_archives),sage-package download \
+		$(if $(filter -o,$(SAGE_SPKG_OPTIONS)),--allow-upstream) \
+		$(configured_archives))
+
 # Download all packages which should be inside an sdist tarball (the -B
 # option to make forces all targets to be built unconditionally)
 download-for-sdist:

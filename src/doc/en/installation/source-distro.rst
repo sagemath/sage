@@ -397,9 +397,15 @@ Installation steps
 #. If you wish to prepare for having to build Sage in an environment
    without sufficient Internet connectivity:
 
-   - After running ``configure``, you can use ``make download`` to force
-     downloading packages before building. After this, the packages
-     are in the subdirectory ``upstream``.
+   - After running ``./configure``, run ``make download-configured`` on
+     the build machine to cache the required archives in ``upstream``.
+     This includes dependencies of enabled optional packages and skips
+     packages supplied by the system. The target sets up Sage's Python
+     environment and ``packaging`` if needed to select compatible wheels.
+     Packages installed directly from PyPI by pip are not cached.
+
+     Use ``make download`` to fetch archives for all package types,
+     including optional packages that you have not enabled.
 
    - Alternatively, instead of cloning the git repository, you
      can download a self-contained release tarball for any
@@ -812,8 +818,8 @@ Sage-specific environment variables controlling the build process
   packages, that is, it allows you to build Sage without internet
   connection. The git repository, however, does not contain the source
   code for third-party packages. Instead, it will be downloaded as
-  needed (note: you can run ``make download`` to force downloading
-  packages before building).
+  needed. To populate the cache for your configuration before building,
+  run ``make download-configured`` after ``./configure``.
 
   If :envvar:`SAGE_SERVER` is set, the specified Sage mirror is contacted
   first. Note that Sage will search the directory
