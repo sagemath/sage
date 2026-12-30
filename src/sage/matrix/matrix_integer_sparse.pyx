@@ -1295,6 +1295,12 @@ cdef class Matrix_integer_sparse(Matrix_sparse):
         del b
         del res
 
+        # LinBox Dixon reconstruction is Monte Carlo and can return a
+        # vector that does not satisfy the equation; see :issue:`43358`.
+        if self * res_sage != d * v:
+            C, d = self.dense_matrix()._solve_flint(v.column())
+            res_sage = Vout(C.column(0))
+
         return (res_sage, d)
 
     def _solve_matrix_linbox(self, mat, algorithm=None):
@@ -1411,5 +1417,12 @@ cdef class Matrix_integer_sparse(Matrix_sparse):
         del A
         del b
         del res
+
+        # LinBox Dixon reconstruction is Monte Carlo and can return a
+        # matrix that does not satisfy the equation; see :issue:`43358`.
+        from sage.matrix.special import diagonal_matrix
+        if self * X != B * diagonal_matrix(d):
+            X, den = self.dense_matrix()._solve_flint(B)
+            d = vector(ZZ, [den] * B._ncols, sparse=False)
 
         return X, d
