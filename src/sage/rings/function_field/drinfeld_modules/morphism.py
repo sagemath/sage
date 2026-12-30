@@ -1141,54 +1141,62 @@ class DrinfeldModuleMorphism(Morphism, UniqueRepresentation,
         ore = self.ore_polynomial()
         mat_ore = matrix([K(ore(ei)).vector() for ei in basis])
         ker_ore = mat_ore.left_kernel().basis()
-        # And put the result in a matrix:
-        N = matrix(ker_ore).transpose()
 
-        # Now, we compute the action of phi_T relative to said basis:
-        phi_T = phi.gen()
-        Y = matrix([K(phi_T(vec_to_K(bi))).vector() for bi in ker_ore]).transpose()
-        X = N.solve_right(Y)  # This is the action of phi_T
+        # If the kernel is trivial, we are done:
+        if ker_ore == []:
+            invariant_factors = []
+            frobenius_decomposition = [K.zero()]
+        else:
+            # Put the result in a matrix:
+            N = matrix(ker_ore).transpose()
 
-        # We can now compute the invariant factors of the morphism kernel:
-        invariant_factors = [A(inv) for inv in X.rational_form(format='invariants')]
+            # Now, we compute the action of phi_T relative to said basis:
+            phi_T = phi.gen()
+            Y = matrix([K(phi_T(vec_to_K(bi))).vector() for bi in ker_ore]).transpose()
+            X = N.solve_right(Y)  # This is the action of phi_T
 
-        # If the user asks for the Frobenius decomposition, there is still
-        # work to do. Namely, get the Frobenius decomposition relative to
-        # the basis of the kernel, and get the representation of these
-        # vectors relative to the original basis.
-        #
-        # Unfortunately, at the moment, SageMath does not compute the
-        # change-of-basis matrix along with the Frobenius normal form.
-        # Consequently, we have to use the method ``is_similar`` with the
-        # flag ``transformation`` set to ``True``, which is very costly.
+            # We can now compute the invariant factors of the morphism kernel:
+            invariant_factors = [A(inv) for inv in X.rational_form(format='invariants')]
+
+            # If the user asks for the Frobenius decomposition, there is still
+            # work to do. Namely, get the Frobenius decomposition relative to
+            # the basis of the kernel, and get the representation of these
+            # vectors relative to the original basis.
+            #
+            # Unfortunately, at the moment, SageMath does not compute the
+            # change-of-basis matrix along with the Frobenius normal form.
+            # Consequently, we have to use the method ``is_similar`` with the
+            # flag ``transformation`` set to ``True``, which is very costly.
+
+            if frobenius:
+
+                # Reconstruct the Frobenius normal form:
+                F = block_diagonal_matrix([companion_matrix(A(inv)) \
+                                           for inv in invariant_factors])
+
+                # Compute the change-of-basis matrix:
+                _, _S = F.is_similar(X, transformation=True)
+                # Make sure we use a matrix with entries in Fq:
+                base_S = _S.parent().base_ring()
+                if base_S.is_finite() and base_S.has_coerce_map_from(Fq):
+                    S = _S.change_ring(Fq)
+                elif base_S == Fq.algebraic_closure():
+                    S = _S.apply_map(lambda x:
+                                     Fq(x.as_finite_field_element(minimal=True)[1]))
+                else:
+                    raise ValueError("could not convert _S to a matrix with entries in Fq")
+                # Convert the elements of the change-of-basis matrix to elements
+                # represented in the original basis:
+                frobenius_matrix = N * S
+
+                # Pick the correct columns:
+                cols = frobenius_matrix.columns()
+                frobenius_decomposition = []
+                counter = 0
+                for deg in [inv.degree() for inv in invariant_factors]:
+                    frobenius_decomposition.append(phi.base_ring()(vec_to_K(cols[counter])))
+                    counter += deg
 
         if frobenius:
-
-            # Reconstruct the Frobenius normal form:
-            F = block_diagonal_matrix([companion_matrix(A(inv)) \
-                                       for inv in invariant_factors])
-
-            # Compute the change-of-basis matrix:
-            _, _S = F.is_similar(X, transformation=True)
-            # Make sure we use a matrix with entries in Fq:
-            base_S = _S.parent().base_ring()
-            if base_S.is_finite() and base_S.has_coerce_map_from(Fq):
-                S = _S.change_ring(Fq)
-            elif base_S == Fq.algebraic_closure():
-                S = _S.apply_map(lambda x:
-                                 Fq(x.as_finite_field_element(minimal=True)[1]))
-            else:
-                raise ValueError("could not convert _S to a matrix with entries in Fq")
-            # Convert the elements of the change-of-basis matrix to elements
-            # represented in the original basis:
-            frobenius_matrix = N * S
-
-            # Pick the correct columns:
-            cols = frobenius_matrix.columns()
-            frobenius_decomposition = []
-            counter = 0
-            for deg in [inv.degree() for inv in invariant_factors]:
-                frobenius_decomposition.append(phi.base_ring()(vec_to_K(cols[counter])))
-                counter += deg
             return invariant_factors, frobenius_decomposition
         return invariant_factors
