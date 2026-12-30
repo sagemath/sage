@@ -27,10 +27,10 @@ REFERENCES:
 
 from libc.math cimport log, ceil
 from libc.string cimport memcpy, memset
-from libc.stdlib cimport rand
 from cysignals.memory cimport sig_malloc, sig_calloc, sig_realloc, sig_free
 
 from sage.data_structures.bitset_base cimport *
+from sage.misc.randstate cimport random
 from sage.rings.integer cimport Integer
 # from sage.libs.flint.ulong_extras cimport n_is_prime
 # -- avoid modularization obstruction -- function is only used for a doctest helper
@@ -1251,7 +1251,7 @@ cdef bint SC_is_giant(int n, int num_perms, int *perms, float p, bitset_t suppor
     # get a bit lost in the group, so our random elements are more random:
     SC_identify(perm, n)
     for i from 0 <= i < 10:
-        SC_mult_perms(perm, perm, perms + n*(rand() % num_perms), n)
+        SC_mult_perms(perm, perm, perms + n*(random() % num_perms), n)
 
     # look for elements with cycles of prime length q, m/2 < q < m-2
     num_steps = <int> ceil(-log(1-p)*log(m)/log(2))
@@ -1267,7 +1267,7 @@ cdef bint SC_is_giant(int n, int num_perms, int *perms, float p, bitset_t suppor
                         sig_free(perm)
                         OP_dealloc(OP)
                         return True
-        SC_mult_perms(perm, perm, perms + n*(rand() % num_perms), n)
+        SC_mult_perms(perm, perm, perms + n*(random() % num_perms), n)
     OP_dealloc(OP)
     sig_free(perm)
     return False
