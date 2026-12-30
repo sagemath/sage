@@ -147,6 +147,7 @@ class DocTestDefaults(SageObject):
         self.verbose = False
         self.debug = False
         self.only_errors = False
+        self.no_style_warnings = False
         self.gdb = False
         self.lldb = False
         self.valgrind = False
@@ -1274,7 +1275,7 @@ class DocTestController(SageObject):
         # Options with no argument
         for o in ("all", "installed", "long", "initial", "exitfirst",
                   "force_lib", "if_installed", "abspath", "verbose",
-                  "debug", "only_errors", "failed", "new",
+                  "debug", "only_errors", "no_style_warnings", "failed", "new",
                   "show_skipped"):
             if o in opt:
                 cmd += "--%s " % o.replace('_', '-')

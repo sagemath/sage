@@ -559,6 +559,25 @@ Optional tests are run correctly::
     ...
     0
 
+Check that ``--no-style-warnings`` leaves GitHub failure annotations
+intact (:issue:`37235`)::
+
+    sage: filename = tmp_filename(ext='.rst')
+    sage: with open(filename, 'w') as f:
+    ....:     print("Test::", file=f)
+    ....:     print(file=f)
+    ....:     for i in range(4):
+    ....:         print("    sage: 1  # optional - guava", file=f)
+    ....:         print("    2", file=f)
+    sage: for flags in ([], ["--no-style-warnings"]):  # long time
+    ....:     result = subprocess.run(
+    ....:         ["python3", "-m", "sage.doctest", "--format=github", "--optional=sage,guava",
+    ....:          *flags, filename], capture_output=True, text=True, **kwds)
+    ....:     print(result.returncode, "::warning title=Warning: Consider" in result.stdout,
+    ....:           "::error title=Failed example:" in result.stdout)
+    1 True True
+    1 False True
+
 Test an invalid value for ``--optional``::
 
     sage: subprocess.call(["python3", "-m", "sage.doctest", "--warn-long", "0",
