@@ -2419,7 +2419,7 @@ class EllipticCurvePoint_field(EllipticCurvePoint,
 
         INPUT:
 
-        - ``P=self`` -- elliptic curve point having order `n`
+        - ``self`` -- elliptic curve point `P` having order `n`
 
         - ``Q`` -- elliptic curve point on same curve as `P` (can be any order)
 

@@ -2022,7 +2022,7 @@ cdef class ModularSymbolNumerical:
 
         - ``r``, ``rr`` -- two Rationals
 
-        - ``espQ``, ``espQ`` -- two Integers
+        - ``epsQ``, ``epsQQ`` -- two Integers
 
         - ``T``, ``prec`` -- two ints
 

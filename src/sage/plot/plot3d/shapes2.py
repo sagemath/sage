@@ -736,7 +736,7 @@ def sphere(center=(0, 0, 0), size=1, **kwds):
 
     INPUT:
 
-    -  `(x,y,z)` -- center (default: (0,0,0))
+    - ``center`` -- the center `(x,y,z)` (default: ``(0,0,0)``)
 
     - ``size`` -- the radius (default: 1)
 

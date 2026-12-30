@@ -258,7 +258,7 @@ cdef class SatSolver:
 
         INPUT:
 
-        - ``filename'' -- if not ``None`` clauses are written to ``filename`` in
+        - ``filename`` -- if not ``None`` clauses are written to ``filename`` in
           DIMACS format (default: ``None``)
 
         OUTPUT:

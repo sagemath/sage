@@ -2460,10 +2460,8 @@ def rational_reconstruction(a, m, algorithm='fast'):
 
     - ``m`` -- a modulus
 
-    - ``algorithm`` -- string (default: ``'fast'``)
-
-    - ``'fast'`` -- a fast implementation using direct GMP library calls
-        in Cython
+    - ``algorithm`` -- string (default: ``'fast'``); the only option is
+      ``'fast'``, a fast implementation using direct GMP library calls in Cython
 
     OUTPUT:
 

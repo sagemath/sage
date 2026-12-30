@@ -2434,12 +2434,6 @@ cdef class CombinatorialPolyhedron(SageObject):
         INPUT:
 
         - ``certificate`` -- boolean (default: ``False``); specifies whether
-          to return a vertex of the polytope which is the apex of a pyramid,
-          if found
-
-        INPUT:
-
-        - ``certificate`` -- boolean (default: ``False``); specifies whether
           to return two vertices of the polytope which are the apices of a
           bipyramid, if found
 

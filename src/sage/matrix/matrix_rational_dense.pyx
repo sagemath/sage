@@ -2304,10 +2304,8 @@ cdef class Matrix_rational_dense(Matrix_dense):
           numbers
 
         - ``echelon_algorithm`` -- an optional algorithm to be passed to the
-          method ``echelon_form``
-
-        - ``'multimodular'`` -- can be effective when the answers have small
-          height
+          method ``echelon_form``; ``'multimodular'`` can be effective when
+          the answers have small height
 
         - ``**kwds`` -- passed on to echelon function
 

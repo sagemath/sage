@@ -1261,7 +1261,7 @@ class Link(SageObject):
         INPUT:
 
         - ``height`` -- the height of the homology to compute
-        - ``implementation=`` -- can be one of the
+        - ``implementation`` -- can be one of the
           following:
 
           * ``'native'`` -- uses the original Sage implementation
@@ -1365,7 +1365,7 @@ class Link(SageObject):
         - ``degree`` -- the degree of the homology to compute,
           if not specified, all the degrees are computed
 
-        - ``implementation=`` -- string (default 'native') can be one of the
+        - ``implementation`` -- string (default 'native') can be one of the
           following:
 
           * ``'native'`` -- uses the original Sage implementation
@@ -2253,7 +2253,7 @@ class Link(SageObject):
           the torsion
         - ``ring`` -- (default: ``ZZ``) the ring of the homology. This will
           be transferred to :meth:`khovanov_homology`
-        - ``implementation=`` -- string (default 'native') can be one of the
+        - ``implementation`` -- string (default 'native') can be one of the
           following:
 
           * ``'native'`` -- uses the original Sage implementation

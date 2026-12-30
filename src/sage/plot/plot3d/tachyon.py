@@ -467,25 +467,25 @@ class Tachyon(WithEqualityById, SageObject):
           filename; the extension of the filename determines the type.
           Supported types include:
 
-        - ``tga`` -- 24-bit (uncompressed)
+          - ``tga`` -- 24-bit (uncompressed)
 
-        - ``bmp`` -- 24-bit Windows BMP (uncompressed)
+          - ``bmp`` -- 24-bit Windows BMP (uncompressed)
 
-        - ``ppm`` -- 24-bit PPM (uncompressed)
+          - ``ppm`` -- 24-bit PPM (uncompressed)
 
-        - ``rgb`` -- 24-bit SGI RGB (uncompressed)
+          - ``rgb`` -- 24-bit SGI RGB (uncompressed)
 
-        - ``png`` -- 24-bit PNG (compressed, lossless)
+          - ``png`` -- 24-bit PNG (compressed, lossless)
 
         - ``verbose`` -- integer (default: ``None``); if no verbosity setting
           is supplied, the verbosity level set by
           ``sage.misc.verbose.set_verbose`` is used.
 
-        - ``0`` -- silent
+          - ``0`` -- silent
 
-        - ``1`` -- some output
+          - ``1`` -- some output
 
-        - ``2`` -- very verbose output
+          - ``2`` -- very verbose output
 
         - ``extra_opts`` -- passed directly to tachyon command
           line. Use ``tachyon_rt.usage()`` to see some of the possibilities.

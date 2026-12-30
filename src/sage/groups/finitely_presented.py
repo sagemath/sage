@@ -428,7 +428,7 @@ class FinitelyPresentedGroupElement(FreeGroupElement):
         - ``*values`` -- list/tuple/iterable of the same length as
           the number of generators
 
-        - ``check=True`` -- boolean keyword (default: ``True``); whether to
+        - ``check`` -- boolean keyword (default: ``True``); whether to
           verify that ``values`` satisfy the relations in the finitely
           presented group
 

@@ -1872,13 +1872,10 @@ def _do_sqrt(x, prec=None, extend=True, all=False):
     - ``prec`` -- positive integer (default: ``None``); when specified,
       compute the square root with ``prec`` bits of precision
 
-    - ``extend`` -- boolean (default: ``True``); this is a placeholder, and is
-      always ignored since in the symbolic ring everything
-      has a square root
-
     - ``extend`` -- boolean (default: ``True``); whether to extend
       the base ring to find roots. The extend parameter is ignored if
-      ``prec`` is a positive integer.
+      ``prec`` is a positive integer, and in the symbolic ring, where
+      everything has a square root.
 
     - ``all`` -- boolean (default: ``False``); whether to return
       a list of all the square roots of ``x``

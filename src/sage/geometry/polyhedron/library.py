@@ -139,7 +139,7 @@ def project_points(*points, **kwds):
 
     INPUT:
 
-    - ``points``... -- the points to project
+    - ``*points`` -- the points to project
 
     - ``base_ring`` -- (defaults to ``RDF`` if keyword is ``None`` or not
       provided in ``kwds``) the base ring to use

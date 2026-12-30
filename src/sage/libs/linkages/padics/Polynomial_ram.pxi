@@ -98,8 +98,6 @@ cdef inline long cvaluation(celement a, long prec, PowComputer_ prime_pow) excep
       function returns ``prec``. In particular, ``prec`` is returned if ``a``
       is zero.
 
-    - ``prec`` -- a ``long``, the return value if ``a`` is zero
-
     - ``prime_pow`` -- the ``PowComputer`` for the ring
 
     OUTPUT:

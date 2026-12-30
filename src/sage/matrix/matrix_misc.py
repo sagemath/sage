@@ -85,8 +85,7 @@ def permanental_minor_polynomial(A, permanent_only=False, var='t', prec=None):
 
     - ``var`` -- name of the polynomial variable
 
-    - ``prec`` -- if prec is not None, truncate the polynomial at precision `prec`
-
+    - ``prec`` -- if not ``None``, truncate the polynomial at precision ``prec``
 
     The polynomial of the sums of permanental minors is
 
@@ -104,15 +103,6 @@ def permanental_minor_polynomial(A, permanent_only=False, var='t', prec=None):
     `n` are the number of rows and columns of `A`.  Moreover, if `A` is a banded
     matrix with width `w`, that is `A_{ij}=0` for `|i - j| > w` and `w < n/2`,
     then the complexity of the algorithm is `O(4^w (w+1) n^2)`.
-
-    INPUT:
-
-    - ``A`` -- matrix
-
-    - ``permanent_only`` -- boolean (default: ``False``); if ``True``, only the
-      permanent is computed (might be faster)
-
-    - ``var`` -- a variable name
 
     EXAMPLES::
 

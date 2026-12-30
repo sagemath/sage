@@ -1153,7 +1153,7 @@ cdef class Matrix_double_dense(Matrix_numpy_dense):
             This algorithm can be significantly faster than the
             ``'default'`` algorithm.
 
-        - ``'tol'`` -- (default: ``None``) if set to a value other than
+        - ``tol`` -- (default: ``None``) if set to a value other than
           ``None``, this is interpreted as a small real number used to aid in
           grouping eigenvalues that are numerically similar, but is ignored
           when ``homogeneous`` is set.  See the output description for more
