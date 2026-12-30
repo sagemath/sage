@@ -27,6 +27,9 @@ else
 fi
 "$PYTHON" -m pip install --break-system-packages setuptools
 
+# Make sure Meson finds the above Python version also via pkg-config
+export PKG_CONFIG_PATH="$("$PYTHON" -c 'import sysconfig; print(sysconfig.get_config_var("LIBPC"))'):$PKG_CONFIG_PATH"
+
 eval $(build/bin/sage-print-system-package-command $SYSTEM --yes --no-install-recommends --ignore-missing install $(build/bin/sage-get-system-packages $SYSTEM $(build/bin/sage-package list :standard:)))
 ./configure --enable-build-as-root --with-python="$PYTHON"
 export MAKE="make -j8"
