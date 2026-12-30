@@ -92,10 +92,10 @@ def multiply_polynomials(l, ring):
     TESTS::
 
         sage: # needs brial
-        sage: from sage.rings.polynomial.pbori import *
+        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
+        sage: from sage.rings.polynomial.pbori.nf import multiply_polynomials
         sage: r = Ring(1000)
         sage: x = r.variable
-        sage: from sage.rings.polynomial.pbori.nf import multiply_polynomials
         sage: multiply_polynomials([x(3), x(2)+x(5)*x(6), x(0), x(0)+1], r)
         0
     """
@@ -638,7 +638,8 @@ def normal_form(poly, ideal, reduced=True):
     TESTS::
 
         sage: # needs brial
-        sage: from sage.rings.polynomial.pbori import declare_ring, normal_form
+        sage: from sage.rings.polynomial.pbori.blocks import declare_ring
+        sage: from sage.rings.polynomial.pbori.nf import normal_form
         sage: r=declare_ring(['x','y'], globals())
         sage: normal_form(x+y, [y],reduced=True)
         x

@@ -309,7 +309,11 @@ def variety_size_from_gb(I):
     TESTS::
 
         sage: # needs brial
-        sage: from sage.rings.polynomial.pbori import Ring, Monomial, Polynomial
+        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
+        sage: from sage.rings.polynomial.pbori.pbori import (
+        ....:     Monomial,
+        ....:     Polynomial
+        ....: )
         sage: from sage.rings.polynomial.pbori.gbcore import variety_size_from_gb
         sage: r = Ring(100)
         sage: x = r.variable
