@@ -70,6 +70,7 @@ AUTHORS:
 # ****************************************************************************
 
 from cpython.object cimport Py_NE
+from libc.math cimport NAN
 
 from sage.misc.randstate cimport randstate, current_randstate
 
@@ -1598,6 +1599,9 @@ cdef class ComplexDoubleElement(FieldElement):
         ``other`` is an exact integer: in that case, only real
         arithmetic is used.
 
+        When both operands are in ``CDF``, a zero base and an exponent
+        with negative real part give a complex NaN.
+
         EXAMPLES::
 
             sage: a = CDF(1,1)
@@ -1651,8 +1655,48 @@ cdef class ComplexDoubleElement(FieldElement):
 
             sage: (-2) ^ CDF(-0.5)  # abs tol 1e-16
             4.329780281177467e-17 - 0.7071067811865476*I
+
+        Check that :issue:`43496` is fixed::
+
+            sage: CDF(0)^RDF(-2)
+            NaN + NaN*I
+            sage: CDF(0)^CDF(-2)
+            NaN + NaN*I
+            sage: CDF(0)^CDF(-1)
+            NaN + NaN*I
+            sage: CDF(0)^(-1/2)
+            NaN + NaN*I
+            sage: K.<i> = QuadraticField(-1)                                             # needs sage.rings.number_field
+            sage: float(0)^K(-2)                                                         # needs sage.rings.number_field
+            NaN + NaN*I
+            sage: CDF(-0.0r, -0.0r)^CDF(-2, 1)
+            NaN + NaN*I
+
+        At a zero base, a zero exponent gives one and an exponent with
+        positive real part gives zero::
+
+            sage: CDF(0)^CDF(0)
+            1.0
+            sage: CDF(0)^CDF(2, 1)
+            0.0
+
+        Nonzero bases and exact integer powers use their usual arithmetic::
+
+            sage: CDF(2)^CDF(-2)
+            0.25
+            sage: abs(CDF(0, 1)^CDF(-1) + CDF.gen()) < 1e-15
+            True
+            sage: CDF(0)^-2
+            +infinity
+            sage: CDF(0)^-1
+            NaN + NaN*I
         """
         z = <ComplexDoubleElement>other
+        # GSL returns zero for a zero base even when the power diverges.
+        if (GSL_REAL(z._complex) < 0.0
+                and GSL_REAL(self._complex) == 0.0
+                and GSL_IMAG(self._complex) == 0.0):
+            return self._new_c(gsl_complex_rect(NAN, NAN))
         return self._new_c(gsl_complex_pow(self._complex, z._complex))
 
     cdef _pow_long(self, long other):
