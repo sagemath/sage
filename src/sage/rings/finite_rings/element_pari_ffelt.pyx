@@ -1369,7 +1369,7 @@ cdef class FiniteFieldElement_pari_ffelt(FinitePolyExtElement):
         """
         k = self._parent
         km = magma(k)
-        return str(self).replace(k.variable_name(), km.gen(1).name())
+        return str(self).replace(str(k.gen()), km.gen(1).name())
 
     def _gap_init_(self) -> str:
         r"""

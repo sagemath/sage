@@ -552,10 +552,10 @@ cdef class FrobeniusEndomorphism_finite_field(FrobeniusEndomorphism_generic):
             sage: Frob._repr_()
             'Frobenius endomorphism t |--> t^5 on Finite Field in t of size 5^3'
         """
-        name = self.domain().variable_name()
         if self._power == 0:
-            s = "Identity endomorphism of"
-        elif self._power == 1:
+            return f"Identity endomorphism of {self.domain()}"
+        name = self.domain()._generator_name()
+        if self._power == 1:
             s = "Frobenius endomorphism %s |--> %s^%s on" % (name, name, self.domain().characteristic())
         else:
             s = "Frobenius endomorphism %s |--> %s^(%s^%s) on" % (name, name, self.domain().characteristic(), self._power)
@@ -575,10 +575,10 @@ cdef class FrobeniusEndomorphism_finite_field(FrobeniusEndomorphism_generic):
             sage: Frob._repr_short()
             't |--> t^5'
         """
-        name = self.domain().variable_name()
         if self._power == 0:
-            s = "Identity"
-        elif self._power == 1:
+            return "Identity"
+        name = self.domain()._generator_name()
+        if self._power == 1:
             s = "%s |--> %s^%s" % (name, name, self.domain().characteristic())
         else:
             s = "%s |--> %s^(%s^%s)" % (name, name, self.domain().characteristic(), self._power)
@@ -762,7 +762,7 @@ cdef class FrobeniusEndomorphism_finite_field(FrobeniusEndomorphism_generic):
             f = FiniteFieldHomomorphism_prime(Hom(k, self.domain()))
         else:
             k = FiniteField(self.domain().characteristic()**self._degree_fixed,
-                            name=self.domain().variable_name() + "_fixed")
+                            name=self.domain()._generator_name() + "_fixed")
             f = FiniteFieldHomomorphism_generic(Hom(k, self.domain()))
         return k, f
 

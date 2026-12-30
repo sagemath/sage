@@ -138,6 +138,25 @@ cdef class FiniteField(Field):
             return True
         return NotImplemented
 
+    def _generator_name(self) -> str:
+        """
+        Return the name of the extension generator.
+
+        TESTS:
+
+        Check that the generator and polynomial variable can differ
+        (:issue:`42814`)::
+
+            sage: K = GF(4, 'a')
+            sage: K._generator_name()
+            'a'
+            sage: K.polynomial('t')
+            t^2 + t + 1
+            sage: GF(2).gen(), GF(2).polynomial(), Zmod(4).gen()
+            (1, x, 1)
+        """
+        return str(self.gen())
+
     def __repr__(self) -> str:
         """
         String representation of this finite field.
@@ -161,7 +180,7 @@ cdef class FiniteField(Field):
             Finite Field in d of size 7^20
         """
         if self.degree()>1:
-            return "Finite Field in %s of size %s^%s" % (self.variable_name(),
+            return "Finite Field in %s of size %s^%s" % (self._generator_name(),
                                                          self.characteristic(),
                                                          self.degree())
         else:
@@ -233,7 +252,7 @@ cdef class FiniteField(Field):
         B = self.base_ring()
         p = self.polynomial()
         s = "ext<%s|%s>" % (B._magma_init_(magma),p._magma_init_(magma))
-        return magma._with_names(s, self.variable_names())
+        return magma._with_names(s, [self._generator_name()])
 
     def _macaulay2_init_(self, macaulay2=None):
         """
@@ -266,7 +285,7 @@ cdef class FiniteField(Field):
         if self.is_prime_field():
             return "ZZ/%s" % self.order()
         return "GF(%s,Variable=>symbol %s)" % (self.order(),
-                                               self.variable_name())
+                                               self._generator_name())
 
     def _fricas_init_(self):
         """
@@ -313,7 +332,7 @@ cdef class FiniteField(Field):
             name = 'GF_%d' % self.characteristic()
         else:
             v = sib.name('GF')(sib.int(self.characteristic()) ** sib.int(self.degree()),
-                               self.variable_name(),
+                               self._generator_name(),
                                self.modulus())
             name = 'GF_%d_%d' % (self.characteristic(), self.degree())
         sib.cache(self, v, name)
@@ -1397,12 +1416,12 @@ cdef class FiniteField(Field):
             from sage.rings.integer import Integer
             return AlgebraicExtensionFunctor([self.polynomial()], [None], [None], **kwds), self.base_ring()
         elif hasattr(self, '_prefix'):
-            return (AlgebraicExtensionFunctor([self.degree()], [self.variable_name()], [None],
+            return (AlgebraicExtensionFunctor([self.degree()], [self._generator_name()], [None],
                                               prefix=self._prefix, **kwds),
                     self.base_ring())
         else:
             return (AlgebraicExtensionFunctor([self.polynomial()],
-                                              [self.variable_name()], [None],
+                                              [self._generator_name()], [None],
                                               **kwds),
                     self.base_ring())
 
@@ -1705,7 +1724,7 @@ cdef class FiniteField(Field):
             if hasattr(self, '_prefix'):
                 name = self._prefix + str(degree)
             else:
-                name = self.variable_name() + str(degree)
+                name = self._generator_name() + str(degree)
 
         if degree == 1:
             K = self.prime_subfield()
@@ -1800,7 +1819,7 @@ cdef class FiniteField(Field):
             if hasattr(self, '_prefix'):
                 name = self._prefix
             else:
-                name = self.variable_name()
+                name = self._generator_name()
         if isinstance(name, str):
             name = {m: name + str(m) for m in divisors}
         elif not isinstance(name, dict):
