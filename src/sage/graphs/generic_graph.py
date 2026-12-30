@@ -5779,7 +5779,9 @@ class GenericGraph(GenericGraph_pyx):
           is not ``None``, else ``1`` as a weight.
 
         - ``by_weight`` -- boolean (default: ``False``); if ``True``, the edges
-          in the graph are weighted, otherwise all edges have weight 1
+          in the graph are weighted, otherwise all edges have weight 1. It is
+          always ``True`` for a weighted graph (see :meth:`weighted`), as in
+          :meth:`min_spanning_tree`
 
         - ``check_weight`` -- boolean (default: ``True``); whether to check that
           the ``weight_function`` outputs a number for each edge
@@ -5826,8 +5828,7 @@ class GenericGraph(GenericGraph_pyx):
             sage: [sorted(c) for c in g.minimum_cycle_basis(by_weight=True)]
             [[1, 2, 3]]
 
-        The vertices can be of any type, and labels that are not numbers are
-        ignored when the edges are not weighted::
+        The vertices can be of any type::
 
             sage: g = Graph([('a', 'b'), ('b', 'c'), ('c', 'a'), ('c', 'd')])
             sage: [sorted(c) for c in g.minimum_cycle_basis()]
@@ -5835,9 +5836,22 @@ class GenericGraph(GenericGraph_pyx):
             sage: g = graphs.Grid2dGraph(2, 3)
             sage: sorted(sorted(c) for c in g.minimum_cycle_basis())
             [[(0, 0), (0, 1), (1, 0), (1, 1)], [(0, 1), (0, 2), (1, 1), (1, 2)]]
-            sage: g = Graph([(1, 2, 'x'), (2, 3, 'y'), (3, 1, 'z')], weighted=True)
+
+        Labels that are not numbers are ignored when the edges are not
+        weighted. A weighted graph always uses its labels as weights::
+
+            sage: g = Graph([(1, 2, 'x'), (2, 3, 'y'), (3, 1, 'z')])
             sage: [sorted(c) for c in g.minimum_cycle_basis()]
             [[1, 2, 3]]
+            sage: g.weighted(True)
+            sage: g.minimum_cycle_basis()
+            Traceback (most recent call last):
+            ...
+            ValueError: the weight function cannot find the weight of (1, 2, 'x')
+            sage: g = Graph([(1, 2, 3), (2, 3, 5), (3, 4, 8), (4, 1, 13),
+            ....:            (1, 3, 250), (5, 6, 9), (6, 7, 17), (7, 5, 20)], weighted=True)
+            sage: sorted(g.minimum_cycle_basis())
+            [[1, 2, 3], [1, 2, 3, 4], [5, 6, 7]]
 
         .. SEEALSO::
 
@@ -5850,6 +5864,10 @@ class GenericGraph(GenericGraph_pyx):
         if self.is_directed():
             raise NotImplementedError("not implemented for directed graphs")
         self._scream_if_not_simple()
+
+        # for weighted graphs
+        if self.weighted():
+            by_weight = True
 
         by_weight, weight_function = self._get_weight_function(by_weight=by_weight,
                                                                weight_function=weight_function,

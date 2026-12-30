@@ -658,22 +658,6 @@ def _edge_label(e):
     return e[2]
 
 
-def _unit_weight(e):
-    r"""
-    Return `1`.
-
-    Helper function to ignore the labels of the edges, defined at module level
-    because Cython does not support closures inside ``cpdef`` functions.
-
-    EXAMPLES::
-
-        sage: from sage.graphs.base.boost_graph import _unit_weight
-        sage: _unit_weight((0, 1, 'a'))
-        1
-    """
-    return 1
-
-
 cpdef min_spanning_tree(g,
                         weight_function=None,
                         algorithm='Kruskal'):
@@ -1707,13 +1691,10 @@ cpdef min_cycle_basis(g_sage, weight_function=None, by_weight=False):
     edgelist = [(vertex_to_int[e[0]], vertex_to_int[e[1]], float(weight_function(e)))
                 for e in g_sage.edge_iterator()]
 
-    # Any spanning tree works here, not only one of minimum weight. The edges
-    # outside of it are the initial basis ``orth_set`` of the vectors that each
-    # new cycle is checked against. The weights only matter when we search for
-    # the shortest cycle below. So we ignore the edge labels, which may not be
-    # numbers.
+    # We just need the edges of any spanning tree here not necessarily a
+    # minimum spanning tree.
     cdef set tree_edges = {frozenset((vertex_to_int[e[0]], vertex_to_int[e[1]]))
-                           for e in min_spanning_tree(g_sage, weight_function=_unit_weight)}
+                           for e in min_spanning_tree(g_sage, weight_function=weight_function)}
     # Edges of self that are not in the spanning tree
     cdef list edges_complement = [frozenset(e[:2]) for e in edgelist
                                   if frozenset(e[:2]) not in tree_edges]
