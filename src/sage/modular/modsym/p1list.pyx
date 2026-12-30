@@ -5,10 +5,13 @@ r"""
 Lists of Manin symbols over `\QQ`, elements of `\mathbb{P}^1(\ZZ/N\ZZ)`
 """
 
+from libc.limits cimport LLONG_MIN
+
+from cpython.number cimport PyNumber_Index
 from cysignals.memory cimport check_allocarray, sig_free
 from cysignals.signals cimport sig_check
+from gmpy2 import gcdext
 
-from sage.arith.misc import xgcd
 from sage.misc.search cimport search
 from sage.structure.richcmp cimport rich_to_bool
 
@@ -1364,34 +1367,42 @@ def lift_to_sl2z(c, d, N):
 
         sage: lift_to_sl2z(0, 0, 1)
         [1, 0, 0, 1]
-        sage: lift_to_sl2z(2, 3, 0)
+        sage: for coerce in (int, ZZ):
+        ....:     for k in (2, 10^12, -2^63, 10^25):
+        ....:         c, d = coerce(k), coerce(k + 1)
+        ....:         row = lift_to_sl2z(c, d, 0)
+        ....:         a, b, cc, dd = row
+        ....:         assert (cc, dd) == (c, d) and a*dd - b*cc == 1
+        ....:         assert all(type(x) is int for x in row)
+        sage: lift_to_sl2z(GF(5)(2), GF(5)(3), 0)
         [1, 1, 2, 3]
-        sage: all(type(x) is int for x in lift_to_sl2z(2, 3, 0))
-        True
-        sage: all(type(x) is int for x in lift_to_sl2z(ZZ(2), ZZ(3), 0))
-        True
-        sage: lift_to_sl2z(10**12, 10**12 + 1, 0)
-        [1, 1, 1000000000000, 1000000000001]
-        sage: all(type(x) is int for x in lift_to_sl2z(10**12, 10**12 + 1, 0))
-        True
-        sage: all(type(x) is int for x in lift_to_sl2z(ZZ(10**12), ZZ(10**12 + 1), 0))
-        True
-        sage: lift_to_sl2z(10**25, 10**25 + 1, 0)
-        [1, 1, 10000000000000000000000000, 10000000000000000000000001]
-        sage: all(type(x) is int for x in lift_to_sl2z(10**25, 10**25 + 1, 0))
-        True
-        sage: lift_to_sl2z(2, 4, 0)
+        sage: lift_to_sl2z(0, 2, 0)
         Traceback (most recent call last):
         ...
         ValueError: input must have gcd 1
     """
-    if N == 0:
-        g, s, t = xgcd(c, d)
+    cdef llong small_c, small_d, small_s, small_t
+
+    if N <= 46340:
+        if N:
+            return lift_to_sl2z_int(c, d, N)
+
+        try:
+            small_c, small_d = c, d
+        except OverflowError:
+            pass
+        else:
+            # The machine-word xgcd takes absolute values of its inputs.
+            if small_c != LLONG_MIN and small_d != LLONG_MIN:
+                if arith_llong.c_xgcd_longlong(small_c, small_d, &small_s, &small_t) != 1:
+                    raise ValueError("input must have gcd 1")
+                return [small_t, -small_s, small_c, small_d]
+
+        c, d = PyNumber_Index(c), PyNumber_Index(d)
+        g, s, t = gcdext(c, d)
         if g != 1:
             raise ValueError("input must have gcd 1")
-        return [int(t), int(-s), int(c), int(d)]
-    if N <= 46340:
-        return lift_to_sl2z_int(c, d, N)
+        return [int(t), int(-s), c, d]
     if N <= 2147483647:
         return lift_to_sl2z_llong(c, d, N)
     raise NotImplementedError("N too large")
