@@ -30,6 +30,7 @@ from sage.categories.infinite_enumerated_sets import InfiniteEnumeratedSets
 from sage.combinat.combinat import stirling_number2
 from sage.combinat.combinatorial_map import combinatorial_map
 from sage.combinat.composition import Composition, Compositions
+from sage.combinat.integer_vector import IntegerVectors
 from sage.combinat.words.finite_word import FiniteWord_class
 from sage.combinat.words.words import Words
 from sage.misc.inherit_comparison import InheritComparisonClasscallMetaclass
@@ -945,9 +946,9 @@ class OrderedSetPartitions(UniqueRepresentation, Parent):
 
         if isinstance(c, (int, Integer)):
             return OrderedSetPartitions_sn(s, c)
-        if c not in Compositions(len(s)):
+        if c not in IntegerVectors(len(s)) and c not in Compositions(len(s)):
             raise ValueError("c must be a composition of %s" % len(s))
-        return OrderedSetPartitions_scomp(s, Composition(c))
+        return OrderedSetPartitions_scomp(s, IntegerVectors(len(s))(c))
 
     def __init__(self, s):
         """
@@ -1220,7 +1221,7 @@ class OrderedSetPartitions_scomp(OrderedSetPartitions):
             True
         """
         OrderedSetPartitions.__init__(self, s)
-        self.c = Composition(comp)
+        self.c = list(comp)
 
     def __repr__(self):
         """

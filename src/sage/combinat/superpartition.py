@@ -82,7 +82,7 @@ from sage.structure.unique_representation import UniqueRepresentation
 from sage.structure.parent import Parent
 from sage.structure.richcmp import richcmp, richcmp_method
 from sage.combinat.partition import Partition, Partitions, _Partitions
-from sage.combinat.composition import Composition
+from sage.combinat.integer_vector import IntegerVector, IntegerVectors
 from sage.categories.enumerated_sets import EnumeratedSets
 from sage.rings.integer import Integer
 from sage.structure.global_options import GlobalOptions
@@ -306,18 +306,14 @@ class SuperPartition(ClonableArray,
         """
         return [list(self[0]), list(self[1])]
 
-    def to_composition(self) -> Composition:
+    def to_composition(self) -> IntegerVector:
         r"""
-        Concatenate the antisymmetric and symmetric parts to a composition.
+        Concatenate the antisymmetric and symmetric parts to a (weak)
+        composition.
 
         OUTPUT:
 
-        - a (possibly weak) composition
-
-        .. TODO::
-
-            :class:`Composition` is for strict compositions, we
-            should use :class:`IntegerVectors` instead.
+        - an :class:`IntegerVector` representing a (possibly weak) composition
 
         EXAMPLES::
 
@@ -326,9 +322,9 @@ class SuperPartition(ClonableArray,
             sage: SuperPartition([[2,1,0],[3,3]]).to_composition()
             [2, 1, 0, 3, 3]
             sage: SuperPartition([[2,1,0],[3,3]]).to_composition().parent()
-            Compositions of nonnegative integers
+            Integer vectors
         """
-        return Composition(self[0] + self[1])
+        return IntegerVectors()(self[0] + self[1])
 
     def to_partition(self) -> Partition:
         r"""
