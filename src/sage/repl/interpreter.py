@@ -143,6 +143,7 @@ from ctypes import c_int, c_void_p, pythonapi
 from IPython.core.crashhandler import CrashHandler
 from IPython.core.inputtransformer2 import PromptStripper
 from IPython.core.interactiveshell import InteractiveShell
+from IPython.core.oinspect import Inspector
 from IPython.core.prefilter import PrefilterTransformer
 from IPython.terminal.embed import InteractiveShellEmbed
 from IPython.terminal.interactiveshell import TerminalInteractiveShell
@@ -231,11 +232,49 @@ def inline_plots(on=None):
 ##############################
 # Sage[Terminal]InteractiveShell
 ##############################
+class SageInspector(Inspector):
+    """
+    IPython inspector for Sage shells.
+    """
+
+    def info(self, obj, oname="", info=None, detail_level=0):
+        r"""
+        Identify aliases without losing the original examples (:issue:`40759`).
+
+        EXAMPLES::
+
+            sage: from sage.repl.interpreter import get_test_shell
+            sage: shell = get_test_shell()
+            sage: def original():
+            ....:     "See original() for an example."
+            sage: class C:
+            ....:     alias = original
+            sage: shell.user_ns.update(original=original, alias=original, C=C)
+            sage: shell.run_cell('alias?')
+            ...Alias of original...See original() for an example...
+            sage: shell.object_inspect('C.alias')['docstring'].startswith('Alias of original.')
+            True
+            sage: shell.object_inspect('original')['docstring'].startswith('Alias of')
+            False
+            sage: shell.quit()
+        """
+        import inspect
+        result = super().info(obj, oname=oname, info=info, detail_level=detail_level)
+        if oname and inspect.isroutine(obj) and result['docstring']:
+            name = getattr(obj, '__name__', '')
+            if name.isidentifier() and not name.startswith('_') and name != oname.rpartition('.')[2]:
+                result['docstring'] = f"Alias of {name}.\n\n{result['docstring']}"
+        return result
+
+
 class SageShellOverride:
     """
     Mixin to override methods in IPython's [Terminal]InteractiveShell
     classes.
     """
+
+    def _inspector_class_default(self):
+        return SageInspector
 
     def show_usage(self):
         """
