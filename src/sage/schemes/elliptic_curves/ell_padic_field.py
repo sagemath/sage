@@ -146,7 +146,7 @@ class EllipticCurve_padic_field(EllipticCurve_field):
 
         INPUT:
 
-        - ``P = (a, b)`` -- a non-Weierstrass point on ``self``
+        - ``P`` -- a non-Weierstrass point `(a, b)` on ``self``
         - ``prec`` -- desired precision of the local coordinates
         - ``name`` -- gen of the power series ring (default: ``t``)
 

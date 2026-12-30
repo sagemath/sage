@@ -155,8 +155,8 @@ def function(s, **kwds) -> SymbolicFunction | list[SymbolicFunction]:
 
     INPUT:
 
-    - ``nargs=0`` -- number of arguments the function accepts, defaults to
-      variable number of arguments, or 0
+    - ``nargs`` -- number of arguments the function accepts (default: ``0``,
+      which means a variable number of arguments)
     - ``latex_name`` -- name used when printing in latex mode
     - ``conversions`` -- dictionary specifying names of this function in
       other systems, this is used by the interfaces internally during conversion

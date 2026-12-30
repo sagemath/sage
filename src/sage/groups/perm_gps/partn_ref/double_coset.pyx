@@ -295,7 +295,7 @@ cdef int double_coset(void *S1, void *S2, PartitionStack *partition1, int *order
     - ``refine_and_return_invariant`` -- pointer to a function
         INPUT:
         - ``PS`` -- pointer to a partition stack
-        -n``S`` -- pointer to the structure
+        - ``S`` -- pointer to the structure
         - ``alpha`` -- an array consisting of numbers, which indicate the starting
           positions of the cells to refine against (will likely be modified)
         OUTPUT:

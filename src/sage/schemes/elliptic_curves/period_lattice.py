@@ -1425,7 +1425,7 @@ class PeriodLattice_ell(PeriodLattice):
 
         INPUT:
 
-        - ``xP``, ``yP`` (real or complex) -- Coordinates of a point on
+        - ``xP``, ``yP`` -- (real or complex) coordinates of a point on
           the embedded elliptic curve associated with this period
           lattice.
 

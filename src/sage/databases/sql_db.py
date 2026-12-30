@@ -75,9 +75,10 @@ AUTHORS:
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
-import sqlite3 as sqlite
 import os
 import re
+import sqlite3 as sqlite
+
 from sage.misc.temporary_file import tmp_filename
 from sage.structure.sage_object import SageObject
 

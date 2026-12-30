@@ -258,9 +258,8 @@ def numerical_inverse(C):
 
     - ``C`` -- a real or complex invertible square matrix
 
-    OUTPUT:
-    - A ``Matrix`` over the same ring as ``C``, representing its
-    numerical inverse.
+    OUTPUT: a ``Matrix`` over the same ring as ``C``, representing its
+    numerical inverse
 
     EXAMPLES::
 

@@ -24,6 +24,7 @@ from __future__ import annotations
 # ****************************************************************************
 import builtins
 import math
+from typing import TYPE_CHECKING
 
 from sage.misc.lazy_import import lazy_import
 
@@ -33,6 +34,9 @@ lazy_import('sage.rings.complex_double', 'CDF')
 lazy_import('sage.rings.real_double', ['RDF', 'RealDoubleElement'])
 lazy_import('sage.rings.integer_ring', 'ZZ')
 lazy_import('sage.rings.integer', 'Integer')
+
+if TYPE_CHECKING:
+    from sage.rings.infinity import PlusInfinity
 
 ##############################################################################
 # There are many functions on elements of a ring, which mathematicians
@@ -1868,13 +1872,10 @@ def _do_sqrt(x, prec=None, extend=True, all=False):
     - ``prec`` -- positive integer (default: ``None``); when specified,
       compute the square root with ``prec`` bits of precision
 
-    - ``extend`` -- boolean (default: ``True``); this is a placeholder, and is
-      always ignored since in the symbolic ring everything
-      has a square root
-
     - ``extend`` -- boolean (default: ``True``); whether to extend
       the base ring to find roots. The extend parameter is ignored if
-      ``prec`` is a positive integer.
+      ``prec`` is a positive integer, and in the symbolic ring, where
+      everything has a square root.
 
     - ``all`` -- boolean (default: ``False``); whether to return
       a list of all the square roots of ``x``

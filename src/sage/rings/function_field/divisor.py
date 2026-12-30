@@ -73,7 +73,9 @@ from sage.structure.unique_representation import UniqueRepresentation
 from .place import FunctionFieldPlace, PlaceSet
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Container, Iterable
+
+    from sage.rings.function_field.function_field import FunctionField
 
 
 def divisor(field, data):
@@ -1005,7 +1007,7 @@ class DivisorGroup(UniqueRepresentation, Parent):
         """
         return "Divisor group of %s" % (self._field,)
 
-    def _element_constructor_(self, x) -> FunctionField:
+    def _element_constructor_(self, x) -> FunctionFieldDivisor:
         """
         Construct a divisor from ``x``.
 

@@ -100,7 +100,7 @@ def Phi2_quad(J3, ssJ1, ssJ2):
     - ``J3`` -- indeterminate of a univariate polynomial ring defined over a finite
       field with p^2 elements where p is a prime number
 
-    - ``ssJ2``, ``ssJ2`` -- supersingular j-invariants over the finite field
+    - ``ssJ1``, ``ssJ2`` -- supersingular j-invariants over the finite field
 
     OUTPUT: polynomial; defined over the finite field
 

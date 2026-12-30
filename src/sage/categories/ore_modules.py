@@ -133,7 +133,7 @@ class OreModules(Category_over_base_ring):
 
         INPUT:
 
-        - ``var`` (default; ``x``) -- the variable name
+        - ``var`` -- string (default: ``'x'``); the variable name
 
         EXAMPLES::
 

@@ -67,8 +67,10 @@ class XYPairsFactory(SetFactory):
 
         INPUT:
 
-        - ``x=a`` -- where ``a`` is an integer (default: ``None``)
-        - ``y=b`` -- where ``b`` is an integer (default: ``None``)
+        - ``x`` -- integer or ``None`` (default); the value of the first
+          coordinate
+        - ``y`` -- integer or ``None`` (default); the value of the second
+          coordinate
         - ``policy`` -- the policy passed to the created set
 
         .. SEEALSO::

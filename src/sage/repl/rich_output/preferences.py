@@ -269,7 +269,7 @@ class PreferencesABC(SageObject):
 
         INPUT:
 
-        - ``*args*`` -- positional arguments are preferences
+        - ``*args`` -- positional arguments are preferences
           instances. The property values will be inherited from left
           to right, that is, later parents override values from
           earlier parents.

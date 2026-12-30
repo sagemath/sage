@@ -40,7 +40,7 @@ class OreModule_homspace(UniqueRepresentation, HomsetWithBase):
 
         - ``codomain`` -- a Ore module
 
-        - ``category`` (default: ``None``) -- the category in which
+        - ``category`` -- (default: ``None``) the category in which
           the morphisms are
 
         TESTS::

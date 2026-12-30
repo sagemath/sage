@@ -17,6 +17,10 @@ AUTHORS:
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from sage.misc.cachefunc import cached_method
 from sage.misc.latex import latex, LatexExpr
 from sage.misc.lazy_attribute import lazy_attribute
@@ -35,6 +39,9 @@ from sage.rings.polynomial.infinite_polynomial_ring import InfinitePolynomialRin
 from sage.rings.polynomial.infinite_polynomial_element import InfinitePolynomial
 from sage.structure.global_options import GlobalOptions
 from sage.modules.with_basis.indexed_element import IndexedFreeModuleElement
+
+if TYPE_CHECKING:
+    import builtins
 
 
 def repr_from_monomials(monomials, term_repr, use_latex=False) -> str:
@@ -475,7 +482,7 @@ class DifferentialWeylAlgebraElement(IndexedFreeModuleElement):
         """
         return iter(self.list())
 
-    def list(self) -> list:
+    def list(self) -> builtins.list:
         """
         Return ``self`` as a list.
 

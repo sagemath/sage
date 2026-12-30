@@ -49,6 +49,7 @@ extensions = [
     'sage_docbuild.ext.multidocs',
     'sage_docbuild.ext.bibtex',
     'sage_docbuild.ext.sage_autodoc',
+    'sage_docbuild.ext.sage_syntax',
     'sage_docbuild.ext.crossrefs',
     'sage_docbuild.ext.livedoc',
     'sage_docbuild.ext.members',
@@ -58,9 +59,17 @@ extensions = [
     'sphinx.ext.linkcode',
     'sphinx_copybutton',
     'sphinx_inline_tabs',
+    'sphinx_autodoc_typehints',
     'IPython.sphinxext.ipython_directive',
     'matplotlib.sphinxext.plot_directive',
 ]
+
+# Add stub documentation for undocumented parameters to be able to add type info
+always_document_param_types = True
+# Display Union's using the | operator
+always_use_bars_union = True
+# Adds ", default: ..." after the type hints for parameters
+# typehints_defaults = 'comma'
 
 if JupyterSphinx().is_present():
     extensions.append('jupyter_sphinx')
@@ -577,6 +586,9 @@ latex_elements['preamble'] = r"""
 # this is for long decimal expansions or possibly long string identifiers)
 latex_elements['sphinxsetup'] = "verbatimforcewraps=true"
 
+# LaTeX allows only 6 nested lists by default and nested lists in an INPUT block may exceed the limit
+latex_elements['maxlistdepth'] = '12'
+
 # Documents to append as an appendix to all manuals.
 # latex_appendices = []
 
@@ -770,7 +782,13 @@ autodoc_type_aliases = {
 # implementation module resolves through _public_alias(), and a name that no
 # module defines usually means an annotation that Sphinx could not evaluate;
 # see _type_checking_aliases() in sage_docbuild.ext.sage_autodoc.
-nitpick_ignore = []
+nitpick_ignore = [
+    # The Sphinx manual does not document these types, which appear in the
+    # annotations of sage_docbuild.ext.sage_autodoc.
+    ('py:class', 'docutils.statemachine.StringList'),
+    ('py:class', 'sphinx.registry.SphinxComponentRegistry'),
+    ('py:obj', 'sphinx.util.typing._RestifyMode'),
+]
 
 
 

@@ -34,7 +34,7 @@ def hochschild_lattice(n) -> FiniteLatticePoset:
 
     INPUT:
 
-    - `n \geq 1` -- an integer
+    - ``n`` -- integer `\geq 1`
 
     The cardinality of `H_n` is `2^{n - 2} \times (n + 3)`.
 

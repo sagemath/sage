@@ -102,6 +102,7 @@ from sphinx.ext.autodoc import (
 )
 from sphinx.ext.autodoc.importer import get_class_members, import_module, import_object
 from sphinx.ext.autodoc.mock import ismock, mock, undecorate
+from sphinx.extension import Extension
 from sphinx.locale import _, __
 from sphinx.pycode import ModuleAnalyzer
 from sphinx.util import inspect, logging
@@ -2758,11 +2759,20 @@ class ClassDocumenter(DocstringSignatureMixin, ModuleLevelDocumenter):  # type: 
             else:
                 bases = []
 
+            # Render the bases that need special treatment first: handlers of
+            # the event, such as that of sphinx_autodoc_typehints, replace every
+            # class by its generic representation but keep strings as they are.
+            mode = _get_render_mode(self.config.autodoc_typehints_format)
+            bases = [
+                cls if (text := self._restify_base_class(cls, mode=mode)) == restify(cls, mode=mode)
+                else text
+                for cls in bases
+            ]
+
             self._events.emit(
                 'autodoc-process-bases', self.fullname, self.object, self.options, bases
             )
 
-            mode = _get_render_mode(self.config.autodoc_typehints_format)
             base_classes = [self._restify_base_class(cls, mode=mode) for cls in bases]
 
             sourcename = self.get_sourcename()
@@ -4020,7 +4030,12 @@ def setup(app: Sphinx) -> ExtensionMetadata:
     )
     app.connect('autodoc-process-signature', record_typehints)
 
-    return {
+    metadata: ExtensionMetadata = {
         'version': sphinx.__display_version__,
         'parallel_read_safe': True,
     }
+    # This extension takes the place of sphinx.ext.autodoc
+    app.extensions['sphinx.ext.autodoc'] = Extension(
+        'sphinx.ext.autodoc', sys.modules[__name__], **metadata
+    )
+    return metadata

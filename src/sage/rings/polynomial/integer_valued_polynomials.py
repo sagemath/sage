@@ -20,7 +20,7 @@ from sage.data_structures.blas_dict import linear_combination
 from sage.matrix.constructor import matrix
 from sage.misc.bindable_class import BindableClass
 from sage.misc.cachefunc import cached_method
-from sage.modules.free_module_element import vector
+from sage.modules.free_module_element import FreeModuleElement, vector
 from sage.rings.integer_ring import ZZ
 from sage.rings.polynomial.polynomial_ring import polygen
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
@@ -808,7 +808,7 @@ class IntegerValuedPolynomialRing(UniqueRepresentation, Parent):
                 """
                 return QQ.sum(c / QQ(i) for i, c in self if i)
 
-            def h_vector(self) -> vector:
+            def h_vector(self) -> FreeModuleElement:
                 """
                 Return the numerator of the generating series of values.
 

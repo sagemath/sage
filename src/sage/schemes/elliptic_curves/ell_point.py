@@ -2419,7 +2419,7 @@ class EllipticCurvePoint_field(EllipticCurvePoint,
 
         INPUT:
 
-        - ``P=self`` -- elliptic curve point having order `n`
+        - ``self`` -- elliptic curve point `P` having order `n`
 
         - ``Q`` -- elliptic curve point on same curve as `P` (can be any order)
 
@@ -2643,7 +2643,7 @@ class EllipticCurvePoint_field(EllipticCurvePoint,
 
         INPUT:
 
-        - ``P`` (``=self``) -- a point of order `n`, in `ker(\pi-1)`, where
+        - ``P`` -- (``self``) a point of order `n`, in `ker(\pi-1)`, where
           `\pi` is the `q`-Frobenius map (e.g., `P` is `q`-rational)
 
         - ``Q`` -- a point of order `n` in `ker(\pi-q)`

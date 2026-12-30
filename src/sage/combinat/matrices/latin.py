@@ -130,6 +130,10 @@ TESTS::
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from sage.matrix.constructor import matrix
 from sage.rings.integer_ring import ZZ
 from sage.rings.integer import Integer
@@ -146,6 +150,9 @@ from sage.misc.flatten import flatten
 
 from .dlxcpp import DLXCPP
 from functools import reduce
+
+if TYPE_CHECKING:
+    import builtins
 
 
 class LatinSquare:
@@ -383,7 +390,7 @@ class LatinSquare:
         """
         return self.square.column(x)
 
-    def list(self) -> list:
+    def list(self) -> builtins.list:
         """
         Convert the latin square into a list, in a row-wise manner.
 

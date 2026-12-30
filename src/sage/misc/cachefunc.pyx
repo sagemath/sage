@@ -441,6 +441,7 @@ cdef extern from "methodobject.h":
 from collections.abc import Iterator
 from inspect import isfunction
 import os
+from typing import Any
 
 from sage.misc.sageinspect import sage_getfile_relative, sage_getsourcelines, sage_getargspec
 

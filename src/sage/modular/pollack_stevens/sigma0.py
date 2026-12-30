@@ -114,7 +114,7 @@ class Sigma0_factory(UniqueFactory):
     INPUT:
 
     - ``N`` -- integer; the level (should be strictly positive)
-    - ``base_ring`` (commutative ring, default `\ZZ`) -- the base
+    - ``base_ring`` -- commutative ring (default: `\ZZ`); the base
       ring (normally `\ZZ` or a `p`-adic ring)
     - ``adjuster`` -- ``None``, or a callable which takes a `2 \times 2` matrix
       and returns a 4-tuple of integers. This is supplied in order to support

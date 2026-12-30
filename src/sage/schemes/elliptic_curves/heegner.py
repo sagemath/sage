@@ -6999,7 +6999,7 @@ def heegner_index_bound(self, D=0, prec=5, max_height=None) -> tuple:
     - ``prec`` -- integer (default: 5); use `prec \cdot \sqrt(N) + 20`
       terms of `L`-series in computations, where `N` is the conductor
 
-    - ``max_height (float)`` -- should be = 21; bound on
+    - ``max_height`` -- float; should be `\leq 21`; bound on
       logarithmic naive height used in point searches. Make smaller to
       make this function faster, at the expense of possibly obtaining a
       worse answer. A good range is between 13 and 21.

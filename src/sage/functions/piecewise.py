@@ -108,8 +108,8 @@ class PiecewiseFunction(BuiltinFunction):
         - ``function_pieces`` -- list of pairs consisting of a
           domain and a symbolic function
 
-        - ``var=x`` -- a symbolic variable or ``None`` (default); the
-          real variable in which the function is piecewise in
+        - ``var`` -- a symbolic variable or ``None`` (default); the
+          real variable in which the function is piecewise
 
         OUTPUT:
 

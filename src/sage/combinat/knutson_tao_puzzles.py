@@ -2045,7 +2045,7 @@ class KnutsonTaoPuzzleSolver(UniqueRepresentation):
 
         INPUT:
 
-        - ``nw_label``, ``nw_label`` -- label
+        - ``nw_label``, ``ne_label`` -- labels
         - ``pieces`` -- puzzle pieces used for the filling
 
         OUTPUT: list of the fillings

@@ -699,7 +699,7 @@ class TensorFreeModule(ReflexiveModule_tensor, FiniteRankFreeModule_abstract):
           to select a basis of the :meth:`base_module` of ``self``,
           or to create it.
 
-        - other parameters -- passed to
+        - ``latex_symbol``, ``from_family``, ``latex_indices``, ``symbol_dual``, ``latex_symbol_dual`` -- passed to
           :meth:`~sage.tensor.modules.finite_rank_free_module.FiniteRankFreeModule.basis`; when
           the basis does not exist yet, it will be created using these parameters.
 

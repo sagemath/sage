@@ -63,7 +63,7 @@ class LocalOptions:
 
     - ``name`` -- the name of the LocalOptions
 
-    - ``<options>=dict(...)`` -- dictionary specifying an option
+    - ``**options`` -- dictionaries, each specifying an option
 
     The options are specified by keyword arguments with their values
     being a dictionary which describes the option. The
@@ -112,7 +112,7 @@ class LocalOptions:
 
         - ``name`` -- the name of the LocalOptions
 
-        - ``<options>=dict(...)`` -- dictionary specifying an option
+        - ``**options`` -- dictionaries, each specifying an option
 
         The options are specified by keyword arguments with their values
         being a dictionary which describes the option. The
@@ -274,7 +274,7 @@ class LocalOptions:
 
         - ``get_values`` -- the options to be printed
 
-        - ``<options>=dict(...)`` -- dictionary specifying an option see
+        - ``**options`` -- dictionaries, each specifying an option; see
           :class:`LocalOptions` for more details
 
         EXAMPLES::

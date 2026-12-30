@@ -277,7 +277,7 @@ class ModuleMorphismByLinearity(ModuleMorphism):
 
     INPUT:
 
-    - ``domain``, ``codomain``, ``category`` -- as for :class:`ModuleMorphism`
+    - ``domain``, ``category`` -- as for :class:`ModuleMorphism`
     - ``on_basis`` -- a function which accepts indices of the basis of
       ``domain`` as ``position``-th argument
     - ``codomain`` -- a parent in ``Modules(...)``

@@ -1250,7 +1250,7 @@ class OrePolynomialRing(UniqueRepresentation, Parent):
 
         INPUT:
 
-        - ``names`` (default: ``None``) -- a string or a list
+        - ``names`` -- (default: ``None``) a string or a list
           of string, the names of the vector of the canonical
           basis
 

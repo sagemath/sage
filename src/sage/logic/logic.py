@@ -67,10 +67,10 @@ class SymbolicLogic:
 
         - ``s`` -- string containing the logic expression to be manipulated
 
-        - ``global vars`` -- dictionary with variable names as keys and the
+        - ``vars`` -- (global variable) dictionary with variable names as keys and the
           variables' current boolean values as dictionary values
 
-        - ``global vars_order`` -- list of the variables in the order
+        - ``vars_order`` -- (global variable) list of the variables in the order
           that they are found
 
         OUTPUT: list of length three containing the following in this order:

@@ -2580,7 +2580,7 @@ def parametric_plot(funcs, *args, **kwargs):
 
     - ``funcs`` -- 2 or 3-tuple of functions, or a vector of dimension 2 or 3
 
-    - ``other options`` -- passed to :func:`plot` or :func:`~sage.plot.plot3d.parametric_plot3d.parametric_plot3d`
+    - ``*args``, ``**kwargs`` -- other options, passed to :func:`plot` or :func:`~sage.plot.plot3d.parametric_plot3d.parametric_plot3d`
 
     EXAMPLES: We draw some 2d parametric plots.  Note that the default aspect ratio
     is 1, so that circles look like circles. ::

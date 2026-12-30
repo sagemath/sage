@@ -1062,9 +1062,7 @@ def padic_sigma(self, p, N=20, E2=None, check=False, check_hypotheses=True):
 
     - ``check`` -- boolean; whether to perform a
       consistency check (i.e. verify that the computed sigma satisfies
-      the defining
-
-    - ``differential equation`` -- note that this does NOT guarantee
+      the defining differential equation). Note that this does NOT guarantee
       correctness of all the returned digits, but it comes pretty close
 
     - ``check_hypotheses`` -- boolean; whether to check that this is a curve

@@ -555,7 +555,7 @@ class DrinfeldModule(Parent, UniqueRepresentation):
         - ``gen`` -- the generator of the Drinfeld module; as a list of
           coefficients or an Ore polynomial
 
-        - ``A_field`` (default: ``None``) -- the `A`-field over which
+        - ``A_field`` -- (default: ``None``) the `A`-field over which
           this Drinfeld module is defined (either a field or a ring
           extension); if ``None``, it is infered from ``gen``
 
@@ -927,11 +927,11 @@ class DrinfeldModule(Parent, UniqueRepresentation):
 
         INPUT:
 
-        - ``level`` (default: ``False``) -- boolean
+        - ``level`` -- boolean (default: ``False``)
 
-        - ``absolute`` (default: ``False``) -- boolean
+        - ``absolute`` -- boolean (default: ``False``)
 
-        - ``extension`` (default: ``None``) -- an extension of the base field `K`;
+        - ``extension`` -- (default: ``None``) an extension of the base field `K`;
           when `K` is a finite field, an integer (interpreted as the degree
           of the extension) is also allowed.
 

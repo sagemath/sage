@@ -613,7 +613,7 @@ class CyclicCover_finite_field(cycliccover_generic.CyclicCover_generic):
         r"""
         INPUT:
 
-        - a vector -- `G \in W_{e, s}`
+        - ``G`` -- a vector in `W_{e, s}`
 
         OUTPUT:
 
@@ -642,7 +642,7 @@ class CyclicCover_finite_field(cycliccover_generic.CyclicCover_generic):
         r"""
         INPUT:
 
-        - a vector -- `G \in W_{e, s}`
+        - ``G`` -- a vector in `W_{e, s}`
 
         OUTPUT:
 
@@ -765,7 +765,7 @@ class CyclicCover_finite_field(cycliccover_generic.CyclicCover_generic):
         r"""
         INPUT:
 
-        - a vector -- `G \in W_{e, s}`
+        - ``G`` -- a vector in `W_{e, s}`
 
         OUTPUT:
 
@@ -825,7 +825,7 @@ class CyclicCover_finite_field(cycliccover_generic.CyclicCover_generic):
 
         INPUT:
 
-        - a vector -- `G \in W_{-1, r*s + s0}`
+        - ``G`` -- a vector in `W_{-1, r*s + s0}`
 
         OUTPUT:
 
@@ -846,7 +846,7 @@ class CyclicCover_finite_field(cycliccover_generic.CyclicCover_generic):
             r"""
             INPUT:
 
-            - a vector -- `G \in W_{-1, r*s + s0}`
+            - ``G`` -- a vector in `W_{-1, r*s + s0}`
 
             OUTPUT:
 

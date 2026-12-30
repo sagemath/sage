@@ -3931,7 +3931,7 @@ class EllipticCurve_number_field(EllipticCurve_field):
 
         INPUT:
 
-        - ``points (list)`` -- list of points on E.  Points of finite
+        - ``points`` -- list of points on E.  Points of finite
           order are ignored; the remaining points should be independent,
           or an error is raised.
 

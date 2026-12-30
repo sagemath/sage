@@ -368,7 +368,7 @@ class ModularSymbolsSpace(HeckeModule_free_module):
 
         INPUT:
 
-        - ``ModularSymbols self`` -- an arbitrary space of
+        - ``self`` -- an arbitrary space of
           modular symbols
 
         OUTPUT:
@@ -485,7 +485,7 @@ class ModularSymbolsSpace(HeckeModule_free_module):
 
         INPUT:
 
-        - ``ModularSymbols self`` -- arbitrary space of modular symbols
+        - ``self`` -- arbitrary space of modular symbols
 
         OUTPUT:
 
@@ -1388,7 +1388,7 @@ class ModularSymbolsSpace(HeckeModule_free_module):
 
         INPUT:
 
-        - ``ModularSymbols self`` -- arbitrary space of modular symbols
+        - ``self`` -- arbitrary space of modular symbols
 
         OUTPUT:
 

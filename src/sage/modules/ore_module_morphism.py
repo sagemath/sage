@@ -285,7 +285,7 @@ class OreModuleMorphism(Morphism):
           a list, a tuple, a dictionary or a matrix) or a Ore modules
           morphism
 
-        - ``check`` (default: ``True``) -- a boolean, whether we
+        - ``check`` -- boolean (default: ``True``); whether we
           should check if the given data correctly defined a morphism
           of Ore modules
 
@@ -773,7 +773,7 @@ class OreModuleMorphism(Morphism):
 
         INPUT:
 
-        - ``names`` (default: ``None``) -- the name of the vectors in a
+        - ``names`` -- (default: ``None``) the name of the vectors in a
           basis of the kernel
 
         EXAMPLES::
@@ -812,12 +812,12 @@ class OreModuleMorphism(Morphism):
 
         INPUT:
 
-        - ``saturate`` (default: ``False``) -- a boolean; if ``True``,
+        - ``saturate`` -- boolean (default: ``False``); if ``True``,
           return the saturation (in the codomain) of the image (see
           :meth:`sage.modules.ore_module.OreSubmodule.saturate` for
           more details)
 
-        - ``names`` (default: ``None``) -- the name of the vectors in a
+        - ``names`` -- (default: ``None``) the name of the vectors in a
           basis of the image
 
         EXAMPLES::
@@ -850,11 +850,11 @@ class OreModuleMorphism(Morphism):
 
         INPUT:
 
-        - ``remove_torsion`` (default: ``False``) -- a boolean;
+        - ``remove_torsion`` -- boolean (default: ``False``);
           if ``True``, return the cokernel quotiented out by its
           torsion part
 
-        - ``names`` (default: ``None``) -- the name of the vectors in a
+        - ``names`` -- (default: ``None``) the name of the vectors in a
           basis of the cokernel
 
         EXAMPLES::
@@ -885,7 +885,7 @@ class OreModuleMorphism(Morphism):
 
         INPUT:
 
-        - ``names`` (default: ``None``) -- the name of the vectors in a
+        - ``names`` -- (default: ``None``) the name of the vectors in a
           basis of the coimage
 
         EXAMPLES::

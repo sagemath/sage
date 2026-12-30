@@ -318,10 +318,13 @@ Working with sandpile divisors::
 #  Distributed under the terms of the GNU General Public License (GPL)
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
+from __future__ import annotations
+
 from collections import Counter
 from copy import deepcopy
 from inspect import getdoc
 from textwrap import dedent
+from typing import TYPE_CHECKING
 
 from IPython.lib import pretty
 
@@ -356,6 +359,9 @@ from sage.symbolic.constants import I, pi
 from sage.symbolic.ring import SR
 from sage.features.four_ti_2 import FourTi2Executable
 lazy_import("sage.plot.colors", "rainbow")
+
+if TYPE_CHECKING:
+    from sage.geometry.polyhedron.base import Polyhedron_base
 
 
 def _sandpile_help(cls, usage, verbose=True):
@@ -5011,7 +5017,7 @@ class SandpileDivisor(dict):
         my_ieqs = [[self[v]] + list(-myL[i]) for i, v in enumerate(S.vertices(sort=True))]
         self._polytope = Polyhedron(ieqs=my_ieqs)
 
-    def polytope(self) -> Polyhedron:
+    def polytope(self) -> Polyhedron_base:
         r"""
         Return the polytope determining the complete linear system.
 

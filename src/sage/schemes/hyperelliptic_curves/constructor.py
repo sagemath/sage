@@ -83,14 +83,14 @@ def HyperellipticCurve(
 
     -  ``f`` -- polynomial
 
-    -  ``h`` (default: ``0``) -- polynomial
+    -  ``h`` -- polynomial (default: ``0``)
 
     - ``names`` -- (default: ``['x', 'y']``) names for the coordinate functions
 
-    -  ``check_squarefree`` (default: ``True``) -- test if
+    -  ``check_squarefree`` -- boolean (default: ``True``); test if
        the input defines a hyperelliptic curve
 
-    - ``distinguished_point`` (default: ``None``) -- set a custom
+    - ``distinguished_point`` -- (default: ``None``) set a custom
        point to be the distinguished point for arithmetic. One of
        points at infinity if one so exists.
 

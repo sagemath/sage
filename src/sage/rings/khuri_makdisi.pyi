@@ -1,5 +1,5 @@
 from typing import Any
-from sage.matrix.matrix import Matrix
+from sage.matrix.matrix2 import Matrix
 
 def listcat(l: list[list[Any]]) -> list[Any]:
     ...

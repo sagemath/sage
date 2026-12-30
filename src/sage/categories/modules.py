@@ -694,8 +694,10 @@ class Modules(Category_module):
               something that can be turned into one via
               ``self.submodule(submodule)``
 
-            - ``check``, other keyword arguments -- passed on to
-              ``quotient_module``.
+            - ``check`` -- passed on to ``quotient_module``
+
+            - ``**kwds`` -- other keyword arguments, passed on to
+              ``quotient_module``
 
             This method just delegates to ``quotient_module``.
             Classes implementing modules should override that method.
