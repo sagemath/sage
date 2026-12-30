@@ -1083,11 +1083,24 @@ cdef class BooleanFunction(SageObject):
             sage: B = BooleanFunction(x^31)
             sage: B.algebraic_immunity()
             4
+
+        TESTS:
+
+        A function of one variable that is not constant has no annihilator of
+        degree `0`::
+
+            sage: # needs brial
+            sage: BooleanFunction([0, 1]).algebraic_immunity(annihilator=True)
+            (1, x + 1)
+            sage: BooleanFunction([1, 0]).algebraic_immunity(annihilator=True)
+            (1, x)
+            sage: BooleanFunction([1, 1]).algebraic_immunity(annihilator=True)
+            (0, 1)
         """
         f = self
         g = ~self
         cdef long i
-        for i in range(self._nvariables):
+        for i in range(self._nvariables + 1):
             for fun in [f, g]:
                 A = fun.annihilator(i)
                 if A is not None:
