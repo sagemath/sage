@@ -150,7 +150,7 @@ jobs:
         run: pip check
 
       - name: Test the installed Sage outside the source tree
-        if: matrix.os == 'ubuntu' && matrix.python == '3.14' && matrix.tests == 'all' && !matrix.editable
+        if: matrix.os == 'ubuntu' && matrix.tests == 'all' && !matrix.editable
         shell: bash -l {0}
         run: |
           set -e
