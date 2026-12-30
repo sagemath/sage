@@ -149,6 +149,17 @@ jobs:
         shell: bash -l {0}
         run: pip check
 
+      - name: Test the installed Sage outside the source tree
+        if: matrix.os == 'ubuntu' && matrix.tests == 'all' && !matrix.editable
+        shell: bash -l {0}
+        run: |
+          set -e
+          cd "$RUNNER_TEMP"
+          "$CONDA_PREFIX/bin/sage" -c 'assert 2^10 == 1024'
+          python -m pytest -q --pyargs sage.cli
+          tests=$(python -c 'import sysconfig; print(sysconfig.get_path("platlib"))')/sage/tests
+          python -m sage.doctest --long --format github "$tests/startup.py" "$tests/cython.pyx"
+
       - name: Test
         shell: bash -l {0}
         run: |
