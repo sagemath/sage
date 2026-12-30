@@ -790,8 +790,8 @@ class SageDocTestRunner(doctest.DocTestRunner):
                             exc_msg.startswith(exc_fullname)):
                         exc_msg = exc_msg.replace(exc_fullname, exc_name, 1)
 
-                if not quiet:
-                    got += doctest._exception_traceback(exception)
+                    if not quiet:
+                        got += doctest._exception_traceback(exception)
 
                 # If `example.exc_msg` is None, then we weren't expecting
                 # an exception.
@@ -847,7 +847,7 @@ class SageDocTestRunner(doctest.DocTestRunner):
             elif outcome is BOOM:
                 if not quiet:
                     self.report_unexpected_exception(out, test, example,
-                                                     exception)
+                                                     exception, got)
                 failures += 1
             else:
                 assert False, ("unknown outcome", outcome)
@@ -1601,7 +1601,7 @@ class SageDocTestRunner(doctest.DocTestRunner):
                         check_timer.walltime))
         out(self._failure_header(test, example, 'Warning: slow doctest:', time_info) + time_info)
 
-    def report_unexpected_exception(self, out, test, example, exc_info):
+    def report_unexpected_exception(self, out, test, example, exc_info, got=""):
         r"""
         Called when a doctest raises an exception that's not matched by the expected output.
 
@@ -1616,6 +1616,8 @@ class SageDocTestRunner(doctest.DocTestRunner):
         - ``example`` -- a :class:`doctest.Example` instance in ``test``
 
         - ``exc_info`` -- the result of ``sys.exc_info()``
+
+        - ``got`` -- output captured before the exception
 
         OUTPUT: prints a report to ``out``
 
@@ -1653,8 +1655,9 @@ class SageDocTestRunner(doctest.DocTestRunner):
         if not self.options.initial or self.no_failure_yet:
             self.no_failure_yet = False
 
-            example.extra = "Exception raised:\n" + "".join(traceback.format_exception(*exc_info))
-            returnval = doctest.DocTestRunner.report_unexpected_exception(self, out, test, example, exc_info)
+            report = "Got:\n" + doctest._indent(got) if got.strip() else ""
+            report += "Exception raised:\n" + doctest._indent(doctest._exception_traceback(exc_info))
+            out(self._failure_header(test, example, extra=report) + report)
             if self.options.debug:
                 self._fakeout.stop_spoofing()
                 restore_tcpgrp = None
@@ -1689,7 +1692,6 @@ class SageDocTestRunner(doctest.DocTestRunner):
                         signal.signal(signal.SIGTTIN, signal.SIG_DFL)
                         signal.signal(signal.SIGTTOU, signal.SIG_DFL)
                     self._fakeout.start_spoofing()
-            return returnval
 
     def update_results(self, D):
         """

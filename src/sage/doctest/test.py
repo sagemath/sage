@@ -163,7 +163,9 @@ Test the ``--initial`` option::
     **********************************************************************
     File "initial.rst", line 4, in sage.doctest.tests.initial
     Failed example:
-        a = binomiak(10,5)  # random to test that we still get the exception
+        print("before error"); a = binomiak(10,5)  # random to test that we still get the exception
+    Got:
+        before error
     Exception raised:
         Traceback (most recent call last):
         ...
@@ -194,7 +196,9 @@ Test the ``--exitfirst`` option::
     **********************************************************************
     File "initial.rst", line 4, in sage.doctest.tests.initial
     Failed example:
-        a = binomiak(10,5)  # random to test that we still get the exception
+        print("before error"); a = binomiak(10,5)  # random to test that we still get the exception
+    Got:
+        before error
     Exception raised:
         Traceback (most recent call last):
         ...
