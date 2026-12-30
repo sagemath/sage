@@ -1,4 +1,4 @@
-# sage.doctest: needs eclib
+# sage.doctest: needs database_cremona_mini_ellcurve eclib
 """
 Modular symbols using eclib newforms
 """

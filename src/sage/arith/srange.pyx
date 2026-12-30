@@ -235,7 +235,6 @@ def srange(*args, **kwds):
         sage: srange(1, 10, 1/2)
         [1, 3/2, 2, 5/2, 3, 7/2, 4, 9/2, 5, 11/2, 6, 13/2, 7, 15/2, 8, 17/2, 9, 19/2]
 
-        sage: # needs sage.rings.real_mpfr
         sage: srange(1, 5, 0.5)
         [1.00000000000000, 1.50000000000000, 2.00000000000000, 2.50000000000000,
          3.00000000000000, 3.50000000000000, 4.00000000000000, 4.50000000000000]
@@ -249,8 +248,8 @@ def srange(*args, **kwds):
         sage: srange(1.0, 1.0)
         []
 
-        sage: V = VectorSpace(QQ, 2)                                                    # needs sage.modules
-        sage: srange(V([0,0]), V([5,5]), step=V([2,2]))                                 # needs sage.modules
+        sage: V = VectorSpace(QQ, 2)
+        sage: srange(V([0,0]), V([5,5]), step=V([2,2]))
         [(0, 0), (2, 2), (4, 4)]
 
     Including the endpoint::
@@ -281,10 +280,10 @@ def srange(*args, **kwds):
         sage: Q = RationalField()
         sage: srange(1, 10, Q('1/2'))
         [1, 3/2, 2, 5/2, 3, 7/2, 4, 9/2, 5, 11/2, 6, 13/2, 7, 15/2, 8, 17/2, 9, 19/2]
-        sage: srange(1, 5, 0.5)                                                         # needs sage.rings.real_mpfr
+        sage: srange(1, 5, 0.5)
         [1.00000000000000, 1.50000000000000, 2.00000000000000, 2.50000000000000,
          3.00000000000000, 3.50000000000000, 4.00000000000000, 4.50000000000000]
-        sage: srange(0, 1, 0.4)                                                         # needs sage.rings.real_mpfr
+        sage: srange(0, 1, 0.4)
         [0.000000000000000, 0.400000000000000, 0.800000000000000]
 
     Negative steps are also allowed::
@@ -519,7 +518,7 @@ def ellipsis_range(*args, step=None):
 
     Examples in which the step determines the parent of the elements::
 
-        sage: [1..3, step=0.5]                                                          # needs sage.rings.real_mpfr
+        sage: [1..3, step=0.5]
         [1.00000000000000, 1.50000000000000, 2.00000000000000, 2.50000000000000, 3.00000000000000]
         sage: v = [1..5, step=1/1]; v
         [1, 2, 3, 4, 5]

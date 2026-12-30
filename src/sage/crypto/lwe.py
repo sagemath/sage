@@ -633,6 +633,7 @@ class RingLindnerPeikert(RingLWE):
             sage: RingLindnerPeikert(N=16)
             RingLWE(16, 1031, Discrete Gaussian sampler for polynomials of degree < 8 with σ=2.803372 in each component, x^8 + 1, 'noise', 24)
         """
+        from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
         n = euler_phi(N)
         if m is None:
             m = 3*n
@@ -648,7 +649,8 @@ class RingLindnerPeikert(RingLWE):
         s = sqrt(s_t_bound*floor(q/4))
         # Transform s into stddev
         stddev = s/sqrt(2*pi.n())
-        D = DiscreteGaussianDistributionPolynomialSampler(ZZ['x'], n, stddev)
+        ZZx = PolynomialRing(ZZ, 'x')
+        D = DiscreteGaussianDistributionPolynomialSampler(ZZx, n, stddev)
         RingLWE.__init__(self, N=N, q=q, D=D, poly=None, secret_dist='noise', m=m)
 
 

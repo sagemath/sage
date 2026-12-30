@@ -2207,8 +2207,9 @@ class KR_type_Bn(KirillovReshetikhinGenericCrystal):
         s = self.s()
         r = self.r()
         shapes = vertical_dominoes_removed(r, s // 2)
-        if is_odd(s):
-            shapes = [[i+QQ(1)/QQ(2) for i in sh] + [QQ(1)/QQ(2)]*(r-len(sh))
+        if s % 2:
+            shapes = [[i + QQ((1, 2)) for i in sh] +
+                      [QQ((1, 2))] * (r - len(sh))
                       for sh in shapes]
         return CrystalOfTableaux(self.cartan_type().classical(), shapes=shapes)
 

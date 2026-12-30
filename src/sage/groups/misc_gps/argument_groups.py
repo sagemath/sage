@@ -565,7 +565,7 @@ class UnitCirclePoint(AbstractArgument):
         P = self.parent()
         return P.element_class(P, -self.exponent)
 
-    def is_one(self):
+    def is_one(self) -> bool:
         r"""
         Return whether this point on the unit circle is `1`.
 
@@ -584,7 +584,7 @@ class UnitCirclePoint(AbstractArgument):
         """
         return self.exponent == 0
 
-    def is_minus_one(self):
+    def is_minus_one(self) -> bool:
         r"""
         Return whether this point on the unit circle is `-1`.
 
@@ -1549,7 +1549,7 @@ class Sign(AbstractArgument):
         if self.is_minus_one():
             return -other
 
-    def is_one(self):
+    def is_one(self) -> bool:
         r"""
         Return whether this sign is `1`.
 
@@ -1564,7 +1564,7 @@ class Sign(AbstractArgument):
         """
         return self._element_ == 1
 
-    def is_minus_one(self):
+    def is_minus_one(self) -> bool:
         r"""
         Return whether this sign is `-1`.
 

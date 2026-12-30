@@ -101,8 +101,8 @@ def partition_diagrams(k):
         S = set_partition_iterator(list(range(1, k+1)) + list(range(-k,0)))
         for p in S:
             yield p
-    elif k + ZZ(1)/ZZ(2) in ZZ:  # Else k in 1/2 ZZ
-        k = ZZ(k + ZZ(1) / ZZ(2))
+    elif k + ZZ.one() / ZZ(2) in ZZ:  # Else k in 1/2 ZZ
+        k = ZZ(k + ZZ.one() / ZZ(2))
         S = set_partition_iterator(list(range(1, k+1)) + list(range(-k+1,0)))
         for p in S:
             yield [b + [-k] if k in b else b for b in p]
@@ -197,8 +197,8 @@ def planar_diagrams(k):
     if k in ZZ:
         X = list(range(1,k+1)) + list(range(-k,0))
         yield from planar_partitions_rec(X)
-    elif k + ZZ(1)/ZZ(2) in ZZ:  # Else k in 1/2 ZZ
-        k = ZZ(k + ZZ(1) / ZZ(2))
+    elif k + ZZ.one() / ZZ(2) in ZZ:  # Else k in 1/2 ZZ
+        k = ZZ(k + ZZ.one() / ZZ(2))
         X = list(range(1,k+1)) + list(range(-k+1,0))
         for Y in planar_partitions_rec(X):
             Y = list(Y)
@@ -1208,8 +1208,8 @@ class AbstractPartitionDiagrams(Parent, UniqueRepresentation):
         else:
             # order is a half-integer.
             self.order = QQ(order)
-            base_set = frozenset(list(range(1,ZZ(ZZ(1)/ZZ(2) + order)+1))
-                                 + list(range(ZZ(-ZZ(1)/ZZ(2) - order),0)))
+            base_set = frozenset(list(range(1,ZZ(ZZ.one()/ZZ(2) + order)+1))
+                                 + list(range(ZZ(-ZZ.one()/ZZ(2) - order),0)))
         self._set = base_set
 
     def _repr_(self):
@@ -1505,7 +1505,7 @@ class BrauerDiagrams(AbstractPartitionDiagrams):
         if self.order in ZZ:
             r = ZZ(self.order)
         else:
-            r = ZZ(self.order + ZZ(1)/ZZ(2))
+            r = ZZ(self.order + ZZ.one() / ZZ(2))
         return super().__contains__(obj) and [len(i) for i in obj] == [2]*r
 
     def cardinality(self):
@@ -5144,7 +5144,7 @@ class PottsRepresentation(CombinatorialFreeModule):
 
         TESTS::
 
-            sage: PA = algebras.Partition(3, QQ(0))
+            sage: PA = algebras.Partition(3, QQ.zero())
             sage: PA.potts_representation()
             Traceback (most recent call last):
             ...

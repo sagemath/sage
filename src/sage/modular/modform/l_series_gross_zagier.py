@@ -1,3 +1,4 @@
+# sage.doctest: needs database_cremona_mini_ellcurve
 """
 Gross-Zagier L-series
 """
