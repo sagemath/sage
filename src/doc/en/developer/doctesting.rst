@@ -1605,6 +1605,9 @@ individual doctests at a fixed set of tab stops.
 The doctester may issue style warnings when ``# optional/needs`` tags are
 repeated on a whole block of doctests, suggesting to use a block-scoped tag
 instead. The doctest fixer makes these changes automatically.
+To suppress these suggestions while keeping failure reports and other
+warnings, run ``sage -t --no-style-warnings``. This also works with
+``--format github``.
 
 In places where the doctester issues a doctest dataflow warning
 (``Variable ... referenced here was set only in doctest marked '# optional - FEATURE'``),

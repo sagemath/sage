@@ -312,7 +312,8 @@ class DocTestSource:
         self.parser = SageDocTestParser(self.options.optional,
                                         self.options.long,
                                         probed_tags=self.options.probe,
-                                        file_optional_tags=self.file_optional_tags)
+                                        file_optional_tags=self.file_optional_tags,
+                                        style_warnings=not self.options.no_style_warnings)
         self.linking = False
         doctests: list[doctest.DocTest] = []
         in_docstring = False

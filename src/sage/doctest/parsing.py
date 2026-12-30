@@ -752,7 +752,7 @@ class SageDocTestParser(doctest.DocTestParser):
     optionals: dict[str, int]
     probed_tags: Union[bool, set[str]]
 
-    def __init__(self, optional_tags=(), long=False, *, probed_tags=(), file_optional_tags=()):
+    def __init__(self, optional_tags=(), long=False, *, probed_tags=(), file_optional_tags=(), style_warnings=True):
         r"""
         INPUT:
 
@@ -761,6 +761,8 @@ class SageDocTestParser(doctest.DocTestParser):
           long time
         - ``probed_tags`` -- list or tuple of strings
         - ``file_optional_tags`` -- an iterable of strings
+        - ``style_warnings`` -- boolean (default: ``True``); whether to
+          suggest using block-scoped tags
 
         EXAMPLES::
 
@@ -794,6 +796,7 @@ class SageDocTestParser(doctest.DocTestParser):
         else:
             self.probed_tags = set(probed_tags)
         self.file_optional_tags = set(file_optional_tags)
+        self.style_warnings = style_warnings
 
     def __eq__(self, other):
         """
@@ -1080,7 +1083,8 @@ class SageDocTestParser(doctest.DocTestParser):
                 if not first_example_in_block:
                     first_example_in_block = item
                     first_example_in_block_index = len(filtered)
-                update_tag_counts(optional_tags)
+                if self.style_warnings:
+                    update_tag_counts(optional_tags)
                 optional_tags.update(persistent_optional_tags)
                 item.optional_tags = frozenset(optional_tags)
                 item.probed_tags = set()

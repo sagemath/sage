@@ -62,6 +62,8 @@ def _make_parser():
 
     parser.add_argument("--format", choices=["sage", "github"], default="sage",
                         help="set format of error messages and warnings")
+    parser.add_argument("--no-style-warnings", action="store_true",
+                        help="suppress suggestions to use block-scoped optional tags")
     parser.add_argument("-l", "--long", action="store_true", default=False, help="include lines with the phrase 'long time'")
     parser.add_argument("-s", "--short", dest="target_walltime", nargs='?',
                         type=int, default=-1, const=300, metavar="SECONDS",
