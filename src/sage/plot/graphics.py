@@ -130,7 +130,6 @@ def _bbox_extra_artists(figure, artists=()):
 
     The axes labels are not cut off (:issue:`35971`)::
 
-        sage: # needs sage.symbolic
         sage: from matplotlib.backends.backend_agg import FigureCanvasAgg
         sage: from sage.plot.graphics import _bbox_extra_artists
         sage: def inside_tight_bbox(fig, artists, extra=()):
@@ -158,7 +157,6 @@ def _bbox_extra_artists(figure, artists=()):
     A legend outside of the axes is not cut off when there are other
     extra artists, like a text that is not clipped::
 
-        sage: # needs sage.symbolic
         sage: q = plot(x^2, (x, -2, 2), legend_label='parabola')
         sage: q += text('note', (0, 3), clip=False)
         sage: q.set_legend_options(loc=(1.3, 0.5))
@@ -169,7 +167,6 @@ def _bbox_extra_artists(figure, artists=()):
 
     Nothing is returned if the default of matplotlib can be used::
 
-        sage: # needs sage.symbolic
         sage: _bbox_extra_artists(plot(x^2).matplotlib())
         []
     """
@@ -2808,7 +2805,6 @@ class Graphics(WithEqualityById, SageObject):
         The artists of a previous figure are not kept, since they would
         enlarge the bounding box of the image saved later::
 
-            sage: # needs sage.symbolic
             sage: g = plot(sin(x), (x, 0, 6))
             sage: g += text('note', (6.5, 0), clip=False)
             sage: _ = g.matplotlib(figsize=8)
