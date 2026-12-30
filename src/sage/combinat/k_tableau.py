@@ -45,7 +45,6 @@ from sage.misc.lazy_import import lazy_import
 from sage.misc.flatten import flatten
 from sage.combinat.skew_partition import SkewPartition
 from sage.combinat.tableau import Tableaux
-from sage.combinat.composition import Composition
 import copy
 
 lazy_import('sage.combinat.root_system.weyl_group', 'WeylGroup')
@@ -4127,7 +4126,7 @@ class StrongTableaux(UniqueRepresentation, Parent):
             yield StrongTableau(unmarkedT, k, [])
         else:
             import itertools
-            dsc = Composition(weight).descents()
+            dsc = [s - 1 for s in itertools.accumulate(weight[:-1])]
             for m in itertools.product(*[td[key] for key in sorted(td)]):
                 if all(((m[i][1]-m[i][0] < m[i+1][1]-m[i+1][0]) or (i in dsc))
                        for i in range(len(m)-1)):

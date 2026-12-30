@@ -15,6 +15,7 @@ from itertools import repeat
 
 from sage.categories.affine_weyl_groups import AffineWeylGroups
 from sage.combinat.composition import Composition
+from sage.combinat.integer_vector import IntegerVector, IntegerVectors
 from sage.combinat.partition import Partition
 from sage.combinat.root_system.cartan_type import CartanType
 from sage.misc.cachefunc import cached_method
@@ -792,7 +793,7 @@ class AffinePermutationTypeA(AffinePermutation):
             listy.reverse()
         return listy
 
-    def to_lehmer_code(self, typ='decreasing', side='right') -> Composition:
+    def to_lehmer_code(self, typ='decreasing', side='right') -> IntegerVector:
         r"""
         Return the affine Lehmer code.
 
@@ -871,7 +872,7 @@ class AffinePermutationTypeA(AffinePermutation):
                     b = self(j)
                     if b > i:
                         code[i] += (b-i) // (self.k+1) + 1
-        return Composition(code)
+        return IntegerVectors()(code)
 
     def is_fully_commutative(self) -> bool:
         r"""

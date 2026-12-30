@@ -158,10 +158,22 @@ class Composition(CombinatorialElement):
 
         TESTS:
 
-        Let us check that :issue:`14862` is solved::
+        Let us check that :issue:`14862` and :issue:`38526` are solved::
 
             sage: C = Compositions()
             sage: C([3,-1,1])
+            Traceback (most recent call last):
+            ...
+            ValueError: not a composition
+            sage: C([2,0,1])
+            Traceback (most recent call last):
+            ...
+            ValueError: not a composition
+            sage: Compositions(3)([2,0,1])
+            Traceback (most recent call last):
+            ...
+            ValueError: not a composition
+            sage: Composition([2,0,1])
             Traceback (most recent call last):
             ...
             ValueError: not a composition
@@ -193,8 +205,8 @@ class Composition(CombinatorialElement):
             sage: TestSuite(C).run()
         """
         lst = [Integer(u) for u in lst]
-        if not all(u >= 0 for u in lst):
-            raise ValueError("elements must be nonnegative integers")
+        if not all(u > 0 for u in lst):
+            raise ValueError("elements must be positive integers")
         CombinatorialElement.__init__(self, parent, lst)
 
     def _ascii_art_(self):
@@ -1716,7 +1728,7 @@ class Compositions(UniqueRepresentation, Parent):
             kwargs['element_class'] = Composition
             if 'min_part' not in kwargs:
                 kwargs['min_part'] = 1
-            elif kwargs['min_part'] == 0:
+            elif kwargs['min_part'] <= 0:
                 raise ValueError("setting min_part=0 is not allowed for Compositions")
 
             if 'outer' in kwargs:
@@ -1770,7 +1782,7 @@ class Compositions(UniqueRepresentation, Parent):
         """
         # input can be an iterator, and one has to use it twice
         lst = list(lst)
-        if any(not isinstance(x, (int, Integer)) or x < 0 for x in lst):
+        if any(not isinstance(x, (int, Integer)) or x <= 0 for x in lst):
             raise ValueError('not a composition')
         elt = self.element_class(self, lst)
         if elt not in self:
@@ -1788,7 +1800,9 @@ class Compositions(UniqueRepresentation, Parent):
             sage: [-2,-1] in Compositions()
             False
             sage: [0,0] in Compositions()
-            True
+            False
+            sage: [2,0,1] in Compositions()
+            False
         """
         if isinstance(x, (Composition, Partition)):
             return True
@@ -1796,7 +1810,7 @@ class Compositions(UniqueRepresentation, Parent):
             for i in x:
                 if (not isinstance(i, (int, Integer))) and i not in ZZ:
                     return False
-                if i < 0:
+                if i <= 0:
                     return False
             return True
         return False
@@ -2077,7 +2091,9 @@ class Compositions_n(Compositions):
             sage: [] in Compositions(0)
             True
             sage: [0] in Compositions(0)
-            True
+            False
+            sage: [2,0,1] in Compositions(3)
+            False
         """
         return x in Compositions() and sum(x) == self.n
 
