@@ -258,6 +258,40 @@ docs = [
 lint = ["flake8-rst-docstrings", "pycodestyle", "relint", "ruff"]
 test = ["coverage", "pytest"]
 
+[tool.cibuildwheel]
+before-all = "bash -x {package}/tools/cibw-before-all.sh"
+build = [
+  # TODO: Other Python versions and musllinux come later.
+  "cp313-macosx_*",
+  "cp313-manylinux_*",
+]
+build-frontend = "build[uv]"
+build-verbosity = 1
+environment-pass = [
+  "CI",
+  "GITHUB_ACTIONS",
+]
+skip = ["*-win32"]
+test-command = "python -m sage.doctest --installed"
+test-groups = ["test"]
+test-sources = ["pyproject.toml"]
+
+[tool.cibuildwheel.linux.environment]
+CPATH = "/project/local/include:$CPATH"
+LD_LIBRARY_PATH = "/project/local/lib:$LD_LIBRARY_PATH"
+LIBRARY_PATH = "/project/local/lib:$LIBRARY_PATH"
+PATH = "/project/local/bin:$PATH"
+PKG_CONFIG_PATH = "/project/local/lib/pkgconfig:$PKG_CONFIG_PATH"
+
+[tool.cibuildwheel.linux.config-settings]
+setup-args = "-DSAGE_LOCAL=/project/local"
+
+[tool.cibuildwheel.macos.environment]
+CPATH = "$(bash -c 'source ./.homebrew-build-env; echo $CPATH')"
+LIBRARY_PATH = "$(bash -c 'source ./.homebrew-build-env; echo $LIBRARY_PATH')"
+MACOSX_DEPLOYMENT_TARGET = "$(bash -c 'source ./.homebrew-build-env; echo $MACOSX_DEPLOYMENT_TARGET')"
+PKG_CONFIG_PATH = "$(bash -c 'source ./.homebrew-build-env; echo $PKG_CONFIG_PATH')"
+
 [tool.ty]
 [tool.ty.rules]
 # Existing failures
