@@ -466,18 +466,10 @@ Actions.
   and then select the most recent workflow run.
 
 * The `build and test workflow
-  <https://github.com/sagemath/sage/blob/develop/.github/workflows/build.yml>`_
-  on GitHub Actions builds Sage for the current branch (incrementally
-  on top of an installation of the ``develop`` branch) and runs the
-  test. Details are again available by clicking on the check.
+  <https://github.com/sagemath/sage/blob/develop/.github/workflows/ci-meson.yml>`_
+  on GitHub Actions builds Sage for the current branch and runs the tests.
+  Details are again available by clicking on the check.
 
-  The automatic workflow runs on a container based on
-  ``ubuntu``.  To request a run of the workflow on a different
-  platform, you can issue a `workflow dispatch
-  <https://docs.github.com/en/actions/managing-workflow-runs/manually-running-a-workflow#running-a-workflow>`_.
-  You can select any of the platforms for which a `prebuilt container image
-  <https://github.com/orgs/sagemath/packages?tab=packages&q=with-targets-optional>`_
-  exists.
 
 * The `documentation build workflow
   <https://github.com/sagemath/sage/blob/develop/.github/workflows/doc-build.yml>`_

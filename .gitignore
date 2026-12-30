@@ -176,7 +176,9 @@ src/venv.bak/
 /prefix
 
 # code coverage generated files
-src/.coverage/
+.coverage
+.coverage.*
+/coverage.xml
 
 # git worktree
 worktree*

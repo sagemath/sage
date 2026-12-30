@@ -18,7 +18,7 @@ jobs:
       matrix:
         os: ['ubuntu', 'macos', 'windows']
         python: ['3.13', '3.14']  # TODO: Add 3.15
-        tests: ['all']
+        tests: ['short']
         editable:
           ${{ fromJson(github.event_name == 'pull_request' && '[false]' || '[false, true]') }}
         include:
@@ -26,11 +26,17 @@ jobs:
           - os: 'ubuntu'
             python: '3.14'  # TODO: Change to 3.15
             tests: 'new'
+          - os: 'ubuntu'
+            python: '3.14'  # TODO: Change to 3.15
+            tests: 'long'
           # One additional editable run in pull_request, this has no effect if not pull_request
           - os: 'ubuntu'
             python: '3.14'  # TODO: Change to 3.15
             editable: true
-            tests: 'all'
+            tests: 'short'
+          - os: windows
+            python: '3.13'
+            tests: 'short'
 
     steps:
       - uses: actions/checkout@v7
@@ -135,7 +141,7 @@ jobs:
         # this step must be after build, because meson.build creates a number of __init__.py files
         # that is needed to make tools/update_meson.py run correctly
         shell: bash -l {0}
-        if: matrix.tests == 'all' && matrix.python == '3.14'
+        if: matrix.tests == 'short' && matrix.python == '3.14'
         run: |
           python tools/update_meson.py
           if ! ./tools/test-git-no-uncommitted-changes; then
@@ -150,6 +156,7 @@ jobs:
         run: pip check
 
       - name: Test
+        id: test
         shell: bash -l {0}
         run: |
           if [[ "$RUNNER_OS" == "Windows" ]]; then
@@ -157,16 +164,33 @@ jobs:
             pytest -n 4 --doctest-ignore-import-errors --doctest -rfEs -s src || true
           else
             pytest -n 4 -rfEs -s src
-            ./sage -t ${{
-              matrix.tests == 'all' &&
-              '--all-except="$SEPARATELY_TESTED_FLAKY_FILES"' ||
+            if [[ "${{ matrix.tests }}" == "long" ]]; then
+              coverage run src/bin/sage-runtests --force-lib --long -p4 --format github src/sage
+            else
+              ./sage -t ${{
+              (matrix.tests == 'short' &&
+              '--all-except="$SEPARATELY_TESTED_FLAKY_FILES"')  ||
               '--new --long' }} -p4 --format github
+            fi
           fi
+
+      - name: Prepare coverage results
+        id: coverage
+        if: (success() || failure()) && matrix.tests == 'long' && steps.test.outcome != 'skipped'
+        shell: bash -l {0}
+        run: |
+          coverage combine && coverage xml
+
+      - name: Upload coverage to codecov
+        if: (success() || failure()) && steps.coverage.outcome == 'success'
+        uses: codecov/codecov-action@v7
+        with:
+          files: ./coverage.xml
 
       - name: Test flaky files
         # unknown issues with plural.pyx causes sporadic failure: https://github.com/sagemath/sage/issues/29528
         # we rerun a few times, this step succeeds if any of the 5 runs succeed
-        if: runner.os != 'windows' && matrix.tests == 'all'
+        if: runner.os != 'windows' && matrix.tests == 'short'
         shell: bash -l {0}
         run: |
           for i in {1..5}; do
@@ -196,5 +220,5 @@ jobs:
         uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: ${{ runner.os }}-meson-${{ matrix.python }}${{ matrix.editable && '-editable' || '' }}${{ matrix.tests == 'new' && '-new' || '' }}-log
+          name: ${{ runner.os }}-meson-${{ matrix.python }}${{ matrix.editable && '-editable' || '' }}${{ matrix.tests != 'short' && format('-{0}', matrix.tests) || '' }}-log
           path: builddir/meson-logs/
