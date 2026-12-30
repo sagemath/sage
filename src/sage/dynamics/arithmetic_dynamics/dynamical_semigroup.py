@@ -147,7 +147,6 @@ class DynamicalSemigroup(Parent, metaclass=InheritComparisonClasscallMetaclass):
     If a dynamical semigroup is built from dynamical systems over number fields, a composite number field is created
     and all systems will be coerced to it. This composite number field contains all of the initial number fields::
 
-        sage: # needs sage.rings.number_field
         sage: R.<r> = QQ[]
         sage: K.<k> = NumberField(r^2 - 2)
         sage: P.<x,y> = ProjectiveSpace(QQ, 1)
@@ -166,7 +165,6 @@ class DynamicalSemigroup(Parent, metaclass=InheritComparisonClasscallMetaclass):
 
     ::
 
-        sage: # needs sage.rings.number_field
         sage: R.<r> = QQ[]
         sage: K.<k> = NumberField(r^2 - 2)
         sage: L.<l> = NumberField(r^2 - 3)
@@ -187,7 +185,6 @@ class DynamicalSemigroup(Parent, metaclass=InheritComparisonClasscallMetaclass):
 
     ::
 
-        sage: # needs sage.rings.number_field
         sage: R.<r> = QQ[]
         sage: K.<k> = NumberField(r^2 - 2)
         sage: L.<l> = NumberField(r^2 - 3)
@@ -308,7 +305,6 @@ class DynamicalSemigroup(Parent, metaclass=InheritComparisonClasscallMetaclass):
 
     ::
 
-        sage: # needs sage.rings.number_field
         sage: R.<r> = QQ[]
         sage: K.<k> = NumberField(r^2 - 2)
         sage: P.<x,y> = ProjectiveSpace(RR, 1)

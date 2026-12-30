@@ -129,8 +129,7 @@ def local_normal_form(self, p):
     Q = self.parent()(self.base_ring(), self.dim(), self.coefficients())
 
     # Prepare the final form to return
-    Q_Jordan = copy.deepcopy(self)
-    Q_Jordan.__init__(self.base_ring(), 0)
+    Q_Jordan = self.parent()(self.base_ring(), 0)
 
     while Q.dim() > 0:
         n = Q.dim()

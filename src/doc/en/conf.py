@@ -29,9 +29,10 @@ from sphinx.transforms import SphinxTransform
 from sphinx.util.docutils import SphinxDirective
 
 import sage.version
-from sage.env import MATHJAX_DIR, PPLPY_DOCS, SAGE_DOC, SAGE_DOC_SRC
+from sage.env import PPLPY_DOCS, SAGE_DOC, SAGE_DOC_SRC
 from sage.misc.latex_macros import sage_mathjax_macros
 from sage.misc.sagedoc_conf import *  # Load configuration shared with sage.misc.sphinxify
+from sage_docbuild.config import MATHJAX_DIR
 
 # ---------------------
 # General configuration
@@ -581,7 +582,7 @@ mathjax3_config = {
     },
 }
 
-if os.environ.get('SAGE_USE_CDNS', 'no') == 'yes':
+if os.environ.get('SAGE_USE_CDNS', 'no') == 'yes' or not MATHJAX_DIR:
     mathjax_path = "https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"
 else:
     mathjax_path = os.path.join(MATHJAX_DIR, 'tex-chtml.js')
