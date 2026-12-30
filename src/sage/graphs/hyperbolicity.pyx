@@ -1518,9 +1518,18 @@ cdef dict __hyperbolicity_distribution__(int N, unsigned short** distances):
 
 
 # We use this trick since it is way faster than using the sage randint function.
-cdef extern from "stdlib.h":
+cdef extern from *:
+    """
+    #include <stdlib.h>
+    #ifdef _WIN32
+    /* Windows doesn't have random(), and rand() returns only 15 random bits */
+    static inline long random(void)
+    {
+        return ((long)rand() << 15) | rand();
+    }
+    #endif
+    """
     long c_libc_random "random"()
-    void c_libc_srandom "srandom"(unsigned int seed)
 
 
 cdef dict __hyperbolicity_sampling__(int N, unsigned short** distances, uint64_t sampling_size):

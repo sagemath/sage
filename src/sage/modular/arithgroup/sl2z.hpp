@@ -40,7 +40,7 @@ public:
   SL2Z operator-() const;
   SL2Z operator*=(const SL2Z& x);
   SL2Z operator/=(const SL2Z& x);
-  SL2Z mod(const size_t) const;
+  SL2Z mod(const unsigned long) const;
   friend bool operator==(const SL2Z&, const SL2Z&);
   friend bool operator!=(const SL2Z&, const SL2Z&);
   friend SL2Z operator*(const SL2Z&, const SL2Z&);
@@ -113,7 +113,7 @@ SL2Z SL2Z::inverse() const {
 }
 
 inline
-SL2Z SL2Z::mod(const size_t n) const {
+SL2Z SL2Z::mod(const unsigned long n) const {
   return SL2Z(M[0][0]%n, M[0][1]%n, M[1][0]%n, M[1][1]%n);
 }
 

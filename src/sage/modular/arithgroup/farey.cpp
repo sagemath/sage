@@ -620,7 +620,7 @@ vector<SL2Z> FareySymbol::init_coset_reps() const {
     mpq_class upper_bound(cw[i]);
     if( p[i] == ODD ) upper_bound += one_half;
     if( p[j] == ODD ) upper_bound -= one_half;
-    for(size_t k=0; k<upper_bound; k++) {
+    for(unsigned long k=0; k<upper_bound; k++) {
       reps.push_back(SL2Z(1, -(int)(k), 0, 1)/SL2Z(-A[i], c, -B[i], d));
     }
   }
