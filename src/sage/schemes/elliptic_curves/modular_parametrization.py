@@ -1,3 +1,4 @@
+# sage.doctest: needs database_cremona_mini_ellcurve
 r"""
 Modular parametrization of elliptic curves over `\QQ`
 
@@ -43,12 +44,11 @@ AUTHORS:
 #                  http://www.gnu.org/licenses/
 ######################################################################
 
-from . import heegner
-
-from sage.rings.laurent_series_ring import LaurentSeriesRing
-from sage.rings.rational_field import RationalField
 from sage.rings.complex_mpfr import ComplexField
-from sage.rings.rational_field import QQ
+from sage.rings.laurent_series_ring import LaurentSeriesRing
+from sage.rings.rational_field import QQ, RationalField
+
+from . import heegner
 
 
 class ModularParameterization:
@@ -151,7 +151,7 @@ class ModularParameterization:
 
             sage: E = EllipticCurve('37a')
             sage: phi = E.modular_parametrization()
-            sage: phi((sqrt(7)*I - 17)/74, 53)                                          # needs sage.symbolic
+            sage: phi((sqrt(7)*I - 17)/74, 53)
             (...e-16 - ...e-16*I : ...e-16 + ...e-16*I : 1.00000000000000)
 
         Verify that the mapping is invariant under the action of `\Gamma_0(N)`
@@ -210,7 +210,6 @@ class ModularParameterization:
 
         EXAMPLES::
 
-            sage: # needs sage.symbolic
             sage: E = EllipticCurve('37a'); phi = E.modular_parametrization()
             sage: x = polygen(ZZ, 'x')
             sage: tau = (sqrt(7)*I - 17)/74

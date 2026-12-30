@@ -10,7 +10,6 @@ Local Masses and Siegel Densities
 #  Copyright by Jonathan Hanke 2007 <jonhanke@gmail.com>
 ########################################################################
 
-from copy import deepcopy
 
 from sage.arith.misc import kronecker, legendre_symbol, prime_divisors
 from sage.matrix.matrix_space import MatrixSpace
@@ -188,8 +187,7 @@ def Watson_mass_at_2(self):
     from sage.functions.generalized import sgn
 
     # Make a 0-dim'l quadratic form (for initialization purposes)
-    Null_Form = deepcopy(self)
-    Null_Form.__init__(ZZ, 0)
+    Null_Form = self.parent()(ZZ, 0)
 
     # Step 0: Compute Jordan blocks and bounds of the scales to keep track of
     Jordan_Blocks = self.jordan_blocks_by_scale_and_unimodular(2)
@@ -270,8 +268,7 @@ def Kitaoka_mass_at_2(self):
         1/2
     """
     # Make a 0-dim'l quadratic form (for initialization purposes)
-    Null_Form = deepcopy(self)
-    Null_Form.__init__(ZZ, 0)
+    Null_Form = self.parent()(ZZ, 0)
 
     # Step 0: Compute Jordan blocks and bounds of the scales to keep track of
     Jordan_Blocks = self.jordan_blocks_by_scale_and_unimodular(2)

@@ -2265,7 +2265,7 @@ class OrderedMultisetPartitionsIntoSets_X(OrderedMultisetPartitionsIntoSets):
             535
         """
         if self._Xtup == ():
-            return ZZ(0)
+            return ZZ.zero()
 
         # We build ordered multiset partitions into sets of `X` by permutation + deconcatenation
         deg = 0
@@ -2523,7 +2523,7 @@ class OrderedMultisetPartitionsIntoSets_alph_d(OrderedMultisetPartitionsIntoSets
             12
         """
         if self._order == 0:
-            return ZZ(0)
+            return ZZ.zero()
 
         # iteration scheme:
         # - start from an integer composition ``alpha`` of ``self._order``.

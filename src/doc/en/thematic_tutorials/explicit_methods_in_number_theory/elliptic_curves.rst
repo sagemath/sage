@@ -1,3 +1,5 @@
+.. sage.doctest: needs database_cremona_mini_ellcurve
+
 Elliptic Curves
 ===============
 
@@ -289,7 +291,7 @@ rank :math:`3`, which has 36 integral points.
 
 ::
 
-    sage: # needs eclib
+    sage: # needs database_ellcurves eclib
     sage: E = elliptic_curves.rank(3)[0]
     sage: E.integral_points(both_signs=True)   # less than 3 seconds
     [(-3 : -1 : 1), (-3 : 0 : 1), (-2 : -4 : 1), (-2 : 3 : 1), ...(816 : -23310 : 1), (816 : 23309 : 1)]
@@ -306,7 +308,7 @@ points).
 
 ::
 
-    sage: # needs eclib
+    sage: # needs database_ellcurves eclib
     sage: E = elliptic_curves.rank(4)[0]
     sage: E.integral_points(both_signs=True)   # about 10 seconds
     [(-10 : 3 : 1), (-10 : 7 : 1), ...
