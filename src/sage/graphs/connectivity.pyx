@@ -1967,6 +1967,38 @@ def edge_connectivity(G,
         sage: edge_connectivity(Graph(), vertices=True)
         [0, [], [{}, {}]]
 
+    Loops are never in a cut, so they do not change the edge connectivity::
+
+        sage: G = Graph([(0, 1), (1, 2), (0, 2), (2, 3), (3, 3)], loops=True)
+        sage: edge_connectivity(G)
+        1
+        sage: value, [edge] = edge_connectivity(G, value_only=False)
+        sage: value, sorted(edge)
+        (1, [2, 3])
+        sage: edge_connectivity(G, algorithm='sage', value_only=False)                  # needs sage.numerical.mip
+        [1, [(2, 3, None)]]
+        sage: G = Graph([(0, 0)], loops=True)
+        sage: edge_connectivity(G, algorithm='sage')
+        0
+        sage: edge_connectivity(DiGraph(G), value_only=False)
+        [0, []]
+
+    The two sides of the cut for an immutable graph, a digraph and a weighted
+    graph::
+
+        sage: G = Graph([(0, 1, 5), (1, 2, 5), (0, 2, 5), (2, 3, 1)], immutable=True)
+        sage: sides = edge_connectivity(G, vertices=True)[2]
+        sage: sorted(sorted(side) for side in sides)
+        [[0, 1, 2], [3]]
+        sage: value, edges, sides = edge_connectivity(G, vertices=True,                 # needs sage.numerical.mip
+        ....:                                         by_weight=True)
+        sage: value, edges, sorted(sorted(side) for side in sides)                      # needs sage.numerical.mip
+        (1.0, [(2, 3, 1)], [[0, 1, 2], [3]])
+        sage: D = digraphs.Complete(3)
+        sage: D.add_edges([(2, 3), (3, 0), (3, 1)])
+        sage: edge_connectivity(D, vertices=True)                                       # needs sage.numerical.mip
+        [1, [(2, 3, None)], [{0, 1, 2}, {3}]]
+
     If ``G`` is not a Sage graph, an error is raised::
 
         sage: edge_connectivity('I am not a graph')
@@ -2018,6 +2050,11 @@ def edge_connectivity(G,
             raise ValueError("the Gabow algorithm only computes the value of the "
                              "edge connectivity, it cannot return a cut")
 
+    # A loop is never in a cut, but Boost counts it in the degree of its vertex
+    if g.has_loops():
+        g = g.copy(immutable=False)
+        g.remove_loops()
+
     # Otherwise, an error is created
     if not g.n_edges() or not g.n_vertices():
         if value_only:
@@ -2041,7 +2078,7 @@ def edge_connectivity(G,
         val = [obj, edges]
 
         if vertices and obj:
-            H = G.copy()
+            H = g.copy(immutable=False)
             H.delete_edges(edges)
 
             if H.is_directed():
@@ -2129,8 +2166,8 @@ def edge_connectivity(G,
     val.append(edges)
 
     if vertices:
-        a = {}
-        b = {}
+        a = set()
+        b = set()
         for v in g:
             if in_set[0, v]:
                 a.add(v)
@@ -2313,6 +2350,23 @@ def vertex_connectivity(G, value_only=True, sets=False, k=None, solver=None, ver
         sage: G.vertex_connectivity(value_only=False, verbose=1)                        # needs sage.numerical.mip
         (3, [])
 
+    Loops and multiple edges do not change the vertex connectivity::
+
+        sage: G = graphs.PappusGraph()
+        sage: G.allow_loops(True)
+        sage: G.add_edge(0, 0)
+        sage: G.vertex_connectivity()                                                   # needs sage.numerical.mip
+        3
+        sage: G.vertex_connectivity(k=3)                                                # needs sage.numerical.mip
+        True
+        sage: DiGraph([(0, 0)], loops=True).vertex_connectivity()                       # needs sage.numerical.mip
+        0
+        sage: D = digraphs.Complete(4)
+        sage: D.allow_multiple_edges(True)
+        sage: D.add_edge(0, 1)
+        sage: D.vertex_connectivity(value_only=False)                                   # needs sage.numerical.mip
+        (3, [])
+
     Check that :issue:`38723` is fixed::
 
         sage: G = graphs.SierpinskiGasketGraph(3)
@@ -2328,6 +2382,10 @@ def vertex_connectivity(G, value_only=True, sets=False, k=None, solver=None, ver
         raise TypeError("the input must be a Sage graph")
 
     g = G
+    if g.has_loops() or g.has_multiple_edges():
+        # They do not change the vertex connectivity, but the methods used below
+        # and the MILP are for simple graphs
+        g = g.to_simple(to_undirected=False)
 
     if k is not None:
         if k < 1:
@@ -2346,8 +2404,7 @@ def vertex_connectivity(G, value_only=True, sets=False, k=None, solver=None, ver
         value_only = False
 
     # When the graph is complete, the MILP below is infeasible.
-    if (g.is_clique(directed_clique=g.is_directed())
-            or (not g.is_directed() and g.to_simple().is_clique())):
+    if g.is_clique(directed_clique=g.is_directed()):
         if k is not None:
             return g.order() > k
         if value_only:
@@ -2357,18 +2414,18 @@ def vertex_connectivity(G, value_only=True, sets=False, k=None, solver=None, ver
         return max(g.order() - 1, 0), [], [[], []]
 
     if value_only:
-        if G.is_directed():
-            if not is_strongly_connected(G):
+        if g.is_directed():
+            if not is_strongly_connected(g):
                 return 0 if k is None else False
 
         else:
-            if not is_connected(G):
+            if not is_connected(g):
                 return 0 if k is None else False
 
-            if G.blocks_and_cut_vertices()[1]:
+            if g.blocks_and_cut_vertices()[1]:
                 return 1 if k is None else (k == 1)
 
-            if not G.is_triconnected():
+            if not g.is_triconnected():
                 return 2 if k is None else (k <= 2)
             elif k == 3:
                 return True
@@ -5262,7 +5319,20 @@ def is_triconnected(G):
         - :meth:`~sage.graphs.connectivity.spqr_tree`
         - :wikipedia:`SPQR_tree`
 
-    TESTS::
+    TESTS:
+
+    Loops are ignored::
+
+        sage: G = graphs.PetersenGraph()
+        sage: G.allow_loops(True)
+        sage: G.add_edge(0, 0)
+        sage: G.is_triconnected()
+        True
+        sage: G.delete_edge(0, 1)
+        sage: G.is_triconnected()
+        False
+
+    Small graphs::
 
         sage: [Graph(i).is_triconnected() for i in range(4)]
         [False, False, False, False]
@@ -5271,6 +5341,10 @@ def is_triconnected(G):
     """
     if G.order() < 3:
         return False
+
+    if G.has_loops():
+        # spqr_tree raises a ValueError for graphs with loops
+        G = G.to_simple()
 
     try:
         T = G.spqr_tree()
