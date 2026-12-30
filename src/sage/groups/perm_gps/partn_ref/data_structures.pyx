@@ -27,10 +27,10 @@ REFERENCES:
 
 from libc.math cimport log, ceil
 from libc.string cimport memcpy, memset
-from libc.stdlib cimport rand
 from cysignals.memory cimport sig_malloc, sig_calloc, sig_realloc, sig_free
 
 from sage.data_structures.bitset_base cimport *
+from sage.misc.randstate cimport random
 from sage.rings.integer cimport Integer
 # from sage.libs.flint.ulong_extras cimport n_is_prime
 # -- avoid modularization obstruction -- function is only used for a doctest helper
@@ -1172,6 +1172,10 @@ cdef int SC_insert_and_sift(StabilizerChain *SC, int level, int *pi, int num_per
     for perm_gen_index from 0 <= perm_gen_index < num_perms:
         if not bitset_check(&SC.gen_used, perm_gen_index) and not bitset_check(&SC.gen_is_id, perm_gen_index):
             unused_gens += 1
+    # if the tree was rebuilt, include the generators stored at deeper levels
+    if re_treed:
+        for j from level < j < SC.base_size:
+            unused_gens += SC.num_gens[j]
     if 2*(SC.num_gens[level] + unused_gens) > SC.array_size[level]:
         new_size = max(2*(SC.num_gens[level] + unused_gens), 2*SC.array_size[level])
         if SC_realloc_gens(SC, level, new_size):
@@ -1181,6 +1185,12 @@ cdef int SC_insert_and_sift(StabilizerChain *SC, int level, int *pi, int num_per
         if not bitset_check(&SC.gen_used, perm_gen_index) and not bitset_check(&SC.gen_is_id, perm_gen_index):
             memcpy(SC.generators[level] + n*(SC.num_gens[level]+i), pi + n*perm_gen_index, n*sizeof(int))
             i += 1
+    if re_treed:
+        for j from level < j < SC.base_size:
+            memcpy(SC.generators[level] + n*(SC.num_gens[level]+i),
+                   SC.generators[j],
+                   n*SC.num_gens[j]*sizeof(int))
+            i += SC.num_gens[j]
 
     # Sift:
     cdef int *gens = SC.generators[level]
@@ -1251,7 +1261,7 @@ cdef bint SC_is_giant(int n, int num_perms, int *perms, float p, bitset_t suppor
     # get a bit lost in the group, so our random elements are more random:
     SC_identify(perm, n)
     for i from 0 <= i < 10:
-        SC_mult_perms(perm, perm, perms + n*(rand() % num_perms), n)
+        SC_mult_perms(perm, perm, perms + n*(random() % num_perms), n)
 
     # look for elements with cycles of prime length q, m/2 < q < m-2
     num_steps = <int> ceil(-log(1-p)*log(m)/log(2))
@@ -1267,7 +1277,7 @@ cdef bint SC_is_giant(int n, int num_perms, int *perms, float p, bitset_t suppor
                         sig_free(perm)
                         OP_dealloc(OP)
                         return True
-        SC_mult_perms(perm, perm, perms + n*(rand() % num_perms), n)
+        SC_mult_perms(perm, perm, perms + n*(random() % num_perms), n)
     OP_dealloc(OP)
     sig_free(perm)
     return False
@@ -1344,7 +1354,7 @@ def SC_test_list_perms(list L, int n, int limit, bint gap, bint limit_complain, 
         ....:     test_stab_chain_fns_4(n, 2, 1, 0)
         ....:     test_stab_chain_fns_4(n, 2, 1, 0)
         ....:     test_stab_chain_fns_4(n, 3, 1, 0)
-        sage: for n in range(4,9):              # known bug (see :issue:`32187`), not tested
+        sage: for n in range(4,9):              # long time
         ....:     test_stab_chain_fns_4(n, 1, 0, 1)
         ....:     for j in range(6):
         ....:         test_stab_chain_fns_4(n, 2, 0, 1)
@@ -1416,6 +1426,12 @@ def SC_test_list_perms(list L, int n, int limit, bint gap, bint limit_complain, 
         ....:     test_stab_chain_fns_7(n, 0, 1, 1)
         sage: test_stab_chain_fns_7(20, 1, 1, 1)
         sage: test_stab_chain_fns_7(20, 0, 1, 1)
+
+    Check that :issue:`32187` is fixed::
+
+        sage: # needs sage.groups
+        sage: L = [[0, 1, 2, 3, 5, 4], [0, 2, 3, 1, 4, 5], [2, 4, 5, 1, 0, 3]]
+        sage: SC_test_list_perms(L, 6, 720, True, False, True)
     """
     if gap:
         from sage.groups.perm_gps.permgroup import PermutationGroup
