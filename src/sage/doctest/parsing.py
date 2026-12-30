@@ -973,6 +973,15 @@ class SageDocTestParser(doctest.DocTestParser):
             (None, '5 # optional guava\n', 'Integer(5) # optional guava\n'),
             '']
 
+        Three repetitions suffice to suggest updating an existing block
+        tag (:issue:`36090`)::
+
+            sage: block = 'sage: 1 # needs sage.combinat\n' * 3
+            sage: DTP.parse('sage: # needs sage.modules\n' + block)[1].warnings
+            ["Consider updating this block-scoped tag to 'sage: # needs sage.combinat sage.modules' to avoid repeating the tag 3 times"]
+            sage: any(hasattr(ex, 'warnings') for ex in DTP.parse(block))
+            False
+
         TESTS::
 
             sage: parse("::\n\n    sage: # needs sage.combinat\n    sage: from sage.geometry.polyhedron.combinatorial_polyhedron.conversions \\\n    ....:         import incidence_matrix_to_bit_rep_of_Vrep\n    sage: P = polytopes.associahedron(['A',3])\n\n")
@@ -1027,7 +1036,8 @@ class SageDocTestParser(doctest.DocTestParser):
             tag_count_within_block[''] += 1
 
         def check_and_clear_tag_counts():
-            if (num_examples := tag_count_within_block['']) >= 4:
+            threshold = 3 if persistent_optional_tag_setter else 4
+            if (num_examples := tag_count_within_block['']) >= threshold:
                 if overused_tags := {tag for tag, count in tag_count_within_block.items()
                                      if tag and count >= num_examples}:
                     overused_tags.update(persistent_optional_tags)
