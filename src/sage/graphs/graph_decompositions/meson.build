@@ -1,9 +1,6 @@
-if cpp.has_header('treedec/combinations.hpp', required: get_option('tdlib')) and cpp.has_header(
-  'gala/graph.h',
-  required: get_option('tdlib'),
-)
+if cc.has_header('treedec/combinations.hpp', required: get_option('tdlib'))
   # tdlib is a header-only library
-  tdlib = declare_dependency(compile_args: ['-DHAVE_GALA_GRAPH_H'])
+  tdlib = declare_dependency()
 else
   tdlib = disabler()
 endif
