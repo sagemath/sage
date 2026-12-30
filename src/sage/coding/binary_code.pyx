@@ -1842,7 +1842,7 @@ cdef class PartitionStack:
         return s
 
     def _repr_at_k(self, k) -> str:
-        """
+        r"""
         Give a string representing the partition at level k.
 
         EXAMPLES::
