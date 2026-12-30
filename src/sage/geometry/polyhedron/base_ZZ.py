@@ -491,13 +491,20 @@ class Polyhedron_ZZ(Polyhedron_QQ):
         raise ValueError("engine must be 'latte' or 'normaliz'")
 
     @cached_method
-    def polar(self):
+    def polar(self, in_affine_span=False):
         """
         Return the polar (dual) polytope.
 
-        The polytope must have the IP-property (see
-        :meth:`has_IP_property`), that is, the origin must be an
-        interior point. In particular, it must be full-dimensional.
+        Unless ``in_affine_span`` is ``True``, the polytope must have the
+        IP-property (see :meth:`has_IP_property`), that is, the origin must be
+        an interior point. In particular, it must be full-dimensional.
+
+        INPUT:
+
+        - ``in_affine_span`` -- boolean (default: ``False``); if ``True``, the
+          polytope is translated so that its barycenter is at the origin, and
+          the polar is taken in its span, see
+          :meth:`~sage.geometry.polyhedron.base5.Polyhedron_base5.polar`
 
         OUTPUT:
 
@@ -515,6 +522,19 @@ class Polyhedron_ZZ(Polyhedron_QQ):
             sage: p.polar().base_ring()
             Integer Ring
 
+        A polytope that is not full-dimensional has a polar in its affine span::
+
+            sage: P = polytopes.simplex(3); P
+            A 3-dimensional polyhedron in ZZ^4 defined as the convex hull of 4 vertices
+            sage: P.polar()
+            Traceback (most recent call last):
+            ...
+            ValueError: the polytope must have the IP property
+            sage: P.polar(in_affine_span=True)
+            A 3-dimensional polyhedron in QQ^4 defined as the convex hull of 4 vertices
+            sage: _ == P.change_ring(QQ).polar(in_affine_span=True)
+            True
+
         TESTS:
 
         Test that :issue:`28551` is fixed::
@@ -522,6 +542,9 @@ class Polyhedron_ZZ(Polyhedron_QQ):
             sage: polytopes.cube(backend='normaliz').polar().backend()  # optional - pynormaliz
             'normaliz'
         """
+        if in_affine_span:
+            return super().polar(in_affine_span=True)
+
         if not self.has_IP_property():
             raise ValueError('the polytope must have the IP property')
 
