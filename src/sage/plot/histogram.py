@@ -34,7 +34,7 @@ class Histogram(GraphicPrimitive):
         sage: g = Histogram([random() for _ in range(500)], opts); g
         Histogram defined by a data list of size 500
 
-    We can accept multiple sets of the same length::
+    We can accept multiple data sets, which need not have the same length::
 
         sage: g = Histogram([[1,3,2,0], [4,4,3,3]], {}); g
         Histogram defined by 2 data lists
@@ -51,7 +51,12 @@ class Histogram(GraphicPrimitive):
             Histogram defined by a data list of size 3
         """
         import numpy as np
-        self.datalist = np.asarray(datalist, dtype=float)
+        try:
+            self.datalist = np.asarray(datalist, dtype=float)
+        except ValueError:
+            self.datalist = [np.asarray(data, dtype=float) for data in datalist]
+            if any(data.ndim != 1 for data in self.datalist):
+                raise
         if 'linestyle' in options:
             from sage.plot.misc import get_matplotlib_linestyle
             options['linestyle'] = get_matplotlib_linestyle(
@@ -190,13 +195,19 @@ class Histogram(GraphicPrimitive):
 
             sage: histogram([1,2,10])  # indirect doctest
             Graphics object consisting of 1 graphics primitive
+
+        TESTS:
+
+        Data sets of different lengths are binned separately (:issue:`23506`)::
+
+            sage: h = histogram([[1, 2, 3], [1, 1, 2, 3]], bins=3)
+            sage: ax = h.matplotlib().axes[0]
+            sage: [[int(bar.get_height()) for bar in bars] for bars in ax.containers]
+            [[1, 1, 1], [2, 1, 1]]
         """
-        options = self.options()
-        # check to see if a list of datasets
-        if not hasattr(self.datalist[0], '__contains__'):
-            subplot.hist(self.datalist, **options)
-        else:
-            subplot.hist(self.datalist.transpose(), **options)
+        # Matplotlib takes data sets as list elements or as array columns.
+        data = self.datalist if isinstance(self.datalist, list) else self.datalist.T
+        subplot.hist(data, **self.options())
 
 
 @options(aspect_ratio='automatic', align='mid', weights=None, range=None, bins=10, edgecolor='black')
