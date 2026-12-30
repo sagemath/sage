@@ -96,7 +96,14 @@ def Subsets(s, k=None, submultiset=False):
         sage: S.list()
         [{}, {1}, {2}, {3}, {1, 2}, {1, 3}, {2, 3}, {1, 2, 3}]
 
-    We demonstrate various the effect of the various options::
+    The elements of ``s`` must be hashable (:issue:`38814`). For example,
+    to form subsets of a list of points, convert each point to a tuple::
+
+        sage: points = [[1, 2], [3, 4]]
+        sage: Subsets([tuple(p) for p in points]).cardinality()
+        4
+
+    Here are examples of the different options::
 
         sage: S = Subsets(3, 2); S
         Subsets of {1, 2, 3} of size 2
