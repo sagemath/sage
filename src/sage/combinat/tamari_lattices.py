@@ -49,6 +49,8 @@ are also available directly using the catalogue of posets, as follows::
 from __future__ import annotations
 from sage.categories.finite_lattice_posets import FiniteLatticePosets
 from sage.combinat.posets.lattices import LatticePoset, MeetSemilattice
+from sage.rings.integer_ring import ZZ
+from sage.rings.rational_field import QQ
 
 
 def paths_in_triangle(i, j, a, b) -> list[tuple[int, ...]]:
@@ -211,6 +213,44 @@ def GeneralizedTamariLattice(a, b, m=1):
 
         sage: P.coxeter_transformation()**18 == 1                                       # needs sage.libs.flint
         True
+        sage: GeneralizedTamariLattice(1, 0)
+        Finite lattice containing 1 elements
+        sage: GeneralizedTamariLattice(3, 2, -1)
+        Traceback (most recent call last):
+        ...
+        ValueError: m must be a nonnegative rational number
+        sage: GeneralizedTamariLattice(3, 2, -1/2)
+        Traceback (most recent call last):
+        ...
+        ValueError: m must be a nonnegative rational number
+        sage: GeneralizedTamariLattice(3, 2, 'a')
+        Traceback (most recent call last):
+        ...
+        ValueError: m must be a nonnegative rational number
+        sage: GeneralizedTamariLattice(0, 0)
+        Traceback (most recent call last):
+        ...
+        ValueError: a must be a positive integer and b must be a nonnegative integer
+        sage: GeneralizedTamariLattice(0, -1)
+        Traceback (most recent call last):
+        ...
+        ValueError: a must be a positive integer and b must be a nonnegative integer
+        sage: GeneralizedTamariLattice(2, -1)
+        Traceback (most recent call last):
+        ...
+        ValueError: a must be a positive integer and b must be a nonnegative integer
+        sage: GeneralizedTamariLattice(3/2, 1)
+        Traceback (most recent call last):
+        ...
+        ValueError: a and b must be integers
+        sage: GeneralizedTamariLattice(2, 3, 0)
+        Traceback (most recent call last):
+        ...
+        ValueError: the condition a>=b does not hold
+        sage: GeneralizedTamariLattice(2, 3, 1/2)
+        Traceback (most recent call last):
+        ...
+        ValueError: the condition a>=b does not hold
 
     REFERENCES:
 
@@ -220,6 +260,14 @@ def GeneralizedTamariLattice(a, b, m=1):
 
     - [CC2023]_
     """
+    if a not in ZZ or b not in ZZ:
+        raise ValueError("a and b must be integers")
+    if a <= 0 or b < 0:
+        raise ValueError("a must be a positive integer and b must be a nonnegative integer")
+    if a < b:
+        raise ValueError("the condition a>=b does not hold")
+    if m not in QQ or m < 0:
+        raise ValueError("m must be a nonnegative rational number")
     if a < b * m:
         raise ValueError("the condition a>=b*m does not hold")
 
@@ -270,10 +318,39 @@ def TamariLattice(n, m=1):
         sage: posets.TamariLattice(3, 2)
         Finite lattice containing 12 elements
 
+    TESTS::
+
+        sage: posets.TamariLattice(0)
+        Finite lattice containing 1 elements
+        sage: posets.TamariLattice(-1)
+        Traceback (most recent call last):
+        ...
+        ValueError: n must be a nonnegative integer
+        sage: posets.TamariLattice(1/2)
+        Traceback (most recent call last):
+        ...
+        ValueError: n must be a nonnegative integer
+        sage: posets.TamariLattice(3, -1)
+        Traceback (most recent call last):
+        ...
+        ValueError: m must be a nonnegative integer
+        sage: posets.TamariLattice(2, 3/2)
+        Traceback (most recent call last):
+        ...
+        ValueError: m must be a nonnegative integer
+        sage: posets.TamariLattice(2, 0)
+        Traceback (most recent call last):
+        ...
+        ValueError: the condition a>=b does not hold
+
     REFERENCES:
 
     - [BMFPR2011]_
     """
+    if n not in ZZ or n < 0:
+        raise ValueError("n must be a nonnegative integer")
+    if m not in ZZ or m < 0:
+        raise ValueError("m must be a nonnegative integer")
     return GeneralizedTamariLattice(m * n + 1, n, m)
 
 
@@ -379,10 +456,29 @@ def DexterSemilattice(n):
         sage: P.chain_polynomial()
         q^5 + 19*q^4 + 47*q^3 + 42*q^2 + 14*q + 1
 
+    TESTS::
+
+        sage: posets.DexterSemilattice(0)
+        Finite meet-semilattice containing 1 elements
+        sage: posets.DexterSemilattice(-1)
+        Traceback (most recent call last):
+        ...
+        ValueError: n must be a nonnegative integer
+        sage: posets.DexterSemilattice(-2)
+        Traceback (most recent call last):
+        ...
+        ValueError: n must be a nonnegative integer
+        sage: posets.DexterSemilattice(1/2)
+        Traceback (most recent call last):
+        ...
+        ValueError: n must be a nonnegative integer
+
     REFERENCES:
 
     - [Cha18]_
     """
+    if n not in ZZ or n < 0:
+        raise ValueError("n must be a nonnegative integer")
     a = n + 1
     b = n
 
