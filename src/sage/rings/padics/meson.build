@@ -130,7 +130,7 @@ foreach name, pyx : extension_data
     ]
   elif name == 'padic_relaxed_element'
     deps += [flint]
-    if is_windows
+    if is_windows and not is_mingw
       # error C2143: syntax error: missing ')' before '*'
       continue
     endif

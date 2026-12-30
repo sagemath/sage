@@ -119,7 +119,7 @@ endif
 
 mpfr = dependency('mpfr')
 
-if is_windows
+if is_windows and not is_mingw
   # TODO: Reenable the following once conda's python is fixed
   # https://github.com/conda-forge/python-feedstock/pull/770
   # # In its currently released version, flint is not working on Windows; thus always use subproject

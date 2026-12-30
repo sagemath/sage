@@ -173,3 +173,104 @@ jobs:
           path: |
             build/cp315/meson-logs/
             build/cp315/meson-info/
+
+  mingw:
+    name: Build and Test (Mingw)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.3
+
+      - name: Set up Python
+        run: |
+          uv python install
+          uv venv
+
+      - name: Install dependencies
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            base-devel
+            mingw-w64-ucrt-x86_64-toolchain
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gmp
+            mingw-w64-ucrt-x86_64-openblas
+            mingw-w64-ucrt-x86_64-m4ri
+            mingw-w64-ucrt-x86_64-m4rie
+            mingw-w64-ucrt-x86_64-flint
+            mingw-w64-ucrt-x86_64-mpfi
+            mingw-w64-ucrt-x86_64-gsl
+            mingw-w64-ucrt-x86_64-libgd
+            mingw-w64-ucrt-x86_64-ntl
+            mingw-w64-ucrt-x86_64-boost
+            mingw-w64-ucrt-x86_64-nauty
+            mingw-w64-ucrt-x86_64-libhomfly
+            mingw-w64-ucrt-x86_64-symmetrica
+            mingw-w64-ucrt-x86_64-glpk
+            mingw-w64-ucrt-x86_64-gc
+            mingw-w64-ucrt-x86_64-bliss
+            mingw-w64-ucrt-x86_64-cliquer
+            mingw-w64-ucrt-x86_64-planarity
+            mingw-w64-ucrt-x86_64-rankwidth
+            mingw-w64-ucrt-x86_64-iml
+            mingw-w64-ucrt-x86_64-libbraiding
+            mingw-w64-ucrt-x86_64-sirocco
+            mingw-w64-ucrt-x86_64-gmp-ecm
+            mingw-w64-ucrt-x86_64-highs
+            mingw-w64-ucrt-x86_64-mcqd
+            mingw-w64-ucrt-x86_64-coin-or-cbc
+            mingw-w64-ucrt-x86_64-treedec
+          path-type: inherit
+
+      - name: Build
+        shell: msys2 {0}
+        run: |
+          # Install build dependencies manually as workaround for https://github.com/astral-sh/uv/issues/1516
+          uv sync --frozen --inexact --no-install-project --extra test -v
+          uv build --wheel --no-build-isolation -v --config-setting=builddir=builddir
+          # Bundle the MSYS2 DLLs, since Python on Windows doesn't use PATH to find the DLLs needed by extension modules
+          uvx delvewheel repair --strip --add-path "$(cygpath -w "$MINGW_PREFIX/bin")" dist/*.whl
+          uv pip install --no-deps wheelhouse/*.whl
+
+      - name: Check that all extension modules can be loaded
+        shell: msys2 {0}
+        run: |
+          uv run --frozen --no-sync python - <<'EOF'
+          import ctypes
+          import pathlib
+          import sys
+
+          import sage  # registers the directory of the bundled DLLs
+
+          modules = sorted(pathlib.Path(sage.__file__).parent.rglob("*.pyd"))
+          failed = 0
+          for module in modules:
+              try:
+                  ctypes.WinDLL(str(module))
+              except OSError as error:
+                  failed += 1
+                  print(f"{module}: {error}")
+          print(f"{len(modules) - failed} of {len(modules)} extension modules can be loaded")
+          sys.exit(failed > 0 or not modules)
+          EOF
+
+      - name: Test
+        shell: msys2 {0}
+        run: |
+          # Ignore errors on Windows, for now
+          uv run --frozen --no-sync python -m pytest -n 4 --doctest-ignore-import-errors --doctest -rfEs -s src || true
+
+      - name: Upload log
+        uses: actions/upload-artifact@v7
+        if: failure() || success()
+        with:
+          name: mingw-log
+          path: |
+            builddir/meson-logs/
+            builddir/meson-info/
