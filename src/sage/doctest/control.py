@@ -963,7 +963,7 @@ class DocTestController(SageObject):
             sage: DC = DocTestController(DD, [dirname])
             sage: DC.expand_files_into_sources()
             sage: len(DC.sources)
-            16
+            18
             sage: DC.sources[0].options.optional
             True
 
@@ -1076,6 +1076,8 @@ class DocTestController(SageObject):
             sage.doctest.parsing_test
             sage.doctest.parsing
             sage.doctest.marked_output
+            sage.doctest.lint_test
+            sage.doctest.lint
             sage.doctest.forker_test
             sage.doctest.forker
             sage.doctest.fixtures

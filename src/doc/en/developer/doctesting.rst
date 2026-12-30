@@ -1440,6 +1440,22 @@ This tests against the doctests as they appear in the installed copies of the fi
 Note that these installed copies should never be edited, as they can
 be overwritten without warning.
 
+Checking the style of doctest inputs
+====================================
+
+To check the Python style of examples without running them, install
+``pycodestyle`` in Sage's Python environment and pass files or directories
+to the doctest linter:
+
+.. code-block:: console
+
+    $ ./sage -python -m sage.doctest.lint src/sage/games/sudoku.py
+
+The linter checks each example separately, including optional and long
+tests. It skips expected output and examples marked ``# not tested``.
+It reports the source file, line and column of each finding and exits
+with status 1 if there are any findings.
+
 .. _section-fixdoctests:
 
 The doctest fixer
