@@ -246,10 +246,10 @@ def save(obj, filename, compress=True, **kwargs):
     ``.sobj`` extension added if it doesn't have one and if ``obj``
     doesn't have its own ``save()`` method, like e.g. Python tuples.
 
-    For image objects and the like (which have their own ``save()`` method),
-    you may have to specify a specific extension, e.g. ``.png``, if you
-    don't want the object to be saved as a Sage object (or likewise, if
-    ``filename`` could be interpreted as already having some extension).
+    If ``obj`` has its own ``save()`` method, that method determines which
+    file extensions are supported. For example, see
+    :meth:`~sage.plot.graphics.Graphics.save` for 2D graphics and
+    :meth:`~sage.plot.plot3d.base.Graphics3d.save` for 3D graphics.
 
     .. WARNING::
 
@@ -267,17 +267,29 @@ def save(obj, filename, compress=True, **kwargs):
         [   1    2]
         [   3 -5/2]
 
+    A 2D plot can be saved as a Sage object or a PNG image. An unsupported
+    extension such as ``.html`` produces a list of valid 2D formats::
+
         sage: E = EllipticCurve([-1,0])
         sage: P = plot(E)
         sage: save(P, objfile_short)   # saves the plot to "test.sobj"
         sage: save(P, filename=os.path.join(d.name, "sage.png"), xmin=-2)
-        sage: save(P, os.path.join(d.name, "filename.with.some.wrong.ext"))
+        sage: html_file = os.path.join(d.name, "plot.html")
+        sage: save(P, html_file)
         Traceback (most recent call last):
         ...
         ValueError: allowed file extensions for images are
         '.eps', '.pdf', '.pgf', '.png', '.ps', '.sobj', '.svg'!
         sage: print(load(objfile))
         Graphics object consisting of 2 graphics primitives
+
+    A 3D plot can be saved as an interactive HTML file::
+
+        sage: save(circle((0, 0, 0), 1), html_file, online=True)
+        sage: os.path.getsize(html_file) > 0
+        True
+
+    Python objects without a ``save()`` method are saved as Sage objects::
 
         sage: save("A python string", os.path.join(d.name, 'test'))
         sage: load(objfile)
