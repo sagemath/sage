@@ -798,7 +798,7 @@ class ProjectivePlaneCurve(ProjectiveCurve):
 
         An elliptic curve::
 
-            sage: # needs sage.plot
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('101a')
             sage: C = Curve(E)
             sage: C.plot()
@@ -1705,7 +1705,7 @@ class ProjectiveCurve_field(ProjectiveCurve, AlgebraicScheme_subscheme_projectiv
 
         The name of the base field generator does not matter (:issue:`34100`)::
 
-            sage: # needs sage.rings.number_field
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve("19a1")
             sage: K.<z> = CyclotomicField(3)
             sage: EK = E.base_extend(K)

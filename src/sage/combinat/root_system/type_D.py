@@ -51,7 +51,7 @@ class AmbientSpace(ambient_space.AmbientSpace):
             raise ValueError("{} is not in the index set".format(i))
         return self.root(i-1, i, 0, 1) if i < self.n else self.root(self.n-2, self.n-1, 0, 0)
 
-    def positive_roots(self):
+    def positive_roots(self) -> list:
         """
         EXAMPLES::
 
@@ -75,7 +75,7 @@ class AmbientSpace(ambient_space.AmbientSpace):
                 res.extend(self.root(i, j, 0, p) for i in range(j))
         return res
 
-    def negative_roots(self):
+    def negative_roots(self) -> list:
         """
         EXAMPLES::
 
@@ -121,7 +121,7 @@ from .cartan_type import CartanType_standard_finite, CartanType_simply_laced, Ca
 
 
 class CartanType(CartanType_standard_finite, CartanType_simply_laced):
-    def __init__(self, n):
+    def __init__(self, n) -> None:
         """
         EXAMPLES::
 
@@ -154,7 +154,6 @@ class CartanType(CartanType_standard_finite, CartanType_simply_laced):
             ...
             ValueError: ['D', 2, 1] is not a valid Cartan type
 
-
         TESTS::
 
             sage: TestSuite(ct).run()
@@ -164,7 +163,7 @@ class CartanType(CartanType_standard_finite, CartanType_simply_laced):
         if n >= 3:
             self._add_abstract_superclass(CartanType_simple)
 
-    def _latex_(self):
+    def _latex_(self) -> str:
         """
         Return a latex representation of ``self``.
 
@@ -177,7 +176,7 @@ class CartanType(CartanType_standard_finite, CartanType_simply_laced):
 
     AmbientSpace = AmbientSpace
 
-    def is_atomic(self):
+    def is_atomic(self) -> bool:
         """
         Implement
         :meth:`~sage.combinat.root_system.cartan_type.CartanType_abstract.is_atomic`.
