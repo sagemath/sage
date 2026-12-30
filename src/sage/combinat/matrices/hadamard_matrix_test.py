@@ -773,7 +773,6 @@ def test_farrell_7924():
     from hashlib import sha256
 
     import numpy as np
-
     from sage.combinat.matrices.hadamard_matrix import (
         _farrell_7924_array,
         hadamard_matrix,
