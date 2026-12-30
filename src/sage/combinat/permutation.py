@@ -9454,6 +9454,34 @@ class CyclicPermutations(Permutations):
             return False
         return all(word <= word[i:] + word[:i] for i in range(1, len(word)))
 
+    def rank(self, x):
+        """
+        Return the position of ``x`` in the enumeration of ``self``.
+
+        This is ``None`` if ``x`` is not in ``self``.
+
+        EXAMPLES::
+
+            sage: CP = CyclicPermutations([1,1,1,2,2,2])
+            sage: CP.rank((1,1,2,2,1,2))
+            2
+
+        As for the membership test, ``x`` does not have to be a tuple::
+
+            sage: CP.rank([1,1,2,2,1,2])
+            2
+
+        TESTS::
+
+            sage: CP.rank([2,1,2,1,2,1]) is None
+            True
+            sage: CP.rank(1) is None
+            True
+        """
+        if x not in self:
+            return None
+        return super().rank(tuple(x))
+
     def _repr_(self):
         """
         TESTS::
