@@ -14,6 +14,8 @@ Convert PARI objects to Sage types
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+import re
+
 from cysignals.signals cimport sig_on, sig_off
 
 from cypari2.types cimport (GEN, typ, t_INT, t_FRAC, t_REAL, t_COMPLEX,
@@ -44,6 +46,9 @@ from sage.libs.gmp.mpq cimport mpq_denref, mpq_numref
 from sage.misc.lazy_import import LazyImport
 from sage.rings.integer cimport smallInteger
 from sage.rings.infinity import Infinity
+
+# A real number in PARI's output followed by a space and its exponent
+_PARI_REAL_EXPONENT = re.compile(r'([0-9.]) E(?=[-+]?[0-9])')
 
 try:
     from sage.rings.real_mpfr import RealField
@@ -211,6 +216,22 @@ cpdef gen_to_sage(Gen z, locals=None):
         sage: parent(gen_to_sage(f, {'x': x, 'y': y}))
         Symbolic Ring
 
+    Real coefficients that PARI prints with an exponent (see :issue:`39814`)::
+
+        sage: # needs sage.rings.real_mpfr
+        sage: R.<x> = RR[]
+        sage: F = pari('1.1e100*x + 2.5e-30'); F
+        1.10000000000000 E100*x + 2.50000000000000 E-30
+        sage: g = gen_to_sage(F, {'x': x}); g
+        1.10000000000000e100*x + 2.50000000000000e-30
+        sage: g.parent()
+        Univariate Polynomial Ring in x over Real Field with 53 bits of precision
+        sage: gen_to_sage(pari('1/(1.1e100*x + 1)'), {'x': x})
+        1.00000000000000/(1.10000000000000e100*x + 1.00000000000000)
+        sage: h = pari(matrix.identity(RR, 50)*2).charpoly()                            # needs sage.modules
+        sage: g = gen_to_sage(h, {'x': x}); g.degree(), g[0]                            # needs sage.modules
+        (50, 1.12589990684262e15)
+
         sage: gen_to_sage(f)
         Traceback (most recent call last):
         ...
@@ -342,10 +363,13 @@ cpdef gen_to_sage(Gen z, locals=None):
             return Infinity
         return -Infinity
 
-    # Fallback (e.g. polynomials): use string representation
+    # Fallback (e.g. polynomials): use string representation.
+    # PARI prints real numbers with large or small exponents with a space
+    # before the exponent, as in ``1.10000000000000 E100``, which cannot be
+    # parsed by Python, so remove it first.
     from sage.misc.sage_eval import sage_eval
     locals = {} if locals is None else locals
-    return sage_eval(str(z), locals=locals)
+    return sage_eval(_PARI_REAL_EXPONENT.sub(r'\1e', str(z)), locals=locals)
 
 
 cpdef set_integer_from_gen(Integer self, Gen x):
