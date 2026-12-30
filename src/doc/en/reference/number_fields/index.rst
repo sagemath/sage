@@ -52,6 +52,7 @@ Orders, Ideals and Ideal Classes
    sage/rings/number_field/class_group
    sage/rings/number_field/unit_group
    sage/rings/number_field/S_unit_solver
+   sage/rings/number_field/thue_mahler
    sage/rings/number_field/small_primes_of_degree_one
    sage/rings/number_field/selmer_group
 

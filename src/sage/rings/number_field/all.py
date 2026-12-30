@@ -17,4 +17,6 @@ lazy_import('sage.rings.number_field.totallyreal_rel',
 
 from sage.rings.number_field.unit_group import UnitGroup
 
+lazy_import('sage.rings.number_field.thue_mahler', 'solve_thue_mahler')
+
 del lazy_import
