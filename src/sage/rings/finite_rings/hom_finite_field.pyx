@@ -151,7 +151,7 @@ cdef class SectionFiniteFieldHomomorphism_generic(Section):
         raise ValueError("%s is not in the image of %s" % (x, self._inverse))
 
     def _repr_(self):
-        """
+        r"""
         Return a string representation of this section.
 
         EXAMPLES::

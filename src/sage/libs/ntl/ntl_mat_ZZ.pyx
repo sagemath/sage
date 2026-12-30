@@ -128,7 +128,7 @@ cdef class ntl_mat_ZZ():
         return unpickle_class_args, (ntl_mat_ZZ, (self.__nrows, self.__ncols, self.list()))
 
     def __repr__(self):
-        """
+        r"""
         Return the string representation of ``self``.
 
         EXAMPLES::

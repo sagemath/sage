@@ -117,7 +117,7 @@ cdef class Morphism(Map):
         return s
 
     def _default_repr_(self):
-        """
+        r"""
         Return a string representation of this morphism.
 
         EXAMPLES::

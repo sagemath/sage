@@ -182,7 +182,7 @@ cdef class ntl_mat_GF2E():
         return unpickle_class_args, (ntl_mat_GF2E, (self.modulus_context(), self.x.NumRows(), self.x.NumCols(), self.list()))
 
     def __repr__(self):
-        """
+        r"""
         Return the string representation of ``self``.
 
         EXAMPLES::

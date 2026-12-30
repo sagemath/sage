@@ -879,7 +879,7 @@ cdef class CachedFunction():
     # other questions to the cached function.
 
     def _instancedoc_(self):
-        """
+        r"""
         Provide documentation for the cached function.
 
         A cached function shall inherit the documentation
