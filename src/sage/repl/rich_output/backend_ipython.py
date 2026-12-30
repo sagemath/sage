@@ -57,6 +57,8 @@ class BackendIPython(BackendBase):
         """
         shell = kwds['shell']
         from sage.repl.display.formatter import SageDisplayFormatter
+        if isinstance(shell.display_formatter, SageDisplayFormatter):
+            return
         shell.display_formatter = SageDisplayFormatter(parent=shell)
         shell.configurables.append(shell.display_formatter)
 

@@ -1616,8 +1616,28 @@ def run_doctests(module, options=None):
             cpu time: ... seconds
             cumulative wall time: ... seconds
         Features detected...
+
+    TESTS:
+
+    The shell must still display results after running doctests
+    (:issue:`37849`, :issue:`24866`)::
+
+        sage: from sage.repl.interpreter import get_test_shell
+        sage: shell = get_test_shell()
+        sage: formatter = shell.display_formatter
+        sage: run_doctests(tmp_filename(ext='.sage'))
+        Running doctests with ID ...
+        All tests passed!
+        ...
+        sage: shell.display_formatter is formatter
+        True
+        sage: shell.run_cell('42')
+        42
+        sage: shell.quit()
     """
     import sys
+    from IPython.core.getipython import get_ipython
+    from sage.repl.rich_output import get_display_manager
     sys.stdout.flush()
 
     def stringify(x):
@@ -1644,14 +1664,16 @@ def run_doctests(module, options=None):
 
     # Determine whether we're in doctest mode
     save_dtmode = sage.doctest.DOCTEST_MODE
+    IP = get_ipython()
+    dm = get_display_manager()
+    old_backend = dm._backend
+    old_preferences = dm.preferences
 
     # We need the following if we're not in DOCTEST_MODE
     # Tell IPython to avoid colors: it screws up the output checking.
     if not save_dtmode:
         if options.debug:
             raise ValueError("You should not try to run doctests with a debugger from within Sage: IPython objects to embedded shells")
-        from IPython.core.getipython import get_ipython
-        IP = get_ipython()
         if IP is not None:
             old_color = IP.colors
             IP.run_line_magic('colors', 'nocolor')
@@ -1665,6 +1687,9 @@ def run_doctests(module, options=None):
         if not save_dtmode and IP is not None:
             IP.run_line_magic('colors', old_color)
             IP.config.TerminalInteractiveShell.colors = old_config_color
+        if dm._backend is not old_backend:
+            dm.switch_backend(old_backend, shell=IP)
+            dm._preferences = old_preferences
 
 
 ###############################################################################
