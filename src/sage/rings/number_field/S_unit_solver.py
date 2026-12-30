@@ -2774,6 +2774,16 @@ def solve_S_unit_equation(K, S, prec=106, include_exponents=True, include_bound=
         sage: K.<xi> = NumberField(x^2 + x + 1)
         sage: solve_S_unit_equation(K, [])
         [((1,), (5,), xi + 1, -xi)]
+
+    In rank zero the bound is the largest reduced torsion exponent,
+    even when there are no solutions::
+
+        sage: sols, bound = K.S_unit_solutions(include_exponents=True, include_bound=True)
+        sage: (a, b, u, v), = sols
+        sage: bound, sorted([a, b]), u + v
+        (5, [(1,), (5,)], 1)
+        sage: QuadraticField(-1, 'i').S_unit_solutions(include_bound=True)
+        ([], 3)
     """
     # Checks to make sure inputs are legal
     # K must be an absolute extension:
@@ -2789,6 +2799,8 @@ def solve_S_unit_equation(K, S, prec=106, include_exponents=True, include_bound=
     A = K.roots_of_unity()
     w = K.number_of_roots_of_unity()
     if SUK.rank() == 0:
+        # The only exponent is taken modulo w, with representatives 0, ..., w-1.
+        final_LLL_bound = w - 1
         # Since the rank is 0, K is imaginary quadratic and S is empty
         # Only possibilities are combinations of roots of unity
         # and this can only occur when there are 6 roots of unity, when
