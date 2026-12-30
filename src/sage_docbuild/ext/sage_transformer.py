@@ -482,7 +482,7 @@ class DoctestTransformer:
         else:
             header = [f".. rubric:: {section}"]
             if add_codeblock:
-                header.append(".. code-block::")
+                header.extend(["", "::"])
             else:
                 lines = self._dedent(lines)
         if lines:

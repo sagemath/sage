@@ -88,7 +88,7 @@ class SagecodeTransform(SphinxTransform):
                     container += content
                     parent.insert(index, container)
                     index += 1
-                    if isinstance(prev_node, nodes.paragraph):
+                    if isinstance(prev_node, (nodes.paragraph, nodes.rubric)):
                         prev_node['classes'].append('with-sage-tab')
 
                     # Tab for preparsed version
@@ -122,7 +122,7 @@ class SagecodeTransform(SphinxTransform):
                     container += content
                     parent.insert(index, container)
                     index += 1
-                    if isinstance(prev_node, nodes.paragraph):
+                    if isinstance(prev_node, (nodes.paragraph, nodes.rubric)):
                         prev_node['classes'].append('with-python-tab')
 
                     if SAGE_LIVE_DOC == 'yes':
@@ -158,7 +158,7 @@ class SagecodeTransform(SphinxTransform):
                         container += content
                         parent.insert(index, container)
                         index += 1
-                        if isinstance(prev_node, nodes.paragraph):
+                        if isinstance(prev_node, (nodes.paragraph, nodes.rubric)):
                             prev_node['classes'].append('with-sage-live-tab')
 
 

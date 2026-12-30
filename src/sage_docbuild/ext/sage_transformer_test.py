@@ -298,7 +298,8 @@ def test_transform_examples_section_with_double_colon():
     result = dt.transform()
     assert result == [
         ".. rubric:: Examples:",
-        ".. code-block::",
+        "",
+        "::",
         "",
         "    sage: foo1",
         "    sage: foo2",
