@@ -680,12 +680,12 @@ cdef class Matrix_gfpn_dense(Matrix_dense):
 
         INPUT:
 
-        - ``iDst`` - the row to be copied to in ``self``.
-        - ``jDst`` - the column to be copied to in ``self``.
-        - ``src`` - the matrix to copy from. Should be a Matrix_gfpn_dense with
-                    the same base ring as ``self``.
-        - ``iSrc``  - the row to be copied from in ``src``.
-        - ``jSrc`` - the column to be copied from in ``src``.
+        - ``iDst`` -- the row to be copied to in ``self``
+        - ``jDst`` -- the column to be copied to in ``self``
+        - ``src`` -- a :class:`Matrix_gfpn_dense` with the same base ring as
+          ``self``; the matrix to copy from
+        - ``iSrc`` -- the row to be copied from in ``src``
+        - ``jSrc`` -- the column to be copied from in ``src``
 
         TESTS::
 

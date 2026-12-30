@@ -75,7 +75,7 @@ from sage.structure.element import coercion_model, parent
 from sage.structure.richcmp import richcmp, richcmp_method
 
 
-def is_FreeGroup(x):
+def is_FreeGroup(x) -> bool:
     """
     Test whether ``x`` is a :class:`FreeGroup_class`.
 
@@ -938,7 +938,7 @@ class FreeGroup_class(CachedRepresentation, Group, ParentLibGAP):
 
         - ``relations`` -- list/tuple/iterable with the elements of
           the free group
-        - further named arguments, that are passed to the constructor
+        - ``kwds`` -- further named arguments, that are passed to the constructor
           of a finitely presented group
 
         OUTPUT:

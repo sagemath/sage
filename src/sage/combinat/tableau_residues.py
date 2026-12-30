@@ -313,7 +313,7 @@ class ResidueSequence(ClonableArray,
 
         INPUT:
 
-        - ``k`` --- an integer between 1 and the length of the residue
+        - ``k`` -- an integer between 1 and the length of the residue
           sequence ``self``
 
         The ``k``-th residue is the ``e``-residue (see
