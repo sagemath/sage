@@ -765,3 +765,34 @@ def test_tmatrix_full_matrices(n):
         n, _construct_cooper_wallis_smallcase, hadamard_matrix_cooper_wallis_smallcases
     )
     assert set(H.row(0)) == set(H.column(0)) == {1}
+
+
+@pytest.mark.longlong
+def test_farrell_7924():
+    """Verify the published ordering, all row distances, and Sage dispatch."""
+    from hashlib import sha256
+
+    import numpy as np
+
+    from sage.combinat.matrices.hadamard_matrix import (
+        _farrell_7924_array,
+        hadamard_matrix,
+    )
+    from sage.rings.integer_ring import ZZ
+
+    n = 7924
+    signs = _farrell_7924_array()
+    assert signs.shape == (n, n)
+    assert sha256(signs).hexdigest() == (
+        "554a101157ed2786971c38f15414431237813793ebc473178ee854cd55d237fa"
+    )
+    assert ((signs == 1) | (signs == -1)).all()
+    masks = [int.from_bytes(row, "little")
+             for row in np.packbits(signs < 0, axis=1, bitorder="little")]
+    for i, mask in enumerate(masks):
+        assert all((mask ^ other).bit_count() == n // 2 for other in masks[:i])
+
+    H = hadamard_matrix(n, check=False)
+    assert H.dimensions() == (n, n)
+    assert H.base_ring() is ZZ
+    assert set(H.row(0)) == set(H.column(0)) == {1}
