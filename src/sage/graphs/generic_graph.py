@@ -4804,12 +4804,28 @@ class GenericGraph(GenericGraph_pyx):
             False
             sage: Graph([[0, 42, 'John'], [(42, 'John')]]).is_eulerian()
             False
+
+        A vertex with a loop is a component with an edge::
+
+            sage: g = Graph([(0, 0), (1, 1)], loops=True)
+            sage: g.is_eulerian()
+            False
+            sage: g = Graph([(0, 1), (2, 2)], loops=True)
+            sage: g.is_eulerian(path=True)
+            False
+            sage: g = DiGraph([(0, 0), (1, 1)], loops=True)
+            sage: g.is_eulerian()
+            False
+            sage: g = Graph([(0, 0)], loops=True)
+            sage: g.add_vertex(1)
+            sage: g.is_eulerian()
+            True
         """
         # unconnected graph can still be Eulerian if all components
         # up to one doesn't contain any edge
         nontrivial_components = 0
         for cc in self.connected_components(sort=False):
-            if len(cc) > 1:
+            if len(cc) > 1 or self.has_edge(cc[0], cc[0]):
                 nontrivial_components += 1
             if nontrivial_components > 1:
                 return False
