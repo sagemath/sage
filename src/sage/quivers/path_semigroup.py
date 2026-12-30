@@ -28,6 +28,7 @@ from sage.quivers.paths import QuiverPath
 from sage.quivers.representation import QuiverRep
 from sage.rings.integer import Integer
 from sage.rings.integer_ring import ZZ
+from sage.rings.polynomial.polynomial_ring import polygen
 from sage.structure.parent import Parent
 from sage.structure.unique_representation import UniqueRepresentation
 
@@ -990,8 +991,7 @@ class PathSemigroup(UniqueRepresentation, Parent):
             sage: len([p for p in S.iter_paths_by_length_and_startpoint(10,1) if p.terminal_vertex()==2])
             341
         """
-        P = ZZ['t']
-        t = P.gen()
+        t = polygen(ZZ, 't')
         M = self._quiver.adjacency_matrix()
         out = ~(1 - M * t)
         out.set_immutable()

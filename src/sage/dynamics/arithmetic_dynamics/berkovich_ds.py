@@ -1,4 +1,3 @@
-# sage.doctest: needs sage.rings.padics
 r"""
 Dynamical systems on Berkovich space over `\CC_p`.
 
@@ -120,7 +119,6 @@ class DynamicalSystem_Berkovich(Element, metaclass=InheritComparisonClasscallMet
 
     We can create dynamical systems which act on Berkovich spaces backed by number fields::
 
-        sage: # needs sage.rings.number_field
         sage: R.<z> = QQ[]
         sage: A.<a> = NumberField(z^2 + 1)
         sage: ideal = A.prime_above(2)
@@ -135,7 +133,6 @@ class DynamicalSystem_Berkovich(Element, metaclass=InheritComparisonClasscallMet
     We can use the optional parameter ``ideal`` to create the
     same dynamical system more efficiently::
 
-        sage: # needs sage.rings.number_field
         sage: R.<z> = QQ[]
         sage: A.<a> = NumberField(z^2 + 1)
         sage: prime_ideal = A.prime_above(2)
@@ -206,7 +203,7 @@ class DynamicalSystem_Berkovich(Element, metaclass=InheritComparisonClasscallMet
         sage: B = Berkovich_Cp_Projective(P, 3)
         sage: H = DynamicalSystem_Berkovich([x*y^2, x^3 + 20*y^3], B)
         sage: Q4 = B(1/9, 1.5)
-        sage: H(Q4)                                                                     # needs sage.rings.number_field
+        sage: H(Q4)
         Type III point centered at (81/14581 : 1) of radius 0.00205761316872428
 
     Alternatively, if checking for poles in the disk has been done already,
@@ -428,7 +425,6 @@ class DynamicalSystem_Berkovich(Element, metaclass=InheritComparisonClasscallMet
 
         ::
 
-            sage: # needs sage.rings.number_field
             sage: R.<z> = QQ[]
             sage: A.<a> = NumberField(z^3 + 20)
             sage: P.<x,y> = ProjectiveSpace(A, 1)
@@ -586,7 +582,6 @@ class DynamicalSystem_Berkovich_projective(DynamicalSystem_Berkovich):
 
         ::
 
-            sage: # needs sage.rings.number_field
             sage: Q.<z> = QQ[]
             sage: A.<a> = NumberField(z^3 + 20)
             sage: ideal = A.prime_above(3)
@@ -674,7 +669,6 @@ class DynamicalSystem_Berkovich_projective(DynamicalSystem_Berkovich):
 
         ::
 
-            sage: # needs sage.rings.number_field
             sage: P.<x,y> = ProjectiveSpace(QQ, 1)
             sage: f = DynamicalSystem_Berkovich([x^2 + y^2, y^2], ideal=5)
             sage: R.<z> = QQ[]
@@ -690,7 +684,6 @@ class DynamicalSystem_Berkovich_projective(DynamicalSystem_Berkovich):
         the base ring of ``M`` and of this dynamical system are not the
         same::
 
-            sage: # needs sage.rings.number_field
             sage: ideal = A.ideal(5).factor()[1][0]; ideal
             Fractional ideal (-2*a - 1)
             sage: g = f.conjugate(conj, new_ideal=ideal)
@@ -734,7 +727,6 @@ class DynamicalSystem_Berkovich_projective(DynamicalSystem_Berkovich):
 
         ::
 
-            sage: # needs sage.rings.number_field
             sage: R.<z> = QQ[]
             sage: A.<a> = NumberField(z^3 + 20)
             sage: P.<x,y> = ProjectiveSpace(A, 1)

@@ -122,6 +122,7 @@ class EllipticCurveFactory(UniqueFactory):
 
     We create a curve from a Cremona label::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: EllipticCurve('37b2')
         Elliptic Curve defined by y^2 + y = x^3 + x^2 - 1873*x - 31833 over Rational Field
         sage: EllipticCurve('5077a')
@@ -131,11 +132,13 @@ class EllipticCurveFactory(UniqueFactory):
 
     Old Cremona labels are allowed::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: EllipticCurve('2400FF')
         Elliptic Curve defined by y^2 = x^3 + x^2 + 2*x + 8 over Rational Field
 
     Unicode labels are allowed::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: EllipticCurve(u'389a')
         Elliptic Curve defined by y^2 + y = x^3 + x^2 - 2*x over Rational Field
 
@@ -199,6 +202,7 @@ class EllipticCurveFactory(UniqueFactory):
 
     We can explicitly specify the `j`-invariant::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve(j=1728); E; E.j_invariant(); E.label()
         Elliptic Curve defined by y^2 = x^3 - x over Rational Field
         1728
@@ -232,6 +236,7 @@ class EllipticCurveFactory(UniqueFactory):
     coefficients are identical, even when they are constructed in
     different ways (see :issue:`11474`)::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: EllipticCurve('11a3') is EllipticCurve(QQ, [0, -1, 1, 0, 0])
         True
 
@@ -418,6 +423,7 @@ class EllipticCurveFactory(UniqueFactory):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: EllipticCurve.create_key_and_extra_args(j=8000)
             ((Rational Field, (0, 1, 0, -3, 1)), {})
 
@@ -425,6 +431,7 @@ class EllipticCurveFactory(UniqueFactory):
         label, the invariants from the database are returned as
         ``extra_args``::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: key, data = EllipticCurve.create_key_and_extra_args('389.a1')
             sage: key
             (Rational Field, (0, 1, 1, -2, 0))
@@ -449,6 +456,7 @@ class EllipticCurveFactory(UniqueFactory):
         database, which can be used to specify an alternative set of
         generators for the Mordell-Weil group::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: key, data = EllipticCurve.create_key_and_extra_args('5077a1', gens=[[1, -1], [-2, 3], [4, -7]])
             sage: data['gens']
             [[1, -1], [-2, 3], [4, -7]]
@@ -462,6 +470,7 @@ class EllipticCurveFactory(UniqueFactory):
         A consequence of this is that passing keyword arguments only
         works when constructing an elliptic curve the first time::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('433a1', gens=[[-1, 1], [3, 4]])
             sage: E.gens()
             [(-1 : 1 : 1), (3 : 4 : 1)]
@@ -579,9 +588,11 @@ class EllipticCurveFactory(UniqueFactory):
 
         ``names`` is ignored at the moment, however it is used to support a convenient way to get a generator::
 
+            sage: # needs database_cremona_mini_ellcurve eclib
             sage: E.<P> = EllipticCurve(QQ, [1, 3])
             sage: P
             (-1 : 1 : 1)
+
             sage: E.<P> = EllipticCurve(GF(5), [1, 3])
             sage: P
             (4 : 1 : 1)
@@ -816,11 +827,13 @@ def EllipticCurve_from_j(j, minimal_twist: bool = True) -> EllipticCurve_generic
 
     EXAMPLES::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve_from_j(0); E; E.j_invariant(); E.label()
         Elliptic Curve defined by y^2 + y = x^3 over Rational Field
         0
         '27a3'
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve_from_j(1728); E; E.j_invariant(); E.label()
         Elliptic Curve defined by y^2 = x^3 - x over Rational Field
         1728
@@ -1057,6 +1070,7 @@ def EllipticCurve_from_cubic(F, P=None, morphism=True):
     First we find that the Fermat cubic is isomorphic to the curve
     with Cremona label 27a1::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: R.<x,y,z> = QQ[]
         sage: cubic = x^3 + y^3 + z^3
         sage: P = [1,-1,0]
@@ -1165,13 +1179,15 @@ def EllipticCurve_from_cubic(F, P=None, morphism=True):
     the generator::
 
         sage: E = f.codomain()
+        sage: finv = f.inverse()
+
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: E.label()
         '720e2'
         sage: E.rank()
         1
         sage: R = E.gens()[0]; R
         (-17280000/2527 : 9331200000/6859 : 1)
-        sage: finv = f.inverse()
         sage: [finv(k*R) for k in range(1,10)]
         [(-4 : 1 : 0),
         (-1 : 4 : 1),
@@ -1693,6 +1709,7 @@ def EllipticCurves_with_good_reduction_outside_S(S=[], proof=None, verbose=False
 
     EXAMPLES::
 
+        sage: # needs database_cremona_mini_ellcurve eclib
         sage: EllipticCurves_with_good_reduction_outside_S([])
         []
         sage: elist = EllipticCurves_with_good_reduction_outside_S([2])
@@ -1708,14 +1725,15 @@ def EllipticCurves_with_good_reduction_outside_S(S=[], proof=None, verbose=False
 
     Without ``Proof=False``, this example gives two warnings::
 
-        sage: elist = EllipticCurves_with_good_reduction_outside_S([11], proof=False)   # long time (14s on sage.math, 2011)
-        sage: len(elist)                                                                # long time
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
+        sage: elist = EllipticCurves_with_good_reduction_outside_S([11], proof=False)
+        sage: len(elist)
         12
-        sage: ', '.join(e.label() for e in elist)                                       # long time
+        sage: ', '.join(e.label() for e in elist)
         '11a1, 11a2, 11a3, 121a1, 121a2, 121b1, 121b2, 121c1, 121c2, 121d1, 121d2, 121d3'
 
-        sage: # long time
-        sage: elist = EllipticCurves_with_good_reduction_outside_S([2,3])               # long time (26s on sage.math, 2011)
+        sage: # long time, needs database_cremona_mini_ellcurve eclib
+        sage: elist = EllipticCurves_with_good_reduction_outside_S([2,3])
         sage: len(elist)
         752
         sage: conds = sorted(set([e.conductor() for e in elist]))

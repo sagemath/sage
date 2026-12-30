@@ -367,18 +367,14 @@ class Polyhedron_base7(Polyhedron_base6):
         INPUT:
 
         - ``arg`` -- a cdd or LattE description string
-
         - ``algorithm`` -- (default: ``'triangulate'``) the integration method;
           use 'triangulate' for polytope triangulation or 'cone-decompose' for
           tangent cone decomposition method
-
         - ``raw_output`` -- if ``True`` then return directly the output string
           from LattE
-
         - ``verbose`` -- if ``True`` then return directly verbose output from
           LattE
-
-        - For all other options, consult the LattE manual.
+        - ``**kwargs`` -- for all other options, consult the LattE manual
 
         OUTPUT: a rational value, or a string if ``raw_output`` if set to ``True``
 
@@ -519,7 +515,7 @@ class Polyhedron_base7(Polyhedron_base6):
 
             sage: polytopes.icosahedron().volume()
             5/12*sqrt5 + 5/4
-            sage: numerical_approx(_)  # abs tol 1e9
+            sage: numerical_approx(_)  # abs tol 1e-9
             2.18169499062491
 
         When considering lower-dimensional polytopes, we can ask for the

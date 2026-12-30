@@ -628,7 +628,7 @@ def cantor_product(*args, **kwds):
 
     INPUT:
 
-    - a certain number of iterables
+    - ``*args`` -- a certain number of iterables
 
     - ``repeat`` -- an optional integer. If it is provided, the input is
       repeated ``repeat`` times

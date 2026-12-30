@@ -866,10 +866,9 @@ class BruhatTitsTree(SageObject, UniqueRepresentation):
 
         INPUT:
 
-        - ``v`` -- a 2x2 matrix representing a vertex ``boundary``
-
-        - a list of matrices (default: ``None``); if omitted, finds the
-          geodesic from ``v`` to the central vertex
+        - ``v`` -- a 2x2 matrix representing a vertex
+        - ``boundary`` -- a list of matrices (default: ``None``); if omitted,
+          finds the geodesic from ``v`` to the central vertex
 
         OUTPUT:
 
@@ -2408,8 +2407,8 @@ class BruhatTitsQuotient(SageObject, UniqueRepresentation):
 
         INPUT:
 
-        - ``amount`` Integer (default: 1). The amount by which to
-          increase the precision.
+        - ``amount`` -- Integer (default: 1); the amount by which to
+          increase the precision
 
         EXAMPLES::
 
@@ -3684,6 +3683,7 @@ class BruhatTitsQuotient(SageObject, UniqueRepresentation):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('21a1')
             sage: X = BruhatTitsQuotient(7,3)
             sage: f = X.harmonic_cocycle_from_elliptic_curve(E,10)

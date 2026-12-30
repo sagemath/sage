@@ -930,7 +930,7 @@ class GroupMixinLibGAP:
             raise NotImplementedError('group must be finite')
         return tuple(self.element_class(self, g) for g in self.gap().AsList())
 
-    def is_isomorphic(self, H):
+    def is_isomorphic(self, H) -> bool:
         """
         Test whether ``self`` and ``H`` are isomorphic groups.
 

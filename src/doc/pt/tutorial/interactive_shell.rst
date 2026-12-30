@@ -338,11 +338,6 @@ indicar algum problema de performance que vale a pena investigar.
     sage: time g = maxima('1938^99484')
     CPU times: user 0.00 s, sys: 0.00 s, total: 0.00 s
     Wall time: 0.30
-    sage: kash(0)
-    0
-    sage: time g = kash('1938^99484')
-    CPU times: user 0.00 s, sys: 0.00 s, total: 0.00 s
-    Wall time: 0.04
     sage: mathematica(0)
             0
     sage: time g = mathematica('1938^99484')

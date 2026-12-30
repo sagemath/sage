@@ -3463,9 +3463,8 @@ class TwoTernaryQuadratics(TwoAlgebraicForms):
 
         INPUT:
 
-        - ``Delta``, ``Theta``, ``Theta_prime``, ``Delta_prime``,
-          ``S``, ``S_prime``, ``F``, ``J`` -- polynomials from the
-          same polynomial ring.
+        - ``Delta``, ``Theta``, ``Theta_prime``, ``Delta_prime``, ``S``, ``S_prime``, ``F``, ``J`` --
+          polynomials from the same polynomial ring
 
         OUTPUT:
 
@@ -3846,9 +3845,8 @@ class TwoQuaternaryQuadratics(TwoAlgebraicForms):
 
         INPUT:
 
-        - ``Delta``, ``Theta``, ``Phi``, ``Theta_prime``,
-          ``Delta_prime``, ``U``, ``V``, ``T``, ``T_prime``, ``J`` --
-          polynomials from the same polynomial ring.
+        - ``Delta``, ``Theta``, ``Phi``, ``Theta_prime``, ``Delta_prime``, ``U``, ``V``, ``T``, ``T_prime``, ``J`` --
+          polynomials from the same polynomial ring
 
         OUTPUT:
 

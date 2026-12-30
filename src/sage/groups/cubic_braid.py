@@ -1725,9 +1725,9 @@ class CubicBraidGroup(UniqueRepresentation, FinitelyPresentedGroup):
 
         raise ValueError("no classical embedding defined")
 
-    # ----------------------------------------------------------------------------------
-    # as_refection_group
-    # ----------------------------------------------------------------------------------
+    # ---------------------------------------------------------------------
+    # as_reflection_group
+    # ---------------------------------------------------------------------
     def as_reflection_group(self):
         r"""
         Return an isomorphic image of ``self`` as irreducible complex
@@ -1985,7 +1985,7 @@ class CubicBraidGroup(UniqueRepresentation, FinitelyPresentedGroup):
 
     cardinality = order
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return if ``self`` is a finite group or not.
 

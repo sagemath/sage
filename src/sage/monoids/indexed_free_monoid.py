@@ -290,8 +290,20 @@ class IndexedMonoidElement(MonoidElement):
             sage: a,b,c,d,e = [F.gen(i) for i in range(5)]
             sage: (a*c^3).support()
             [0, 2]
+
+        The output respects the sorting print options::
+
+            sage: F = FreeAbelianMonoid(index_set=ZZ)
+            sage: x = F.gen(1) * F.gen(3) * F.gen(2)
+            sage: x.support()
+            [1, 2, 3]
+            sage: F.print_options(sorting_reverse=True)
+            sage: x.support()
+            [3, 2, 1]
+            sage: F.print_options(sorting_reverse=False)
         """
         supp = {key for key, exp in self._sorted_items() if exp}
+        print_options = self.parent().print_options()
         try:
             return sorted(supp, key=print_options['sorting_key'],
                           reverse=print_options['sorting_reverse'])

@@ -526,8 +526,10 @@ def symbolic_sum(expression, *args, **kwds):
     Another binomial identity (:issue:`7952`)::
 
         sage: t, k, i = var('t,k,i')
-        sage: sum(binomial(i + t, t), i, 0, k)
-        binomial(k + t + 1, t + 1)
+        sage: s = sum(binomial(i + t, t), i, 0, k); s                                   # random - depends on maxima version
+        binomial(k + t + 1, k)
+        sage: bool(s == binomial(k + t + 1, k))
+        True
 
     Summing a hypergeometric term::
 
@@ -1673,6 +1675,7 @@ def rank(x):
 
     We compute the rank of an elliptic curve::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve([0,0,1,-1,0])
         sage: rank(E)
         1
@@ -1686,10 +1689,11 @@ def regulator(x):
 
     EXAMPLES::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: x = polygen(ZZ, 'x')
         sage: regulator(NumberField(x^2 - 2, 'a'))
         0.881373587019543
-        sage: regulator(EllipticCurve('11a'))
+        sage: regulator(EllipticCurve('11a'))  # needs eclib
         1.00000000000000
     """
     return x.regulator()

@@ -50,6 +50,11 @@ that will work best for you. This includes building from source,
 obtaining Sage from a package manager, using a container image, or using
 Sage in the cloud.
 
+On Linux and macOS, Homebrew users can install `dimpase/tap/sagemath` to run
+Sage, or use `dimpase/tap/sagemath-deps` to build their own checkout. See
+[Installing Sage with Homebrew (including Linuxbrew)](src/doc/en/installation/homebrew.rst)
+for tap setup and commands.
+
 **This README contains self-contained instructions for building Sage from source.**
 This requires you to clone the git repository (as described in this README) or download the
 [sources](https://www.sagemath.org/download-source.html) in the form
@@ -224,7 +229,7 @@ in the Installation Guide.
     - Python 3.13 or newer with a full standard library installation.
       Sage no longer builds its own copy of Python; you must provide a
       system Python or another external Python installation.
-      Sage's `./configure` currently requires Python `>= 3.12` and `< 3.15`,
+      Sage's `./configure` currently requires Python `>= 3.13` and `< 3.16`,
       with modules including `sqlite3`, `ctypes`, `math`, `hashlib`,
       `socket`, `ssl`, `ensurepip`, and `zlib`.
       See the [installation guide](https://doc.sagemath.org/html/en/installation/source-distro.html#using-an-external-python-installed-by-uv)
@@ -369,11 +374,11 @@ in the Installation Guide.
     Sage no longer builds its own copy of Python, so `./configure` must
     find a suitable external interpreter. If you want to use a Python
     installed with `uv` instead of your system package manager's Python,
-    Sage's `./configure` check currently expects Python `>= 3.12` and
-    `< 3.15`. On Python 3.12 and newer, it also requires `setuptools`,
-    because the configure test creates a fresh virtual environment from
-    the selected interpreter and builds small extension modules there.
-    For a `uv`-managed Python, one working setup is:
+    Sage's `./configure` check currently expects Python `>= 3.13` and
+    `< 3.16`. It also requires `setuptools`, because the configure test
+    creates a fresh virtual environment from the selected interpreter and
+    builds small extension modules there. For a `uv`-managed Python,
+    one working setup is:
 
         $ uv python install 3.13
         $ PYTHON3="$(uv python find --managed-python --resolve-links 3.13)"
@@ -561,7 +566,7 @@ Sage's main dependencies (for those dependencies not supplied by the user's
 system).
 
 Sage no longer builds its own Python interpreter. Instead, `./configure`
-selects a system or other external Python (`>= 3.12`, `< 3.15`) and uses it
+selects a system or other external Python (`>= 3.13`, `< 3.16`) and uses it
 to create `SAGE_VENV`.
 
 Sage's Python library is built and installed as a standard Python project via
