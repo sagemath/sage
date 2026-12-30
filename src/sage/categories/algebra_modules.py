@@ -72,8 +72,9 @@ class AlgebraModules(Category_module):
             sage: AlgebraModules.an_instance()
             Category of algebra modules over Univariate Polynomial Ring in x over Rational Field
         """
+        from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
         from sage.rings.rational_field import QQ
-        return cls(QQ['x'])
+        return cls(PolynomialRing(QQ, 'x'))
 
     def algebra(self):
         """
