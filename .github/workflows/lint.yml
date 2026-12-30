@@ -56,7 +56,9 @@ jobs:
 
     - name: Validate docstring markup as RST
       if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
-      run: uv run --frozen --only-group lint -- flake8 --select=RST src/sage/ --config src/tox.ini
+      run: |
+        echo "::add-matcher::.github/workflows/flake8-rst-problem-matcher.json"
+        uv run --frozen --only-group lint -- flake8 --select=RST src/sage/ --config src/tox.ini
 
     - name: TOML format check with taplo
       uses: docker://tamasfe/taplo:0.10.0
