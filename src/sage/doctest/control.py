@@ -50,7 +50,7 @@ from sage.doctest.parsing import (
     unparse_optional_tags,
 )
 from sage.doctest.reporting import DocTestReporter
-from sage.doctest.sources import DictAsObject, FileDocTestSource, get_basename
+from sage.doctest.sources import FileDocTestSource, get_basename
 from sage.doctest.util import Timer, count_noun, dict_difference
 from sage.env import (
     DOT_SAGE,
@@ -132,6 +132,7 @@ class DocTestDefaults(SageObject):
         self.all_except = None
         self.installed = False
         self.logfile = None
+        self.junitxml = None
         self.long = False
         self.warn_long = -1.0
         self.randorder = None
@@ -1153,6 +1154,7 @@ class DocTestController(SageObject):
                 nfiles += 1
             else:
                 nother += 1
+        self.reporter = DocTestReporter(self)
         if self.sources:
             filestr = ", ".join(([count_noun(nfiles, "file")] if nfiles else []) +
                                 ([count_noun(nother, "other source")] if nother else []))
@@ -1168,7 +1170,6 @@ class DocTestController(SageObject):
             if self.baseline_stats:
                 self.log(f"Using --baseline-stats-path={self.options.baseline_stats_path}")
             self.log("Doctesting %s%s%s." % (filestr, threads, iterations))
-            self.reporter = DocTestReporter(self)
             self.dispatcher = DocTestDispatcher(self)
             N = self.options.global_iterations
             for _ in range(N):
@@ -1183,7 +1184,6 @@ class DocTestController(SageObject):
                     self.cleanup(False)
         else:
             self.log("No files to doctest")
-            self.reporter = DictAsObject({'error_status': 0, 'stats': {}})
 
     def cleanup(self, final=True):
         """
@@ -1281,7 +1281,7 @@ class DocTestController(SageObject):
         # Options with one argument
         for o in ("timeout", "die_timeout", "logfile", "warn_long", "randorder",
                   "random_seed", "global_iterations", "file_iterations",
-                  "environment", "baseline_stats_path", "stats_path"):
+                  "environment", "baseline_stats_path", "stats_path", "junitxml"):
             if o in opt:
                 cmd += "--%s=%s " % (o.replace('_', '-'), opt[o])
         # One with a different dest

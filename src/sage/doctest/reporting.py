@@ -123,6 +123,7 @@ class DocTestReporter(SageObject):
         self.controller = controller
         self.postscript = {"lines": [], "cputime": 0, "walltime": 0}
         self.sources_completed = 0
+        self.junit_cases = []
         self.stats = {}
         self.error_status = 0
 
@@ -487,6 +488,7 @@ class DocTestReporter(SageObject):
             basename = source.basename
             baseline = self.controller.source_baseline(source)
             self.report_head(source)
+            fail_msg = None
             try:
                 ntests, result_dict = results
             except (TypeError, ValueError):
@@ -534,11 +536,13 @@ class DocTestReporter(SageObject):
                     cpu = 1e6
                 if result_dict.err == 'badresult':
                     self._log_failure(source, "Error in doctesting framework (bad result returned)", "error", output)
-                    postscript['lines'].append(self.report_head(source, "Testing error: bad result"))
+                    fail_msg = "Testing error: bad result"
+                    postscript['lines'].append(self.report_head(source, fail_msg))
                     self.error_status |= 64
                 elif result_dict.err == 'noresult':
                     self._log_failure(source, "Error in doctesting framework (no result returned)", "error", output)
-                    postscript['lines'].append(self.report_head(source, "Testing error: no result"))
+                    fail_msg = "Testing error: no result"
+                    postscript['lines'].append(self.report_head(source, fail_msg))
                     self.error_status |= 64
                 elif result_dict.err == 'tab':
                     if len(result_dict.tab_linenos) > 5:
@@ -547,11 +551,13 @@ class DocTestReporter(SageObject):
                     if len(result_dict.tab_linenos) > 1:
                         tabs = "s" + tabs
                     log("    Error: TAB character found at line%s" % (tabs))
-                    postscript['lines'].append(self.report_head(source, "Tab character found"))
+                    fail_msg = "Tab character found"
+                    postscript['lines'].append(self.report_head(source, fail_msg))
                     self.error_status |= 32
                 elif result_dict.err == 'line_number':
                     log("    Error: Source line number found")
-                    postscript['lines'].append(self.report_head(source, "Source line number found"))
+                    fail_msg = "Source line number found"
+                    postscript['lines'].append(self.report_head(source, fail_msg))
                     self.error_status |= 256
                 elif result_dict.err is not None:
                     # This case should not occur
@@ -636,11 +642,49 @@ class DocTestReporter(SageObject):
                     if not (self.controller.options.only_errors and not f):
                         log("    [%s, %s%.2fs wall]" % (total, "%s, " % (count_noun(f, "failure")) if f else "", wall))
 
+            if self.controller.options.junitxml:
+                from xml.etree import ElementTree as ET
+                duration = sum(getattr(result_dict, 'walltime', ()))
+                case = ET.Element('testcase', classname=basename, name=source.printpath, time=str(duration))
+                if fail_msg:
+                    if timeout or return_code or result_dict.err is not None:
+                        ET.SubElement(case, 'error', message=fail_msg).text = getattr(result_dict, 'tb', output)
+                    else:
+                        ET.SubElement(case, 'failure', message=fail_msg).text = getattr(result_dict, 'failure_output', output)
+                elif not ntests:
+                    ET.SubElement(case, 'skipped', message="No doctests run")
+                self.junit_cases.append(case)
+
             self.sources_completed += 1
 
         except Exception:
             import traceback
             log(traceback.format_exc(), end="")
+
+    def write_junit_xml(self, pytest_xml=None):
+        """
+        Write the doctest results and any pytest suite to a JUnit XML file.
+
+        Each completed source contributes one test case per global iteration.
+        See :meth:`finalize` for examples.
+        """
+        from xml.etree import ElementTree as ET
+
+        root = ET.Element('testsuites')
+        suite = ET.SubElement(root, 'testsuite', name='sage.doctest')
+        suite.extend(self.junit_cases)
+        suite.set('tests', str(len(suite)))
+        suite.set('time', str(sum(float(case.get('time')) for case in suite)))
+        for tag, attr in [('failure', 'failures'), ('error', 'errors'), ('skipped', 'skipped')]:
+            suite.set(attr, str(len(suite.findall(f'testcase/{tag}'))))
+        if pytest_xml and os.path.getsize(pytest_xml):
+            root.extend(ET.parse(pytest_xml).getroot())
+
+        # XML 1.0 forbids some characters that can occur in test output.
+        xml = ET.tostring(root, encoding='unicode')
+        xml = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]', '\ufffd', xml)
+        with open(self.controller.options.junitxml, 'w', encoding='utf-8') as stream:
+            stream.write(xml)
 
     def finalize(self):
         """
@@ -658,7 +702,7 @@ class DocTestReporter(SageObject):
             sage: from sage.doctest.util import Timer
             sage: import doctest
             sage: filename = sage.doctest.reporting.__file__
-            sage: DD = DocTestDefaults()
+            sage: DD = DocTestDefaults(junitxml=tmp_filename(ext=".xml"))
             sage: FDS = FileDocTestSource(filename, DD)
             sage: DC = DocTestController(DD, [filename])
             sage: DTR = DocTestReporter(DC)
@@ -709,6 +753,18 @@ class DocTestReporter(SageObject):
             Total time for all tests: 0.0 seconds
                 cpu time: 0.0 seconds
                 cumulative wall time: 0.0 seconds
+
+        Check the JUnit XML report::
+
+            sage: import xml.etree.ElementTree as ET
+            sage: DTR.write_junit_xml()
+            sage: suite = ET.parse(DD.junitxml).find('testsuite')
+            sage: [suite.get(k) for k in ('tests', 'errors', 'failures', 'skipped')]
+            ['4', '2', '1', '0']
+            sage: [node.get('message') for node in suite.findall('testcase/error')]
+            ['Timed out', 'Bad exit: 3']
+            sage: suite.find('testcase/failure').text
+            'Doctest output including the failure...'
 
         If we interrupted doctests, then the number of files tested
         will not match the number of sources on the controller::
