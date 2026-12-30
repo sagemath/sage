@@ -1985,7 +1985,7 @@ class CubicBraidGroup(UniqueRepresentation, FinitelyPresentedGroup):
 
     cardinality = order
 
-    def is_finite(self):
+    def is_finite(self) -> bool:
         r"""
         Return if ``self`` is a finite group or not.
 
