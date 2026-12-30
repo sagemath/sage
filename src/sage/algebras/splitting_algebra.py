@@ -32,6 +32,9 @@ AUTHORS:
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 from warnings import warn
 
 from sage.misc.flatten import flatten as flatten_list
@@ -40,6 +43,9 @@ from sage.misc.cachefunc import cached_method
 from sage.rings.polynomial.polynomial_quotient_ring import PolynomialQuotientRing_domain
 from sage.rings.polynomial.polynomial_quotient_ring_element import PolynomialQuotientRingElement
 from sage.structure.category_object import normalize_names
+
+if TYPE_CHECKING:
+    import builtins
 
 
 # -------------------------------------------------------------------------
@@ -102,7 +108,7 @@ class SplittingAlgebraElement(PolynomialQuotientRingElement):
 
         return super().is_unit()
 
-    def monomial_coefficients(self, copy=True) -> dict:
+    def monomial_coefficients(self, copy=True) -> builtins.dict:
         r"""
         Return the dictionary of ``self`` according to its lift to the cover.
 

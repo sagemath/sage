@@ -57,6 +57,10 @@ AUTHORS:
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 import sage.misc.prandom as random
 from sage.modules import free_module_element
 import sage.rings.abc
@@ -84,6 +88,9 @@ from sage.structure.gens_py import multiplicative_iterator
 from sage.structure.parent import Parent
 from sage.structure.richcmp import richcmp
 from sage.structure.sequence import Sequence
+
+if TYPE_CHECKING:
+    import builtins
 
 lazy_import('sage.libs.pari', 'pari')
 lazy_import('sage.rings.number_field.number_field', ['CyclotomicField', 'NumberField', 'NumberField_generic'])
@@ -2878,7 +2885,7 @@ class DirichletGroup_class(WithEqualityById, Parent):
         return s
 
     @cached_method
-    def decomposition(self) -> list:
+    def decomposition(self) -> builtins.list:
         r"""
         Return the Dirichlet groups of prime power modulus corresponding
         to primes dividing modulus.
@@ -3082,7 +3089,7 @@ class DirichletGroup_class(WithEqualityById, Parent):
 
     __iter__ = multiplicative_iterator
 
-    def list(self) -> list:
+    def list(self) -> builtins.list:
         """
         Return a list of the Dirichlet characters in this group.
 

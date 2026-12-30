@@ -54,10 +54,17 @@ TESTS::
 #                  https://www.gnu.org/licenses/
 # **************************************************************************
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from sage.structure.parent import Parent
 from sage.misc.cachefunc import cached_method
 from sage.categories.enumerated_sets import EnumeratedSets
 from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
+
+if TYPE_CHECKING:
+    import builtins
 
 
 class ConjugacyClass(Parent):
@@ -284,7 +291,7 @@ class ConjugacyClass(Parent):
                                   "is not implemented for infinite groups; "
                                   "use the iter function instead")
 
-    def list(self) -> list:
+    def list(self) -> builtins.list:
         r"""
         Return a list with all the elements of ``self``.
 

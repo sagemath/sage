@@ -23,7 +23,10 @@ AUTHORS:
 #
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
+from __future__ import annotations
+
 import itertools
+from typing import TYPE_CHECKING
 
 from sage.arith.misc import binomial
 from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
@@ -31,6 +34,9 @@ from sage.combinat.integer_vector import IntegerVectors
 from sage.rings.integer import Integer
 from sage.rings.integer_ring import ZZ
 from sage.structure.parent import Parent
+
+if TYPE_CHECKING:
+    import builtins
 
 
 def Combinations(mset, k=None, *, as_tuples=False):
@@ -561,7 +567,7 @@ class Combinations_setk(Combinations_msetk):
             return self._iterator_zero()
         return self._iterator(self.mset, self.k)
 
-    def list(self) -> list:
+    def list(self) -> builtins.list:
         """
         EXAMPLES::
 
