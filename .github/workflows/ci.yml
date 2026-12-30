@@ -225,6 +225,7 @@ jobs:
             mingw-w64-ucrt-x86_64-highs
             mingw-w64-ucrt-x86_64-mcqd
             mingw-w64-ucrt-x86_64-coin-or-cbc
+            mingw-w64-ucrt-x86_64-treedec
           path-type: inherit
 
       - name: Build

@@ -16,6 +16,8 @@ py_dep = py.dependency()
 fs = import('fs')
 
 is_windows = host_machine.system() == 'windows'
+# MinGW toolchain, in contrast to MSVC
+is_mingw = is_windows and meson.get_compiler('c').get_define('__MINGW32__') != ''
 
 # Additional targets
 py_with_pytest = py_module.find_installation(
