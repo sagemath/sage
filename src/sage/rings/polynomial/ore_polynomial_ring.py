@@ -502,6 +502,21 @@ class OrePolynomialRing(UniqueRepresentation, Parent):
 
             sage: S(x, check=True)
             x
+
+        The constants built above must be returned, not converted through
+        ``_polynomial_`` again — over a multivariate base ring this used to
+        recurse (:issue:`21857`)::
+
+            sage: R.<g0,g1,g2> = PolynomialRing(Frac(GF(2)['T']))
+            sage: S.<x> = OrePolynomialRing(R, R.frobenius_endomorphism())
+            sage: S.one()
+            1
+            sage: S(R.one())
+            1
+            sage: S.zero()
+            0
+            sage: parent(S(R.zero())) is S
+            True
         """
         C = self.element_class
         if isinstance(a, list):
@@ -511,14 +526,14 @@ class OrePolynomialRing(UniqueRepresentation, Parent):
 
             def build(check):
                 if a.is_zero():
-                    return P.zero()
+                    return C(self, [], check=False, construct=True)
                 return C(self, [a], check=check, construct=construct)
             if P is self:
                 return a
             if P is self.base_ring():
-                build(False)
-            elif P == self.base_ring() or self.base_ring().has_coerce_map_from(P):
-                build(True)
+                return build(False)
+            if P == self.base_ring() or self.base_ring().has_coerce_map_from(P):
+                return build(True)
         try:
             return a._polynomial_(self)
         except AttributeError:

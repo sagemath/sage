@@ -386,7 +386,7 @@ PKG_CHECK_MODULES([liblzma], [liblzma], [], [
 ########################################################################
 
 m4_pushdef([PYTHON_MIN_VERSION],               [3.13.0])
-m4_pushdef([PYTHON_LT_VERSION],                [3.15.0])
+m4_pushdef([PYTHON_LT_VERSION],                [3.16.0])
 
 AC_ARG_WITH([python],
             [AS_HELP_STRING([--with-python=PYTHON3],
@@ -643,7 +643,7 @@ AC_ARG_ENABLE([doc],
 AC_ARG_ENABLE([sagelib],
   AS_HELP_STRING([--disable-sagelib],
                  [disable build of the Sage library and packages depending on it]), [
-    for pkg in sagelib sage_docbuild sage_setup; do
+    for pkg in sagelib sage_docbuild; do
       AS_VAR_SET([SAGE_ENABLE_$pkg], [$enableval])
     done
   ])

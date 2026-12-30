@@ -263,7 +263,7 @@ class ParkingFunction(ClonableArray, metaclass=InheritComparisonClasscallMetacla
     def diagonal_reading_word(self) -> Permutation:
         r"""
         Return a diagonal word of the labelled Dyck path corresponding to parking
-        function (see [Hag08]_ p. 75).
+        function (see [Hag2008]_ p. 75).
 
         OUTPUT:
 
@@ -300,7 +300,7 @@ class ParkingFunction(ClonableArray, metaclass=InheritComparisonClasscallMetacla
         m = max(D)
         data = [L[-j - 1] for i in range(m + 1)
                 for j in range(len(L)) if D[-j - 1] == m - i]
-        return Permutation(data)  # type:ignore
+        return Permutation(data)
 
     diagonal_word = diagonal_reading_word
 
@@ -376,7 +376,7 @@ class ParkingFunction(ClonableArray, metaclass=InheritComparisonClasscallMetacla
                 j += 1
             out[self[i] + j] = i
         data = [out[i + 1] + 1 for i in range(len(self))]
-        return Permutation(data)  # type:ignore
+        return Permutation(data)
 
     def jump_list(self) -> list:  # cars displacements
         r"""
@@ -576,7 +576,7 @@ class ParkingFunction(ClonableArray, metaclass=InheritComparisonClasscallMetacla
     def dinv(self) -> int:
         r"""
         Return the number of inversions of a labelled Dyck path corresponding
-        to the parking function (see [Hag08]_ p. 74).
+        to the parking function (see [Hag2008]_ p. 74).
 
         Same as the cardinality of :meth:`dinversion_pairs`.
 
@@ -1193,9 +1193,18 @@ def from_labelled_dyck_word(LDW) -> PF:
         [4, 1, 1, 1]
         sage: from_labelled_dyck_word([2, 4, 0, 1, 0, 0, 3, 0])
         [2, 1, 4, 1]
+
+    TESTS:
+
+    Check that this is the inverse of
+    :meth:`ParkingFunction.to_labelled_dyck_word`::
+
+        sage: all(from_labelled_dyck_word(PF.to_labelled_dyck_word()) == PF
+        ....:     for n in range(4) for PF in ParkingFunctions(n))
+        True
     """
     L = [ell for ell in LDW if ell != 0]
-    D = DyckWord([Integer(not x.is_zero()) for x in LDW])  # type:ignore
+    D = DyckWord([Integer(x != 0) for x in LDW])  # type:ignore
     return from_labelling_and_area_sequence(L, D.to_area_sequence())
 
 

@@ -1165,7 +1165,7 @@ class RootLatticeRealizations(Category_over_base_ring):
                     if len(set(multilist)) == len(chain):
                         multichains.append(tuple([chain[i] for i in multilist]))
 
-            def is_saturated_chain(chain):
+            def is_saturated_chain(chain) -> bool:
                 for i in range(1, m + 1):
                     for j in range(1, m - i + 1):
                         for alpha in chain[i - 1]:
@@ -1184,9 +1184,10 @@ class RootLatticeRealizations(Category_over_base_ring):
                                     return False
                 return True
 
-            def is_componentwise_subset(chain1, chain2):
+            def is_componentwise_subset(chain1, chain2) -> bool:
                 return all(chain1[i].issubset(chain2[i])
                            for i in range(len(chain1)))
+
             from sage.combinat.posets.lattices import LatticePoset
             saturated_chains = [multichain for multichain in multichains
                                 if is_saturated_chain(multichain)]
@@ -3825,7 +3826,7 @@ class RootLatticeRealizations(Category_over_base_ring):
             """
             return self.to_dominant_chamber(index_set=index_set,positive=positive,reduced_word=True)[1]
 
-        def is_dominant(self, index_set=None, positive=True):
+        def is_dominant(self, index_set=None, positive=True) -> bool:
             r"""
             Return whether ``self`` is dominant.
 
@@ -3856,7 +3857,7 @@ class RootLatticeRealizations(Category_over_base_ring):
             """
             return self.first_descent(index_set, not positive) is None
 
-        def is_dominant_weight(self): # Or is_dominant_integral_weight?
+        def is_dominant_weight(self) -> bool:  # Or is_dominant_integral_weight?
             """
             Test whether ``self`` is a dominant element of the weight lattice.
 
@@ -3888,7 +3889,7 @@ class RootLatticeRealizations(Category_over_base_ring):
             return all(self.inner_product(alphacheck[i]) in NN
                        for i in self.parent().index_set())
 
-        def is_verma_dominant(self, positive=True):
+        def is_verma_dominant(self, positive=True) -> bool:
             r"""
             Return if ``self`` is Verma dominant.
 
@@ -4401,7 +4402,7 @@ class RootLatticeRealizations(Category_over_base_ring):
             rho = self.parent().rho()
             return (self + rho).weyl_action(w, inverse=inverse) - rho
 
-        def is_parabolic_root(self, index_set):
+        def is_parabolic_root(self, index_set) -> bool:
             r"""
             Return whether ``root`` is in the parabolic subsystem with Dynkin nodes ``index_set``.
 
@@ -4425,7 +4426,7 @@ class RootLatticeRealizations(Category_over_base_ring):
             """
             return all(i in index_set for i in self.support())
 
-        def is_short_root(self):
+        def is_short_root(self) -> bool:
             r"""
             Return ``True`` if ``self`` is a short (real) root.
 
@@ -4550,7 +4551,7 @@ class RootLatticeRealizations(Category_over_base_ring):
                 (2, 0, 1, -3)
             """
 
-        def is_long_root(self):
+        def is_long_root(self) -> bool:
             """
             Return ``True`` if ``self`` is a long (real) root.
 
@@ -4570,7 +4571,7 @@ class RootLatticeRealizations(Category_over_base_ring):
             return max(sroot.norm_squared() for sroot in alpha) == norm_sq \
                    and all(c * alpha[i].norm_squared() / norm_sq in ZZ for i,c in self)
 
-        def is_imaginary_root(self):
+        def is_imaginary_root(self) -> bool:
             r"""
             Return ``True`` if ``self`` is an imaginary root.
 
@@ -4589,7 +4590,7 @@ class RootLatticeRealizations(Category_over_base_ring):
             """
             return self.norm_squared() <= 0
 
-        def is_real_root(self):
+        def is_real_root(self) -> bool:
             r"""
             Return ``True`` if ``self`` is a real root.
 

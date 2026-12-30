@@ -121,7 +121,7 @@ class LCalc(SageObject):
             [14.1347251, 21.0220396, 25.0108576, 30.4248761]
             sage: lcalc.zeros(5, L='--tau')                # long time
             [9.22237940, 13.9075499, 17.4427770, 19.6565131, 22.3361036]
-            sage: lcalc.zeros(3, EllipticCurve('37a'))     # long time
+            sage: lcalc.zeros(3, EllipticCurve('37a'))  # long time, needs database_cremona_mini_ellcurve
             [0.000000000, 5.00317001, 6.87039122]
         """
         L = self._compute_L(L)
@@ -234,6 +234,7 @@ class LCalc(SageObject):
         Sometimes warnings are printed (by lcalc) when this command is
         run::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('389a')
             sage: values = E.lseries().values_along_line(0.5, 3, 5)
             sage: values[0][0] # abs tol 1e-8
@@ -398,6 +399,7 @@ class LCalc(SageObject):
 
         EXAMPLES::
 
+            sage: # needs database_cremona_mini_ellcurve
             sage: E = EllipticCurve('37a')
             sage: lcalc.analytic_rank(E)
             1

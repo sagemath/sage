@@ -20,7 +20,8 @@ def gen_random_poly(ring, l, deg, vars_set, seed=123):
     EXAMPLES::
 
         sage: # needs brial
-        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring, Variable
+        sage: from sage.rings.polynomial.pbori.pbori import Variable
+        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
         sage: from sage.rings.polynomial.pbori.randompoly import gen_random_poly
         sage: r = Ring(16)
         sage: vars = [Variable(i,r) for i in range(10)]
@@ -63,7 +64,8 @@ def sparse_random_system(ring, number_of_polynomials, variables_per_polynomial,
     TESTS::
 
         sage: # needs brial
-        sage: from sage.rings.polynomial.pbori import Ring, groebner_basis
+        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
+        sage: from sage.rings.polynomial.pbori.gbcore import groebner_basis
         sage: r = Ring(10)
         sage: from sage.rings.polynomial.pbori.randompoly import sparse_random_system
         sage: s = sparse_random_system(r, number_of_polynomials=20, variables_per_polynomial=3, degree=2, random_seed=int(123))

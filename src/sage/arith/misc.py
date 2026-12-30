@@ -5,9 +5,6 @@ AUTHORS:
 
 - Kevin Stueve (2010-01-17): in ``is_prime(n)``, delegated calculation to ``n.is_prime()``
 """
-
-from __future__ import annotations
-
 # ****************************************************************************
 #       Copyright (C) 2006 William Stein <wstein@gmail.com>
 #
@@ -17,22 +14,23 @@ from __future__ import annotations
 # (at your option) any later version.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
+from __future__ import annotations
+
 import math
 from collections.abc import Iterable, Iterator
 from collections.abc import Sequence as AbcSequence
-from typing import Any, Literal, overload, TYPE_CHECKING
-
-from sage.misc.misc_c import prod
-from sage.rings.rational import Rational
-from sage.structure.coerce import py_scalar_to_element
-from sage.structure.element import parent
+from typing import TYPE_CHECKING, Any, Literal, overload
 
 from sage.arith.functions import LCM_list
+from sage.misc.misc_c import prod
 from sage.rings.abc import ComplexField, RealField
 from sage.rings.fast_arith import arith_int, arith_llong, prime_range
 from sage.rings.integer import GCD_list, Integer
 from sage.rings.integer_ring import ZZ
+from sage.rings.rational import Rational
 from sage.rings.rational_field import QQ
+from sage.structure.coerce import py_scalar_to_element
+from sage.structure.element import parent
 from sage.structure.sequence import Sequence
 
 if TYPE_CHECKING:
@@ -83,33 +81,32 @@ def algebraic_dependency(z, degree, known_bits=None,
 
     EXAMPLES::
 
-        sage: algebraic_dependency(1.888888888888888, 1)                                # needs sage.libs.pari
+        sage: algebraic_dependency(1.888888888888888, 1)
         9*x - 17
-        sage: algdep(0.12121212121212, 1)                                               # needs sage.libs.pari
+        sage: algdep(0.12121212121212, 1)
         33*x - 4
-        sage: algdep(sqrt(2), 2)                                                        # needs sage.libs.pari sage.symbolic
+        sage: algdep(sqrt(2), 2)
         x^2 - 2
 
     This example involves a complex number::
 
-        sage: z = (1/2) * (1 + RDF(sqrt(3)) * CC.0); z                                  # needs sage.symbolic
+        sage: z = (1/2) * (1 + RDF(sqrt(3)) * CC.0); z
         0.500000000000000 + 0.866025403784439*I
-        sage: algdep(z, 6)                                                              # needs sage.symbolic
+        sage: algdep(z, 6)
         x^2 - x + 1
 
     This example involves a `p`-adic number::
 
-        sage: K = Qp(3, print_mode='series')                                            # needs sage.rings.padics
-        sage: a = K(7/19); a                                                            # needs sage.rings.padics
+        sage: K = Qp(3, print_mode='series')
+        sage: a = K(7/19); a
         1 + 2*3 + 3^2 + 3^3 + 2*3^4 + 2*3^5 + 3^8 + 2*3^9 + 3^11 + 3^12 + 2*3^15 + 2*3^16 + 3^17 + 2*3^19 + O(3^20)
-        sage: algdep(a, 1)                                                              # needs sage.rings.padics
+        sage: algdep(a, 1)
         19*x - 7
 
     These examples show the importance of proper precision control. We
     compute a 200-bit approximation to `sqrt(2)` which is wrong in the
     33'rd bit::
 
-        sage: # needs sage.libs.pari sage.rings.real_mpfr
         sage: z = sqrt(RealField(200)(2)) + (1/2)^33
         sage: p = algdep(z, 4); p
         227004321085*x^4 - 216947902586*x^3 - 99411220986*x^2 + 82234881648*x - 211871195088
@@ -128,12 +125,11 @@ def algebraic_dependency(z, degree, known_bits=None,
     `pi` is not the root of an integer polynomial of degree at most 5
     and coefficients bounded above by 10::
 
-        sage: algdep(pi.n(), 5, height_bound=10, proof=True) is None                    # needs sage.libs.pari sage.symbolic
+        sage: algdep(pi.n(), 5, height_bound=10, proof=True) is None
         True
 
     For stronger results, we need more precision::
 
-        sage: # needs sage.libs.pari sage.symbolic
         sage: algdep(pi.n(), 5, height_bound=100, proof=True) is None
         Traceback (most recent call last):
         ...
@@ -149,7 +145,6 @@ def algebraic_dependency(z, degree, known_bits=None,
 
     We can also use ``proof=True`` to get positive results::
 
-        sage: # needs sage.libs.pari sage.symbolic
         sage: a = sqrt(2) + sqrt(3) + sqrt(5)
         sage: algdep(a.n(), 8, height_bound=1000, proof=True)
         Traceback (most recent call last):
@@ -162,23 +157,23 @@ def algebraic_dependency(z, degree, known_bits=None,
 
     TESTS::
 
-        sage: algdep(complex("1+2j"), 4)                                                # needs sage.libs.pari sage.rings.complex_double
+        sage: algdep(complex("1+2j"), 4)
         x^2 - 2*x + 5
 
     We get an irreducible polynomial even if PARI returns a reducible
     one::
 
-        sage: z = CDF(1, RR(3).sqrt())/2                                                # needs sage.rings.complex_double
-        sage: pari(z).algdep(5)                                                         # needs sage.libs.pari sage.rings.complex_double sage.symbolic
+        sage: z = CDF(1, RR(3).sqrt())/2
+        sage: pari(z).algdep(5)
         x^5 + x^2
-        sage: algdep(z, 5)                                                              # needs sage.libs.pari sage.rings.complex_double sage.symbolic
+        sage: algdep(z, 5)
         x^2 - x + 1
 
     Check that cases where a constant polynomial might look better
     get handled correctly::
 
-        sage: z = CC(-1)**(1/3)                                                         # needs sage.rings.real_mpfr
-        sage: algdep(z, 1)                                                              # needs sage.libs.pari sage.symbolic
+        sage: z = CC(-1)**(1/3)
+        sage: algdep(z, 1)
         x
 
     Tests with numpy and gmpy2 numbers::
@@ -187,7 +182,7 @@ def algebraic_dependency(z, degree, known_bits=None,
         sage: algdep(float64(1.888888888888888), int8(1))                               # needs numpy sage.libs.pari
         9*x - 17
         sage: from gmpy2 import mpz, mpfr
-        sage: algdep(mpfr(1.888888888888888), mpz(1))                                   # needs sage.libs.pari
+        sage: algdep(mpfr(1.888888888888888), mpz(1))
         9*x - 17
     """
     if proof and not height_bound:
@@ -287,7 +282,7 @@ def bernoulli(n, algorithm='default', num_threads=1):
     INPUT:
 
     - ``n`` -- integer
-    - ``algorithm``:
+    - ``algorithm`` -- one of the following:
 
       - ``'default'`` -- use 'flint' for n <= 20000, then 'arb' for n <= 300000
         and 'bernmm' for larger values (this is just a heuristic, and not guaranteed
@@ -307,45 +302,45 @@ def bernoulli(n, algorithm='default', num_threads=1):
 
     EXAMPLES::
 
-        sage: bernoulli(12)                                                             # needs sage.libs.flint
+        sage: bernoulli(12)
         -691/2730
-        sage: bernoulli(50)                                                             # needs sage.libs.flint
+        sage: bernoulli(50)
         495057205241079648212477525/66
 
     We demonstrate each of the alternative algorithms::
 
-        sage: bernoulli(12, algorithm='arb')                                            # needs sage.libs.flint
+        sage: bernoulli(12, algorithm='arb')
         -691/2730
-        sage: bernoulli(12, algorithm='flint')                                          # needs sage.libs.flint
+        sage: bernoulli(12, algorithm='flint')
         -691/2730
-        sage: bernoulli(12, algorithm='gap')                                            # needs sage.libs.gap
+        sage: bernoulli(12, algorithm='gap')
         -691/2730
-        sage: bernoulli(12, algorithm='gp')                                             # needs sage.libs.pari
+        sage: bernoulli(12, algorithm='gp')
         -691/2730
         sage: bernoulli(12, algorithm='magma')           # optional - magma
         -691/2730
-        sage: bernoulli(12, algorithm='pari')                                           # needs sage.libs.pari
+        sage: bernoulli(12, algorithm='pari')
         -691/2730
-        sage: bernoulli(12, algorithm='bernmm')                                         # needs sage.libs.ntl
+        sage: bernoulli(12, algorithm='bernmm')
         -691/2730
-        sage: bernoulli(12, algorithm='bernmm', num_threads=4)                          # needs sage.libs.ntl
+        sage: bernoulli(12, algorithm='bernmm', num_threads=4)
         -691/2730
 
     TESTS::
 
         sage: algs = []  # The imports below are so that "sage -fixdoctests --probe" does not remove
-        sage: import sage.libs.arb; algs += ['arb']                                     # needs sage.libs.flint
-        sage: import sage.libs.gap; algs += ['gap']                                     # needs sage.libs.gap
-        sage: import sage.libs.pari; algs += ['gp', 'pari']                             # needs sage.libs.pari
-        sage: import sage.libs.ntl; algs += ['bernmm']                                  # needs sage.libs.ntl
-        sage: import sage.libs.flint; algs += ['flint']                                 # needs sage.libs.flint
+        sage: import sage.libs.arb; algs += ['arb']
+        sage: import sage.libs.gap; algs += ['gap']
+        sage: import sage.libs.pari; algs += ['gp', 'pari']
+        sage: import sage.libs.ntl; algs += ['bernmm']
+        sage: import sage.libs.flint; algs += ['flint']
         sage: test_list = [ZZ.random_element(2, 2255) for _ in range(500)]
         sage: vals = [[bernoulli(i, algorithm=j) for j in algs] for i in test_list]  # long time (up to 21s on sage.math, 2011)
         sage: all(len(set(x)) == 1 for x in vals)  # long time (depends on previous line)
         True
         sage: algs = []
-        sage: import sage.libs.pari; algs += ['gp', 'pari']                             # needs sage.libs.pari
-        sage: import sage.libs.ntl; algs += ['bernmm']                                  # needs sage.libs.ntl
+        sage: import sage.libs.pari; algs += ['gp', 'pari']
+        sage: import sage.libs.ntl; algs += ['bernmm']
         sage: test_list = [ZZ.random_element(2256, 5000) for _ in range(500)]
         sage: vals = [[bernoulli(i, algorithm=j) for j in algs] for i in test_list]  # long time (up to 30s on sage.math, 2011)
         sage: all(len(set(x))==1 for x in vals)  # long time (depends on previous line)
@@ -354,7 +349,7 @@ def bernoulli(n, algorithm='default', num_threads=1):
         sage: bernoulli(int8(12))                                                       # needs numpy sage.libs.flint
         -691/2730
         sage: from gmpy2 import mpz
-        sage: bernoulli(mpz(12))                                                        # needs sage.libs.flint
+        sage: bernoulli(mpz(12))
         -691/2730
 
     AUTHOR:
@@ -522,7 +517,7 @@ def is_prime(n) -> bool:
         sage: a = 2**2048 + 981
         sage: is_prime(a)    # not tested - takes ~ 1min
         sage: proof.arithmetic(False)
-        sage: is_prime(a)    # instantaneous!                                           # needs sage.libs.pari
+        sage: is_prime(a)    # instantaneous!
         True
         sage: proof.arithmetic(True)
 
@@ -547,8 +542,8 @@ def is_prime(n) -> bool:
     (cf. :issue:`32340`) and we should not warn::
 
         sage: x = polygen(ZZ, 'x')
-        sage: K.<i> = NumberField(x^2 + 1)                                              # needs sage.rings.number_field
-        sage: is_prime(1 + i)                                                           # needs sage.rings.number_field
+        sage: K.<i> = NumberField(x^2 + 1)
+        sage: is_prime(1 + i)
         True
     """
     try:
@@ -589,7 +584,6 @@ def is_pseudoprime(n) -> bool:
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: is_pseudoprime(389)
         True
         sage: is_pseudoprime(2000)
@@ -608,7 +602,7 @@ def is_pseudoprime(n) -> bool:
     return ZZ(n).is_pseudoprime()
 
 
-def is_prime_power(n, get_data=False):
+def is_prime_power(n, get_data=False) -> bool | tuple:
     r"""
     Test whether ``n`` is a positive power of a prime number.
 
@@ -625,7 +619,6 @@ def is_prime_power(n, get_data=False):
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: is_prime_power(389)
         True
         sage: is_prime_power(2000)
@@ -639,7 +632,6 @@ def is_prime_power(n, get_data=False):
 
     The same results can be obtained with::
 
-        sage: # needs sage.libs.pari
         sage: 389.is_prime_power()
         True
         sage: 2000.is_prime_power()
@@ -653,7 +645,6 @@ def is_prime_power(n, get_data=False):
 
     TESTS::
 
-        sage: # needs sage.libs.pari
         sage: is_prime_power(-1)
         False
         sage: is_prime_power(1)
@@ -678,7 +669,7 @@ def is_prime_power(n, get_data=False):
     return ZZ(n).is_prime_power(get_data=get_data)
 
 
-def is_pseudoprime_power(n, get_data=False):
+def is_pseudoprime_power(n, get_data=False) -> bool | tuple:
     r"""
     Test if ``n`` is a power of a pseudoprime.
 
@@ -696,7 +687,6 @@ def is_pseudoprime_power(n, get_data=False):
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: is_pseudoprime_power(389)
         True
         sage: is_pseudoprime_power(2000)
@@ -714,7 +704,6 @@ def is_pseudoprime_power(n, get_data=False):
 
     Use of the get_data keyword::
 
-        sage: # needs sage.libs.pari
         sage: is_pseudoprime_power(3^1024, get_data=True)
         (3, 1024)
         sage: is_pseudoprime_power(2^256, get_data=True)
@@ -832,14 +821,13 @@ def prime_powers(start, stop=None):
 
     EXAMPLES::
 
-        sage: prime_powers(20)                                                          # needs sage.libs.pari
+        sage: prime_powers(20)
         [2, 3, 4, 5, 7, 8, 9, 11, 13, 16, 17, 19]
-        sage: len(prime_powers(1000))                                                   # needs sage.libs.pari
+        sage: len(prime_powers(1000))
         193
-        sage: len(prime_range(1000))                                                    # needs sage.libs.pari
+        sage: len(prime_range(1000))
         168
 
-        sage: # needs sage.libs.pari
         sage: a = [z for z in range(95, 1234) if is_prime_power(z)]
         sage: b = prime_powers(95, 1234)
         sage: len(b)
@@ -853,29 +841,29 @@ def prime_powers(start, stop=None):
         sage: a == b
         True
 
-        sage: prime_powers(100) == [i for i in range(100) if is_prime_power(i)]         # needs sage.libs.pari
+        sage: prime_powers(100) == [i for i in range(100) if is_prime_power(i)]
         True
 
         sage: prime_powers(10, 7)
         []
         sage: prime_powers(-5)
         []
-        sage: prime_powers(-1, 3)                                                       # needs sage.libs.pari
+        sage: prime_powers(-1, 3)
         [2]
 
     TESTS:
 
     Check that output are always Sage integers (:issue:`922`)::
 
-        sage: v = prime_powers(10)                                                      # needs sage.libs.pari
-        sage: type(v[0])                                                                # needs sage.libs.pari
+        sage: v = prime_powers(10)
+        sage: type(v[0])
         <class 'sage.rings.integer.Integer'>
 
         sage: prime_powers(0, 1)
         []
         sage: prime_powers(2)
         []
-        sage: prime_powers(3)                                                           # needs sage.libs.pari
+        sage: prime_powers(3)
         [2]
 
         sage: prime_powers("foo")
@@ -890,9 +878,9 @@ def prime_powers(start, stop=None):
 
     Check that long input are accepted (:issue:`17852`)::
 
-        sage: prime_powers(6l)                                                          # needs sage.libs.pari
+        sage: prime_powers(6l)
         [2, 3, 4, 5]
-        sage: prime_powers(6l, 10l)                                                     # needs sage.libs.pari
+        sage: prime_powers(6l, 10l)
         [7, 8, 9]
 
     Check numpy and gmpy2 support::
@@ -901,7 +889,7 @@ def prime_powers(start, stop=None):
         sage: prime_powers(int8(20))                                                    # needs numpy sage.libs.pari
         [2, 3, 4, 5, 7, 8, 9, 11, 13, 16, 17, 19]
         sage: from gmpy2 import mpz
-        sage: prime_powers(mpz(20))                                                     # needs sage.libs.pari
+        sage: prime_powers(mpz(20))
         [2, 3, 4, 5, 7, 8, 9, 11, 13, 16, 17, 19]
     """
     start = ZZ(start)
@@ -929,7 +917,7 @@ def prime_powers(start, stop=None):
     return output
 
 
-def primes_first_n(n, leave_pari=False):
+def primes_first_n(n, leave_pari=False) -> list:
     r"""
     Return the first `n` primes.
 
@@ -941,9 +929,9 @@ def primes_first_n(n, leave_pari=False):
 
     EXAMPLES::
 
-        sage: primes_first_n(10)                                                        # needs sage.libs.pari
+        sage: primes_first_n(10)
         [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
-        sage: len(primes_first_n(1000))                                                 # needs sage.libs.pari
+        sage: len(primes_first_n(1000))
         1000
         sage: primes_first_n(0)
         []
@@ -961,7 +949,7 @@ def primes_first_n(n, leave_pari=False):
 # It's impressively fast given that it's in Pure Python.
 
 
-def eratosthenes(n):
+def eratosthenes(n) -> list:
     r"""
     Return a list of the primes `\leq n`.
 
@@ -981,7 +969,7 @@ def eratosthenes(n):
         [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]
         sage: len(eratosthenes(100))
         25
-        sage: eratosthenes(213) == prime_range(213)                                     # needs sage.libs.pari
+        sage: eratosthenes(213) == prime_range(213)
         True
 
     TESTS::
@@ -1061,7 +1049,6 @@ def primes(start=2, stop=None, step=None, *, proof=None) -> Iterator[Integer]:
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: for p in primes(5, 10):
         ....:     print(p)
         5
@@ -1079,7 +1066,6 @@ def primes(start=2, stop=None, step=None, *, proof=None) -> Iterator[Integer]:
 
     We can count down:
 
-        sage: # needs sage.libs.pari
         sage: list(primes(40, 1, -1))
         [37, 31, 29, 23, 19, 17, 13, 11, 7, 5, 3, 2]
         sage: list(primes(101, 1, -4))
@@ -1089,7 +1075,6 @@ def primes(start=2, stop=None, step=None, *, proof=None) -> Iterator[Integer]:
 
     TESTS::
 
-        sage: # needs sage.libs.pari
         sage: for a in range(-10, 50):
         ....:     for b in range(-10, 50):
         ....:         assert list(primes(a,b)) == list(filter(is_prime, range(a,b)))
@@ -1119,7 +1104,6 @@ def primes(start=2, stop=None, step=None, *, proof=None) -> Iterator[Integer]:
 
     Make sure that step behaves exactly like in range::
 
-        sage: # needs sage.libs.pari
         sage: a = randint(1, 50)
         sage: b = randint(70, 100)
         sage: step = randint(1, 5)
@@ -1219,7 +1203,6 @@ def next_prime_power(n):
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: next_prime_power(1)
         2
         sage: next_prime_power(2)
@@ -1269,7 +1252,6 @@ def next_probable_prime(n):
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: next_probable_prime(-100)
         2
         sage: next_probable_prime(19)
@@ -1285,7 +1267,7 @@ def next_probable_prime(n):
         sage: next_probable_prime(int8(19))                                             # needs numpy sage.libs.pari
         23
         sage: from gmpy2 import mpz
-        sage: next_probable_prime(mpz(19))                                              # needs sage.libs.pari
+        sage: next_probable_prime(mpz(19))
         23
     """
     return ZZ(n).next_probable_prime()
@@ -1307,7 +1289,6 @@ def next_prime(n, proof=None) -> Integer:
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: next_prime(-100)
         2
         sage: next_prime(1)
@@ -1323,9 +1304,9 @@ def next_prime(n, proof=None) -> Integer:
 
     ::
 
-        sage: next_prime(5)                                                             # needs sage.libs.pari
+        sage: next_prime(5)
         7
-        sage: next_prime(2004)                                                          # needs sage.libs.pari
+        sage: next_prime(2004)
         2011
 
     TESTS::
@@ -1334,7 +1315,7 @@ def next_prime(n, proof=None) -> Integer:
         sage: next_prime(int8(3))                                                       # needs numpy sage.libs.pari
         5
         sage: from gmpy2 import mpz
-        sage: next_probable_prime(mpz(3))                                               # needs sage.libs.pari
+        sage: next_probable_prime(mpz(3))
         5
     """
     return ZZ(n).next_prime(proof)
@@ -1347,7 +1328,6 @@ def previous_prime(n) -> Integer:
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: previous_prime(10)
         7
         sage: previous_prime(7)
@@ -1414,7 +1394,6 @@ def previous_prime_power(n):
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: previous_prime_power(3)
         2
         sage: previous_prime_power(10)
@@ -1426,7 +1405,6 @@ def previous_prime_power(n):
 
     The same results can be obtained with::
 
-        sage: # needs sage.libs.pari
         sage: 3.previous_prime_power()
         2
         sage: 10.previous_prime_power()
@@ -1449,10 +1427,10 @@ def previous_prime_power(n):
 
     ::
 
-        sage: n = previous_prime_power(2^16 - 1)                                        # needs sage.libs.pari
-        sage: while is_prime(n):                                                        # needs sage.libs.pari
+        sage: n = previous_prime_power(2^16 - 1)
+        sage: while is_prime(n):
         ....:     n = previous_prime_power(n)
-        sage: factor(n)                                                                 # needs sage.libs.pari
+        sage: factor(n)
         251^2
 
     TESTS::
@@ -1461,7 +1439,7 @@ def previous_prime_power(n):
         sage: previous_prime_power(int8(10))                                            # needs numpy sage.libs.pari
         9
         sage: from gmpy2 import mpz
-        sage: previous_prime_power(mpz(10))                                             # needs sage.libs.pari
+        sage: previous_prime_power(mpz(10))
         9
     """
     return ZZ(n).previous_prime_power()
@@ -1489,7 +1467,6 @@ def random_prime(n, proof=None, lbound=2) -> Integer:
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: p = random_prime(100000)
         sage: p.is_prime()
         True
@@ -1509,15 +1486,14 @@ def random_prime(n, proof=None, lbound=2) -> Integer:
     If all we care about is finding a pseudo prime, then we can pass
     in ``proof=False`` ::
 
-        sage: p = random_prime(200, proof=False, lbound=100)                            # needs sage.libs.pari
-        sage: p.is_pseudoprime()                                                        # needs sage.libs.pari
+        sage: p = random_prime(200, proof=False, lbound=100)
+        sage: p.is_pseudoprime()
         True
         sage: 100 <= p <= 200
         True
 
     TESTS::
 
-        sage: # needs sage.libs.pari
         sage: type(random_prime(2))
         <class 'sage.rings.integer.Integer'>
         sage: type(random_prime(100))
@@ -1618,7 +1594,6 @@ def divisors(n) -> list:
 
     This function works whenever one has unique factorization::
 
-        sage: # needs sage.rings.number_field
         sage: K.<a> = QuadraticField(7)
         sage: divisors(K.ideal(7))
         [Fractional ideal (1), Fractional ideal (a), Fractional ideal (7)]
@@ -1694,13 +1669,13 @@ class Sigma:
 
     ::
 
-        sage: P = plot(sigma, 1, 100)                                                   # needs sage.plot
+        sage: P = plot(sigma, 1, 100)
 
     This method also works with `k`-th powers.
 
     ::
 
-        sage: P = plot(sigma, 1, 100, k=2)                                              # needs sage.plot
+        sage: P = plot(sigma, 1, 100, k=2)
 
     AUTHORS:
 
@@ -1713,12 +1688,11 @@ class Sigma:
         sage: sigma(100,4)
         106811523
 
-        sage: # needs sage.libs.pari
         sage: sigma(factorial(100), 3).mod(144169)
         3672
         sage: sigma(factorial(150), 12).mod(691)
         176
-        sage: RR(sigma(factorial(133),20))                                              # needs sage.rings.real_mpfr
+        sage: RR(sigma(factorial(133),20))
         2.80414775675747e4523
         sage: sigma(factorial(100),0)
         39001250856960000
@@ -1794,8 +1768,8 @@ class Sigma:
         EXAMPLES::
 
             sage: from sage.arith.misc import Sigma
-            sage: p = Sigma().plot()                                                    # needs sage.libs.pari sage.plot
-            sage: p.ymax()                                                              # needs sage.libs.pari sage.plot
+            sage: p = Sigma().plot()
+            sage: p.ymax()
             124.0
         """
         v = [(n, sigma(n, k)) for n in range(xmin, xmax + 1)]
@@ -1885,25 +1859,25 @@ def gcd(a, b=None, **kwargs):
 
     Make sure we try QQ and not merely ZZ (:issue:`13014`)::
 
-        sage: bool(gcd(2/5, 3/7) == gcd(SR(2/5), SR(3/7)))                              # needs sage.symbolic
+        sage: bool(gcd(2/5, 3/7) == gcd(SR(2/5), SR(3/7)))
         True
 
     Make sure that the gcd of Expressions stays symbolic::
 
         sage: parent(gcd(2, 4))
         Integer Ring
-        sage: parent(gcd(SR(2), 4))                                                     # needs sage.symbolic
+        sage: parent(gcd(SR(2), 4))
         Symbolic Ring
-        sage: parent(gcd(2, SR(4)))                                                     # needs sage.symbolic
+        sage: parent(gcd(2, SR(4)))
         Symbolic Ring
-        sage: parent(gcd(SR(2), SR(4)))                                                 # needs sage.symbolic
+        sage: parent(gcd(SR(2), SR(4)))
         Symbolic Ring
 
     Verify that objects without gcd methods but which cannot be
     coerced to ZZ or QQ raise an error::
 
-        sage: F.<a,b> = FreeMonoid(2)                                                   # needs sage.groups
-        sage: gcd(a, b)                                                                 # needs sage.groups
+        sage: F.<a,b> = FreeMonoid(2)
+        sage: gcd(a, b)
         Traceback (most recent call last):
         ...
         TypeError: unable to call gcd with a
@@ -2108,11 +2082,10 @@ def xgcd(a, b=None):
         sage: a*(x^4 - x) + b*(x^6 - 1) + c*(x^4 - 1) == g
         True
 
-        sage: K.<g> = NumberField(x^2 - 3)                                              # needs sage.rings.number_field
-        sage: g.xgcd(g + 2)                                                             # needs sage.rings.number_field
+        sage: K.<g> = NumberField(x^2 - 3)
+        sage: g.xgcd(g + 2)
         (1, 1/3*g, 0)
 
-        sage: # needs sage.rings.number_field
         sage: R.<a,b> = K[]
         sage: S.<y> = R.fraction_field()[]
         sage: xgcd(y^2, a*y + b)
@@ -2128,7 +2101,7 @@ def xgcd(a, b=None):
         x
         sage: xgcd(2*x*(x-1), x^2)
         (2*x, -1, 2)
-        sage: (2*(x-1)).resultant(x)                                                    # needs sage.libs.pari
+        sage: (2*(x-1)).resultant(x)
         2
 
     Tests with numpy and gmpy2 types::
@@ -2152,7 +2125,6 @@ def xgcd(a, b=None):
 
     We check that :issue:`3330` has been fixed::
 
-        sage: # needs sage.rings.number_field
         sage: R.<a,b> = NumberField(x^2 - 3, 'g').extension(x^2 - 7, 'h')[]
         sage: h = R.base_ring().gen()
         sage: S.<y> = R.fraction_field()[]
@@ -2269,7 +2241,7 @@ def xkcd(n=""):
         with contextlib.closing(urlopen(url, context=default_context())) as f:
             data = f.read()
     except HTTPError as error:
-        if error.getcode() == 400:  # this error occurs when asking for a non valid comic number
+        if error.code == 400:  # this error occurs when asking for a non valid comic number
             raise RuntimeError(f"could not obtain comic data from {url}")
     except URLError:
         pass
@@ -2282,7 +2254,7 @@ def xkcd(n=""):
         img = data['img']
         alt = data['alt']
         title = data['safe_title']
-        link = f"http://xkcd.com/{data['num']}"
+        link = f"https://xkcd.com/{data['num']}"
         return html(f'<h1>{title}</h1><img src="{img}" title="{alt}">'
                     + '<div>Source: <a href="{0}" target="_blank">{0}</a></div>'.format(link))
 
@@ -2689,10 +2661,10 @@ def factor(n, proof=None, int_=False, algorithm=None, verbose=0, **kwds) -> Fact
 
        EXAMPLES::
 
-           sage: f(n) = n^2                                                             # needs sage.symbolic
-           sage: is_prime(f(3))                                                         # needs sage.symbolic
+           sage: f(n) = n^2
+           sage: is_prime(f(3))
            False
-           sage: factor(f(3))                                                           # needs sage.symbolic
+           sage: factor(f(3))
            9
 
     INPUT:
@@ -2707,9 +2679,6 @@ def factor(n, proof=None, int_=False, algorithm=None, verbose=0, **kwds) -> Fact
     - ``algorithm`` -- string
 
        - ``'pari'`` -- (default) use the PARI C library
-
-       - ``'kash'`` -- use KASH computer algebra system (requires that
-         kash be installed)
 
        - ``'magma'`` -- use Magma (requires magma be installed)
 
@@ -2751,18 +2720,13 @@ def factor(n, proof=None, int_=False, algorithm=None, verbose=0, **kwds) -> Fact
         -1
         sage: f.value()
         -20
-        sage: factor(-next_prime(10^2) * next_prime(10^7))                              # needs sage.libs.pari
+        sage: factor(-next_prime(10^2) * next_prime(10^7))
         -1 * 101 * 10000019
 
     ::
 
-        sage: factor(293292629867846432923017396246429, algorithm='flint')              # needs sage.libs.flint
+        sage: factor(293292629867846432923017396246429, algorithm='flint')
         3 * 4852301647696687 * 20148007492971089
-
-    ::
-
-        sage: factor(-500, algorithm='kash')
-        -1 * 2^2 * 5^3
 
     ::
 
@@ -2779,7 +2743,7 @@ def factor(n, proof=None, int_=False, algorithm=None, verbose=0, **kwds) -> Fact
         1
         sage: factor(-1)
         -1
-        sage: factor(2^(2^7) + 1)                                                       # needs sage.libs.pari
+        sage: factor(2^(2^7) + 1)
         59649589127497217 * 5704689200685129054721
 
     Sage calls PARI's :pari:`factor`, which has ``proof=False`` by default.
@@ -2789,24 +2753,22 @@ def factor(n, proof=None, int_=False, algorithm=None, verbose=0, **kwds) -> Fact
 
     ::
 
-        sage: factor(3^89 - 1, proof=False)                                             # needs sage.libs.pari
+        sage: factor(3^89 - 1, proof=False)
         2 * 179 * 1611479891519807 * 5042939439565996049162197
 
     ::
 
-        sage: factor(2^197 + 1)                 # long time (2s)                        # needs sage.libs.pari
+        sage: factor(2^197 + 1)                 # long time (2s)
         3 * 197002597249 * 1348959352853811313 * 251951573867253012259144010843
 
     Any object which has a factor method can be factored like this::
 
-        sage: # needs sage.rings.number_field
         sage: K.<i> = QuadraticField(-1)
         sage: f = factor(122 - 454*i); f
         (-1) * (i - 1)^3 * (2*i - 1)^3 * (3*i + 2) * (i + 4)
 
     To access the data in a factorization::
 
-        sage: # needs sage.libs.pari
         sage: f = factor(420); f
         2^2 * 3 * 5 * 7
         sage: [x for x in f]
@@ -2886,8 +2848,8 @@ def radical(n, *args, **kwds):
         30
         sage: radical(0)
         0
-        sage: K.<i> = QuadraticField(-1)                                                # needs sage.rings.number_field
-        sage: radical(K(2))                                                             # needs sage.rings.number_field
+        sage: K.<i> = QuadraticField(-1)
+        sage: radical(K(2))
         i - 1
 
     Tests with numpy and gmpy2 numbers::
@@ -2946,7 +2908,7 @@ def prime_divisors(n) -> list:
     For polynomials we get all irreducible factors::
 
         sage: R.<x> = PolynomialRing(QQ)
-        sage: prime_divisors(x^12 - 1)                                                  # needs sage.libs.pari
+        sage: prime_divisors(x^12 - 1)
         [x - 1, x + 1, x^2 - x + 1, x^2 + 1, x^2 + x + 1, x^4 - x^2 + 1]
 
     Tests with numpy and gmpy2 numbers::
@@ -3078,9 +3040,9 @@ def is_square(n, root=False):
         True
         sage: is_square(-2.2)
         False
-        sage: is_square(CDF(-2.2))                                                      # needs sage.rings.complex_double
+        sage: is_square(CDF(-2.2))
         True
-        sage: is_square((x-1)^2)                                                        # needs sage.symbolic
+        sage: is_square((x-1)^2)
         Traceback (most recent call last):
         ...
         NotImplementedError: is_square() not implemented for
@@ -3103,7 +3065,7 @@ def is_square(n, root=False):
     Tests with Polynomial::
 
         sage: R.<v> = LaurentPolynomialRing(QQ, 'v')
-        sage: H = IwahoriHeckeAlgebra('A3', v**2)                                       # needs sage.combinat sage.modules
+        sage: H = IwahoriHeckeAlgebra('A3', v**2)
         sage: R.<a,b,c,d> = QQ[]
         sage: p = a*b + c*d*a*d*a + 5
         sage: is_square(p**2)
@@ -3125,25 +3087,24 @@ def is_square(n, root=False):
     return m()
 
 
-def is_squarefree(n):
+def is_squarefree(n) -> bool:
     """
     Test whether ``n`` is square free.
 
     EXAMPLES::
 
-        sage: is_squarefree(100)                                                        # needs sage.libs.pari
+        sage: is_squarefree(100)
         False
-        sage: is_squarefree(101)                                                        # needs sage.libs.pari
+        sage: is_squarefree(101)
         True
 
         sage: R = ZZ['x']
         sage: x = R.gen()
-        sage: is_squarefree((x^2+x+1) * (x-2))                                          # needs sage.libs.pari
+        sage: is_squarefree((x^2+x+1) * (x-2))
         True
-        sage: is_squarefree((x-1)**2 * (x-3))                                           # needs sage.libs.pari
+        sage: is_squarefree((x-1)**2 * (x-3))
         False
 
-        sage: # needs sage.rings.number_field sage.symbolic
         sage: O = ZZ[sqrt(-1)]
         sage: I = O.gen(1)
         sage: is_squarefree(I + 1)
@@ -3155,16 +3116,15 @@ def is_squarefree(n):
 
     This method fails on domains which are not Unique Factorization Domains::
 
-        sage: O = ZZ[sqrt(-5)]                                                          # needs sage.rings.number_field sage.symbolic
-        sage: a = O.gen(1)                                                              # needs sage.rings.number_field sage.symbolic
-        sage: is_squarefree(a - 3)                                                      # needs sage.rings.number_field sage.symbolic
+        sage: O = ZZ[sqrt(-5)]
+        sage: a = O.gen(1)
+        sage: is_squarefree(a - 3)
         Traceback (most recent call last):
         ...
         ArithmeticError: non-principal ideal in factorization
 
     Tests with numpy and gmpy2 numbers::
 
-        sage: # needs sage.libs.pari
         sage: from numpy import int8                                                    # needs numpy
         sage: is_squarefree(int8(100))                                                  # needs numpy
         False
@@ -3210,7 +3170,7 @@ class Euler_Phi:
 
         sage: euler_phi(1)
         1
-        sage: euler_phi(3)                                                              # needs sage.libs.pari
+        sage: euler_phi(3)
         2
 
     Notice that ``euler_phi`` is defined to be 0 on negative numbers and 0::
@@ -3224,7 +3184,7 @@ class Euler_Phi:
 
     We verify directly that the phi function is correct for 21::
 
-        sage: euler_phi(21)                                                             # needs sage.libs.pari
+        sage: euler_phi(21)
         12
         sage: [i for i in range(21) if gcd(21,i) == 1]
         [1, 2, 4, 5, 8, 10, 11, 13, 16, 17, 19, 20]
@@ -3232,12 +3192,12 @@ class Euler_Phi:
     The length of the list of integers 'i' in ``range(n)`` such that the
     ``gcd(i,n) == 1`` equals ``euler_phi(n)``::
 
-        sage: len([i for i in range(21) if gcd(21,i) == 1]) == euler_phi(21)            # needs sage.libs.pari
+        sage: len([i for i in range(21) if gcd(21,i) == 1]) == euler_phi(21)
         True
 
     The phi function also has a special plotting method::
 
-        sage: P = plot(euler_phi, -3, 71)                                               # needs sage.libs.pari sage.plot
+        sage: P = plot(euler_phi, -3, 71)
 
     Tests with numpy and gmpy2 numbers::
 
@@ -3245,7 +3205,7 @@ class Euler_Phi:
         sage: euler_phi(int8(37))                                                       # needs numpy sage.libs.pari
         36
         sage: from gmpy2 import mpz
-        sage: euler_phi(mpz(37))                                                        # needs sage.libs.pari
+        sage: euler_phi(mpz(37))
         36
 
     AUTHORS:
@@ -3273,9 +3233,9 @@ class Euler_Phi:
         EXAMPLES::
 
             sage: from sage.arith.misc import Euler_Phi
-            sage: Euler_Phi()(10)                                                       # needs sage.libs.pari
+            sage: Euler_Phi()(10)
             4
-            sage: Euler_Phi()(720)                                                      # needs sage.libs.pari
+            sage: Euler_Phi()(720)
             192
         """
         return ZZ(n).euler_phi()
@@ -3302,8 +3262,8 @@ class Euler_Phi:
         EXAMPLES::
 
             sage: from sage.arith.misc import Euler_Phi
-            sage: p = Euler_Phi().plot()                                                # needs sage.libs.pari sage.plot
-            sage: p.ymax()                                                              # needs sage.libs.pari sage.plot
+            sage: p = Euler_Phi().plot()
+            sage: p.ymax()
             46.0
         """
         v = [(n, euler_phi(n)) for n in range(xmin, xmax + 1)]
@@ -3357,7 +3317,7 @@ def carmichael_lambda(n):
 
     The Carmichael function of the first ten primes::
 
-        sage: list(map(carmichael_lambda, primes_first_n(10)))                          # needs sage.libs.pari
+        sage: list(map(carmichael_lambda, primes_first_n(10)))
         [1, 2, 4, 6, 10, 12, 16, 18, 22, 28]
 
     Cases where the Carmichael function is equivalent to the Euler phi
@@ -3365,19 +3325,19 @@ def carmichael_lambda(n):
 
         sage: carmichael_lambda(2) == euler_phi(2)
         True
-        sage: carmichael_lambda(4) == euler_phi(4)                                      # needs sage.libs.pari
+        sage: carmichael_lambda(4) == euler_phi(4)
         True
-        sage: p = random_prime(1000, lbound=3, proof=True)                              # needs sage.libs.pari
+        sage: p = random_prime(1000, lbound=3, proof=True)
         sage: k = randint(1, 1000)
-        sage: carmichael_lambda(p^k) == euler_phi(p^k)                                  # needs sage.libs.pari
+        sage: carmichael_lambda(p^k) == euler_phi(p^k)
         True
 
     A case where `\lambda(n) \neq \varphi(n)`::
 
         sage: k = randint(3, 1000)
-        sage: carmichael_lambda(2^k) == 2^(k - 2)                                       # needs sage.libs.pari
+        sage: carmichael_lambda(2^k) == 2^(k - 2)
         True
-        sage: carmichael_lambda(2^k) == 2^(k - 2) == euler_phi(2^k)                     # needs sage.libs.pari
+        sage: carmichael_lambda(2^k) == 2^(k - 2) == euler_phi(2^k)
         False
 
     Verifying the current implementation of the Carmichael function using
@@ -3523,7 +3483,6 @@ def crt(a, b, m=None, n=None):
 
     Note that this also works for polynomial rings::
 
-        sage: # needs sage.rings.number_field
         sage: x = polygen(ZZ, 'x')
         sage: K.<a> = NumberField(x^3 - 7)
         sage: R.<y> = K[]
@@ -3536,7 +3495,6 @@ def crt(a, b, m=None, n=None):
 
     You can also do this for any number of moduli::
 
-        sage: # needs sage.rings.number_field
         sage: K.<a> = NumberField(x^3 - 7)
         sage: R.<x> = K[]
         sage: CRT([], [])
@@ -3812,13 +3770,34 @@ def CRT_basis(moduli, *, require_coprime_moduli=True):
         [-2/3*x^3 + x^2 - 2/3*x + 1, 6/13*x^3 - x^2 + 6/13*x, 8/39*x^3 + 8/39*x]
         sage: [[bi % mj for mj in mods] for bi in b]
         [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+
+    TESTS:
+
+    Moduli that are not pairwise coprime, but where the first one is
+    coprime to the others::
+
+        sage: mods = [14, 33, 9]
+        sage: b, coprime = CRT_basis(mods, require_coprime_moduli=False)
+        sage: len(b), coprime
+        (3, False)
+        sage: x = sum(r * bi for r, bi in zip([5, 15, 3], b))
+        sage: [x % m for m in mods]
+        [5, 15, 3]
+
+    Python integers as moduli::
+
+        sage: mods = [int(10), int(4)]
+        sage: b, coprime = CRT_basis(mods, require_coprime_moduli=False)
+        sage: x = sum(r * bi for r, bi in zip([1, 3], b))
+        sage: [x % m for m in mods]
+        [1, 3]
     """
     n = len(moduli)
     if n == 0:
         return []
-    cs = []
     try:
         M = prod(moduli)
+        cs = []
         for m in moduli:
             Mm = M // m
             d, _, v = xgcd(m, Mm)
@@ -3832,6 +3811,7 @@ def CRT_basis(moduli, *, require_coprime_moduli=True):
     except ValueError:
         if require_coprime_moduli:
             raise
+        from sage.arith.functions import lcm
         e = [1]
         M_i = moduli[0]
         for i in range(1, n):
@@ -3839,11 +3819,11 @@ def CRT_basis(moduli, *, require_coprime_moduli=True):
             d_i = gcd(M_i, m_i)
             e_i = CRT(0, 1, M_i // d_i, m_i // d_i)
             e.append(e_i)
-            M_i = M_i.lcm(m_i)
+            M_i = lcm(M_i, m_i)
         partial_prod_table = [1]
         for i in range(1, n):
             partial_prod_table.append((1 - e[-i]) * partial_prod_table[-1])
-        cs.extend(e[i] * partial_prod_table[-i - 1] for i in range(n))
+        cs = [e[i] * partial_prod_table[-i - 1] for i in range(n)]
         # also return a boolean flag to report that the moduli are not coprime
         return [cs, False]
 
@@ -3869,7 +3849,7 @@ def CRT_vectors(X, moduli):
         sage: CRT_vectors([[3,5,7],[3,5,11]], [2,3])
         [3, 5, 5]
 
-        sage: CRT_vectors([vector(ZZ, [2,3,1]), Sequence([1,7,8], ZZ)], [8,9])          # needs sage.modules
+        sage: CRT_vectors([vector(ZZ, [2,3,1]), Sequence([1,7,8], ZZ)], [8,9])
         [10, 43, 17]
 
     ``CRT_vectors`` also works for some non-coprime moduli::
@@ -3931,7 +3911,7 @@ def binomial(x, m, **kwds):
         10
         sage: binomial(2, 0)
         1
-        sage: binomial(1/2, 0)                                                          # needs sage.libs.pari
+        sage: binomial(1/2, 0)
         1
         sage: binomial(3, -1)
         0
@@ -3941,7 +3921,7 @@ def binomial(x, m, **kwds):
         -6
         sage: binomial(-5, -2)
         0
-        sage: binomial(RealField()('2.5'), 2)                                           # needs sage.rings.real_mpfr
+        sage: binomial(RealField()('2.5'), 2)
         1.87500000000000
         sage: binomial(Zp(5)(99),50)
         3 + 4*5^3 + 2*5^4 + 4*5^5 + 4*5^6 + 4*5^7 + 4*5^8 + 5^9 + 2*5^10 + 3*5^11 +
@@ -3949,11 +3929,11 @@ def binomial(x, m, **kwds):
         sage: binomial(Qp(3)(2/3),2)
         2*3^-2 + 2*3^-1 + 2 + 2*3 + 2*3^2 + 2*3^3 + 2*3^4 + 2*3^5 + 2*3^6 + 2*3^7 +
         2*3^8 + 2*3^9 + 2*3^10 + 2*3^11 + 2*3^12 + 2*3^13 + 2*3^14 + 2*3^15 + 2*3^16 + 2*3^17 + O(3^18)
-        sage: n = var('n'); binomial(n, 2)                                              # needs sage.symbolic
+        sage: n = var('n'); binomial(n, 2)
         1/2*(n - 1)*n
-        sage: n = var('n'); binomial(n, n)                                              # needs sage.symbolic
+        sage: n = var('n'); binomial(n, n)
         1
-        sage: n = var('n'); binomial(n, n - 1)                                          # needs sage.symbolic
+        sage: n = var('n'); binomial(n, n - 1)
         n
         sage: binomial(2^100, 2^100)
         1
@@ -3969,8 +3949,8 @@ def binomial(x, m, **kwds):
     'pari' (faster for large values)::
 
         sage: a = binomial(100, 45, algorithm='gmp')
-        sage: b = binomial(100, 45, algorithm='pari')                                   # needs sage.libs.pari
-        sage: a == b                                                                    # needs sage.libs.pari
+        sage: b = binomial(100, 45, algorithm='pari')
+        sage: a == b
         True
 
     TESTS:
@@ -3982,21 +3962,21 @@ def binomial(x, m, **kwds):
 
     We test conversion of arguments to Integers -- see :issue:`6870`::
 
-        sage: binomial(1/2, 1/1)                                                        # needs sage.libs.pari
+        sage: binomial(1/2, 1/1)
         1/2
         sage: binomial(10^20 + 1/1, 10^20)
         100000000000000000001
-        sage: binomial(SR(10**7), 10**7)                                                # needs sage.symbolic
+        sage: binomial(SR(10**7), 10**7)
         1
-        sage: binomial(3/2, SR(1/1))                                                    # needs sage.symbolic
+        sage: binomial(3/2, SR(1/1))
         3/2
 
     Some floating point cases -- see :issue:`7562`, :issue:`9633`, and
     :issue:`12448`::
 
-        sage: binomial(1., 3)                                                           # needs sage.rings.real_mpfr
+        sage: binomial(1., 3)
         0.000000000000000
-        sage: binomial(-2., 3)                                                          # needs sage.rings.real_mpfr
+        sage: binomial(-2., 3)
         -4.00000000000000
         sage: binomial(0.5r, 5)
         0.02734375
@@ -4041,8 +4021,8 @@ def binomial(x, m, **kwds):
         sage: binomial(y,3).parent()
         Multivariate Polynomial Ring in x, y over Ring of integers modulo 7
 
-        sage: n = var('n')                                                              # needs sage.symbolic
-        sage: binomial(n,2)                                                             # needs sage.symbolic
+        sage: n = var('n')
+        sage: binomial(n,2)
         1/2*(n - 1)*n
 
     Test `p`-adic numbers::
@@ -4074,8 +4054,8 @@ def binomial(x, m, **kwds):
         ...
         TypeError: either m or x-m must be an integer
 
-        sage: k, i = var('k,i')                                                         # needs sage.symbolic
-        sage: binomial(k,i)                                                             # needs sage.symbolic
+        sage: k, i = var('k,i')
+        sage: binomial(k,i)
         Traceback (most recent call last):
         ...
         TypeError: either m or x-m must be an integer
@@ -4113,7 +4093,7 @@ def binomial(x, m, **kwds):
     module :mod:`sage.functions.other`::
 
         sage: from sage.functions.other import binomial
-        sage: binomial(k, i)                                                            # needs sage.symbolic
+        sage: binomial(k, i)
         binomial(k, i)
 
     binomial support numpy and gmpy2 parameters::
@@ -4176,8 +4156,8 @@ def multinomial(*ks):
 
     INPUT:
 
-    - either an arbitrary number of integer arguments `k_1,\dots,k_n`
-    - or an iterable (e.g. a list) of integers `[k_1,\dots,k_n]`
+    - ``*ks`` -- either an arbitrary number of integer arguments `k_1,\dots,k_n`
+      or an iterable (e.g. a list) of integers `[k_1,\dots,k_n]`
 
     OUTPUT: the integer:
 
@@ -4201,7 +4181,7 @@ def multinomial(*ks):
         618970023101454657175683075
         sage: multinomial(Composition([1, 3]))
         4
-        sage: multinomial(Partition([4, 2]))                                            # needs sage.combinat
+        sage: multinomial(Partition([4, 2]))
         15
 
     TESTS:
@@ -4220,11 +4200,18 @@ def multinomial(*ks):
         ...
         ValueError: multinomial takes only one iterable argument
 
+    With no arguments, it is `1`, the same as for an empty list::
+
+        sage: multinomial()
+        1
+        sage: multinomial([])
+        1
+
     AUTHORS:
 
     - Gabriel Ebner
     """
-    if isinstance(ks[0], Iterable):
+    if ks and isinstance(ks[0], Iterable):
         if len(ks) > 1:
             raise ValueError("multinomial takes only one iterable argument")
         keys = ks[0]
@@ -4566,7 +4553,6 @@ def primitive_root(n, check=True) -> Integer:
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: primitive_root(23)
         5
         sage: primitive_root(-46)
@@ -4591,16 +4577,15 @@ def primitive_root(n, check=True) -> Integer:
     ::
 
         sage: n = 10^50 + 151   # a prime
-        sage: primitive_root(n)                                                         # needs sage.libs.pari
+        sage: primitive_root(n)
         11
-        sage: primitive_root(n, check=False)                                            # needs sage.libs.pari
+        sage: primitive_root(n, check=False)
         11
 
     TESTS:
 
     Various special cases::
 
-        sage: # needs sage.libs.pari
         sage: primitive_root(-1)
         0
         sage: primitive_root(0)
@@ -4619,7 +4604,6 @@ def primitive_root(n, check=True) -> Integer:
     We test that various numbers without primitive roots give
     an error - see :issue:`10836`::
 
-        sage: # needs sage.libs.pari
         sage: primitive_root(15)
         Traceback (most recent call last):
         ...
@@ -4643,7 +4627,7 @@ def primitive_root(n, check=True) -> Integer:
         sage: primitive_root(int8(-46))                                                 # needs numpy sage.libs.pari
         5
         sage: from gmpy2 import mpz
-        sage: primitive_root(mpz(-46))                                                  # needs sage.libs.pari
+        sage: primitive_root(mpz(-46))
         5
     """
     from sage.libs.pari import pari
@@ -4676,11 +4660,11 @@ def nth_prime(n):
 
     EXAMPLES::
 
-        sage: nth_prime(3)                                                              # needs sage.libs.pari
+        sage: nth_prime(3)
         5
-        sage: nth_prime(10)                                                             # needs sage.libs.pari
+        sage: nth_prime(10)
         29
-        sage: nth_prime(10^7)                                                           # needs sage.libs.pari
+        sage: nth_prime(10^7)
         179424673
 
     ::
@@ -4692,13 +4676,13 @@ def nth_prime(n):
 
     TESTS::
 
-        sage: all(prime_pi(nth_prime(j)) == j for j in range(1, 1000, 10))              # needs sage.libs.pari sage.symbolic
+        sage: all(prime_pi(nth_prime(j)) == j for j in range(1, 1000, 10))
         True
         sage: from numpy import int8                                                    # needs numpy
         sage: nth_prime(int8(10))                                                       # needs numpy sage.libs.pari
         29
         sage: from gmpy2 import mpz
-        sage: nth_prime(mpz(10))                                                        # needs sage.libs.pari
+        sage: nth_prime(mpz(10))
         29
     """
     if n <= 0:
@@ -4762,7 +4746,6 @@ class Moebius:
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: moebius(-5)
         -1
         sage: moebius(9)
@@ -4786,7 +4769,7 @@ class Moebius:
     ::
 
         sage: x = GF(7)['x'].0
-        sage: moebius(x + 2)                                                            # needs sage.libs.pari
+        sage: moebius(x + 2)
         -1
 
     Tests with numpy and gmpy2 numbers::
@@ -4795,7 +4778,7 @@ class Moebius:
         sage: moebius(int8(-5))                                                         # needs numpy sage.libs.pari
         -1
         sage: from gmpy2 import mpz
-        sage: moebius(mpz(-5))                                                          # needs sage.libs.pari
+        sage: moebius(mpz(-5))
         -1
     """
     def __call__(self, n) -> Integer:
@@ -4803,7 +4786,7 @@ class Moebius:
         EXAMPLES::
 
             sage: from sage.arith.misc import Moebius
-            sage: Moebius().__call__(7)                                                 # needs sage.libs.pari
+            sage: Moebius().__call__(7)
             -1
         """
         n = py_scalar_to_element(n)
@@ -4857,8 +4840,8 @@ class Moebius:
         EXAMPLES::
 
             sage: from sage.arith.misc import Moebius
-            sage: p = Moebius().plot()                                                  # needs sage.libs.pari sage.plot
-            sage: p.ymax()                                                              # needs sage.libs.pari sage.plot
+            sage: p = Moebius().plot()
+            sage: p.ymax()
             1.0
         """
         values = self.range(xmin, xmax + 1)
@@ -4880,7 +4863,6 @@ class Moebius:
 
         EXAMPLES::
 
-            sage: # needs sage.libs.pari
             sage: v = moebius.range(-10, 10); v
             [1, 0, 0, -1, 1, -1, 0, -1, -1, 1, 0, 1, -1, -1, 0, -1, 1, -1, 0, 0]
             sage: v == [moebius(n) for n in range(-10, 10)]
@@ -5028,12 +5010,11 @@ def number_of_divisors(n) -> Integer:
         sage: number_of_divisors(int8(100))                                             # needs numpy sage.libs.pari
         9
         sage: from gmpy2 import mpz
-        sage: number_of_divisors(mpz(100))                                              # needs sage.libs.pari
+        sage: number_of_divisors(mpz(100))
         9
-        sage: number_of_divisors(100r)                                                  # needs sage.libs.pari
+        sage: number_of_divisors(100r)
         9
     """
-
     return ZZ(n).number_of_divisors()
 
 
@@ -5063,7 +5044,6 @@ def hilbert_symbol(a, b, p, algorithm='pari'):
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: hilbert_symbol(-1, -1, -1, algorithm='all')
         -1
         sage: hilbert_symbol(2, 3, 5, algorithm='all')
@@ -5079,9 +5059,9 @@ def hilbert_symbol(a, b, p, algorithm='pari'):
         sage: hilbert_symbol(3, -1, 2, algorithm='all')
         -1
 
-        sage: hilbert_symbol(QQ(-1)/QQ(4), -1, 2) == -1                                 # needs sage.libs.pari
+        sage: hilbert_symbol(QQ(-1)/QQ(4), -1, 2) == -1
         True
-        sage: hilbert_symbol(QQ(-1)/QQ(4), -1, 3) == 1                                  # needs sage.libs.pari
+        sage: hilbert_symbol(QQ(-1)/QQ(4), -1, 3) == 1
         True
 
     Tests with numpy and gmpy2 numbers::
@@ -5090,7 +5070,7 @@ def hilbert_symbol(a, b, p, algorithm='pari'):
         sage: hilbert_symbol(int8(2), int8(3), int8(5), algorithm='all')                # needs numpy sage.libs.pari
         1
         sage: from gmpy2 import mpz
-        sage: hilbert_symbol(mpz(2), mpz(3), mpz(5), algorithm='all')                   # needs sage.libs.pari
+        sage: hilbert_symbol(mpz(2), mpz(3), mpz(5), algorithm='all')
         1
 
     AUTHORS:
@@ -5166,7 +5146,6 @@ def hilbert_conductor(a, b):
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: hilbert_conductor(-1, -1)
         2
         sage: hilbert_conductor(-1, -11)
@@ -5182,7 +5161,7 @@ def hilbert_conductor(a, b):
         sage: hilbert_conductor(int8(-3), int8(-17))                                    # needs numpy sage.libs.pari
         17
         sage: from gmpy2 import mpz
-        sage: hilbert_conductor(mpz(-3), mpz(-17))                                      # needs sage.libs.pari
+        sage: hilbert_conductor(mpz(-3), mpz(-17))
         17
 
     AUTHOR:
@@ -5210,7 +5189,6 @@ def hilbert_conductor_inverse(d):
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari
         sage: hilbert_conductor_inverse(2)
         (-1, -1)
         sage: hilbert_conductor_inverse(3)
@@ -5234,7 +5212,7 @@ def hilbert_conductor_inverse(d):
 
     TESTS::
 
-        sage: for i in range(100):                                                      # needs sage.libs.pari
+        sage: for i in range(100):
         ....:     d = ZZ.random_element(2**32).squarefree_part()
         ....:     if hilbert_conductor(*hilbert_conductor_inverse(d)) != d:
         ....:         print(f"hilbert_conductor_inverse failed for d = {d}")
@@ -5245,7 +5223,7 @@ def hilbert_conductor_inverse(d):
         sage: hilbert_conductor_inverse(int8(30))                                       # needs numpy sage.libs.pari
         (-3, -10)
         sage: from gmpy2 import mpz
-        sage: hilbert_conductor_inverse(mpz(30))                                        # needs sage.libs.pari
+        sage: hilbert_conductor_inverse(mpz(30))
         (-3, -10)
     """
     Z = ZZ
@@ -5325,7 +5303,6 @@ def falling_factorial(x, a):
         sage: factorial(10)
         3628800
 
-        sage: # needs sage.symbolic
         sage: falling_factorial(10, RR('3.0'))
         720.000000000000
         sage: falling_factorial(10, RR('3.3'))
@@ -5339,9 +5316,9 @@ def falling_factorial(x, a):
         sage: falling_factorial(I, 4)
         -10
 
-        sage: M = MatrixSpace(ZZ, 4, 4)                                                 # needs sage.modules
-        sage: A = M([1,0,1,0, 1,0,1,0, 1,0,10,10, 1,0,1,1])                             # needs sage.modules
-        sage: falling_factorial(A, 2)  # A(A - I)                                       # needs sage.modules
+        sage: M = MatrixSpace(ZZ, 4, 4)
+        sage: A = M([1,0,1,0, 1,0,1,0, 1,0,10,10, 1,0,1,1])
+        sage: falling_factorial(A, 2)  # A(A - I)
         [  1   0  10  10]
         [  1   0  10  10]
         [ 20   0 101 100]
@@ -5355,13 +5332,13 @@ def falling_factorial(x, a):
 
     Check that :issue:`14858` is fixed::
 
-        sage: falling_factorial(-4, SR(2))                                              # needs sage.symbolic
+        sage: falling_factorial(-4, SR(2))
         20
 
     Check that :issue:`16770` is fixed::
 
-        sage: d = var('d')                                                              # needs sage.symbolic
-        sage: parent(falling_factorial(d, 0))                                           # needs sage.symbolic
+        sage: d = var('d')
+        sage: parent(falling_factorial(d, 0))
         Symbolic Ring
 
     Check that :issue:`20075` is fixed::
@@ -5425,7 +5402,6 @@ def rising_factorial(x, a):
         sage: rising_factorial(10,3)
         1320
 
-        sage: # needs sage.symbolic
         sage: rising_factorial(10, RR('3.0'))
         1320.00000000000
         sage: rising_factorial(10, RR('3.3'))
@@ -5445,15 +5421,15 @@ def rising_factorial(x, a):
 
     Check that :issue:`14858` is fixed::
 
-        sage: bool(rising_factorial(-4, 2) ==                                           # needs sage.symbolic
+        sage: bool(rising_factorial(-4, 2) ==
         ....:      rising_factorial(-4, SR(2)) ==
         ....:      rising_factorial(SR(-4), SR(2)))
         True
 
     Check that :issue:`16770` is fixed::
 
-        sage: d = var('d')                                                              # needs sage.symbolic
-        sage: parent(rising_factorial(d, 0))                                            # needs sage.symbolic
+        sage: d = var('d')
+        sage: parent(rising_factorial(d, 0))
         Symbolic Ring
 
     Check that :issue:`20075` is fixed::
@@ -5493,7 +5469,7 @@ def integer_ceil(x):
 
         sage: integer_ceil(5.4)
         6
-        sage: integer_ceil(x)                                                           # needs sage.symbolic
+        sage: integer_ceil(x)
         Traceback (most recent call last):
         ...
         NotImplementedError: computation of ceil of x not implemented
@@ -5539,7 +5515,7 @@ def integer_floor(x):
         sage: integer_floor(RDF(-5/2))
         -3
 
-        sage: integer_floor(x)                                                          # needs sage.symbolic
+        sage: integer_floor(x)
         Traceback (most recent call last):
         ...
         NotImplementedError: computation of floor of x not implemented
@@ -5602,11 +5578,11 @@ def two_squares(n):
         ValueError: 21 is not a sum of 2 squares
         sage: two_squares(21^2)
         (0, 21)
-        sage: a, b = two_squares(100000000000000000129); a, b                           # needs sage.libs.pari
+        sage: a, b = two_squares(100000000000000000129); a, b
         (4418521500, 8970878873)
-        sage: a^2 + b^2                                                                 # needs sage.libs.pari
+        sage: a^2 + b^2
         100000000000000000129
-        sage: two_squares(2^222 + 1)                                                    # needs sage.libs.pari
+        sage: two_squares(2^222 + 1)
         (253801659504708621991421712450521, 2583712713213354898490304645018692)
         sage: two_squares(0)
         (0, 0)
@@ -5617,7 +5593,7 @@ def two_squares(n):
 
     TESTS::
 
-        sage: for _ in range(100):                                                      # needs sage.libs.pari
+        sage: for _ in range(100):
         ....:     a = ZZ.random_element(2**16, 2**20)
         ....:     b = ZZ.random_element(2**16, 2**20)
         ....:     n = a**2 + b**2
@@ -5721,10 +5697,10 @@ def three_squares(n):
         (3, 24, 49)
         sage: three_squares(7^100)
         (0, 0, 1798465042647412146620280340569649349251249)
-        sage: three_squares(11^111 - 1)                                                 # needs sage.libs.pari
+        sage: three_squares(11^111 - 1)
         (616274160655975340150706442680, 901582938385735143295060746161,
          6270382387635744140394001363065311967964099981788593947233)
-        sage: three_squares(7 * 2^41)                                                   # needs sage.libs.pari
+        sage: three_squares(7 * 2^41)
         (1048576, 2097152, 3145728)
         sage: three_squares(7 * 2^42)
         Traceback (most recent call last):
@@ -5739,7 +5715,7 @@ def three_squares(n):
 
     TESTS::
 
-        sage: for _ in range(100):                                                      # needs sage.libs.pari
+        sage: for _ in range(100):
         ....:     a = ZZ.random_element(2**16, 2**20)
         ....:     b = ZZ.random_element(2**16, 2**20)
         ....:     c = ZZ.random_element(2**16, 2**20)
@@ -5865,10 +5841,10 @@ def four_squares(n):
         (0, 0, 3, 11)
         sage: four_squares(1101011011004)
         (90, 102, 1220, 1049290)
-        sage: four_squares(10^100 - 1)                                                  # needs sage.libs.pari
+        sage: four_squares(10^100 - 1)
         (155024616290, 2612183768627, 14142135623730950488016887,
          99999999999999999999999999999999999999999999999999)
-        sage: for i in range(2^129, 2^129 + 10000):     # long time                     # needs sage.libs.pari
+        sage: for i in range(2^129, 2^129 + 10000):     # long time
         ....:     S = four_squares(i)
         ....:     assert sum(x^2 for x in S) == i
 
@@ -5943,7 +5919,7 @@ def sum_of_k_squares(k, n):
         (1, 2, 5, 98)
         sage: sum_of_k_squares(5, 9634)
         (0, 1, 2, 5, 98)
-        sage: sum_of_k_squares(6, 11^1111 - 1)                                          # needs sage.libs.pari
+        sage: sum_of_k_squares(6, 11^1111 - 1)
         (19215400822645944253860920437586326284, 37204645194585992174252915693267578306,
          3473654819477394665857484221256136567800161086815834297092488779216863122,
          5860191799617673633547572610351797996721850737768032876360978911074629287841061578270832330322236796556721252602860754789786937515870682024273948,
@@ -6061,7 +6037,7 @@ def subfactorial(n):
     return factorial(n) * sum((-1)**k / factorial(k) for k in range(n + 1))
 
 
-def is_power_of_two(n):
+def is_power_of_two(n) -> bool:
     r"""
     Return whether `n` is a power of 2.
 
@@ -6106,7 +6082,7 @@ def differences(lis, n=1) -> list:
 
     EXAMPLES::
 
-        sage: differences(prime_range(50))                                              # needs sage.libs.pari
+        sage: differences(prime_range(50))
         [1, 2, 2, 4, 2, 4, 2, 4, 6, 2, 6, 4, 2, 4]
         sage: differences([i^2 for i in range(1,11)])
         [3, 5, 7, 9, 11, 13, 15, 17, 19]
@@ -6114,7 +6090,7 @@ def differences(lis, n=1) -> list:
         [10, 22, 40, 64, 94, 130, 172, 220, 274, 334, 400, 472, 550, 634, 724, 820, 922, 1030, 1144]
         sage: differences([i^3 - i^2 for i in range(1,21)], 2)
         [10, 16, 22, 28, 34, 40, 46, 52, 58, 64, 70, 76, 82, 88, 94, 100, 106, 112]
-        sage: differences([p - i^2 for i, p in enumerate(prime_range(50))], 3)          # needs sage.libs.pari
+        sage: differences([p - i^2 for i, p in enumerate(prime_range(50))], 3)
         [-1, 2, -4, 4, -4, 4, 0, -6, 8, -6, 0, 4]
 
     Tests with numpy and gmpy2 numbers::
@@ -6130,13 +6106,13 @@ def differences(lis, n=1) -> list:
 
     - Timothy Clemans (2008-03-09)
     """
+    from itertools import pairwise
     n = ZZ(n)
     if n < 1:
         raise ValueError('n must be greater than 0')
-    lis = [lis[i + 1] - num for i, num in enumerate(lis[:-1])]
-    if n == 1:
-        return lis
-    return differences(lis, n - 1)
+    for _ in range(n):
+        lis = [b - a for a, b in pairwise(lis)]
+    return lis
 
 
 def _key_complex_for_display(a):
@@ -6153,15 +6129,15 @@ def _key_complex_for_display(a):
         sage: import sage.arith.misc
         sage: key_c = sage.arith.misc._key_complex_for_display
 
-        sage: key_c(CC(5))                                                              # needs sage.rings.real_mpfr
+        sage: key_c(CC(5))
         (0, 5.00000000000000)
-        sage: key_c(CC(5, 5))                                                           # needs sage.rings.real_mpfr
+        sage: key_c(CC(5, 5))
         (1, 5.00000000, 5.00000000000000)
 
-        sage: CIF200 = ComplexIntervalField(200)                                        # needs sage.rings.complex_interval_field
-        sage: key_c(CIF200(5))                                                          # needs sage.rings.complex_interval_field
+        sage: CIF200 = ComplexIntervalField(200)
+        sage: key_c(CIF200(5))
         (0, 5)
-        sage: key_c(CIF200(5, 5))                                                       # needs sage.rings.complex_interval_field
+        sage: key_c(CIF200(5, 5))
         (1, 5.00000000, 5)
     """
     ar = a.real()
@@ -6200,7 +6176,6 @@ def sort_complex_numbers_for_display(nums):
 
     EXAMPLES::
 
-        sage: # needs sage.rings.complex_double
         sage: import sage.arith.misc
         sage: sort_c = sort_complex_numbers_for_display
         sage: nums = [CDF(i) for i in range(3)]
@@ -6372,7 +6347,7 @@ def dedekind_sum(p, q, algorithm='default'):
 
     Several small values::
 
-        sage: for q in range(10): print([dedekind_sum(p,q) for p in range(q+1)])        # needs sage.libs.flint
+        sage: for q in range(10): print([dedekind_sum(p,q) for p in range(q+1)])
         [0]
         [0, 0]
         [0, 0, 0]
@@ -6386,35 +6361,35 @@ def dedekind_sum(p, q, algorithm='default'):
 
     Check relations for restricted arguments::
 
-        sage: q = 23; dedekind_sum(1, q); (q-1)*(q-2)/(12*q)                            # needs sage.libs.flint
+        sage: q = 23; dedekind_sum(1, q); (q-1)*(q-2)/(12*q)
         77/46
         77/46
         sage: p, q = 100, 723    # must be coprime
-        sage: dedekind_sum(p, q) + dedekind_sum(q, p)                                   # needs sage.libs.flint
+        sage: dedekind_sum(p, q) + dedekind_sum(q, p)
         31583/86760
         sage: -1/4 + (p/q + q/p + 1/(p*q))/12
         31583/86760
 
     We check that evaluation works with large input::
 
-        sage: dedekind_sum(3^54 - 1, 2^93 + 1)                                          # needs sage.libs.flint
+        sage: dedekind_sum(3^54 - 1, 2^93 + 1)
         459340694971839990630374299870/29710560942849126597578981379
-        sage: dedekind_sum(3^54 - 1, 2^93 + 1, algorithm='pari')                        # needs sage.libs.pari
+        sage: dedekind_sum(3^54 - 1, 2^93 + 1, algorithm='pari')
         459340694971839990630374299870/29710560942849126597578981379
 
     We check consistency of the results::
 
-        sage: dedekind_sum(5, 7, algorithm='default')                                   # needs sage.libs.flint
+        sage: dedekind_sum(5, 7, algorithm='default')
         -1/14
-        sage: dedekind_sum(5, 7, algorithm='flint')                                     # needs sage.libs.flint
+        sage: dedekind_sum(5, 7, algorithm='flint')
         -1/14
-        sage: dedekind_sum(5, 7, algorithm='pari')                                      # needs sage.libs.pari
+        sage: dedekind_sum(5, 7, algorithm='pari')
         -1/14
-        sage: dedekind_sum(6, 8, algorithm='default')                                   # needs sage.libs.flint
+        sage: dedekind_sum(6, 8, algorithm='default')
         -1/8
-        sage: dedekind_sum(6, 8, algorithm='flint')                                     # needs sage.libs.flint
+        sage: dedekind_sum(6, 8, algorithm='flint')
         -1/8
-        sage: dedekind_sum(6, 8, algorithm='pari')                                      # needs sage.libs.pari
+        sage: dedekind_sum(6, 8, algorithm='pari')
         -1/8
 
     Tests with numpy and gmpy2 numbers::
@@ -6423,7 +6398,7 @@ def dedekind_sum(p, q, algorithm='default'):
         sage: dedekind_sum(int8(5), int8(7), algorithm='default')                       # needs numpy sage.libs.flint
         -1/14
         sage: from gmpy2 import mpz
-        sage: dedekind_sum(mpz(5), mpz(7), algorithm='default')                         # needs sage.libs.flint
+        sage: dedekind_sum(mpz(5), mpz(7), algorithm='default')
         -1/14
 
     REFERENCES:
@@ -6481,7 +6456,6 @@ def gauss_sum(char_value, finite_field):
 
     EXAMPLES::
 
-        sage: # needs sage.libs.pari sage.rings.number_field
         sage: from sage.arith.misc import gauss_sum
         sage: F = GF(5); q = 5
         sage: zq = UniversalCyclotomicField().zeta(q - 1)
@@ -6494,7 +6468,6 @@ def gauss_sum(char_value, finite_field):
         sage: [g*g.conjugate() for g in L]
         [1, 5, 5, 5, 1]
 
-        sage: # needs sage.libs.pari sage.rings.number_field
         sage: F = GF(11**2); q = 11**2
         sage: zq = UniversalCyclotomicField().zeta(q - 1)
         sage: g = gauss_sum(zq**4, F)
@@ -6503,28 +6476,26 @@ def gauss_sum(char_value, finite_field):
 
     TESTS::
 
-        sage: # needs sage.libs.pari sage.rings.number_field
         sage: F = GF(11); q = 11
         sage: zq = UniversalCyclotomicField().zeta(q - 1)
         sage: gauss_sum(zq**2, F).n(60)
         2.6361055643248352 + 2.0126965627574471*I
 
-        sage: zq = QQbar.zeta(q - 1)                                                    # needs sage.libs.pari sage.rings.number_field
-        sage: gauss_sum(zq**2, F)                                                       # needs sage.libs.pari sage.rings.number_field
+        sage: zq = QQbar.zeta(q - 1)
+        sage: gauss_sum(zq**2, F)
         2.636105564324836? + 2.012696562757447?*I
 
-        sage: zq = ComplexField(60).zeta(q - 1)                                         # needs sage.libs.pari sage.rings.number_field
-        sage: gauss_sum(zq**2, F)                                                       # needs sage.libs.pari sage.rings.number_field
+        sage: zq = ComplexField(60).zeta(q - 1)
+        sage: gauss_sum(zq**2, F)
         2.6361055643248352 + 2.0126965627574471*I
 
-        sage: # needs sage.libs.pari sage.rings.number_field
         sage: F = GF(7); q = 7
         sage: zq = QQbar.zeta(q - 1)
         sage: D = DirichletGroup(7, QQbar)
         sage: all(D[i].gauss_sum() == gauss_sum(zq**i, F) for i in range(6))
         True
 
-        sage: gauss_sum(1, QQ)                                                          # needs sage.libs.pari sage.rings.number_field
+        sage: gauss_sum(1, QQ)
         Traceback (most recent call last):
         ...
         ValueError: second input must be a finite field

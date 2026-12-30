@@ -700,11 +700,11 @@ class WordPaths_triangle_grid(WordPaths_all):
 
         # Construction of the steps
         d = (vector(K, (1, 0)),
-             vector(K, (ZZ(1) / ZZ(2), sqrt3 / 2)),
+             vector(K, (ZZ.one() / ZZ(2), sqrt3 / 2)),
              vector(K, (ZZ(-1) / ZZ(2), sqrt3 / 2)),
              vector(K, (-1, 0)),
              vector(K, (ZZ(-1) / ZZ(2), -sqrt3 / 2)),
-             vector(K, (ZZ(1) / ZZ(2), -sqrt3 / 2)))
+             vector(K, (ZZ.one() / ZZ(2), -sqrt3 / 2)))
 
         # Construction of the class
         super().__init__(alphabet, steps=d)
@@ -1452,7 +1452,7 @@ class FiniteWordPath_all(SageObject):
         projected_parent = WordPaths(A, nvvectors)
         return projected_parent(self)
 
-    def is_tangent(self):
+    def is_tangent(self) -> bool:
         r"""
         The is_tangent() method, which is implemented for words, has
         an extended meaning for word paths, which is not implemented yet.

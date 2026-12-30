@@ -120,25 +120,27 @@ AUTHORS:
 # (at your option) any later version.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
+from __future__ import annotations
+
+import os
+import shlex
 from collections.abc import Hashable
 from copyreg import constructor as copyreg_constructor
 from functools import reduce
 from io import IOBase, StringIO
-from subprocess import Popen, PIPE
-from warnings import warn
-import os
-import shlex
+from subprocess import PIPE, Popen
+from typing import TYPE_CHECKING
 
+import sage.geometry.abc
 from sage.arith.misc import GCD as gcd
 from sage.categories.monoids import Monoids
 from sage.features import PythonModule
-from sage.features.palp import PalpExecutable
 from sage.features.databases import DatabaseReflexivePolytopes
+from sage.features.palp import PalpExecutable
 from sage.geometry.cone import _ambient_space_point, integral_length
-from sage.geometry.point_collection import (PointCollection,
-                                            read_palp_point_collection)
-from sage.geometry.toric_lattice import ToricLattice, ToricLattice_generic
 from sage.geometry.convex_set import ConvexSet_compact
+from sage.geometry.point_collection import PointCollection, read_palp_point_collection
+from sage.geometry.toric_lattice import ToricLattice, ToricLattice_generic
 from sage.matrix.constructor import matrix
 from sage.misc.cachefunc import cached_method
 from sage.misc.flatten import flatten
@@ -148,14 +150,12 @@ from sage.modules.free_module_element import vector
 from sage.rings.integer import Integer
 from sage.rings.integer_ring import ZZ
 from sage.rings.rational_field import QQ
-from sage.structure.element import Matrix, Element
-from sage.structure.richcmp import richcmp_method, richcmp
+from sage.structure.element import Element, Matrix
 from sage.structure.parent import Parent
+from sage.structure.richcmp import richcmp, richcmp_method
 from sage.structure.sage_object import SageObject
 from sage.structure.sequence import Sequence
 from sage.structure.unique_representation import UniqueRepresentation
-import sage.geometry.abc
-
 
 lazy_import("sage.combinat.posets.posets", 'FinitePoset')
 lazy_import("sage.geometry.hasse_diagram", 'lattice_from_incidences')
@@ -168,6 +168,9 @@ lazy_import('ppl', ['C_Polyhedron', 'Generator_System', 'Linear_Expression'],
             feature=PythonModule("ppl", spkg='pplpy', type='standard'))
 lazy_import('ppl', 'point', as_='PPL_point',
             feature=PythonModule("ppl", spkg='pplpy', type='standard'))
+
+if TYPE_CHECKING:
+    from sage.misc.sage_input import CoercionMode, SageInputBuilder, SageInputExpression
 
 
 def LatticePolytope(data, compute_vertices=True, n=0, lattice=None):
@@ -330,11 +333,14 @@ copyreg_constructor(LatticePolytope)   # "safe for unpickling"
 
 def ReflexivePolytope(dim, n):
     r"""
-    Return the `n`-th 2- or 3-dimensional reflexive polytope.
+    Return the `n`-th reflexive polytope in dimension ``dim``.
+
+    The dimension must be at most 3.
 
     .. NOTE::
 
-        #. Numeration starts with zero: `0 \leq n \leq 15` for `{\rm dim} = 2`
+        #. Numeration starts with zero: `n=0` for `{\rm dim} \leq 1`,
+           `0 \leq n \leq 15` for `{\rm dim} = 2`
            and `0 \leq n \leq 4318` for `{\rm dim} = 3`.
 
         #. During the first call, all reflexive polytopes of requested
@@ -370,8 +376,20 @@ def ReflexivePolytope(dim, n):
         sage: ReflexivePolytope(4,16)
         Traceback (most recent call last):
         ...
-        NotImplementedError: only 2- and 3-dimensional reflexive polytopes are available!
+        NotImplementedError: reflexive polytopes of dim. 4 are not available!
+
+    TESTS::
+
+        sage: ReflexivePolytope(0, 0)
+        0-d reflexive polytope #0 in 0-d lattice M
+        sage: ReflexivePolytope(1, 0)
+        1-d reflexive polytope #0 in 1-d lattice M
     """
+    if dim <= 1:
+        if n > 0:
+            raise ValueError(f"there is only 1 reflexive {dim}-polytope!")
+        return ReflexivePolytopes(dim)[n]
+
     if dim == 2:
         if n > 15:
             raise ValueError("there are only 16 reflexive polygons!")
@@ -382,7 +400,7 @@ def ReflexivePolytope(dim, n):
             raise ValueError("there are only 4319 reflexive 3-polytopes!")
         return ReflexivePolytopes(3)[n]
 
-    raise NotImplementedError("only 2- and 3-dimensional reflexive polytopes are available!")
+    raise NotImplementedError(f"reflexive polytopes of dim. {dim} are not available!")
 
 
 # Sequences of reflexive polytopes
@@ -391,7 +409,9 @@ _rp = [None] * 4
 
 def ReflexivePolytopes(dim):
     r"""
-    Return the sequence of all 2- or 3-dimensional reflexive polytopes.
+    Return the sequence of all reflexive polytopes in dimension ``dim``.
+
+    The dimension must be at most 3.
 
     .. NOTE::
 
@@ -401,7 +421,7 @@ def ReflexivePolytopes(dim):
 
     INPUT:
 
-    - ``dim`` -- integer (2 or 3); dimension of required reflexive polytopes
+    - ``dim`` -- integer (0,1,2,3); dimension of required reflexive polytopes
 
     OUTPUT: list of lattice polytopes
 
@@ -417,22 +437,35 @@ def ReflexivePolytopes(dim):
         sage: ReflexivePolytopes(4)
         Traceback (most recent call last):
         ...
-        NotImplementedError: only 2- and 3-dimensional reflexive polytopes are available!
+        NotImplementedError: reflexive polytopes of dim. 4 are not available!
     """
-    if dim not in [2, 3]:
-        raise NotImplementedError("only 2- and 3-dimensional reflexive polytopes are available!")
+    if dim > 3:
+        raise NotImplementedError(f"reflexive polytopes of dim. {dim} are not available!")
     if _rp[dim] is None:
-        db = DatabaseReflexivePolytopes()
-        rp = read_all_polytopes(
-            os.path.join(os.path.dirname(db.absolute_filename()),
-                         f'reflexive_polytopes_{dim}d'))
-        for n, p in enumerate(rp):
-            # Data files have normal form of reflexive polytopes
+        if dim == 0:
+            p = LatticePolytope([()], compute_vertices=False)
             p.normal_form.set_cache(p._vertices)
-            p.index.set_cache(n)
-            # Prevents dimension computation later
+            p.index.set_cache(0)
             p.dim.set_cache(dim)
-        _rp[dim] = rp
+            _rp[dim] = [p]
+        elif dim == 1:
+            p = LatticePolytope([(-1,), (1,)], compute_vertices=False)
+            p.normal_form.set_cache(p._vertices)
+            p.index.set_cache(0)
+            p.dim.set_cache(dim)
+            _rp[dim] = [p]
+        else:
+            db = DatabaseReflexivePolytopes()
+            rp = read_all_polytopes(
+                os.path.join(os.path.dirname(db.absolute_filename()),
+                             f'reflexive_polytopes_{dim}d'))
+            for n, p in enumerate(rp):
+                # Data files have normal form of reflexive polytopes
+                p.normal_form.set_cache(p._vertices)
+                p.index.set_cache(n)
+                # Prevents dimension computation later
+                p.dim.set_cache(dim)
+            _rp[dim] = rp
     return _rp[dim]
 
 
@@ -516,7 +549,7 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
             self._vertices = ambient.vertices(self._ambient_vertex_indices)
         Element.__init__(self, parent)
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         """
         Return Sage command to reconstruct ``self``.
 
@@ -1698,7 +1731,7 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
 
         INPUT:
 
-        - an attempt will be made to convert all arguments into a
+        - ``*args`` -- an attempt will be made to convert all arguments into a
           single element of the ambient space of ``self``; if it fails,
           ``False`` will be returned
 
@@ -2606,6 +2639,26 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
             False
         """
         return self.is_reflexive() and self.n_points() == self.n_vertices() + 1
+
+    def is_centrally_symmetric(self) -> bool:
+        """
+        Return whether this polytope is centrally symmetric.
+
+        A lattice polytope is centrally symmetric if the opposite of
+        every vertex is a vertex.
+
+        EXAMPLES::
+
+            sage: p = LatticePolytope([(-1,-1), (2,-1), (-1,2)])
+            sage: p.is_centrally_symmetric()
+            False
+
+            sage: p = ReflexivePolytope(2, 3)
+            sage: p.is_centrally_symmetric()
+            True
+        """
+        V = self.vertices()
+        return all(-v in V for v in V)
 
     def is_cayley(self) -> bool:
         """
@@ -3726,7 +3779,8 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
 
         INPUT:
 
-        - any arguments given will be passed on to the returned object.
+        - ``*args``, ``**kwds`` -- any arguments given will be passed on to the
+          returned object
 
         OUTPUT: a :class:`point collection <PointCollection>`
 
@@ -4207,7 +4261,8 @@ class LatticePolytopeClass(Element, ConvexSet_compact,
 
         INPUT:
 
-        - any arguments given will be passed on to the returned object.
+        - ``*args``, ``**kwds`` -- any arguments given will be passed on to the
+          returned object
 
         OUTPUT: a :class:`point collection <PointCollection>`
 
@@ -4551,7 +4606,7 @@ class NefPartition(SageObject, Hashable):
             pass
         return result
 
-    def _sage_input_(self, sib, coerced):
+    def _sage_input_(self, sib: SageInputBuilder, coerced: CoercionMode) -> SageInputExpression:
         """
         Return Sage command to reconstruct ``self``.
 

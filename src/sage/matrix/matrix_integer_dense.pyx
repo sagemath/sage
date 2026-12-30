@@ -498,12 +498,12 @@ cdef class Matrix_integer_dense(Matrix_dense):
 
         INPUT:
 
-        - ``iDst`` - the row to be copied to in ``self``.
-        - ``jDst`` - the column to be copied to in ``self``.
-        - ``src`` - the matrix to copy from. Should be a Matrix_integer_dense
-                    with the same base ring as ``self``.
-        - ``iSrc``  - the row to be copied from in ``src``.
-        - ``jSrc`` - the column to be copied from in ``src``.
+        - ``iDst`` -- the row to be copied to in ``self``
+        - ``jDst`` -- the column to be copied to in ``self``
+        - ``src`` -- a :class:`Matrix_integer_dense` with the same base ring as
+          ``self``; the matrix to copy from
+        - ``iSrc`` -- the row to be copied from in ``src``
+        - ``jSrc`` -- the column to be copied from in ``src``
 
         TESTS::
 
@@ -3862,22 +3862,17 @@ cdef class Matrix_integer_dense(Matrix_dense):
 
         INPUT:
 
-        - ``algorithm``
+        - ``algorithm`` -- one of the following:
 
           - ``'default'`` -- use ``flint``
-
           - ``'flint'`` -- let flint do the determinant
-
-          - ``'padic'`` -- uses a `p`-adic / multimodular
-            algorithm that relies on code in IML and linbox
-
-          - ``'linbox'`` -- deprecated; calls linbox det (you *must*
-            set proof=False to use this!). This algorithm is slower
-            than the default algorithm and unstable: it is not
-            guaranteed to return the correct determinant.
-
+          - ``'padic'`` -- uses a `p`-adic / multimodular algorithm that relies
+            on code in IML and linbox
+          - ``'linbox'`` -- deprecated; calls linbox det (you *must* set
+            proof=False to use this!). This algorithm is slower than the
+            default algorithm and unstable: it is not guaranteed to return the
+            correct determinant.
           - ``'ntl'`` -- calls NTL's det function
-
           - ``'pari'`` -- uses PARI
 
         - ``proof`` -- boolean or ``None``; if ``None`` use

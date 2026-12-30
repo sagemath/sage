@@ -419,3 +419,89 @@ def test_parameter_immutable_other():
     gen_im = graphs.nauty_gentreeg("4", immutable=True)
     for Gmu, Gim in zip(gen_mu, gen_im):
         _compare_graphs(Gmu, Gim)
+
+
+# ****************************************************************************
+# Methods for testing that random cographs generators are uniform
+# ****************************************************************************
+
+@pytest.mark.longlong
+def test_random_cograph():
+    r"""
+    Test that the random (un)labelled cographs generators produce cographs
+    uniformly at random.
+    """
+    from collections import Counter
+    from itertools import permutations
+    from sage.graphs.cographs import random_labelled_cograph
+    from sage.graphs.cographs import RandomCograph
+    from sage.graphs.cographs import random_unlabelled_cotree_shape
+    from sage.graphs.cographs import random_unlabelled_cograph
+    from sage.graphs.cographs import _canonical
+
+    # Check that the 8 labelled cographs on 3 vertices appear, with roughly
+    # equal frequencies
+    N = 8000
+    c = Counter(frozenset(map(frozenset, random_labelled_cograph(3).edges(labels=False)))
+                for _ in range(N))
+    assert len(c) == 8
+    assert all(abs(f - N / 8) < 150 for f in c.values())
+
+    # Comparison with the exhaustive generator graphs.cographs:
+    # relabelling the 10 unlabelled cographs on 4 vertices in all possible ways
+    # gives the 52 labelled ones, and they all appear with roughly equal
+    # frequencies
+    L = set()
+    for H in graphs.cographs(4):
+        for p in permutations(range(4)):
+            E = (frozenset((p[u], p[v])) for u, v in H.edges(labels=False))
+            L.add(frozenset(E))
+    assert len(L) == 52
+    N = 10400
+    c = Counter(frozenset(frozenset(e)
+                          for e in random_labelled_cograph(4).edges(labels=False))
+                for _ in range(N))
+    assert set(c) == L
+    assert all(abs(f - N / 52) < 70 for f in c.values())
+
+    # Check that the 5 trees with 4 leaves appear with roughly equal
+    # frequencies
+    N = 5000
+    c = Counter(_canonical(random_unlabelled_cotree_shape(4)) for _ in range(N))
+    assert len(c) == 5
+    assert all(abs(f - N / 5) < 120 for f in c.values())
+
+    # Check that the 10 unlabelled cographs on 4 vertices appear, with roughly
+    # equal frequencies. A cograph on 4 vertices is determined up to
+    # isomorphism by its sorted degree sequence together with its number of
+    # connected components
+    def key(G):
+        return (tuple(sorted(G.degree())), G.number_of_connected_components())
+
+    N = 10000
+    c = Counter(key(random_unlabelled_cograph(4)) for _ in range(N))
+    assert len(c) == 10
+    assert all(abs(f - N / 10) < 150 for f in c.values())
+
+    # Comparison with the exhaustive generator graphs.cographs:
+    # all 24 unlabelled cographs on 5 vertices appear, with roughly equal
+    # frequencies (isomorphism classes are compared through canonical labels)
+    canon = sorted(H.canonical_label().graph6_string()
+                   for H in graphs.cographs(5))
+    assert len(canon) == 24
+    N = 4800
+    c = Counter(random_unlabelled_cograph(5).canonical_label().graph6_string()
+                for _ in range(N))
+    assert sorted(c) == canon
+    assert all(abs(f - N / 24) < 70 for f in c.values())
+
+    # Check the frequency of P_3 among labelled and unlabelled cographs on 3
+    # vertices. We have that the uniform labelled cograph on 3 vertices is the
+    # path P_3 with probability 3/8, while the uniform unlabelled one is P_3
+    # with probability 1/4.
+    P3 = graphs.PathGraph(3)
+    N = 8000
+    a = sum(RandomCograph(3, labelled=True).is_isomorphic(P3) for _ in range(N))
+    assert abs(a / N - 3/8) < 0.03
+    b = sum(RandomCograph(3, labelled=False).is_isomorphic(P3) for _ in range(N))
+    assert abs(b / N - 1/4) < 0.03

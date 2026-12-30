@@ -152,7 +152,7 @@ class AffineGroupElement(MultiplicativeGroupElement):
         self._b = b
 
     def A(self):
-        """
+        r"""
         Return the general linear part of an affine group element.
 
         OUTPUT: the matrix `A` of the affine group element `Ax + b`
@@ -171,7 +171,7 @@ class AffineGroupElement(MultiplicativeGroupElement):
         return self._A
 
     def b(self):
-        """
+        r"""
         Return the translation part of an affine group element.
 
         OUTPUT: the vector `b` of the affine group element `Ax + b`
@@ -189,7 +189,7 @@ class AffineGroupElement(MultiplicativeGroupElement):
 
     @cached_method
     def matrix(self):
-        """
+        r"""
         Return the standard matrix representation of ``self``.
 
         .. SEEALSO::
@@ -237,8 +237,61 @@ class AffineGroupElement(MultiplicativeGroupElement):
 
     _matrix_ = matrix
 
-    def _repr_(self):
+    def apply_map(self, phi, R=None, sparse=None):
+        r"""
+        Apply the given map ``phi`` (an arbitrary Python function or callable
+        object) to this affine group element. If ``R`` is not given, automatically
+        determine the base ring of the resulting affine group element.
+
+        INPUT:
+
+        - ``sparse`` -- boolean (default: ``False); ``True`` to make the output
+          a sparse matrix
+
+        - ``phi`` -- arbitrary Python function or callable object
+
+        - ``R`` -- (optional) ring
+
+        OUTPUT: an affine group element over ``R``
+
+        EXAMPLES::
+
+            sage: G = AffineGroup(3, QQ)
+            sage: g = G([1,2,3,4,5,6,7,8,8], [10,11,12])
+            sage: phi = ZZ.hom(GF(5))
+            sage: g
+                  [1 2 3]     [10]
+            x |-> [4 5 6] x + [11]
+                  [7 8 8]     [12]
+            sage: g.apply_map(phi)
+                  [1 2 3]     [0]
+            x |-> [4 0 1] x + [1]
+                  [2 3 3]     [2]
+            sage: parent(g.apply_map(phi))
+            Affine Group of degree 3 over Finite Field of size 5
+
+        In this example, we explicitly specify the codomain::
+
+            sage: s = GF(3)
+            sage: f = lambda x: s(x)
+            sage: k.<a> = GF(9)
+            sage: n = g.apply_map(f, k); n
+                  [1 2 0]     [1]
+            x |-> [1 2 0] x + [2]
+                  [1 2 2]     [0]
+            sage: n.parent()
+            Affine Group of degree 3 over Finite Field in a of size 3^2
+
         """
+        A = self._A.apply_map(phi, R=R, sparse=sparse)
+        b = self._b.apply_map(phi, R=R, sparse=sparse)
+        A.set_immutable()
+        b.set_immutable()
+        parent = self.parent().change_ring(A.base_ring())
+        return parent.element_class(parent, A, b, convert=False, check=False)
+
+    def _repr_(self):
+        r"""
         Return a string representation of ``self``.
 
         EXAMPLES::
@@ -335,7 +388,7 @@ class AffineGroupElement(MultiplicativeGroupElement):
         return unicode_art("x ↦ ") + A + unicode_art(" x + ") + b
 
     def _mul_(self, other):
-        """
+        r"""
         Return the composition of ``self`` and ``other``.
 
         INPUT:
@@ -364,7 +417,7 @@ class AffineGroupElement(MultiplicativeGroupElement):
         return parent.element_class(parent, A, b, convert=False, check=False)
 
     def __call__(self, v):
-        """
+        r"""
         Apply the affine transformation to ``v``.
 
         INPUT:
@@ -443,7 +496,7 @@ class AffineGroupElement(MultiplicativeGroupElement):
         return self._A*v + self._b
 
     def _act_on_(self, x, self_on_left):
-        """
+        r"""
         Define the multiplicative action of the affine group elements.
 
         EXAMPLES::
@@ -465,7 +518,7 @@ class AffineGroupElement(MultiplicativeGroupElement):
         return None
 
     def __invert__(self):
-        """
+        r"""
         Return the inverse group element.
 
         OUTPUT: another affine group element
@@ -494,7 +547,7 @@ class AffineGroupElement(MultiplicativeGroupElement):
         return parent.element_class(parent, A, b, convert=False, check=False)
 
     def _richcmp_(self, other, op):
-        """
+        r"""
         Compare ``self`` with ``other``.
 
         OUTPUT: boolean
@@ -517,7 +570,7 @@ class AffineGroupElement(MultiplicativeGroupElement):
         return richcmp(self._b, other._b, op)
 
     def __hash__(self):
-        """
+        r"""
         Return the hash of ``self``.
 
         OUTPUT: int
@@ -538,7 +591,7 @@ class AffineGroupElement(MultiplicativeGroupElement):
         return hash((self._A, self._b))
 
     def list(self):
-        """
+        r"""
         Return list representation of ``self``.
 
         EXAMPLES::

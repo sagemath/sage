@@ -1,4 +1,3 @@
-# sage.doctest: needs sage.misc.cython
 r"""
 Fast conversion of Python objects to C long
 """

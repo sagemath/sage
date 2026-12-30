@@ -1,3 +1,4 @@
+# sage.doctest: needs eclib
 r"""
 Interface to mwrank
 
@@ -235,9 +236,9 @@ class Mwrank_class(Expect):
 
         INPUT:
 
-        - ``cmd`` A string, or Sage object which when converted to a
-          string gives valid input to ``mwrank``.  The conversion is
-          done by :meth:`validate_mwrank_input`.
+        - ``cmd`` -- a string, or Sage object which when converted to a string
+          gives valid input to ``mwrank``. The conversion is done by
+          :meth:`validate_mwrank_input`.
 
         EXAMPLES:
 

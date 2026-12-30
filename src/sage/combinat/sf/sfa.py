@@ -691,7 +691,7 @@ class SymmetricFunctionsBases(Category_realization_of_parent):
             Let `\lambda` be a partition. The *Gessel-Reutenauer
             symmetric function* `\mathbf{GR}_\lambda` corresponding to
             `\lambda` is the symmetric function denoted `L_\lambda` in
-            [GR1993]_ and in Exercise 7.89 of [STA]_ and denoted
+            [GR1993]_ and in Exercise 7.89 of [EnumComb2]_ and denoted
             `\mathbf{GR}_\lambda` in Definition 6.6.34 of [GriRei18]_.
             It is also called the *higher Lie character*, for instance
             in [Sch2003b]_.
@@ -2170,7 +2170,7 @@ class SymmetricFunctionAlgebra_generic(CombinatorialFreeModule):
         that this is an involution. ::
 
             sage: s = SymmetricFunctions(QQ).s()
-            sage: conj = lambda p1: lambda p2: QQ(1) if p2 == p1.conjugate() else QQ(0)
+            sage: conj = lambda p1: lambda p2: QQ.one() if p2 == p1.conjugate() else QQ.zero()
             sage: c1 = {}
             sage: c2 = {}
             sage: s._invert_morphism(4, QQ, c1, c2, to_other_function = conj)
@@ -2204,7 +2204,7 @@ class SymmetricFunctionAlgebra_generic(CombinatorialFreeModule):
         Now we do an example of upper triangularity and check that we get
         the same thing whether or not we specify ``ones_on_diagonal``::
 
-            sage: f = lambda p1: lambda p2: QQ(1) if p2 <= p1 else QQ(0)
+            sage: f = lambda p1: lambda p2: QQ.one() if p2 <= p1 else QQ.zero()
             sage: c1 = {}
             sage: c2 = {}
             sage: s._invert_morphism(3, QQ, c1, c2, to_other_function = f, upper_triangular=True)
@@ -2229,7 +2229,7 @@ class SymmetricFunctionAlgebra_generic(CombinatorialFreeModule):
 
         Finally, we do the same thing for lower triangular matrices::
 
-            sage: f = lambda p1: lambda p2: QQ(1) if p2 >= p1 else QQ(0)
+            sage: f = lambda p1: lambda p2: QQ.one() if p2 >= p1 else QQ.zero()
             sage: c1 = {}
             sage: c2 = {}
             sage: s._invert_morphism(3, QQ, c1, c2, to_other_function = f, lower_triangular=True)
@@ -3691,7 +3691,7 @@ class SymmetricFunctionAlgebra_generic_Element(CombinatorialFreeModule.Element):
         defining it as the infinite sum `h_0 + h_1 + h_2 + \cdots` (where
         `h_i` means the `i`-th complete homogeneous symmetric function)
         in the completion of this ring with respect to its grading. This is
-        how [SchaThi1994]_ defines `1 \{ g \}`. The present method,
+        how [ST94]_ defines `1 \{ g \}`. The present method,
         however, sets it to be the sum of `h_i` over all `i` for which the
         `i`-th homogeneous component of `g` is nonzero. This is rather a
         hack than a reasonable definition. Use with caution!
@@ -3709,7 +3709,7 @@ class SymmetricFunctionAlgebra_generic_Element(CombinatorialFreeModule.Element):
 
         - [King]_
 
-        - [SchaThi1994]_
+        - [ST94]_
 
         INPUT:
 
@@ -5341,7 +5341,7 @@ class SymmetricFunctionAlgebra_generic_Element(CombinatorialFreeModule.Element):
             ....:      for lam in Partitions(4) )
             True
 
-        By Exercise 7.61 in Stanley's EC2 [STA]_ (see the errata on his
+        By Exercise 7.61 in Stanley's EC2 [EnumComb2]_ (see the errata on his
         website), `\mathbf{f}_n(h_m)` is a linear combination of
         Schur polynomials (of straight shapes) using coefficients `0`,
         `1` and `-1` only; moreover, all partitions whose Schur
@@ -5366,7 +5366,7 @@ class SymmetricFunctionAlgebra_generic_Element(CombinatorialFreeModule.Element):
             bases, while all other bases get converted to the
             monomial basis. For most bases, this is probably the
             quickest way to do, but at least the Schur basis should
-            have a better option. (Quoting from Stanley's EC2 [STA]_:
+            have a better option. (Quoting from Stanley's EC2 [EnumComb2]_:
             "D. G. Duncan, J. London Math. Soc. 27 (1952), 235-236,
             or Y. M. Chen, A. M. Garsia, and J. B. Remmel, Contemp.
             Math. 34 (1984), 109-153".)
@@ -5417,7 +5417,7 @@ class SymmetricFunctionAlgebra_generic_Element(CombinatorialFreeModule.Element):
         The action of the `n`-th Verschiebung operator on the Schur basis
         can also be computed explicitly. The following (probably clumsier
         than necessary) description can be obtained by solving exercise
-        7.61 in Stanley's [STA]_.
+        7.61 in Stanley's [EnumComb2]_.
 
         Let `\lambda` be a partition. Let `n` be a positive integer. If
         the `n`-core of `\lambda` is nonempty, then

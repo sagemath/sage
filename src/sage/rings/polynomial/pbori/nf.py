@@ -5,6 +5,7 @@ from sage.rings.polynomial.pbori.easy_polynomials import (
     easy_linear_polynomials as easy_linear_polynomials_func,
 )
 from sage.rings.polynomial.pbori.pbori import (
+    BooleanPolynomialVector,
     BooleSet,
     GroebnerStrategy,
     Monomial,
@@ -14,9 +15,6 @@ from sage.rings.polynomial.pbori.pbori import (
     easy_linear_factors,
     mod_mon_set,
     parallel_reduce,
-)
-from sage.rings.polynomial.pbori.PyPolyBoRi import (
-    BoolePolynomialVector,
 )
 from sage.rings.polynomial.pbori.statistics import used_vars_set
 
@@ -94,10 +92,10 @@ def multiply_polynomials(l, ring):
     TESTS::
 
         sage: # needs brial
-        sage: from sage.rings.polynomial.pbori import *
+        sage: from sage.rings.polynomial.pbori.PyPolyBoRi import Ring
+        sage: from sage.rings.polynomial.pbori.nf import multiply_polynomials
         sage: r = Ring(1000)
         sage: x = r.variable
-        sage: from sage.rings.polynomial.pbori.nf import multiply_polynomials
         sage: multiply_polynomials([x(3), x(2)+x(5)*x(6), x(0), x(0)+1], r)
         0
     """
@@ -321,7 +319,7 @@ def symmGB_F2_python(G, deg_bound=1000000000000, over_deg_bound=0,
                 print(len(ps), "spolys added")
 
             if use_noro or use_faugere:
-                v = BoolePolynomialVector()
+                v = BooleanPolynomialVector()
 
                 for p in ps:
                     if not p.is_zero():
@@ -329,7 +327,7 @@ def symmGB_F2_python(G, deg_bound=1000000000000, over_deg_bound=0,
                 res = strat.noro_step(v) if use_noro else strat.faugere_step_dense(v)
 
             else:
-                v = BoolePolynomialVector()
+                v = BooleanPolynomialVector()
                 for p in ps:
                     rp = Polynomial(mod_mon_set(
                         BooleSet(p.set()),
@@ -640,7 +638,8 @@ def normal_form(poly, ideal, reduced=True):
     TESTS::
 
         sage: # needs brial
-        sage: from sage.rings.polynomial.pbori import declare_ring, normal_form
+        sage: from sage.rings.polynomial.pbori.blocks import declare_ring
+        sage: from sage.rings.polynomial.pbori.nf import normal_form
         sage: r=declare_ring(['x','y'], globals())
         sage: normal_form(x+y, [y],reduced=True)
         x

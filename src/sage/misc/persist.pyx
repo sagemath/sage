@@ -760,11 +760,6 @@ class SagePickler(_BasePickler):
       types whose names changed between Python 2 and 3.  This is enabled by
       default for the best chances of cross-Python compatibility.
 
-    - Further arguments are passed to :func:`pickle.load`, where in Python-3
-      Sage sets the default ``encoding='latin1'``. This is essential to make
-      pickles readable in Python-3 that were created in Python-2. See
-      :issue:`28444` for details.
-
     .. _pickling and unpickling external objects: https://docs.python.org/2.7/library/pickle.html#pickling-and-unpickling-external-objects
 
     EXAMPLES::

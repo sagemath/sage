@@ -1170,8 +1170,8 @@ class MatchingCoveredGraph(Graph):
           ``(v, v, 'label')`` are removed from the iterator. If ``loops`` is
           set to ``True``, a :exc:`ValueError` is thrown.
 
-        - Please note that all the loops present in the iterator are ignored,
-          provided that ``loops`` is set to ``False`` or ``None``.
+        Please note that all the loops present in the iterator are ignored,
+        provided that ``loops`` is set to ``False`` or ``None``.
 
         OUTPUT:
 
