@@ -737,6 +737,24 @@ class DrinfeldModule_finite(DrinfeldModule):
             True
             sage: A.ideal(frobenius_norm) == isogeny_norm
             True
+
+        TESTS:
+
+        The rank or the degree of the base field over `\GF{q}` can be 1::
+
+            sage: Fq = GF(5)
+            sage: A.<T> = Fq[]
+            sage: K.<z> = Fq.extension(2)
+            sage: phi = DrinfeldModule(A, [z, z^2 + 1])
+            sage: phi.frobenius_norm()
+            2*T^2 + 3*T + 4
+            sage: phi.frobenius_norm() == phi.frobenius_charpoly()[0]
+            True
+            sage: psi = DrinfeldModule(A, [Fq(3), 2, 1])
+            sage: psi.frobenius_norm()
+            4*T + 3
+            sage: psi.frobenius_norm() == psi.frobenius_charpoly()[0]
+            True
         """
         if self._frobenius_norm is not None:
             return self._frobenius_norm
@@ -745,7 +763,7 @@ class DrinfeldModule_finite(DrinfeldModule):
         r = self.rank()
         p = self.characteristic()
         norm = K(self.coefficients()[-1]).norm()
-        self._frobenius_norm = (-1) ** (n * r - n - r) \
+        self._frobenius_norm = (-1) ** ((n * r - n - r) % 2) \
                                * norm**(-1) \
                                * p ** (n // p.degree())
         return self._frobenius_norm
