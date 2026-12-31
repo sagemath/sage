@@ -2170,7 +2170,7 @@ class SymmetricFunctionAlgebra_generic(CombinatorialFreeModule):
         that this is an involution. ::
 
             sage: s = SymmetricFunctions(QQ).s()
-            sage: conj = lambda p1: lambda p2: QQ(1) if p2 == p1.conjugate() else QQ(0)
+            sage: conj = lambda p1: lambda p2: QQ.one() if p2 == p1.conjugate() else QQ.zero()
             sage: c1 = {}
             sage: c2 = {}
             sage: s._invert_morphism(4, QQ, c1, c2, to_other_function = conj)
@@ -2204,7 +2204,7 @@ class SymmetricFunctionAlgebra_generic(CombinatorialFreeModule):
         Now we do an example of upper triangularity and check that we get
         the same thing whether or not we specify ``ones_on_diagonal``::
 
-            sage: f = lambda p1: lambda p2: QQ(1) if p2 <= p1 else QQ(0)
+            sage: f = lambda p1: lambda p2: QQ.one() if p2 <= p1 else QQ.zero()
             sage: c1 = {}
             sage: c2 = {}
             sage: s._invert_morphism(3, QQ, c1, c2, to_other_function = f, upper_triangular=True)
@@ -2229,7 +2229,7 @@ class SymmetricFunctionAlgebra_generic(CombinatorialFreeModule):
 
         Finally, we do the same thing for lower triangular matrices::
 
-            sage: f = lambda p1: lambda p2: QQ(1) if p2 >= p1 else QQ(0)
+            sage: f = lambda p1: lambda p2: QQ.one() if p2 >= p1 else QQ.zero()
             sage: c1 = {}
             sage: c2 = {}
             sage: s._invert_morphism(3, QQ, c1, c2, to_other_function = f, lower_triangular=True)

@@ -102,8 +102,8 @@ class AlgebraicScheme_subscheme_toric(AlgebraicScheme_subscheme):
 
         INPUT:
 
-        - same as for
-          :class:`~sage.schemes.toric.morphism.SchemeMorphism_polynomial_toric_variety`.
+        - ``*args``, ``**kwds`` -- same as for
+          :class:`~sage.schemes.toric.morphism.SchemeMorphism_polynomial_toric_variety`
 
         OUTPUT: a :class:`~sage.schemes.toric.morphism.SchemeMorphism_polynomial_toric_variety`
 
@@ -142,8 +142,8 @@ class AlgebraicScheme_subscheme_toric(AlgebraicScheme_subscheme):
 
         INPUT:
 
-        - same as for
-          :class:`~sage.schemes.toric.homset.SchemeHomset_points_toric_field`.
+        - ``*args``, ``**kwds`` -- same as for
+          :class:`~sage.schemes.toric.homset.SchemeHomset_points_toric_field`
 
         OUTPUT: a :class:`~sage.schemes.toric.homset.SchemeHomset_points_subscheme_toric_field`
 

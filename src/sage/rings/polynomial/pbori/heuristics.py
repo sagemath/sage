@@ -1,4 +1,5 @@
-from sage.rings.polynomial.pbori.PyPolyBoRi import Polynomial, gauss_on_polys
+from sage.rings.polynomial.pbori.pbori import Polynomial
+from sage.rings.polynomial.pbori.PyPolyBoRi import gauss_on_polys
 
 
 def dense_system(I):

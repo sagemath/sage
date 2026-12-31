@@ -169,13 +169,13 @@ cdef int m4ri_interrupt_pending() noexcept nogil:
     # m4ri_interrupt_check() jumps back to sig_on().
     return m4ri_can_interrupt() and sage_interrupt_received(&cysigs)
 
-cdef inline void m4ri_sig_block() noexcept nogil:
+cdef void m4ri_sig_block() noexcept nogil:
     global m4ri_sig_blocked
     if M4RI_HAVE_INTERRUPT_CHECK:
         sig_block()
         m4ri_sig_blocked = True
 
-cdef inline void m4ri_sig_unblock() noexcept nogil:
+cdef void m4ri_sig_unblock() noexcept nogil:
     global m4ri_sig_blocked
     if M4RI_HAVE_INTERRUPT_CHECK:
         m4ri_sig_blocked = False
@@ -438,12 +438,12 @@ cdef class Matrix_mod2_dense(matrix_dense.Matrix_dense):   # dense or sparse
 
         INPUT:
 
-        - ``iDst`` - the row to be copied to in ``self``.
-        - ``jDst`` - the column to be copied to in ``self``.
-        - ``src`` - the matrix to copy from. Should be a Matrix_mod2_dense with
-                    the same base ring as ``self``.
-        - ``iSrc``  - the row to be copied from in ``src``.
-        - ``jSrc`` - the column to be copied from in ``src``.
+        - ``iDst`` -- the row to be copied to in ``self``
+        - ``jDst`` -- the column to be copied to in ``self``
+        - ``src`` -- a :class:`Matrix_mod2_dense` with the same base ring as
+          ``self``; the matrix to copy from
+        - ``iSrc`` -- the row to be copied from in ``src``
+        - ``jSrc`` -- the column to be copied from in ``src``
 
         TESTS::
 

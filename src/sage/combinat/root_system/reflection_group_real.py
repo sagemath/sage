@@ -219,7 +219,7 @@ def ReflectionGroup(*args, **kwds):
 
 
 @cached_function
-def is_chevie_available():
+def is_chevie_available() -> bool:
     r"""
     Test whether the GAP3 Chevie package is available.
 

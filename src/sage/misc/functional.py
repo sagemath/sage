@@ -663,7 +663,7 @@ def symbolic_prod(expression, *args, **kwds):
         sage: product(k, k, 1, n)
         factorial(n)
         sage: product(x + i*(i+1)/2, i, 1, 4)
-        (x + 10)*(x + 6)*(x + 3)*(x + 1)
+        x^4 + 20*x^3 + 127*x^2 + 288*x + 180
         sage: product(i^2, i, 1, 7)
         25401600
         sage: f = function('f')
@@ -1675,6 +1675,7 @@ def rank(x):
 
     We compute the rank of an elliptic curve::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve([0,0,1,-1,0])
         sage: rank(E)
         1
@@ -1688,6 +1689,7 @@ def regulator(x):
 
     EXAMPLES::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: x = polygen(ZZ, 'x')
         sage: regulator(NumberField(x^2 - 2, 'a'))
         0.881373587019543

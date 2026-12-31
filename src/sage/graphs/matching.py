@@ -129,6 +129,18 @@ def has_perfect_matching(G, algorithm='Edmonds', solver=None, verbose=0,
         sage: any(G.has_perfect_matching(algorithm=algo)                            # needs networkx
         ....:     for algo in ['Edmonds', 'LP_matching', 'LP'])
         False
+
+    Parallel edges count once, and a loop does not match a vertex with
+    itself::
+
+        sage: G = Graph([(0, 1), (0, 1)], multiedges=True)
+        sage: [G.has_perfect_matching(algorithm=algo)                               # needs networkx sage.numerical.mip
+        ....:  for algo in ['Edmonds', 'LP_matching', 'LP']]
+        [True, True, True]
+        sage: G = Graph([(0, 0), (1, 1)], loops=True)
+        sage: [G.has_perfect_matching(algorithm=algo)                               # needs networkx sage.numerical.mip
+        ....:  for algo in ['Edmonds', 'LP_matching', 'LP']]
+        [False, False, False]
     """
     if G.order() % 2:
         return False
@@ -149,10 +161,12 @@ def has_perfect_matching(G, algorithm='Edmonds', solver=None, verbose=0,
         p = MixedIntegerLinearProgram(solver=solver)
         b = p.new_variable(binary=True)
         for v in G:
-            edges = G.edges_incident(v, labels=False)
-            if not edges:
+            # neighbor_iterator gives each neighbor once, so parallel edges
+            # do not count twice, and we skip loops
+            neighbors = [u for u in G.neighbor_iterator(v) if u != v]
+            if not neighbors:
                 return False
-            p.add_constraint(p.sum(b[frozenset(e)] for e in edges) == 1)
+            p.add_constraint(p.sum(b[frozenset((u, v))] for u in neighbors) == 1)
         try:
             p.solve(log=verbose)
             return True
@@ -1233,6 +1247,20 @@ def matching(G, value_only=False, algorithm='Edmonds',
         sage: G.matching(value_only=True, algorithm='LP')                           # needs sage.numerical.mip
         2
 
+    Only the heaviest of several parallel edges can be in the matching, and
+    both algorithms find it::
+
+        sage: G = Graph([(0, 1, 3), (0, 1, 1), (1, 2, 2)], multiedges=True)
+        sage: G.matching(by_weight=True)                                            # needs sage.networkx
+        [(0, 1, 3)]
+        sage: G.matching(by_weight=True, algorithm='LP')                            # needs sage.numerical.mip
+        [(0, 1, 3)]
+        sage: G = Graph([(0, 1), (0, 1), (2, 3), (2, 3)], multiedges=True)
+        sage: G.matching(value_only=True)                                           # needs sage.networkx
+        2
+        sage: G.matching(value_only=True, algorithm='LP')                           # needs sage.numerical.mip
+        2
+
     TESTS:
 
     If ``algorithm`` is set to anything different from ``'Edmonds'`` or
@@ -1283,7 +1311,6 @@ def matching(G, value_only=False, algorithm='Edmonds',
                                format='list_of_edges'))
 
     if algorithm == "LP":
-        g = G
         from sage.numerical.mip import MixedIntegerLinearProgram
         # returns the weight of an edge considering it may not be
         # weighted ...
@@ -1294,10 +1321,11 @@ def matching(G, value_only=False, algorithm='Edmonds',
         else:
             p.set_objective(p.sum(b[fe] for fe in L))
         # for any vertex v, there is at most one edge incident to v in
-        # the maximum matching
-        for v in g:
-            p.add_constraint(p.sum(b[frozenset(e)] for e in G.edge_iterator(vertices=[v], labels=False)
-                                   if e[0] != e[1]), max=1)
+        # the maximum matching. Parallel edges share one variable, so we
+        # iterate over the neighbors of v to count it only once.
+        for v in G:
+            p.add_constraint(p.sum(b[frozenset((u, v))]
+                                   for u in G.neighbor_iterator(v) if u != v), max=1)
 
         p.solve(log=verbose)
         b = p.get_values(b, convert=bool, tolerance=integrality_tolerance)

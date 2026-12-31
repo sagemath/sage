@@ -22,7 +22,7 @@ import socket
 import subprocess
 import sys
 import sysconfig
-from typing import Optional
+from typing import overload
 
 from platformdirs import site_data_dir, user_data_dir
 
@@ -50,8 +50,11 @@ def join(*args) -> str | None:
         return None
     return os.path.join(*args)
 
-
-def var(key: str, *fallbacks: Optional[str], force: bool = False) -> Optional[str]:
+@overload
+def var(key: str, *fallbacks: str, force: bool = False) -> str: pass
+@overload
+def var(key: str, *fallbacks: None, force: bool = False) -> str | None: pass
+def var(key: str, *fallbacks: str | None, force: bool = False) -> str | None:
     """
     Set ``SAGE_ENV[key]`` and return the value.
 
@@ -177,10 +180,6 @@ SAGE_DOC_LOCAL_PORT = var("SAGE_DOC_LOCAL_PORT", "0")
 DOT_SAGE = var("DOT_SAGE", os.path.expanduser("~/.sage"))
 SAGE_STARTUP_FILE = var("SAGE_STARTUP_FILE", join(DOT_SAGE, "init.sage"))
 
-# for sage_setup.setenv
-SAGE_ARCHFLAGS = var("SAGE_ARCHFLAGS", "unset")
-SAGE_PKG_CONFIG_PATH = var("SAGE_PKG_CONFIG_PATH")
-
 # colon-separated search path for databases
 # should not be used directly; instead use sage_data_paths
 SAGE_DATA_PATH = var("SAGE_DATA_PATH")
@@ -194,7 +193,6 @@ POLYTOPE_DATA_DIR = var("POLYTOPE_DATA_DIR")
 
 # installation directories for various packages
 JMOL_DIR = var("JMOL_DIR")
-MATHJAX_DIR = var("MATHJAX_DIR", join(SAGE_SHARE, "mathjax"))
 MTXLIB = var("MTXLIB", join(SAGE_SHARE, "meataxe"))
 THREEJS_DIR = var("THREEJS_DIR")
 PPLPY_DOCS = var("PPLPY_DOCS", join(SAGE_SHARE, "doc", "pplpy"))

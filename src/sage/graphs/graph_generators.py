@@ -374,6 +374,7 @@ __append_to_doc(
      "RandomBlockGraph",
      "RandomBoundedToleranceGraph",
      "RandomChordalGraph",
+     "RandomCograph",
      "RandomGNM",
      "RandomGNP",
      "RandomHolmeKim",
@@ -2877,6 +2878,7 @@ class GraphGenerators:
     RandomBlockGraph = staticmethod(random.RandomBlockGraph)
     RandomBoundedToleranceGraph = staticmethod(random.RandomBoundedToleranceGraph)
     RandomChordalGraph = staticmethod(random.RandomChordalGraph)
+    RandomCograph = staticmethod(cographs_module.RandomCograph)
     RandomGNM = staticmethod(random.RandomGNM)
     RandomGNP = staticmethod(random.RandomGNP)
     RandomHolmeKim = staticmethod(random.RandomHolmeKim)
