@@ -6435,6 +6435,45 @@ cdef class Integer(sage.structure.element.EuclideanDomainElement):
             return numpy_int64_interface
         return numpy_object_interface
 
+    def __array__(self, dtype=None, copy=None):
+        """
+        Return a NumPy array containing ``self``.
+
+        This is used by NumPy conversions with an explicit dtype, such
+        as ``numpy.longdouble(x)``.  Converting through the Python
+        integer avoids the overflow to infinity that conversion
+        through a C double would cause for large integers whose value
+        is representable in the requested dtype; see :issue:`39849`.
+
+        EXAMPLES::
+
+            sage: # needs numpy
+            sage: import numpy
+            sage: numpy.array([1, 2, 3])
+            array([1, 2, 3])
+            sage: numpy.array(2**400).dtype
+            dtype('O')
+            sage: ld = numpy.longdouble
+            sage: (ld(2**2000) == ld(2)**2000) if numpy.finfo(ld).maxexp > 2000 else True
+            True
+        """
+        if copy is False:
+            raise ValueError("Unable to avoid a copy when converting "
+                             "an Integer to a NumPy array")
+        import numpy
+        if dtype is None:
+            if mpz_fits_slong_p(self.value):
+                return numpy.array(self.__int__(), dtype=numpy.int64)
+            if sizeof(long) == 4 and mpz_sizeinbase(self.value, 2) <= 63:
+                return numpy.array(self.__int__(), dtype=numpy.int64)
+            dtype = object
+        dt = numpy.dtype(dtype)
+        if dt.kind == 'O':
+            result = numpy.empty((), dtype=object)
+            result[()] = self
+            return result
+        return numpy.array(self.__int__(), dtype=dt)
+
     def _magma_init_(self, magma):
         """
         Return string that evaluates in Magma to this element.

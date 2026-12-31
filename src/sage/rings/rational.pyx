@@ -1076,6 +1076,57 @@ cdef class Rational(sage.structure.element.FieldElement):
             return numpy_object_interface
         return numpy_double_interface
 
+    def __array__(self, dtype=None, copy=None):
+        """
+        Return a NumPy array containing ``self``.
+
+        This is used by NumPy conversions with an explicit dtype, such
+        as ``numpy.longdouble(x)``.  The numerator and denominator are
+        scaled by a common power of two before conversion so that
+        neither overflows when the quotient itself is representable
+        in the requested dtype; see :issue:`39849`.
+
+        EXAMPLES::
+
+            sage: # needs numpy
+            sage: import numpy
+            sage: numpy.array([1, 1/2, 3/4])
+            array([1.  , 0.5 , 0.75])
+            sage: numpy.array(QQ(2**400)).dtype
+            dtype('O')
+            sage: ld = numpy.longdouble
+            sage: (ld(QQ(2**2000)/3) == ld(2)**2000/3) if numpy.finfo(ld).maxexp > 2000 else True
+            True
+        """
+        if copy is False:
+            raise ValueError("Unable to avoid a copy when converting "
+                             "a Rational to a NumPy array")
+        import numpy
+        if dtype is None:
+            if mpz_cmp_ui(mpq_denref(self.value), 1) == 0:
+                return self.numerator().__array__()
+            return numpy.array(self.__float__(), dtype=numpy.float64)
+        dt = numpy.dtype(dtype)
+        if dt.kind == 'O':
+            result = numpy.empty((), dtype=object)
+            result[()] = self
+            return result
+        if dt.kind in 'fc':
+            num = self.numerator()
+            den = self.denominator()
+            # Scale by a common power of two (which does not change
+            # the quotient) so that both parts fit comfortably in
+            # the widest floating point dtype NumPy provides.
+            shift_num = max(0, num.ndigits(2) - 100)
+            shift_den = max(0, den.ndigits(2) - 100)
+            value = (numpy.longdouble((num >> shift_num).__int__())
+                     / numpy.longdouble((den >> shift_den).__int__())
+                     * numpy.longdouble(2) ** (shift_num - shift_den))
+            return numpy.array(value, dtype=dt)
+        if dt.kind in 'iu' and mpz_cmp_ui(mpq_denref(self.value), 1) == 0:
+            return numpy.array(self.numerator().__int__(), dtype=dt)
+        return numpy.array(self.__float__(), dtype=dt)
+
     def _mathml_(self):
         """
         Return mathml representation of this rational number.
