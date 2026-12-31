@@ -1487,6 +1487,13 @@ cdef class SparseGraphBackend(CGraphBackend):
             [(1, 2)]
             sage: list(G.iterator_out_edges([1], True))
             [(1, 2, None)]
+
+        Check that the buffer grows when a vertex of larger degree is visited
+        later (:issue:`43538`)::
+
+            sage: G = Graph([(i, 5) for i in range(5)])
+            sage: len(G.edges_incident([0, 5]))
+            5
         """
         cdef object u, v, l, v_copy
         cdef int u_int, v_int, l_int, foo
@@ -1499,17 +1506,12 @@ cdef class SparseGraphBackend(CGraphBackend):
         cdef object it
 
         cdef int r
+        cdef int degree
         cdef int maxdegree = 0
-        cdef int *degrees = NULL
-        if out:
-            degrees = cg.out_degrees
-        else:
-            degrees = cg.in_degrees
-        for v_int in range(cg.active_vertices.size):
-            if bitset_in(cg.active_vertices, v_int):
-                maxdegree = max(degrees[v_int], maxdegree)
         cdef MemoryAllocator mem = MemoryAllocator()
-        cdef SparseGraphBTNode **neighbors = <SparseGraphBTNode **>mem.allocarray(maxdegree, sizeof(SparseGraphBTNode *))
+        # Buffer of size ``maxdegree``, enlarged when visiting a vertex of
+        # larger degree
+        cdef SparseGraphBTNode **neighbors = NULL
 
         if not isinstance(vertices, list):
             # ALL edges
@@ -1572,6 +1574,13 @@ cdef class SparseGraphBackend(CGraphBackend):
             # If you modify this, you must keep in mind the documentation in the
             # corresponding method in ``generic_graph.py`` in the method ``edge_iterator``.
             # E.g. code assumes that you can use an iterator to relabel or delete arcs.
+
+            # The graph may have changed since the last ``yield``, so we read
+            # the degree of ``v_int`` now.
+            degree = cg.out_degrees[v_int] if out else cg.in_degrees[v_int]
+            if degree > maxdegree:
+                neighbors = <SparseGraphBTNode **>mem.reallocarray(neighbors, degree, sizeof(SparseGraphBTNode *))
+                maxdegree = degree
 
             r = self._cg._neighbors_BTNode_unsafe(v_int, out, neighbors, maxdegree)
             for i in range(r):
