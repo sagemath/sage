@@ -269,7 +269,12 @@ class DrinfeldModules(Category_over_base_ring):
         # Create base over constants field
         i = A.coerce_map_from(Fq)
         Fq_to_K = self._base_morphism * i
-        self._base_over_constants_field = base_field.over(Fq_to_K)
+        if K.is_finite() and K.cardinality() == Fq.cardinality():
+            # K = Fq has no generator over Fq, so we give 1 to get a basis
+            self._base_over_constants_field = base_field.over(
+                Fq_to_K, gen=K.one(), name=K.variable_name())
+        else:
+            self._base_over_constants_field = base_field.over(Fq_to_K)
         super().__init__(base=base_field)
 
     def _latex_(self):
