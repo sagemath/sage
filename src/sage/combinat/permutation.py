@@ -9907,11 +9907,15 @@ class StandardPermutations_avoiding_132(StandardPermutations_avoiding_generic):
              [2, 3, 1, 4],
              [3, 1, 2, 4],
              [3, 2, 1, 4]]
-        """
-        if self.n == 0:
-            return
 
-        elif self.n < 3:
+        TESTS:
+
+        The empty permutation avoids every pattern::
+
+            sage: [Permutations(0, avoiding=p).list() for p in Permutations(3)]
+            [[[]], [[]], [[]], [[]], [[]], [[]]]
+        """
+        if self.n < 3:
             for p in itertools.permutations(range(1, self.n + 1)):
                 yield self.element_class(self, p, check=False)
             return
@@ -9971,15 +9975,14 @@ class StandardPermutations_avoiding_123(StandardPermutations_avoiding_generic):
 
             sage: Permutations(3, avoiding=[1, 2, 3]).list()  # indirect doctest
              [[1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
+            sage: Permutations(0, avoiding=[1, 2, 3]).list()
+            [[]]
             sage: Permutations(2, avoiding=[1, 2, 3]).list()
             [[1, 2], [2, 1]]
             sage: Permutations(3, avoiding=[1, 2, 3]).list()
             [[1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
         """
-        if self.n == 0:
-            return
-
-        elif self.n < 3:
+        if self.n < 3:
             for p in itertools.permutations(range(1, self.n + 1)):
                 yield self.element_class(self, p, check=False)
             return
