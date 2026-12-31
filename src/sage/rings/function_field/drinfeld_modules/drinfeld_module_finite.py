@@ -1290,7 +1290,7 @@ class DrinfeldModule_finite(DrinfeldModule):
         `(A/g_\phi)^2`, where `A` is the function ring and `2` is the
         rank of the Drinfeld module::
 
-            sage: phi.torsion(g_phi)
+            sage: phi.torsion_invariants(g_phi)
             [T^6 + 2*T^5 + T^4 + T^3 + 2*T, T^6 + 2*T^5 + T^4 + T^3 + 2*T]
 
         If we take a polynomial `a \in \GF{q}[T]` that does not divide
@@ -1299,14 +1299,14 @@ class DrinfeldModule_finite(DrinfeldModule):
         `a = g_\phi + 1`; `\phi_a` is separable but has only one
         rational root::
 
-            sage: phi.torsion(g_phi + 1, frobenius=True)
+            sage: phi.torsion_invariants(g_phi + 1, frobenius=True)
             ([], [0])
 
         On the other hand, any larger multiple of `g_\phi` will (as long
         as `g_\phi` is not constant) have both multiple rational points
         and rational points that do not sit in the base field:
 
-            sage: phi.torsion(T * g_phi)
+            sage: phi.torsion_invariants(T * g_phi)
             [T^6 + 2*T^5 + T^4 + T^3 + 2*T, T^6 + 2*T^5 + T^4 + T^3 + 2*T]
 
         It is also interesting to compare `g_\phi` with the
