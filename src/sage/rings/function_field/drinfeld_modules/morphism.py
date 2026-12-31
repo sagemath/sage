@@ -1006,7 +1006,7 @@ class DrinfeldModuleMorphism(Morphism, UniqueRepresentation,
 
         .. MATH::
 
-            \phi(\ker(u)) \simeq A/(d_1) \times \cdots \times A(d_\ell).
+            \phi(\ker(u)) \simeq A/(d_1) \times \cdots \times A/(d_\ell).
 
         The polynomials `d_1,\dots, d_\ell` are called the *invariant factors*
         of `\phi(\ker(u))`.
