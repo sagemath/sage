@@ -2138,18 +2138,42 @@ cdef class LaurentPolynomial_univariate(LaurentPolynomial):
             sage: f = 4*t^-7 + 3*t^3 + 2*t^4 + t^-6
             sage: f.factor()                                                            # needs sage.libs.pari
             (t^-7) * (4 + t + 3*t^10 + 2*t^11)
+
+        TESTS:
+
+        Units and monomials factor as a unit part only; see
+        :issue:`38413`::
+
+            sage: F = t.factor(); F.unit(), list(F), F.value() == t
+            (t, [], True)
+            sage: F = R.one().factor(); F.unit(), list(F), F.value() == R.one()
+            (1, [], True)
+            sage: F = (-t).factor(); F.unit(), list(F), F.value() == -t
+            (-t, [], True)
+            sage: F = (2*t).factor(); F.unit(), list(F), F.value() == 2*t
+            (t, [(2, 1)], True)
+            sage: F.unit().parent() is R
+            True
         """
         cdef LaurentPolynomial_univariate u, d
         pf = self.__u.factor()
+        # The unit and the factors of the polynomial factorization need
+        # not be polynomials: over ZZ, for example, the unit is an
+        # Integer when there are no factors and the prime factors of
+        # the content are Integers.  Coerce them into the polynomial
+        # ring, since __u must be a polynomial for _normalize() and
+        # for the resulting Laurent polynomials to have the correct
+        # parent.
+        P = self.__u.parent()
         u = <LaurentPolynomial_univariate > self._new_c()
-        u.__u = pf.unit()
+        u.__u = P(pf.unit())
         u.__n = self.__n
         u._normalize()
 
         f = []
         for t in pf:
             d = <LaurentPolynomial_univariate > self._new_c()
-            d.__u = t[0]
+            d.__u = P(t[0])
             d.__n = 0
             d._normalize()
             if d.is_unit():
