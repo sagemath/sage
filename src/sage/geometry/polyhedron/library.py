@@ -28,6 +28,7 @@ The following constructions are available
     :meth:`~sage.geometry.polyhedron.library.Polytopes.cyclic_polytope`
     :meth:`~sage.geometry.polyhedron.library.Polytopes.dodecahedron`
     :meth:`~sage.geometry.polyhedron.library.Polytopes.flow_polytope`
+    :meth:`~sage.geometry.polyhedron.library.Polytopes.Folkerts_polytope`
     :meth:`~sage.geometry.polyhedron.library.Polytopes.Gosset_3_21`
     :meth:`~sage.geometry.polyhedron.library.Polytopes.grand_antiprism`
     :meth:`~sage.geometry.polyhedron.library.Polytopes.great_rhombicuboctahedron`
@@ -2389,6 +2390,82 @@ class Polytopes:
         verts.extend([s1/(2*g), z, -g/2, q12] for s1 in [1, -1])
 
         return Polyhedron(vertices=verts, base_ring=base_ring, backend=backend, verbose=verbose)
+
+    def Folkerts_polytope(self, backend=None):
+        r"""
+        Return Folkerts' nonrational 4-polytope with fifteen vertices.
+
+        A polytope is *nonrational* if its :meth:`face lattice
+        <sage.geometry.polyhedron.base4.Polyhedron_base4.face_lattice>`
+        cannot be realized by a polytope with rational vertex coordinates.
+
+        Folkerts proves in [Fol2026]_ (Theorem 1) that the face lattice
+        of this polytope is realizable over a subfield `K` of `\RR` if and
+        only if `\sqrt{5} \in K`.
+
+        INPUT:
+
+        - ``backend`` -- the backend passed to
+          :func:`~sage.geometry.polyhedron.constructor.Polyhedron`.
+          The default (``None``) selects ``'field'`` over `\QQ(\sqrt{5})`.
+
+        EXAMPLES::
+
+            sage: P = polytopes.Folkerts_polytope()
+            sage: P.dim()
+            4
+            sage: P.f_vector()
+            (1, 15, 53, 61, 23, 1)
+
+        In this realization the edge of projection is cut out by
+        `x = y = z = 0`. The other thirteen vertices project to nine
+        points in the plane `x + y + z = 1`::
+
+            sage: images = [v.vector()[:3] for v in P.vertices()]
+            sage: len({tuple(q / sum(q)) for q in images if not q.is_zero()})
+            9
+
+        The two pentagonal faces share a different edge::
+
+            sage: F, G = [f for f in P.faces(2) if f.n_vertices() == 5]
+            sage: edge = set(F.vertices()) & set(G.vertices())
+            sage: sorted(tuple(v) for v in edge)
+            [(0, 0, 0, 1/2), (1/3, 0, 0, 1/3)]
+
+        TESTS::
+
+            sage: P.base_ring() == QuadraticField(5, 'sqrt5')
+            True
+            sage: P.backend()
+            'field'
+            sage: P.is_compact() and P.is_full_dimensional()
+            True
+            sage: Q = polytopes.Folkerts_polytope(backend='number_field')
+            sage: Q.backend() == 'number_field' and Q == P
+            True
+        """
+        from sage.rings.number_field.number_field import QuadraticField
+        K = QuadraticField(5, 'sqrt5')
+        t = (K.gen() - 1) / 2
+
+        # Homogeneous coordinates from Section 3 of [Fol2026].
+        rays = [(1, 1, 1, 0, 0), (1, 1 + t, 1, 0, 0), (0, 1, 1, 1, 1),  # A, B, C
+                (t, 1, 1, 0, 0), (t, 1 + t, 1, 0, t), (1, 1, 0, t, 0),  # D, E, F
+                (0, 0, 0, 1, 1), (1, 0, 0, 1, 1), (0, 0, 0, 3 + t, 1)]  # V, X_0, U
+
+        # Trisect the parameter intervals over X, Y and Z in (3.8) and (3.9).
+        for i in (1, 2):
+            s = K(i) / 3
+            rays.extend([(1, 0, 0, 4 * (1 + t + s), s),
+                         (0, 1, 0, 0, 2 - (1 - s) / (3 + t)),
+                         (0, 0, 1, 2 + s * t, 0)])
+
+        # Take the section x + y + z + u + v = 1 in (3.10) and omit v.
+        vertices = []
+        for r in rays:
+            height = K(sum(r))
+            vertices.append([a / height for a in r[:4]])
+        return Polyhedron(vertices=vertices, base_ring=K, backend=backend)
 
     def Gosset_3_21(self, backend=None):
         r"""
