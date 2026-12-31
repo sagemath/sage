@@ -1370,9 +1370,10 @@ class Polytopes:
 
         if exact and base_ring is None:
             # construct the exact number field
-            from sage.rings.qqbar import AA
             from sage.rings.number_field.number_field import NumberField
-            R = QQ['x']
+            from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
+            from sage.rings.qqbar import AA
+            R = PolynomialRing(QQ, 'x')
             f = R([-1, 1, 1, 1])
             embedding = construct_z(AA)
             base_ring = NumberField(f, name='z', embedding=embedding)

@@ -716,7 +716,7 @@ class CartanMatrix(Base, CartanType_abstract,
             return CartanMatrix(self._cartan_type.dual())
         return CartanMatrix(self.transpose())
 
-    def is_simply_laced(self):
+    def is_simply_laced(self) -> bool:
         """
         Implement :meth:`CartanType_abstract.is_simply_laced()`.
 
@@ -736,7 +736,7 @@ class CartanMatrix(Base, CartanType_abstract,
                     return False
         return True
 
-    def is_crystallographic(self):
+    def is_crystallographic(self) -> bool:
         """
         Implement
         :meth:`~sage.combinat.root_system.cartan_type.CartanType_abstract.is_crystallographic`.
@@ -777,7 +777,7 @@ class CartanMatrix(Base, CartanType_abstract,
         return self.dynkin_diagram().row(i)
 
     @cached_method
-    def is_finite(self):
+    def is_finite(self) -> bool:
         """
         Return ``True`` if ``self`` is a finite type or ``False`` otherwise.
 
@@ -839,7 +839,7 @@ class CartanMatrix(Base, CartanType_abstract,
         return self._cartan_type.is_affine()
 
     @cached_method
-    def is_hyperbolic(self, compact=False):
+    def is_hyperbolic(self, compact=False) -> bool:
         """
         Return if ``True`` if ``self`` is a (compact) hyperbolic type
         or ``False`` otherwise.
@@ -883,7 +883,7 @@ class CartanMatrix(Base, CartanType_abstract,
         return True
 
     @cached_method
-    def is_lorentzian(self):
+    def is_lorentzian(self) -> bool:
         """
         Return ``True`` if ``self`` is a Lorentzian type or ``False`` otherwise.
 
@@ -905,7 +905,7 @@ class CartanMatrix(Base, CartanType_abstract,
         return sum(1 for x in self.eigenvalues() if x < 0) == 1
 
     @cached_method
-    def is_indefinite(self):
+    def is_indefinite(self) -> bool:
         """
         Return if ``self`` is an indefinite type or ``False`` otherwise.
 
@@ -922,7 +922,7 @@ class CartanMatrix(Base, CartanType_abstract,
         return not self.is_finite() and not self.is_affine()
 
     @cached_method
-    def is_indecomposable(self):
+    def is_indecomposable(self) -> bool:
         """
         Return if ``self`` is an indecomposable matrix or ``False`` otherwise.
 
@@ -1054,9 +1054,10 @@ class CartanMatrix(Base, CartanType_abstract,
         return tuple(CartanMatrix(subg._matrix_().rows()) for subg in subgraphs)
 
 
-def is_borcherds_cartan_matrix(M):
+def is_borcherds_cartan_matrix(M) -> bool:
     """
     Return ``True`` if ``M`` is an even, integral Borcherds-Cartan matrix.
+
     For a definition of such a matrix, see :class:`CartanMatrix`.
 
     EXAMPLES::
@@ -1095,9 +1096,11 @@ def is_borcherds_cartan_matrix(M):
     return True
 
 
-def is_generalized_cartan_matrix(M):
+def is_generalized_cartan_matrix(M) -> bool:
     """
-    Return ``True`` if ``M`` is a generalized Cartan matrix. For a definition
+    Return ``True`` if ``M`` is a generalized Cartan matrix.
+
+    For a definition
     of a generalized Cartan matrix, see :class:`CartanMatrix`.
 
     EXAMPLES::

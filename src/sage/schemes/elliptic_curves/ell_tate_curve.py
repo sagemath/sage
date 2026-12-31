@@ -1,3 +1,4 @@
+# sage.doctest: needs database_cremona_mini_ellcurve
 r"""
 Tate's parametrisation of `p`-adic curves with multiplicative reduction
 

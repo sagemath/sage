@@ -24,8 +24,8 @@ def fglm(I, from_ring, to_ring):
     TESTS::
 
         sage: # needs brial
-        sage: from sage.rings.polynomial.pbori import *
         sage: from sage.rings.polynomial.pbori.pbori import OrderCode
+        sage: from sage.rings.polynomial.pbori.blocks import declare_ring
         sage: from sage.rings.polynomial.pbori.fglm import fglm
         sage: dp_asc = OrderCode.dp_asc
         sage: r = declare_ring(['x','y','z'],dict())

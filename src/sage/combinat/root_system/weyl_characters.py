@@ -1322,7 +1322,7 @@ class WeylCharacterRing(CombinatorialFreeModule):
                 res = self * res
             return res
 
-        def is_irreducible(self):
+        def is_irreducible(self) -> bool:
             """
             Return whether ``self`` is an irreducible character.
 
