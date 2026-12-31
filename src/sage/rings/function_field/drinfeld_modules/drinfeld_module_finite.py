@@ -1230,3 +1230,128 @@ class DrinfeldModule_finite(DrinfeldModule):
         """
         zero_morphism = self.hom(self.ore_polring().zero())
         return zero_morphism.kernel_invariants(frobenius)
+
+    def torsion_invariants(self, a, frobenius=False):
+        r"""
+        Return the invariant factors of the `a`-torsion rational points
+        relative to the fixed basis of the base field; optionally,
+        return a Frobenius decomposition.
+
+        Let `\phi` be the Drinfeld module. This corresponds to the
+        invariant factors and the Frobenius decomposition of the
+        endomorphism defined by `\phi_a`. See :meth:`
+        :meth:`~sage.rings.function_field.drinfeld_modules.morphism.DrinfeldModuleMorphism.kernel_invariants`
+        for exact definitions.
+
+        INPUT:
+        - ``a`` -- an element in the function ring
+        - ``frobenius`` (optional) -- if `True`, return a Frobenius
+          decomposition
+
+        OUTPUT:
+
+        - If ``frobenius`` is set to ``False`` (default), then return a list of
+          polynomials.
+        - Otherwise, return a 2-tuple containing a list of polynomials and a
+          list of elements in the base field.
+
+        EXAMPLES::
+
+        In the following example, there is only one rational point of `(T
+        + 1004)`-torsion::
+
+            sage: Fq = GF(343)
+            sage: A.<T> = Fq[]
+            sage: K.<z6> = Fq.extension(2)
+            sage: phi = DrinfeldModule(A, [1, 0, z6])
+            sage: phi.torsion_invariants(T + 1004, frobenius=True)
+            ([], [0])
+
+        We can also look at a more interesting case. First, we can
+        compute the largest element `g_\phi` in the function ring whose
+        torsion is fully rational, and such that `g_\phi` is coprime to
+        the characteristic (see
+        :meth:`maximal_rational_separable_torsion` and
+        :meth:`~sage.categories.drinfeld_modules.DrinfeldModules.ParentMethods.characteristic`)::
+
+
+            sage: Fq = GF(3)
+            sage: A.<T> = Fq[]
+            sage: Fpp.<zpp> = Fq.extension(2)
+            sage: K.<z> = Fpp.extension(8)
+            sage: phi = DrinfeldModule(A, [K(zpp), 1, K(zpp)])
+            sage: g_phi = phi.maximal_rational_separable_torsion()
+            sage: g_phi
+            T^6 + 2*T^5 + T^4 + T^3 + 2*T
+            sage: g_phi.factor()
+            T * (T + 1) * (T^2 + 1) * (T^2 + T + 2)
+
+        We observe that the `g_\phi`-torsion is indeed isomorphic to
+        `(A/g_\phi)^2`, where `A` is the function ring and `2` is the
+        rank of the Drinfeld module::
+
+            sage: phi.torsion(g_phi)
+            [T^6 + 2*T^5 + T^4 + T^3 + 2*T, T^6 + 2*T^5 + T^4 + T^3 + 2*T]
+
+        If we take a polynomial `a \in \GF{q}[T]` that does not divide
+        `g_\phi` (but that is still coprime to the characteristic), the
+        `a`-torsion cannot be fully rational. For example, we can take
+        `a = g_\phi + 1`; `\phi_a` is separable but has only one
+        rational root::
+
+            sage: phi.torsion(g_phi + 1, frobenius=True)
+            ([], [0])
+
+        On the other hand, any larger multiple of `g_\phi` will (as long
+        as `g_\phi` is not constant) have both multiple rational points
+        and rational points that do not sit in the base field:
+
+            sage: phi.torsion(T * g_phi)
+            [T^6 + 2*T^5 + T^4 + T^3 + 2*T, T^6 + 2*T^5 + T^4 + T^3 + 2*T]
+
+        It is also interesting to compare `g_\phi` with the
+        Euler-Poincaré characteristic `n_\phi` of the module of rational
+        points::
+
+            sage: n_phi = phi.frobenius_charpoly()(1)
+            sage: n_phi
+            T^16 + T^15 + 2*T^14 + 2*T^12 + 2*T^11 + T^10 + 2*T^8 + 2*T^7 + T^6 + T^4 + T^3 + 2*T^2
+            sage: g_phi.divides(n_phi)
+            True
+            sage: g_phi != n_phi
+            True
+
+        In our case, `\phi(K)[n_\phi]` (the `n_\phi`-torsion submodule
+        of rational points) and `\phi(K)` are isomorphic, but the full
+        `n_\phi`-torsion is strictly larger than its rational part::
+
+            sage: phi.module_of_points_invariants() == phi.torsion_invariants(n_phi)
+            True
+            sage: [d1, d2] = phi.module_of_points_invariants()
+            sage: [d1, d2]
+            [T^6 + 2*T^5 + T^4 + T^3 + 2*T, T^10 + 2*T^9 + 2*T^2 + T]
+            sage: d1.divides(n_phi)
+            True
+            sage: d2.divides(n_phi)
+            True
+
+        TESTS:
+
+        Give an input that is not in the function ring::
+
+            sage: Fq = GF(7^7)
+            sage: A.<T> = Fq[]
+            sage: K.<z> = Fq.extension(3)
+            sage: phi = DrinfeldModule(A, [z, 1, z^2])
+            sage: phi.torsion_invariants(a='François Couperin')
+            Traceback (most recent call last):
+            ...
+            ValueError: `a` must be in the function ring
+        """
+        A = self.function_ring()
+        try:
+            a = A(a)
+        except Exception:
+            raise ValueError("`a` must be in the function ring")
+
+        return self.hom(a).kernel_invariants(frobenius)
