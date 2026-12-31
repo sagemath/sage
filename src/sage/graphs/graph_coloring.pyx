@@ -868,11 +868,9 @@ def fractional_chromatic_index(G, solver='PPL', verbose_constraints=False, verbo
 
       .. NOTE::
 
-          The default solver used here is ``'PPL'`` which provides exact
-          results, i.e. a rational number, although this may be slower that
-          using other solvers. Be aware that this method may loop endlessly when
-          using some non exact solvers as reported in :issue:`23658` and
-          :issue:`23798`.
+          The default solver ``'PPL'`` provides an exact rational result.
+          With inexact solvers, matching weights up to `1 + 10^{-6}` are
+          treated as satisfying the upper bound of `1`.
 
     - ``verbose_constraints`` -- boolean (default: ``False``); whether to
       display which constraints are being generated
@@ -890,14 +888,17 @@ def fractional_chromatic_index(G, solver='PPL', verbose_constraints=False, verbo
 
     TESTS:
 
-    Issue reported in :issue:`23658` and :issue:`23798` with non exact
-    solvers::
+    Check that rounding errors do not cause an inexact solver to add the
+    same matching constraint repeatedly (:issue:`23658`, :issue:`23798`)::
 
         sage: g = graphs.PetersenGraph()
-        sage: g.fractional_chromatic_index()
-        3
+        sage: g.fractional_chromatic_index(solver='HiGHS')  # abs tol 1e-6             # needs sage.numerical.mip
+        3.0
         sage: g.fractional_chromatic_index(solver='PPL')
         3
+        sage: g = graphs.CompleteGraph(7)
+        sage: g.fractional_chromatic_index(solver='HiGHS')  # abs tol 1e-6              # needs sage.numerical.mip
+        7.0
     """
     G._scream_if_not_simple()
 
@@ -933,6 +934,8 @@ def fractional_chromatic_index(G, solver='PPL', verbose_constraints=False, verbo
         p.add_constraint(r[fe] <= 1)
 
     obj = p.solve(log=verbose)
+    ring = M.base_ring()
+    tolerance = ring.zero() if ring.is_exact() else 1e-6
 
     while True:
 
@@ -940,11 +943,14 @@ def fractional_chromatic_index(G, solver='PPL', verbose_constraints=False, verbo
         M.set_objective(M.sum(p.get_values(r[fe]) * b[fe] for fe in frozen_edges))
 
         # If the maximum matching has weight at most 1, we are done !
-        if M.solve(log=verbose) <= 1:
+        # We add the tolerance as roundoff can put an already constrained
+        # matching just above 1.
+        if M.solve(log=verbose) <= 1 + tolerance:
             break
 
         # Otherwise, we add a new constraint
-        matching = [fe for fe in frozen_edges if M.get_values(b[fe]) == 1]
+        selected = M.get_values(b, convert=bool, tolerance=tolerance)
+        matching = [fe for fe in frozen_edges if selected[fe]]
         p.add_constraint(p.sum(r[fe] for fe in matching) <= 1)
         if verbose_constraints:
             print("Adding a constraint on matching : {}".format(matching))
