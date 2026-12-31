@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const {test} = require('node:test');
 const select = require('../../../.github/workflows/select-workflows.cjs');
-const regular = ['build', 'meson', 'minimal', 'homebrew', 'types'];
+const regular = ['lint', 'build', 'meson', 'minimal', 'homebrew', 'types'];
 const docs = ['doc_html', 'doc_pdf'];
 
 async function run(eventName, {paths = [], ref = '', inputs = {}} = {}) {
@@ -25,15 +25,17 @@ async function run(eventName, {paths = [], ref = '', inputs = {}} = {}) {
       info: message => { logged.push(message); },
     },
   });
-  const {publish_to_pypi: publish, ...workflows} = output;
-  assert.equal(Object.keys(workflows).length, 13);
+  const {publish_to_pypi: publish, require_lint: requireLint, ...workflows} = output;
+  assert.equal(Object.keys(workflows).length, 14);
   assert.equal(typeof publish, 'boolean');
+  assert.equal(typeof requireLint, 'boolean');
   const selected = Object.keys(workflows).filter(key => workflows[key]).sort();
   assert.deepEqual(logged, [
     `Selected workflows: ${selected.join(', ') || 'none'}`,
+    `Require lint: ${requireLint}`,
     `Publish to PyPI: ${publish}`,
   ]);
-  return {selected, publish};
+  return {selected, publish, requireLint};
 }
 
 async function selection(eventName, options) {
@@ -48,7 +50,7 @@ const cases = [
   ['release workflow', 'pull_request', {paths: ['.github/workflows/release.yml']}, [...regular, ...docs, 'release']],
   ['Dockerfile', 'pull_request', {paths: ['docker/Dockerfile']}, [...regular, ...docs, 'docker']],
   ['renamed file', 'pull_request', {paths: [{filename: 'old-configure.ac', previous_filename: 'configure.ac'}]}, [...regular, ...docs, 'distro']],
-  ['merge queue', 'merge_group', {}, ['build', 'types', ...docs]],
+  ['merge queue', 'merge_group', {}, ['lint', 'build', 'types', ...docs]],
   ['develop', 'push', {ref: 'refs/heads/develop'}, [...regular, ...docs, 'uv', 'distro']],
   ['master', 'push', {ref: 'refs/heads/master'}, [...regular, ...docs, 'uv', 'distro']],
   ['other branch', 'push', {ref: 'refs/heads/topic'}, []],
@@ -86,4 +88,16 @@ for (const [name, event, options, expected] of [
   ['scheduled build', 'schedule', {}, false],
 ]) {
   test(`publish to PyPI: ${name}`, async () => assert.equal((await run(event, options)).publish, expected));
+}
+for (const [name, event, options, expected] of [
+  ['PR', 'pull_request', {}, true],
+  ['merge queue', 'merge_group', {}, true],
+  ['develop push', 'push', {ref: 'refs/heads/develop'}, false],
+  ['master push', 'push', {ref: 'refs/heads/master'}, false],
+  ['release tag', 'push', {ref: 'refs/tags/11.0.beta7'}, false],
+  ['manual standard', 'workflow_dispatch', {}, false],
+  ['manual build', 'workflow_dispatch', {inputs: {target: 'build'}}, false],
+  ['scheduled build', 'schedule', {}, false],
+]) {
+  test(`require lint: ${name}`, async () => assert.equal((await run(event, options)).requireLint, expected));
 }
