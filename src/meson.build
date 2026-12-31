@@ -83,35 +83,61 @@ except Exception:
     ],
     check: true,
   ).stdout().strip()
-  # Cannot be found via pkg-config
-  # We need to link against libpari directly to avoid runtime issues, so use pari as dependency of cypari2
-  pari = cc.find_library('pari', required: not is_windows, disabler: true)
-  if pari.found() and not meson.is_cross_build()
-    # Verify PARI version
-    pari_version_code = '''
-    #include <pari/pari.h>
-    int main(void) {
-      pari_init(1000000, 2);
-      GEN v = pari_version(), M = gel(v,1), m = gel(v,2), p = gel(v,3);
-      pari_printf("%ld.%ld.%ld", itos(M), itos(m), itos(p));
-      pari_close();
-      return 0;
-    }
-    '''
-    pari_version = cc.run(
-      pari_version_code,
-      args: ['-v', '-D_POSIX_C_SOURCE=200112L'],
-      name: 'pari version',
-      dependencies: [pari],
-      required: true,
-    ).stdout().strip()
-    if pari_version.version_compare('<=2.17.0')
-      message('PARI version > 2.17.0 required, found ' + pari_version)
-      pari = disabler()
+
+  # We need to link against libpari directly to avoid runtime issues, so use pari as dependency of cypari2.
+  # This has to be the same PARI library that cypari2 uses.
+  # Newer versions of cypari2 ship a pari.pc (in cypari2 wheels for
+  # the PARI library bundled in the wheel)
+  pari = dependency('pari', version: '>2.17.0', required: false)
+  if not pari.found()
+    # Fallback in case pkg-config info is not available
+    pari = cc.find_library('pari', required: not is_windows, disabler: true)
+    if pari.found() and not meson.is_cross_build()
+      # Verify PARI version
+      pari_version_code = '''
+      #include <pari/pari.h>
+      int main(void) {
+        pari_init(1000000, 2);
+        GEN v = pari_version(), M = gel(v,1), m = gel(v,2), p = gel(v,3);
+        pari_printf("%ld.%ld.%ld", itos(M), itos(m), itos(p));
+        pari_close();
+        return 0;
+      }
+      '''
+      pari_version = cc.run(
+        pari_version_code,
+        args: ['-v', '-D_POSIX_C_SOURCE=200112L'],
+        name: 'pari version',
+        dependencies: [pari],
+        required: true,
+      ).stdout().strip()
+      if pari_version.version_compare('<=2.17.0')
+        message('PARI version > 2.17.0 required, found ' + pari_version)
+        pari = disabler()
+      endif
     endif
   endif
+  # The pari.pc of cypari2 wheels only gives the absolute path to the PARI library, which no longer exists
+  # once an isolated build environment is gone. So also search relative to our extension modules.
+  cypari2_link_args = []
+  foreach pari_libs : ['cypari2.libs', 'cypari2/.dylibs']
+    if pari.type_name() == 'pkgconfig' and pari.get_variable(
+      'libdir',
+      default_value: '',
+    ).endswith(
+      pari_libs,
+    )
+      origin = host_machine.system() == 'darwin' ? '@loader_path' : '$ORIGIN'
+      cypari2_link_args = [
+        # Our extension modules are either two or three levels deep
+        '-Wl,-rpath,' + origin / '../..' / pari_libs,
+        '-Wl,-rpath,' + origin / '../../..' / pari_libs,
+      ]
+    endif
+  endforeach
   cypari2 = declare_dependency(
     include_directories: inc_cypari2,
+    link_args: cypari2_link_args,
     dependencies: pari,
   )
 endif
