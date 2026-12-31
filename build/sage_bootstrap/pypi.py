@@ -47,14 +47,14 @@ class PyPiVersion(object):
 
     def _get_json(self):
         response = urllib.urlopen(self.json_url)
-        if response.getcode() != 200:
+        if response.status != 200:
             raise PyPiNotFound('%s not on pypi', self.name)
         data = response.read()
         text = data.decode('utf-8')
         return json.loads(text)
 
     @property
-    def json_url(self):
+    def json_url(self) -> str:
         return 'https://pypi.python.org/pypi/{0}/json'.format(self.name)
 
     @property

@@ -385,7 +385,7 @@ class AbelianGroupAutomorphismGroup_gap(CachedRepresentation,
         """
         return self._domain
 
-    def is_subgroup_of(self, G):
+    def is_subgroup_of(self, G) -> bool:
         r"""
         Return if ``self`` is a subgroup of ``G`` considered in the same ambient group.
 

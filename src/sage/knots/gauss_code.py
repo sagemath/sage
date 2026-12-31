@@ -1,4 +1,3 @@
-# sage.doctest: needs sage.graphs
 """
 Helper functions related to Gauss codes of knots
 
