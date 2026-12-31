@@ -117,8 +117,27 @@ except Exception:
       endif
     endif
   endif
+  # The pari.pc of cypari2 wheels only gives the absolute path to the PARI library, which no longer exists
+  # once an isolated build environment is gone. So also search relative to our extension modules.
+  cypari2_link_args = []
+  foreach pari_libs : ['cypari2.libs', 'cypari2/.dylibs']
+    if pari.type_name() == 'pkgconfig' and pari.get_variable(
+      'libdir',
+      default_value: '',
+    ).endswith(
+      pari_libs,
+    )
+      origin = host_machine.system() == 'darwin' ? '@loader_path' : '$ORIGIN'
+      cypari2_link_args = [
+        # Our extension modules are either two or three levels deep
+        '-Wl,-rpath,' + origin / '../..' / pari_libs,
+        '-Wl,-rpath,' + origin / '../../..' / pari_libs,
+      ]
+    endif
+  endforeach
   cypari2 = declare_dependency(
     include_directories: inc_cypari2,
+    link_args: cypari2_link_args,
     dependencies: pari,
   )
 endif
