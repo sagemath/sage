@@ -65,6 +65,7 @@ class SignedCompositions(Compositions_n):
 
         sage: SC = SignedCompositions(3)
         sage: TestSuite(SC).run()
+        sage: TestSuite(SignedCompositions(0)).run()
     """
 
     def __repr__(self):
