@@ -142,6 +142,30 @@ cdef class Polynomial_ZZ_pEX(Polynomial_template):
         sage: R.<x> = PolynomialRing(K, implementation='NTL')
         sage: (x^3 + a*x^2 + 1) * (x + a)
         x^4 + 2*a*x^3 + a^2*x^2 + x + a
+
+    TESTS:
+
+    Division by a polynomial of much smaller degree, and gcds starting with
+    such a division, are done in pieces so that they can be interrupted
+    (see :issue:`43376`)::
+
+        sage: K.<a> = GF(2^8)
+        sage: R.<x> = K[]
+        sage: f = x^40000 + a*x^25000 + x^777 + a + 1
+        sage: g = x^5 + a*x + 1
+        sage: q, r = f.quo_rem(g)
+        sage: q * g + r == f, r.degree() < g.degree()
+        (True, True)
+        sage: f // g == q, f % g == r
+        (True, True)
+        sage: (f * g).gcd(g) == g, g.gcd(f * g) == g
+        (True, True)
+        sage: f.gcd(f.derivative())
+        1
+
+        sage: f = x^1000000 + x + a
+        sage: from sage.doctest.util import ensure_interruptible_after
+        sage: with ensure_interruptible_after(0.5): f.gcd(pow(x, 256, f) - x)
     """
     def __init__(self, parent, x=None, check=True, is_gen=False, construct=False):
         r"""

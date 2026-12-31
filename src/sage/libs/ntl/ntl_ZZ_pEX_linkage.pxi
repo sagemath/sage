@@ -19,12 +19,145 @@ AUTHOR:
 #                  https://www.gnu.org/licenses/
 # ***************************************************************************
 
-from cysignals.signals cimport sig_on, sig_off
+from cysignals.signals cimport sig_check, sig_on, sig_off
 
 from sage.libs.ntl.ntl_ZZ_pEContext cimport ntl_ZZ_pEContext_class
 from sage.libs.ntl.ZZ_pEX cimport *
 from sage.libs.ntl.ntl_ZZ_pE cimport ntl_ZZ_pE
 from sage.libs.ntl.types cimport ZZ_pX_c, ZZ_pEX_c
+
+# NTL calls on large ZZ_pEX cannot safely be interrupted (an interrupt inside
+# malloc can leave the allocator locked, see :issue:`43376`), so long
+# divisions and gcds are split into short NTL calls with ``sig_check()``
+# in between. Divisions where the degrees differ by at most this much are
+# done by a single NTL call.
+cdef long ZZ_pEX_DIVISION_CHUNK = 1 << 14
+
+
+cdef extern from *:
+    """
+    #include <NTL/ZZ_pEX.h>
+
+    /* Set chunk to high * x^(top - lo) + (coefficients lo, ..., top - 1 of
+       rest), and truncate rest to degree < lo. Coefficients are swapped,
+       not copied. rest has degree < top. */
+    static void sage_ZZ_pEX_take_top(NTL::ZZ_pEX& chunk, NTL::ZZ_pEX& rest,
+                                     long lo, long top, NTL::ZZ_pEX& high)
+    {
+        long n = rest.rep.length();
+        long h = high.rep.length();
+        chunk.rep.SetLength(top - lo + h);
+        for (long i = lo; i < top; i++) {
+            if (i < n)
+                NTL::swap(chunk.rep[i - lo], rest.rep[i]);
+            else
+                NTL::clear(chunk.rep[i - lo]);
+        }
+        for (long i = 0; i < h; i++)
+            NTL::swap(chunk.rep[top - lo + i], high.rep[i]);
+        chunk.normalize();
+        if (n > lo) {
+            rest.rep.SetLength(lo);
+            rest.normalize();
+        }
+    }
+
+    /* Move the coefficients of part to x, shifted up by lo. */
+    static void sage_ZZ_pEX_put(NTL::ZZ_pEX& x, long lo, NTL::ZZ_pEX& part)
+    {
+        long h = part.rep.length();
+        for (long i = 0; i < h; i++)
+            NTL::swap(x.rep[lo + i], part.rep[i]);
+    }
+
+    static void sage_ZZ_pEX_set_length(NTL::ZZ_pEX& x, long n)
+    {
+        x.rep.SetLength(n);
+    }
+
+    static void sage_ZZ_pEX_normalize(NTL::ZZ_pEX& x)
+    {
+        x.normalize();
+    }
+    """
+    void sage_ZZ_pEX_take_top(ZZ_pEX_c chunk, ZZ_pEX_c rest, long lo, long top, ZZ_pEX_c high)
+    void sage_ZZ_pEX_put(ZZ_pEX_c x, long lo, ZZ_pEX_c part)
+    void sage_ZZ_pEX_set_length(ZZ_pEX_c x, long n)
+    void sage_ZZ_pEX_normalize(ZZ_pEX_c x)
+
+
+cdef int ZZ_pEX_DivRem_interruptible(ZZ_pEX_c* q, ZZ_pEX_c* r, ZZ_pEX_c* a, ZZ_pEX_c* b) except -1:
+    """
+    Set ``q`` to the quotient and ``r`` to the remainder of the division of
+    ``a`` by the nonzero polynomial ``b``. Either of ``q`` and ``r`` may be
+    ``NULL`` if it is not needed, and the arguments may alias each other.
+
+    The dividend is processed in chunks of at least ``ZZ_pEX_DIVISION_CHUNK``
+    coefficients, starting from the leading ones, and ``sig_check()`` is
+    called between chunks.
+    """
+    cdef long n = ZZ_pEX_deg(a[0])
+    cdef long m = ZZ_pEX_deg(b[0])
+    cdef long c = max(ZZ_pEX_DIVISION_CHUNK, m)
+    if m < 0 or n - m <= c:
+        if q == NULL:
+            ZZ_pEX_rem(r[0], a[0], b[0])
+        elif r == NULL:
+            ZZ_pEX_div_ZZ_pEX(q[0], a[0], b[0])
+        else:
+            ZZ_pEX_DivRem(q[0], r[0], a[0], b[0])
+        return 0
+
+    cdef ZZ_pEX_c divisor = b[0]
+    cdef ZZ_pEX_c rest = a[0]
+    cdef ZZ_pEX_c rem, chunk, quo, quo_chunk
+    cdef long top = n + 1
+    cdef long lo
+    if q != NULL:
+        sage_ZZ_pEX_set_length(quo, n - m + 1)
+    while top > 0:
+        lo = max(0, top - c)
+        # chunk <- rem * x^(top - lo) + (coefficients lo, ..., top - 1 of a)
+        sage_ZZ_pEX_take_top(chunk, rest, lo, top, rem)
+        if q == NULL:
+            ZZ_pEX_rem(rem, chunk, divisor)
+        else:
+            ZZ_pEX_DivRem(quo_chunk, rem, chunk, divisor)
+            # the quotient chunks have no degrees in common
+            sage_ZZ_pEX_put(quo, lo, quo_chunk)
+        top = lo
+        sig_check()
+    if r != NULL:
+        r[0] = rem
+    if q != NULL:
+        sage_ZZ_pEX_normalize(quo)
+        q[0] = quo
+    return 0
+
+
+cdef int ZZ_pEX_GCD_interruptible(ZZ_pEX_c* res, ZZ_pEX_c* a, ZZ_pEX_c* b) except -1:
+    """
+    Set ``res`` to the monic gcd of ``a`` and ``b`` (zero if both are zero).
+
+    NTL's ``GCD`` spends most of its time on the first remainders when the
+    degrees of ``a`` and ``b`` are far apart. Those are computed with
+    :func:`ZZ_pEX_DivRem_interruptible` first, then NTL is called on what
+    is left.
+    """
+    cdef ZZ_pEX_c u, v, w
+    if ZZ_pEX_deg(a[0]) >= ZZ_pEX_deg(b[0]):
+        u = a[0]
+        v = b[0]
+    else:
+        u = b[0]
+        v = a[0]
+    while not ZZ_pEX_IsZero(v) and ZZ_pEX_deg(u) - ZZ_pEX_deg(v) > ZZ_pEX_DIVISION_CHUNK:
+        ZZ_pEX_DivRem_interruptible(NULL, &w, &u, &v)
+        u = v
+        v = w
+    ZZ_pEX_GCD(res[0], u, v)
+    return 0
+
 
 cdef ZZ_pEX_c *celement_new(cparent parent) noexcept:
     """
@@ -287,7 +420,7 @@ cdef inline int celement_floordiv(ZZ_pEX_c* res, ZZ_pEX_c* a, ZZ_pEX_c* b, cpare
     if parent != NULL:
         parent[0].zzpc[0].restore()
         parent[0].zzpec[0].restore()
-    ZZ_pEX_div_ZZ_pEX(res[0], a[0], b[0])
+    ZZ_pEX_DivRem_interruptible(res, NULL, a, b)
 
 cdef inline int celement_mod(ZZ_pEX_c* res, ZZ_pEX_c* a, ZZ_pEX_c* b, cparent parent) except -2:
     """
@@ -301,7 +434,7 @@ cdef inline int celement_mod(ZZ_pEX_c* res, ZZ_pEX_c* a, ZZ_pEX_c* b, cparent pa
     if parent != NULL:
         parent[0].zzpc[0].restore()
         parent[0].zzpec[0].restore()
-    ZZ_pEX_rem(res[0], a[0], b[0])
+    ZZ_pEX_DivRem_interruptible(NULL, res, a, b)
 
 cdef inline int celement_quorem(ZZ_pEX_c* q, ZZ_pEX_c* r, ZZ_pEX_c* a, ZZ_pEX_c* b, cparent parent) except -2:
     """
@@ -315,7 +448,7 @@ cdef inline int celement_quorem(ZZ_pEX_c* q, ZZ_pEX_c* r, ZZ_pEX_c* a, ZZ_pEX_c*
     if parent != NULL:
         parent[0].zzpc[0].restore()
         parent[0].zzpec[0].restore()
-    ZZ_pEX_DivRem(q[0], r[0], a[0], b[0])
+    ZZ_pEX_DivRem_interruptible(q, r, a, b)
 
 cdef inline int celement_inv(ZZ_pEX_c* res, ZZ_pEX_c* a, cparent parent) except -2:
     raise NotImplementedError
@@ -399,7 +532,7 @@ cdef inline int celement_gcd(ZZ_pEX_c* res, ZZ_pEX_c* a, ZZ_pEX_c *b, cparent pa
     if parent != NULL:
         parent[0].zzpc[0].restore()
         parent[0].zzpec[0].restore()
-    ZZ_pEX_GCD(res[0], a[0], b[0])
+    ZZ_pEX_GCD_interruptible(res, a, b)
 
 cdef inline int celement_xgcd(ZZ_pEX_c* res, ZZ_pEX_c* s, ZZ_pEX_c *t, ZZ_pEX_c* a, ZZ_pEX_c *b, cparent parent) except -2:
     """
