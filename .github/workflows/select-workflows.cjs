@@ -1,10 +1,10 @@
 // Event and path filters for the reusable workflows called by release.yml.
 // Run locally with: node --test build/test/ci/select-workflows.test.cjs
 const workflows = [
-  'build', 'distro', 'meson', 'minimal', 'optional', 'uv', 'doc_html',
+  'lint', 'build', 'distro', 'meson', 'minimal', 'optional', 'uv', 'doc_html',
   'doc_pdf', 'livedoc', 'homebrew', 'docker', 'release', 'types',
 ];
-const regular = ['build', 'meson', 'minimal', 'homebrew', 'types'];
+const regular = ['lint', 'build', 'meson', 'minimal', 'homebrew', 'types'];
 const docs = ['doc_html', 'doc_pdf'];
 
 module.exports = async ({github, context, core}) => {
@@ -49,7 +49,7 @@ module.exports = async ({github, context, core}) => {
       add('release');
     }
   } else if (eventName === 'merge_group') {
-    add('build', 'types', ...docs);
+    add('lint', 'build', 'types', ...docs);
   } else if (eventName === 'schedule') {
     add('docker');
   } else if (eventName === 'push') {
@@ -65,11 +65,15 @@ module.exports = async ({github, context, core}) => {
   if (selected.has('doc_pdf')) {
     add('doc_html');
   }
+  // Gate regular CI jobs on lint for PRs and merge queues, not branch pushes or manual runs.
+  const requireLint = eventName === 'pull_request' || eventName === 'merge_group';
   // Publish to PyPI from release tags and manual runs, never from PRs or branch pushes.
   const publish = eventName === 'workflow_dispatch' ||
     (eventName === 'push' && ref.startsWith('refs/tags/'));
   core.info(`Selected workflows: ${[...selected].sort().join(', ') || 'none'}`);
+  core.info(`Require lint: ${requireLint}`);
   core.info(`Publish to PyPI: ${publish}`);
   for (const name of workflows) core.setOutput(name, selected.has(name));
+  core.setOutput('require_lint', requireLint);
   core.setOutput('publish_to_pypi', publish);
 };

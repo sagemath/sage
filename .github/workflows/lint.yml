@@ -41,24 +41,12 @@ jobs:
       id: deps
       run: pip install uv
 
-    - name: Test label synchronization command handling
-      run: python3 -m unittest build.test.test_sync_labels
-
-    - name: Code style check with ruff
+    - name: Run lint checks
       if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
-      run: |
-        uv run --frozen --only-group lint -- ruff check --output-format github --config .github/workflows/ruff.toml --no-preview
-        uv run --frozen --only-group lint -- ruff check --output-format github --config .github/workflows/ruff.toml --preview
-
-    - name: Code style check with relint
-      if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
-      run: uv run --frozen --only-group lint -- relint -c src/.relint.yml -- src/sage/
-
-    - name: Validate docstring markup as RST
-      if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
-      run: uv run --frozen --only-group lint -- flake8 --select=RST src/sage/ --config src/tox.ini
+      run: build/bin/sage-lint --skip-taplo
 
     - name: TOML format check with taplo
+      if: ${{ !cancelled() }}
       uses: docker://tamasfe/taplo:0.10.0
       with:
         args: format --check --diff pyproject.toml .taplo.toml

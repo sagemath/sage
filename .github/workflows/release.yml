@@ -1,7 +1,7 @@
 # The single entry point for builds, tests, documentation and releases.
 # Keep this filename and the publishing jobs here: PyPI Trusted Publishing
 # identifies release.yml and does not support configuring reusable workflows.
-# Keep event/path selection in select-workflows.cjs; lint runs once for all jobs.
+# Keep event/path selection and lint gating in select-workflows.cjs.
 name: CI
 
 on:
@@ -21,6 +21,7 @@ on:
         default: standard
         options:
           - standard
+          - lint
           - build
           - distro
           - meson
@@ -71,16 +72,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' || (github.event_name == 'push' && github.ref_type == 'branch') }}
 
 jobs:
-  lint:
-    uses: ./.github/workflows/lint.yml
-    with:
-      sage_repository: ${{ inputs.target == 'homebrew' && inputs.sage_repository || '' }}
-      sage_ref: ${{ inputs.target == 'homebrew' && inputs.sage_ref || '' }}
-
   select:
     name: Select CI workflows
     runs-on: ubuntu-26.04
     outputs:
+      lint: ${{ steps.select.outputs.lint }}
       build: ${{ steps.select.outputs.build }}
       distro: ${{ steps.select.outputs.distro }}
       meson: ${{ steps.select.outputs.meson }}
@@ -94,6 +90,7 @@ jobs:
       docker: ${{ steps.select.outputs.docker }}
       release: ${{ steps.select.outputs.release }}
       types: ${{ steps.select.outputs.types }}
+      require_lint: ${{ steps.select.outputs.require_lint }}
       publish_to_pypi: ${{ steps.select.outputs.publish_to_pypi }}
     steps:
       - uses: actions/checkout@v7
@@ -107,6 +104,14 @@ jobs:
             const select = require('./.github/workflows/select-workflows.cjs');
             await select({github, context, core});
 
+  lint:
+    needs: select
+    if: needs.select.outputs.lint == 'true'
+    uses: ./.github/workflows/lint.yml
+    with:
+      sage_repository: ${{ inputs.target == 'homebrew' && inputs.sage_repository || '' }}
+      sage_ref: ${{ inputs.target == 'homebrew' && inputs.sage_ref || '' }}
+
   types:
     needs: select
     if: needs.select.outputs.types == 'true'
@@ -114,12 +119,12 @@ jobs:
 
   build:
     needs: [lint, select]
-    if: needs.select.outputs.build == 'true'
+    if: ${{ !cancelled() && needs.select.outputs.build == 'true' && (needs.lint.result == 'success' || needs.select.outputs.require_lint != 'true') }}
     uses: ./.github/workflows/build.yml
 
   distro:
     needs: [lint, select]
-    if: needs.select.outputs.distro == 'true'
+    if: ${{ !cancelled() && needs.select.outputs.distro == 'true' && (needs.lint.result == 'success' || needs.select.outputs.require_lint != 'true') }}
     uses: ./.github/workflows/ci-distro.yml
     permissions:
       contents: read
@@ -129,27 +134,27 @@ jobs:
 
   meson:
     needs: [lint, select]
-    if: needs.select.outputs.meson == 'true'
+    if: ${{ !cancelled() && needs.select.outputs.meson == 'true' && (needs.lint.result == 'success' || needs.select.outputs.require_lint != 'true') }}
     uses: ./.github/workflows/ci-meson.yml
 
   minimal:
     needs: [lint, select]
-    if: needs.select.outputs.minimal == 'true'
+    if: ${{ !cancelled() && needs.select.outputs.minimal == 'true' && (needs.lint.result == 'success' || needs.select.outputs.require_lint != 'true') }}
     uses: ./.github/workflows/ci-minimal.yml
 
   optional:
     needs: [lint, select]
-    if: needs.select.outputs.optional == 'true'
+    if: ${{ !cancelled() && needs.select.outputs.optional == 'true' && (needs.lint.result == 'success' || needs.select.outputs.require_lint != 'true') }}
     uses: ./.github/workflows/ci-optional-packages.yml
 
   uv:
     needs: [lint, select]
-    if: needs.select.outputs.uv == 'true'
+    if: ${{ !cancelled() && needs.select.outputs.uv == 'true' && (needs.lint.result == 'success' || needs.select.outputs.require_lint != 'true') }}
     uses: ./.github/workflows/ci.yml
 
   doc_html:
     needs: [lint, select]
-    if: needs.select.outputs.doc_html == 'true'
+    if: ${{ !cancelled() && needs.select.outputs.doc_html == 'true' && (needs.lint.result == 'success' || needs.select.outputs.require_lint != 'true') }}
     uses: ./.github/workflows/doc-build.yml
 
   doc_pdf:
@@ -158,7 +163,7 @@ jobs:
     uses: ./.github/workflows/doc-build-pdf.yml
 
   livedoc:
-    needs: [lint, select]
+    needs: select
     if: needs.select.outputs.livedoc == 'true'
     uses: ./.github/workflows/doc-build-livedoc.yml
     secrets: inherit
@@ -169,7 +174,7 @@ jobs:
 
   homebrew:
     needs: [lint, select]
-    if: needs.select.outputs.homebrew == 'true'
+    if: ${{ !cancelled() && needs.select.outputs.homebrew == 'true' && (needs.lint.result == 'success' || needs.select.outputs.require_lint != 'true') }}
     uses: ./.github/workflows/homebrew-bottles.yml
     with:
       sage_repository: ${{ inputs.sage_repository || '' }}
@@ -178,14 +183,13 @@ jobs:
       doctest_paths: ${{ inputs.doctest_paths || '' }}
 
   docker:
-    needs: [lint, select]
+    needs: select
     if: needs.select.outputs.docker == 'true'
     uses: ./.github/workflows/push_to_docker_hub.yml
     secrets: inherit
 
-
   release_dist:
-    needs: [lint, select]
+    needs: select
     if: needs.select.outputs.release == 'true'
 
     # This job first checks whether "configure --enable-download-from-upstream-url"
@@ -241,7 +245,7 @@ jobs:
           name: release_dist
 
   sdists:
-    needs: [lint, select]
+    needs: select
     if: needs.select.outputs.release == 'true'
 
     runs-on: ubuntu-26.04
@@ -281,7 +285,7 @@ jobs:
         if: needs.select.outputs.publish_to_pypi == 'true'
 
   release:
-    needs: [lint, select, release_dist, sdists]
+    needs: [select, release_dist, sdists]
     runs-on: ubuntu-26.04
     if: needs.select.outputs.release == 'true' && github.ref_type == 'tag'
     permissions:
@@ -330,8 +334,8 @@ jobs:
     # though the tag points at the same commit. So we post the result of the
     # release jobs as a commit status.
     name: Report release result on the commit
-    needs: [lint, select, release_dist, sdists, release]
-    if: always() && needs.lint.result == 'success' && github.ref_type == 'tag' && needs.select.outputs.release == 'true'
+    needs: [select, release_dist, sdists, release]
+    if: always() && github.ref_type == 'tag' && needs.select.outputs.release == 'true'
     runs-on: ubuntu-26.04
     permissions:
       statuses: write
@@ -359,7 +363,7 @@ jobs:
     if: false
     name: wheels ${{ matrix.build }}*_${{ matrix.arch }}
     runs-on: ${{ matrix.os }}
-    needs: [lint, select, sdists]
+    needs: [select, sdists]
     strategy:
       fail-fast: false
       matrix:
@@ -444,7 +448,7 @@ jobs:
 
   upload_wheels:
     # This needs to be a separate job because pypa/gh-action-pypi-publish cannot run on macOS
-    needs: [lint, select, build_wheels]
+    needs: [select, build_wheels]
     if: needs.select.outputs.release == 'true' && needs.select.outputs.publish_to_pypi == 'true'
     runs-on: ubuntu-26.04
     permissions:

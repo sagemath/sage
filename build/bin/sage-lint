@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Run the SageMath lint checks (shared by .github/workflows/lint.yml and local runs).
+
+set -u
+
+skip_taplo=false
+for arg in "$@"; do
+    case "$arg" in
+        --skip-taplo)
+            skip_taplo=true
+            ;;
+        -h|--help)
+            cat <<'EOF'
+Usage: build/bin/sage-lint [--skip-taplo]
+
+Run the repository lint checks (the same checks executed by CI).
+
+Options:
+  --skip-taplo  Skip the TOML format check with taplo
+  -h, --help    Show this help message
+EOF
+            exit 0
+            ;;
+        *)
+            echo "Unknown option: $arg" >&2
+            echo "Usage: build/bin/sage-lint [--skip-taplo]" >&2
+            exit 2
+            ;;
+    esac
+done
+
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+cd "$ROOT" || exit 1
+
+if ! command -v uv >/dev/null 2>&1; then
+    echo "Error: 'uv' is required to run lint checks (install with e.g. 'pip install uv')." >&2
+    exit 1
+fi
+
+status=0
+
+run_check() {
+    local title="$1"
+    shift
+    if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+        echo "::group::$title"
+    else
+        echo "==> $title"
+    fi
+    if ! "$@"; then
+        status=1
+    fi
+    if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+        echo "::endgroup::"
+    fi
+}
+
+ruff_args=(--config .github/workflows/ruff.toml)
+if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+    ruff_args=(--output-format github "${ruff_args[@]}")
+fi
+
+run_check "Test label synchronization command handling" \
+    uv run --frozen --only-group lint -- python -m unittest build.test.test_sync_labels
+
+run_check "Code style check with ruff (no-preview)" \
+    uv run --frozen --only-group lint -- ruff check "${ruff_args[@]}" --no-preview
+
+run_check "Code style check with ruff (preview)" \
+    uv run --frozen --only-group lint -- ruff check "${ruff_args[@]}" --preview
+
+run_check "Code style check with relint" \
+    uv run --frozen --only-group lint -- relint -c src/.relint.yml -- src/sage/
+
+run_check "Validate docstring markup as RST" \
+    uv run --frozen --only-group lint -- flake8 --select=RST src/sage/ --config src/tox.ini
+
+if [ "$skip_taplo" = "false" ]; then
+    if command -v taplo >/dev/null 2>&1; then
+        run_check "TOML format check with taplo" \
+            taplo format --check --diff pyproject.toml .taplo.toml
+    else
+        echo "Warning: 'taplo' not found; skipping TOML format check (install taplo to enable)." >&2
+    fi
+fi
+
+exit "$status"
