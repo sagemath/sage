@@ -1031,6 +1031,7 @@ class DrinfeldModuleMorphism(Morphism, UniqueRepresentation,
             of `K` is `(1)`.
 
         INPUT:
+
         - ``frobenius`` (optional) -- if `True`, return a Frobenius
           decomposition
 

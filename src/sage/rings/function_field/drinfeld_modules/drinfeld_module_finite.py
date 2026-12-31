@@ -1153,6 +1153,7 @@ class DrinfeldModule_finite(DrinfeldModule):
         decomposition* of `\phi(K)`.
 
         INPUT:
+
         - ``frobenius`` (optional) -- if `True`, return a Frobenius
           decomposition
 
@@ -1243,6 +1244,7 @@ class DrinfeldModule_finite(DrinfeldModule):
         for exact definitions.
 
         INPUT:
+
         - ``a`` -- an element in the function ring
         - ``frobenius`` (optional) -- if `True`, return a Frobenius
           decomposition
@@ -1254,7 +1256,7 @@ class DrinfeldModule_finite(DrinfeldModule):
         - Otherwise, return a 2-tuple containing a list of polynomials and a
           list of elements in the base field.
 
-        EXAMPLES::
+        EXAMPLES:
 
         In the following example, there is only one rational point of `(T
         + 1004)`-torsion::
