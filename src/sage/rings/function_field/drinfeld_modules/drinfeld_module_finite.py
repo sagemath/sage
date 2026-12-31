@@ -1228,8 +1228,7 @@ class DrinfeldModule_finite(DrinfeldModule):
         :meth:`~sage.rings.function_field.drinfeld_modules.morphism.DrinfeldModuleMorphism.kernel_invariants`
         for details.
         """
-        zero_morphism = self.hom(self.ore_polring().zero())
-        return zero_morphism.kernel_invariants(frobenius)
+        return self.torsion_invariants(self.function_ring().zero(), frobenius)
 
     def torsion_invariants(self, a, frobenius=False):
         r"""
