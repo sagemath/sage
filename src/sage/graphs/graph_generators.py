@@ -202,6 +202,7 @@ __append_to_doc(
      "TwinplexGraph",
      "U42Graph216",
      "U42Graph540",
+     "VanDiestGraph",
      "WagnerGraph",
      "WatkinsSnarkGraph",
      "WellsGraph",
@@ -2730,6 +2731,7 @@ class GraphGenerators:
     TwinplexGraph = staticmethod(smallgraphs.TwinplexGraph)
     U42Graph216 = staticmethod(smallgraphs.U42Graph216)
     U42Graph540 = staticmethod(smallgraphs.U42Graph540)
+    VanDiestGraph = staticmethod(smallgraphs.VanDiestGraph)
     WagnerGraph = staticmethod(smallgraphs.WagnerGraph)
     WatkinsSnarkGraph = staticmethod(smallgraphs.WatkinsSnarkGraph)
     WienerArayaGraph = staticmethod(smallgraphs.WienerArayaGraph)

@@ -5630,6 +5630,69 @@ def TwinplexGraph(embedding='LM', immutable=False):
     return G
 
 
+def VanDiestGraph(immutable=False):
+    r"""
+    Return the Van Diest graph.
+
+    Deleting the endpoints of an edge from the :meth:`Clebsch graph
+    <sage.graphs.graph_generators.GraphGenerators.ClebschGraph>` (the folded
+    5-cube) gives this maximal triangle-free graph on 14 vertices and 31 edges.
+
+    In Section 9.10 of [Van2026]_, van Diest gives this graph as `Y_{14}`.
+    It satisfies `D_3` but not `D_4`, giving a witness to Conjecture 5.3 of
+    Łuczak, Polcyn and Reiher [LPR2024]_. Here `D_k` means that for each
+    `1 \leq m \leq k`, every sequence of `3m` vertices, with repetitions
+    allowed, has at least `m+1` terms with a common neighbour.
+
+    In their preprint [MZ2026]_, Ma and Zhang use the name "Van Diest's graph"
+    and report that it is the unique smallest maximal triangle-free graph
+    with this property up to isomorphism. See also `House of Graphs 58445
+    <https://houseofgraphs.org/graphs/58445>`_.
+
+    INPUT:
+
+    - ``immutable`` -- boolean (default: ``False``); whether to return an
+      immutable or a mutable graph
+
+    EXAMPLES::
+
+        sage: g = graphs.VanDiestGraph()
+        sage: g.name()
+        'Van Diest graph'
+        sage: g.order(), g.size()
+        (14, 31)
+        sage: g.degree_sequence()
+        [5, 5, 5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 4]
+        sage: g.is_connected()
+        True
+
+    Every two nonadjacent vertices have a common neighbour, so adding
+    any missing edge creates a triangle::
+
+        sage: g.is_triangle_free() and g.diameter() == 2
+        True
+
+    TESTS::
+
+        sage: c = graphs.ClebschGraph()
+        sage: c.delete_vertices(next(c.edge_iterator(labels=False)))
+        sage: g.is_isomorphic(c)
+        True
+        sage: g.is_isomorphic(Graph('M?CaC?rTRQQpicrG?', format='graph6'))
+        True
+        sage: g.is_immutable()
+        False
+        sage: h = graphs.VanDiestGraph(immutable=True)
+        sage: h.is_immutable() and h == g
+        True
+    """
+    g = ClebschGraph()
+    g.delete_vertices([0, 1])
+    g.name("Van Diest graph")
+    g.relabel()
+    return g.copy(immutable=True) if immutable else g
+
+
 def WagnerGraph(immutable=False):
     """
     Return the Wagner Graph.
