@@ -103,11 +103,13 @@ class SignedCompositions(Compositions_n):
         r"""
         Return the number of elements in ``self``.
 
-        The number of signed compositions of `n` is equal to
+        The number of signed compositions of `n \geq 1` is equal to
 
         .. MATH::
 
             \sum_{i=1}^{n+1} \binom{n-1}{i-1} 2^i
+
+        and the empty composition is the only signed composition of `0`.
 
         EXAMPLES::
 
@@ -116,7 +118,14 @@ class SignedCompositions(Compositions_n):
             True
             sage: SignedCompositions(3).cardinality()
             18
+
+        TESTS::
+
+            sage: SignedCompositions(0).cardinality()
+            1
         """
+        if self.n == 0:
+            return ZZ.one()
         return ZZ.sum(binomial(self.n - 1, i - 1) * 2**i
                       for i in range(1, self.n + 1))
 
@@ -135,6 +144,46 @@ class SignedCompositions(Compositions_n):
             l = len(comp)
             for sign in itertools.product([1, -1], repeat=l):
                 yield [sign[i] * comp[i] for i in range(l)]
+
+    def random_element(self):
+        r"""
+        Return a random signed composition of `n` with uniform probability.
+
+        The first part gets a random sign. Then each of the `n - 1` gaps
+        between the units either joins two units in one part, or starts a
+        new part with a positive or a negative sign.
+
+        EXAMPLES::
+
+            sage: SignedCompositions(5).random_element()  # random
+            [2, -1, -2]
+            sage: SignedCompositions(0).random_element()
+            []
+
+        TESTS::
+
+            sage: SC = SignedCompositions(2)
+            sage: found = {tuple(SC.random_element()) for _ in range(500)}
+            sage: sorted(found) == sorted(map(tuple, SC))
+            True
+            sage: all(SignedCompositions(10).random_element() in SignedCompositions(10)
+            ....:     for _ in range(20))
+            True
+        """
+        from sage.misc.prandom import choice
+
+        if self.n == 0:
+            return []
+        comp = [choice([1, -1])]
+        for _ in range(self.n - 1):
+            step = choice([0, 1, -1])
+            if step:
+                comp.append(step)
+            elif comp[-1] > 0:
+                comp[-1] += 1
+            else:
+                comp[-1] -= 1
+        return comp
 
 
 from sage.misc.persist import register_unpickle_override
