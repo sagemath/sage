@@ -1494,6 +1494,16 @@ cdef class SparseGraphBackend(CGraphBackend):
             sage: G = Graph([(i, 5) for i in range(5)])
             sage: len(G.edges_incident([0, 5]))
             5
+
+        Adding vertices while iterating is safe::
+
+            sage: G = Graph([(0, 1), (2, 3)])
+            sage: it = G.edge_iterator(vertices=[0, 2], labels=False)
+            sage: next(it)
+            (0, 1)
+            sage: G.add_vertices(range(4, 100))
+            sage: next(it)
+            (2, 3)
         """
         cdef object u, v, l, v_copy
         cdef int u_int, v_int, l_int, foo
@@ -1507,6 +1517,7 @@ cdef class SparseGraphBackend(CGraphBackend):
 
         cdef int r
         cdef int degree
+        cdef int **degrees = &cg.out_degrees if out else &cg.in_degrees
         cdef int maxdegree = 0
         cdef MemoryAllocator mem = MemoryAllocator()
         # Buffer of size ``maxdegree``, enlarged when visiting a vertex of
@@ -1577,7 +1588,7 @@ cdef class SparseGraphBackend(CGraphBackend):
 
             # The graph may have changed since the last ``yield``, so we read
             # the degree of ``v_int`` now.
-            degree = cg.out_degrees[v_int] if out else cg.in_degrees[v_int]
+            degree = degrees[0][v_int]
             if degree > maxdegree:
                 neighbors = <SparseGraphBTNode **>mem.reallocarray(neighbors, degree, sizeof(SparseGraphBTNode *))
                 maxdegree = degree
