@@ -446,19 +446,51 @@ class IndexedSequence(SageObject):
         return IndexedSequence(FT, J)
 
     def dst(self):
-        """
-        A discrete Sine transform.
+        r"""
+        Return the discrete sine transform of this sequence.
+
+        This is the type-I discrete sine transform: if the sequence
+        has length `N` and entries `x_0, \ldots, x_{N-1}` (in the
+        order of the index object), then the returned sequence has
+        entries
+
+        .. MATH::
+
+            X_j = \sum_{i=0}^{N-1} x_i
+                  \sin\left(\frac{\pi}{N+1} (i+1)(j+1)\right),
+            \qquad j = 0, \ldots, N-1.
+
+        In particular, the transform is invertible: applying it twice
+        and multiplying by `2/(N+1)` recovers the original sequence.
 
         EXAMPLES::
 
-            sage: J = list(range(5))
-            sage: I = CC.0; pi = CC.pi()
-            sage: A = [exp(-2*pi*i*I/5) for i in J]
-            sage: s = IndexedSequence(A, J)
+            sage: s = IndexedSequence([RR(1), RR(2), RR(3), RR(4)], list(range(4)))
+            sage: t = s.dst(); t
+            Indexed sequence: [7.69420884293814, -3.44095480117793, 1.81635632001340, -0.812299240582265]
+                indexed by [0, 1, 2, 3]
+            sage: t.dst() * (2/5) == s
+            True
 
-            sage: s.dst()        # discrete sine
-            Indexed sequence: [0.000000000000000, 1.11022302462516e-16 - 2.50000000000000*I, ...]
-            indexed by [0, 1, 2, 3, 4]
+        A sequence of length one is unchanged, whereas the formula
+        previously used here returned zero for every such sequence
+        (:issue:`37969`)::
+
+            sage: IndexedSequence([CC(123)], [0]).dst().list()
+            [123.000000000000]
+            sage: IndexedSequence([CC(456)], [0]).dst().list()
+            [456.000000000000]
+
+        TESTS:
+
+        The transform agrees, up to the factor `1/2` in the
+        normalization, with the type-I discrete sine transform, and
+        is invertible for every length::
+
+            sage: for N in range(1, 9):
+            ....:     s = IndexedSequence([RR(i^2 - 3*i + 1) for i in range(N)],
+            ....:                         list(range(N)))
+            ....:     assert s.dst().dst() * (2/(N+1)) == s
         """
         F = self.base_ring()      # elements must be coercible into RR
         try:
@@ -467,11 +499,12 @@ class IndexedSequence(SageObject):
             from sage.symbolic.constants import pi
             pi = F(pi)
 
-        J = self.index_object()   # must be = range(N)
+        J = self.index_object()
         N = len(J)
         S = self.list()
-        PI = 2 * F(pi) / N
-        FT = [sum([S[i] * sin(PI * i * j) for i in J]) for j in J]
+        FT = [sum(S[i] * sin(pi / (N + 1) * (i + 1) * (j + 1))
+                  for i in range(N))
+              for j in range(N)]
         return IndexedSequence(FT, J)
 
     def convolution(self, other):
