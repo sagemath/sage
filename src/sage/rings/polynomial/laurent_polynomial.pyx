@@ -2150,26 +2150,30 @@ cdef class LaurentPolynomial_univariate(LaurentPolynomial):
             (1, [], True)
             sage: F = (-t).factor(); F.unit(), list(F), F.value() == -t
             (-t, [], True)
-            sage: F = (2*t).factor(); F.value() == 2*t
-            True
+            sage: F = (2*t).factor(); F.unit(), list(F), F.value() == 2*t
+            (t, [(2, 1)], True)
             sage: F.unit().parent() is R
             True
         """
         cdef LaurentPolynomial_univariate u, d
         pf = self.__u.factor()
+        # The unit and the factors of the polynomial factorization need
+        # not be polynomials: over ZZ, for example, the unit is an
+        # Integer when there are no factors and the prime factors of
+        # the content are Integers.  Coerce them into the polynomial
+        # ring, since __u must be a polynomial for _normalize() and
+        # for the resulting Laurent polynomials to have the correct
+        # parent.
+        P = self.__u.parent()
         u = <LaurentPolynomial_univariate > self._new_c()
-        # The unit of the polynomial factorization need not be a
-        # polynomial (e.g. it is an Integer when there are no factors);
-        # coerce it into the polynomial ring so that _normalize() and
-        # the resulting Laurent unit have the correct parent.
-        u.__u = self.__u.parent()(pf.unit())
+        u.__u = P(pf.unit())
         u.__n = self.__n
         u._normalize()
 
         f = []
         for t in pf:
             d = <LaurentPolynomial_univariate > self._new_c()
-            d.__u = t[0]
+            d.__u = P(t[0])
             d.__n = 0
             d._normalize()
             if d.is_unit():
