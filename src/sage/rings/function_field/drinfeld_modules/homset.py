@@ -823,6 +823,19 @@ class DrinfeldModuleHomset(Homset):
             sage: Hom(phi, psi).basis()
             []
 
+        The base field can be the field of constants (:issue:`43532`)::
+
+            sage: phi = DrinfeldModule(A, [Fq(2), 1, 2])
+            sage: psi = DrinfeldModule(A, [Fq(2), 1, 3])
+            sage: Hom(phi, psi).basis(degree=10)
+            []
+            sage: End(phi).basis()
+            [Identity morphism of Drinfeld module defined by T |--> 2*τ^2 + τ + 2,
+             Endomorphism of Drinfeld module defined by T |--> 2*τ^2 + τ + 2
+               Defn: τ]
+            sage: [f.ore_polynomial() for f in End(phi).basis(degree=2)]
+            [1, τ, τ^2]
+
         Currently, this method only works over finite fields::
 
             sage: A.<T> = GF(5)[]
@@ -898,6 +911,17 @@ class DrinfeldModuleHomset(Homset):
              ... Defn: (z^3 + z^2 + z + 1)*τ^5 + (z^5 + z^4 + z^3)*τ^4 + z^2*τ^3 + (z^3 + 1)*τ^2 + (z^5 + z^4 + z^2 + 1)*τ + z^2]
             sage: basis[2].ore_polynomial()*phi.gen() - psi.gen()*basis[2].ore_polynomial()
             0
+
+        The base field can be the field of constants (:issue:`43532`)::
+
+            sage: Fq = GF(5)
+            sage: A.<T> = Fq[]
+            sage: phi = DrinfeldModule(A, [Fq(2), 1, 2])
+            sage: psi = DrinfeldModule(A, [Fq(2), 1, 3])
+            sage: Hom(phi, psi).basis_over_frobenius()
+            []
+            sage: End(phi).basis_over_frobenius()
+            [Identity morphism of Drinfeld module defined by T |--> 2*τ^2 + τ + 2]
 
         ::
 

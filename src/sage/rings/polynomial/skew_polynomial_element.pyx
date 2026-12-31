@@ -476,12 +476,21 @@ cdef class SkewPolynomial_generic_dense(OrePolynomial_generic_dense):
             (t + 1)*x + t^2
             sage: a * b == b * a
             False
+
+        TESTS::
+
+            sage: k.<a> = GF(7^2)
+            sage: S.<x> = SkewPolynomialRing(k, polcast=False)
+            sage: (x^2 + x) * a
+            a*x^2 + a*x
         """
         if right == 0:
             return self._parent.zero()
         cdef list x = (<SkewPolynomial_generic_dense>self)._coeffs
         cdef Py_ssize_t i
         twisting_morphism = self._parent._morphism
+        if twisting_morphism is None:
+            return self._new_c([right*c for c in x], self._parent, 0)
         r = self._new_c([(twisting_morphism**i)(right)*x[i] for i from 0 <= i < len(x)],
                         self._parent, 0)
         return r
