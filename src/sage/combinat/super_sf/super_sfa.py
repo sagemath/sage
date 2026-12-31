@@ -88,7 +88,7 @@ class SuperSymmetricFunctionsBases(Category_realization_of_parent):
             """
             return _Partitions([])
 
-        def is_integral_domain(self, proof=True):
+        def is_integral_domain(self, proof=True) -> bool:
             r"""
             Return whether ``self`` is an integral domain.
 

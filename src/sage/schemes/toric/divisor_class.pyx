@@ -101,8 +101,8 @@ cdef class ToricRationalDivisorClass(Vector_rational_dense):
 
     INPUT:
 
-    - same as for
-      :class:`~sage.modules.vector_rational_dense.Vector_rational_dense`.
+    Same as for
+    :class:`~sage.modules.vector_rational_dense.Vector_rational_dense`.
 
     OUTPUT: toric rational divisor class
 

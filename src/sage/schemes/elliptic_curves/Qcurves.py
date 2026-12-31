@@ -26,7 +26,7 @@ from sage.rings.rational_field import QQ
 from sage.rings.polynomial.polynomial_ring import polygen
 
 
-def is_Q_curve(E, maxp=100, certificate=False, verbose=False):
+def is_Q_curve(E, maxp=100, certificate=False, verbose=False) -> bool | tuple:
     r"""
     Return whether ``E`` is a `\QQ`-curve, with optional certificate.
 
@@ -117,6 +117,7 @@ def is_Q_curve(E, maxp=100, certificate=False, verbose=False):
         sage: cert
         {'CM': 0, 'N': 1, 'core_poly': x, 'r': 0, 'rho': 0}
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve(j=8000)
         sage: flag, cert = is_Q_curve(E, certificate=True)
         sage: flag

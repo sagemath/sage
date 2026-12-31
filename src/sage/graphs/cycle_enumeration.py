@@ -24,14 +24,21 @@ Functions
 # (at your option) any later version.
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
+from __future__ import annotations
+
 from copy import copy
+from typing import TYPE_CHECKING, Literal
+
+if TYPE_CHECKING:
+    from collections.abc import Hashable, Iterable
 
 
-def _all_cycles_iterator_vertex(self, vertex, starting_vertices=None, simple=False,
-                                rooted=False, max_length=None, trivial=False,
-                                remove_acyclic_edges=True,
-                                weight_function=None, by_weight=False,
-                                check_weight=True, report_weight=False):
+def _all_cycles_iterator_vertex(self, vertex, starting_vertices: Iterable[Hashable] | None = None,
+                                simple: bool = False, rooted: bool = False,
+                                max_length=None, trivial: bool = False,
+                                remove_acyclic_edges: bool = True,
+                                weight_function=None, by_weight: bool = False,
+                                check_weight: bool = True, report_weight: bool = False):
     r"""
     Return an iterator over the cycles of ``self`` starting with the given
     vertex in increasing length order. Each edge must have a positive weight.
@@ -246,9 +253,9 @@ def _all_cycles_iterator_vertex(self, vertex, starting_vertices=None, simple=Fal
 
 
 def _all_simple_cycles_iterator_edge(self, edge, max_length=None,
-                                     remove_unnecessary_edges=True,
-                                     weight_function=None, by_weight=False,
-                                     check_weight=True, report_weight=False):
+                                     remove_unnecessary_edges: bool = True,
+                                     weight_function=None, by_weight: bool = False,
+                                     check_weight: bool = True, report_weight: bool = False):
     r"""
     Return an iterator over the **simple** cycles of ``self`` starting with the
     given edge in increasing length order. Each edge must have a positive weight.
@@ -397,11 +404,12 @@ def _all_simple_cycles_iterator_edge(self, edge, max_length=None,
             yield [edge[0]] + path
 
 
-def all_cycles_iterator(self, starting_vertices=None, simple=False,
-                        rooted=False, max_length=None, trivial=False,
-                        weight_function=None, by_weight=False,
-                        check_weight=True, report_weight=False,
-                        algorithm='A'):
+def all_cycles_iterator(self, starting_vertices: Iterable[Hashable] | None = None,
+                        simple: bool = False, rooted: bool = False,
+                        max_length=None, trivial: bool = False,
+                        weight_function=None, by_weight: bool = False,
+                        check_weight: bool = True, report_weight: bool = False,
+                        algorithm: Literal['A', 'B'] = 'A'):
     r"""
     Return an iterator over all the cycles of ``self`` starting with one of
     the given vertices. Each edge must have a positive weight.
@@ -720,11 +728,11 @@ def all_cycles_iterator(self, starting_vertices=None, simple=False,
             pass
 
 
-def all_simple_cycles(self, starting_vertices=None, rooted=False,
-                      max_length=None, trivial=False,
-                      weight_function=None, by_weight=False,
-                      check_weight=True, report_weight=False,
-                      algorithm='B'):
+def all_simple_cycles(self, starting_vertices: Iterable[Hashable] | None = None,
+                      rooted: bool = False, max_length=None, trivial: bool = False,
+                      weight_function=None, by_weight: bool = False,
+                      check_weight: bool = True, report_weight: bool = False,
+                      algorithm: Literal['A', 'B'] = 'B'):
     r"""
     Return a list of all simple cycles of ``self``. The cycles are
     enumerated in increasing length order. Each edge must have a

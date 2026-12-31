@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 
@@ -98,6 +99,37 @@ custom_target('document', output: 'document-count',
             COPY(source, destination, stamp)
             self.assertFalse((destination / added.name).exists())
             self.assertEqual(unrelated.read_text(), "keep")
+
+    def test_retry_after_failure_to_stamp(self):
+        for operation in ("edit", "delete"):
+            with self.subTest(operation=operation), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                source = root / "source"
+                destination = root / "build"
+                stamp = destination / "bibliographies.stamp"
+                source.mkdir()
+                bib = source / "PR123.bib"
+                staged = destination / bib.name
+                bib.write_text("@misc{First, title={First}}\n")
+                COPY(source, destination, stamp)
+                if operation == "edit":
+                    bib.write_text("@misc{First, title={Edited}}\n")
+                else:
+                    bib.unlink()
+
+                # Fail after synchronizing the files but before publishing the stamp.
+                with patch.object(Path, "touch", side_effect=OSError("write failed")):
+                    with self.assertRaisesRegex(OSError, "write failed"):
+                        COPY(source, destination, stamp)
+                if operation == "edit":
+                    self.assertEqual(staged.read_bytes(), bib.read_bytes())
+                else:
+                    self.assertFalse(staged.exists())
+                self.assertFalse(stamp.exists())
+                COPY(source, destination, stamp)
+                stamp_time = stamp.stat().st_mtime_ns
+                COPY(source, destination, stamp)
+                self.assertEqual(stamp.stat().st_mtime_ns, stamp_time)
 
     def test_reject_source_as_destination(self):
         with tempfile.TemporaryDirectory() as directory:

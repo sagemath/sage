@@ -39,7 +39,7 @@ class AmbientSpace(ambient_space.AmbientSpace):
             sage: TestSuite(e).run()                                                    # needs sage.graphs
         """
         ambient_space.AmbientSpace.__init__(self, root_system, base_ring)
-        v = ZZ(1)/ZZ(2)
+        v = ZZ.one() / ZZ(2)
         self.Base = [self.root(1,2,p2=1),
                      self.root(2,3,p2=1),
                      self.root(3),
@@ -173,7 +173,7 @@ class AmbientSpace(ambient_space.AmbientSpace):
             sage: e.rho()
             (11/2, 5/2, 3/2, 1/2)
         """
-        v = ZZ(1)/ZZ(2)
+        v = ZZ.one() / ZZ(2)
         if not hasattr(self, 'PosRoots'):
             self.PosRoots = ([ self.monomial(i) for i in range(self.n) ] +
                             [ self.root(i,j,p2=0) for i in range(self.n) for j in range(i+1,self.n) ] +
@@ -191,11 +191,13 @@ class AmbientSpace(ambient_space.AmbientSpace):
             sage: e.fundamental_weights()
             Finite family {1: (1, 1, 0, 0), 2: (2, 1, 1, 0), 3: (3/2, 1/2, 1/2, 1/2), 4: (1, 0, 0, 0)}
         """
-        v = ZZ(1)/ZZ(2)
-        return Family({ 1: self.monomial(0)+self.monomial(1),
-                        2: 2*self.monomial(0)+self.monomial(1)+self.monomial(2),
-                        3: v*(3*self.monomial(0)+self.monomial(1)+self.monomial(2)+self.monomial(3)),
-                        4: self.monomial(0)})
+        v = ZZ.one() / ZZ(2)
+        return Family({
+            1: self.monomial(0)+self.monomial(1),
+            2: 2*self.monomial(0)+self.monomial(1)+self.monomial(2),
+            3: v*(3*self.monomial(0)+self.monomial(1)+self.monomial(2)+self.monomial(3)),
+            4: self.monomial(0)
+        })
 
 
 from .cartan_type import CartanType_standard_finite, CartanType_simple, CartanType_crystallographic

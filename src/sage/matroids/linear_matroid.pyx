@@ -3960,10 +3960,6 @@ cdef class BinaryMatroid(LinearMatroid):
 
         This projection is determined modulo the bicycle space. See [Pen2012]_.
 
-        INPUT:
-
-        - Nothing
-
         OUTPUT:
 
         A binary matrix `P`, so that the `e`-th column of `P` is the
@@ -4001,10 +3997,6 @@ cdef class BinaryMatroid(LinearMatroid):
         the projection matrix of this matroid.
 
         See method ``._projection()``.
-
-        INPUT:
-
-        - Nothing
 
         OUTPUT: an ordered partition
 
@@ -4927,10 +4919,6 @@ cdef class TernaryMatroid(LinearMatroid):
         Return the projection matrix onto the row space.
 
         This projection is determined modulo the bicycle space. See [Pen2012]_.
-
-        INPUT:
-
-        - Nothing
 
         OUTPUT:
 
@@ -6158,10 +6146,6 @@ cdef class RegularMatroid(LinearMatroid):
         """
         Return the projection matrix onto the row space.
 
-        INPUT:
-
-        - Nothing
-
         OUTPUT:
 
         A matrix `P`, defined as follows. If `A` is a representation matrix
@@ -6248,10 +6232,6 @@ cdef class RegularMatroid(LinearMatroid):
     cpdef _hypergraph(self):
         """
         Create a bipartite digraph and a vertex partition.
-
-        INPUT:
-
-        - Nothing.
 
         OUTPUT:
 

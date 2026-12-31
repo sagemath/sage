@@ -258,7 +258,7 @@ class OrderedTree(AbstractClonableTree, ClonableList,
             children = [self.__class__(parent, x) for x in children]
         ClonableArray.__init__(self, parent, children, check=check)
 
-    def is_empty(self):
+    def is_empty(self) -> bool:
         """
         Return if ``self`` is the empty tree.
 

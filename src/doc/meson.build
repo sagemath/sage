@@ -66,8 +66,10 @@ references = run_command(
 reference_inventory = []
 reference_html = []
 reference_pdf = []
-bibliography = []
 foreach type : ['inventory', 'html', 'pdf']
+  # Keep the bibliography dependency within its format. The HTML and LaTeX
+  # builders for this volume write to the same Sphinx environment file.
+  bibliography = []
   foreach ref : references.splitlines()
     if '/' in ref
       short_ref = ref.split('/')[1]
@@ -111,7 +113,7 @@ foreach type : ['inventory', 'html', 'pdf']
       depends: deps,
     )
     if short_ref == 'references'
-      bibliography += target
+      bibliography = [target]
     endif
     if type == 'inventory'
       reference_inventory += target
@@ -179,7 +181,9 @@ foreach type : ['html', 'pdf']
         '--source',
         meson.current_build_dir(),
       ],
-      depends: reference_inventory + other_documents_inventory + [doc_bibliographies],
+      depends: reference_inventory + other_documents_inventory + [
+        doc_bibliographies,
+      ],
     )
     if type == 'html'
       other_documents_html += target

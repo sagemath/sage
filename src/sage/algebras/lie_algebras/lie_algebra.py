@@ -816,7 +816,7 @@ class LieAlgebraWithGenerators(LieAlgebra):
         - ``category`` -- the category of the Lie algebra; the default is the
           category of Lie algebras over ``R``
         - ``prefix`` -- (optional) the prefix for the generator representation
-        - any keyword accepted by
+        - ``**kwds`` -- any keyword accepted by
           :class:`~sage.structure.indexed_generators.IndexedGenerators`
 
         EXAMPLES::

@@ -412,6 +412,22 @@ cdef class ConvexityProperties:
             sage: generating_set = CP.hull_number(value_only=False)                     # needs sage.numerical.mip
             sage: CP.hull(generating_set)                                               # needs sage.numerical.mip
             [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+        TESTS:
+
+        The value is the size of the generating set, even if the objective value
+        of the solver is slightly smaller than an integer::
+
+            sage: # needs sage.numerical.mip
+            sage: for s in ['FeY`w', 'IP`qTfWR_', 'IpZ@YaTEo']:
+            ....:     g = Graph(s)
+            ....:     CP = ConvexityProperties(g)
+            ....:     generating_set = CP.hull_number(value_only=False)
+            ....:     assert len(CP.hull(generating_set)) == g.order()
+            ....:     print(CP.hull_number(), len(generating_set))
+            3 3
+            3 3
+            2 2
         """
         cdef int i
         cdef list constraint  # temporary variable to add constraints to the LP
@@ -475,15 +491,15 @@ cdef class ConvexityProperties:
 
         bitset_free(current_hull)
 
+        # We count the chosen vertices instead of using the objective value, which
+        # is a float and can be slightly smaller than the actual integer
+        cdef list generating_set = [i for i in range(self._n)
+                                    if p.get_variable_value(i) > .5]
+
         if value_only:
-            return <int> p.get_objective_value()
+            return len(generating_set)
 
-        constraint = []
-        for i in range(self._n):
-            if p.get_variable_value(i) > .5:
-                constraint.append(i)
-
-        return self._integers_to_vertices(constraint)
+        return self._integers_to_vertices(generating_set)
 
 
 def geodetic_closure(G, S):
