@@ -1024,6 +1024,12 @@ class DrinfeldModuleMorphism(Morphism, UniqueRepresentation,
         The family `x_1,\dots, x_\ell` is called a *Frobenius decomposition* of
         `\phi(\ker(u))`.
 
+        .. NOTE::
+
+            If the base field `K` is the same as the field of constants
+            `\GF{q}`, this method assumes that the fixed `\GF{q}`-basis
+            of `K` is `(1)`.
+
         INPUT:
         - ``frobenius`` (optional) -- if `True`, return a Frobenius
           decomposition
@@ -1112,6 +1118,42 @@ class DrinfeldModuleMorphism(Morphism, UniqueRepresentation,
             ...
             ValueError: `frobenius` must be a boolean
 
+        The method works even if there is only one rational point in the
+        kernel::
+
+            sage: Fq = GF(7^7)
+            sage: A.<T> = Fq[]
+            sage: K.<z> = Fq.extension(3)
+            sage: phi = DrinfeldModule(A, [z, 1, 2, 3, 4, 5, 6, 7*z^2])
+            sage: u = phi.hom(T^10 + 6)
+            sage: u.kernel_invariants(frobenius=True)
+            ([], [0])
+
+        The method works for Drinfeld modules for which the base field
+        is also `\GF{q}`. First, we look at the case in which the kernel
+        has only one rational point::
+
+            sage: Fq.<z> = GF(9)
+            sage: A.<T> = Fq[]
+            sage: phi = DrinfeldModule(A, [z, 1, 2])
+            sage: phi(T)(1) == 0
+            False
+            sage: phi.hom(T).kernel_invariants(frobenius=True)
+            ([], [0])
+
+        Now, we look at the case in which the kernel is all of the base
+        field::
+
+            sage: Fq.<z> = GF(131)
+            sage: A.<T> = Fq[]
+            sage: t = DrinfeldModule(A, [z, 1]).ore_variable()
+            sage: phi_T = (t - 1)^4
+            sage: phi = DrinfeldModule(A, phi_T)
+            sage: phi(T)(1) == 0
+            True
+            sage: phi.hom(T).kernel_invariants(frobenius=True)
+            ([T], [1])
+
         """
         # Check the input:
         if not isinstance(frobenius, bool):
@@ -1121,14 +1163,35 @@ class DrinfeldModuleMorphism(Morphism, UniqueRepresentation,
 
         # Get context objects:
         phi = self.domain()
+        phi_T = phi.gen()
         K = phi.base_over_constants_field()
         A = phi.function_ring()
         Fq = A.base_ring()
-        basis = K.basis_over(Fq)
         n = phi._base_degree_over_constants
+
+        # The case in which the base field is the same as the field of
+        # constants can be treated manually. In this scenario, there are
+        # two possibilities:
+        # 1. The kernel of u is one-dimensional, we can pick (1) as its
+        #    basis, and the matrix of the action of phi on this kernel
+        #    is simply the 1-1 matrix with entry phi_T(1). Its
+        #    characteristic matrix is then the 1-1 whose sole entry is
+        #    (T), and it is its own Smith normal form.
+        # 2. The kernel of u only contains zero, and we conclude right
+        #    away.
+        if n == 1:
+            if self.ore_polynomial()(K.one()) == 0:
+                invariant_factors = [A.gen()]
+                frobenius_decomposition = [K.one()]
+            else:
+                invariant_factors = []
+                frobenius_decomposition = [K.zero()]
+            return (invariant_factors, frobenius_decomposition) if frobenius else invariant_factors
+
+        basis = K.basis_over(Fq)
         assert n == len(basis)
 
-        # This is useful shortly after:
+        # This function is useful shortly after:
         def vec_to_K(bi):
             """
             If `bi` is a vector of elements in Fq representing an element
@@ -1151,7 +1214,6 @@ class DrinfeldModuleMorphism(Morphism, UniqueRepresentation,
             N = matrix(ker_ore).transpose()
 
             # Now, we compute the action of phi_T relative to said basis:
-            phi_T = phi.gen()
             Y = matrix([K(phi_T(vec_to_K(bi))).vector() for bi in ker_ore]).transpose()
             X = N.solve_right(Y)  # This is the action of phi_T
 
