@@ -477,6 +477,36 @@ class SchubertPolynomialRing_xbasis(CombinatorialFreeModule):
         """
         return not p or p[-1] != len(p)
 
+    def _from_dict(self, d, coerce=False, remove_zeros=True):
+        """
+        Construct an element from a dictionary of Schubert coefficients.
+
+        TESTS:
+
+        Recreate the pickle of the unit from before :issue:`33766`, when
+        its index was ``[1]`` rather than ``[]``::
+
+            sage: X = SchubertPolynomialRing(ZZ)
+            sage: old_one = X.element_class(X, {Permutation([1r]): 1})
+            sage: u = loads(dumps(old_one))
+            sage: u == X.one(), u.coefficient([1]), u - X.one()
+            (True, 1, 0)
+
+        Distinct keys in an old pickle can represent the same polynomial::
+
+            sage: d = {Permutation([1]): 3, Permutation([]): -3, Permutation([2, 1, 3]): 2}
+            sage: loads(dumps(X.element_class(X, d)))
+            2*X[2, 1]
+        """
+        if all(map(self._is_basis_index, d)):
+            return super()._from_dict(d, coerce=coerce, remove_zeros=remove_zeros)
+
+        # Normalization can cause cancellation even when remove_zeros is false.
+        if coerce:
+            R = self.base_ring()
+            return self.sum_of_terms((p, R(c)) for p, c in d.items())
+        return self.sum_of_terms(d.items())
+
     def _monomial(self, index):
         """
         Return the Schubert polynomial indexed by ``index``.
