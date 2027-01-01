@@ -104,6 +104,9 @@ def _schubert_index(p):
         sage: [_schubert_index(p) for p in ([], [1], [1, 2], [2, 1, 3])]
         [[], [], [], [2, 1]]
     """
+    # Invalid permutations can crash SYMMETRICA (see :issue:`12924`).
+    if p not in Permutations():
+        raise ValueError(f"the input {p} is not a valid permutation")
     p = Permutation(p).remove_extra_fixed_points()
     return Permutation([]) if len(p) == 1 else p
 
@@ -136,6 +139,8 @@ def SchubertPolynomialRing(R):
     Each permutation occurs only once in the basis (:issue:`33766`)::
 
         sage: B = X.basis()
+        sage: B.keys()
+        Permutations without trailing fixed points
         sage: it = iter(B)
         sage: [next(it) for _ in range(6)]
         [X[], X[2, 1], X[1, 3, 2], X[2, 3, 1], X[3, 1, 2], X[3, 2, 1]]
@@ -158,6 +163,27 @@ def SchubertPolynomialRing(R):
 
 
 class SchubertPolynomial_class(CombinatorialFreeModule.Element):
+    def coefficient(self, m):
+        """
+        Return the coefficient of the Schubert polynomial indexed by ``m``.
+
+        EXAMPLES::
+
+            sage: X = SchubertPolynomialRing(ZZ)
+            sage: f = X([2, 1]) + 3*X.one()
+            sage: f.coefficient([2, 1])
+            1
+            sage: f.coefficient(Permutation([2, 1, 3]))
+            1
+            sage: f.coefficient([1, 2])
+            3
+            sage: f.coefficient([1, 1])
+            Traceback (most recent call last):
+            ...
+            ValueError: the input [1, 1] is not a valid permutation
+        """
+        return self[_schubert_index(m)]
+
     def expand(self):
         """
         EXAMPLES::
@@ -433,6 +459,7 @@ class SchubertPolynomialRing_xbasis(CombinatorialFreeModule):
         self._repr_option_bracket = False
         indices = ConditionSet(Permutations(), self._is_basis_index,
                                category=InfiniteEnumeratedSets())
+        indices.rename("Permutations without trailing fixed points")
         CombinatorialFreeModule.__init__(self, R, indices,
                                          category=GradedAlgebrasWithBasis(R),
                                          prefix='X')
@@ -460,10 +487,51 @@ class SchubertPolynomialRing_xbasis(CombinatorialFreeModule):
             sage: X.monomial(Permutation([2, 1, 3, 4]))
             X[2, 1]
         """
-        # Check the input to avoid symmetrica crashing Sage, see :issue:`12924`.
-        if index not in Permutations():
-            raise ValueError(f"the input {index} is not a valid permutation")
-        return self._from_dict({_schubert_index(index): self.base_ring().one()})
+        return super()._monomial(_schubert_index(index))
+
+    def term(self, index, coeff=None):
+        """
+        Return the Schubert polynomial indexed by ``index`` times ``coeff``.
+
+        EXAMPLES::
+
+            sage: X = SchubertPolynomialRing(ZZ)
+            sage: X.term(Permutation([2, 1, 3])) - X([2, 1])
+            0
+            sage: X.term([1, 2], 3)
+            3*X[]
+        """
+        return super().term(_schubert_index(index), coeff)
+
+    def _sum_of_monomials(self, indices):
+        """
+        Return the sum of the Schubert polynomials indexed by ``indices``.
+
+        TESTS::
+
+            sage: X = SchubertPolynomialRing(ZZ)
+            sage: X.sum_of_monomials([[2, 1], Permutation([2, 1, 3])])
+            2*X[2, 1]
+        """
+        return super()._sum_of_monomials(map(_schubert_index, indices))
+
+    def sum_of_terms(self, terms, distinct=False):
+        """
+        Return the sum of the pairs ``(index, coeff)`` in ``terms``.
+
+        Even with ``distinct=True``, different permutations can give the
+        same basis index after removing trailing fixed points.
+
+        EXAMPLES::
+
+            sage: X = SchubertPolynomialRing(ZZ)
+            sage: terms = [(Permutation([2, 1]), 2), (Permutation([2, 1, 3]), -2)]
+            sage: X.sum_of_terms(terms)
+            0
+            sage: X.sum_of_terms(iter(terms), distinct=True)
+            0
+        """
+        return super().sum_of_terms((_schubert_index(i), c) for i, c in terms)
 
     @cached_method
     def one_basis(self):
