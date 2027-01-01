@@ -163,6 +163,41 @@ class CartesianProduct(UniqueRepresentation, Parent):
             return f"The Cartesian product of {len(self._sets)} copies of {first}"
         return f"The Cartesian product of {self._sets}"
 
+    def __bool__(self) -> bool:
+        r"""
+        Return whether this Cartesian product is nonempty.
+
+        EXAMPLES::
+
+            sage: bool(cartesian_product([Set([])]))
+            False
+            sage: bool(cartesian_product([Set([1]), Set([2])]))
+            True
+
+        TESTS::
+
+            When emptiness cannot be determined, the Cartesian product is
+            considered nonempty, as for any other parent::
+
+                sage: C = ConditionSet(QQ, lambda x: x > 0)
+                sage: cartesian_product([C]).is_empty()
+                Traceback (most recent call last):
+                ...
+                NotImplementedError
+                sage: bool(cartesian_product([C]))
+                True
+
+            An empty factor makes the product empty even if the emptiness of
+            another factor is undetermined::
+
+                sage: bool(cartesian_product([C, Set([])]))
+                False
+        """
+        try:
+            return not self.is_empty()
+        except NotImplementedError:
+            return True
+
     def __contains__(self, x):
         """
         Check if ``x`` is contained in ``self``.
