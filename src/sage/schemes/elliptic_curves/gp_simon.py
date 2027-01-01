@@ -28,7 +28,6 @@ from sage.rings.integer_ring import ZZ
 from sage.rings.rational_field import QQ
 from sage.structure.parent_gens import localvars
 
-
 simon_dir = Path(SAGE_EXTCODE) / 'pari' / 'simon'
 
 
@@ -43,6 +42,7 @@ def simon_two_descent(E, verbose=0, lim1=None, lim3=None, limtriv=None,
 
     EXAMPLES::
 
+        sage: # needs database_cremona_mini_ellcurve
         sage: import sage.schemes.elliptic_curves.gp_simon
         sage: E = EllipticCurve('389a1')
         sage: sage.schemes.elliptic_curves.gp_simon.simon_two_descent(E)
@@ -53,7 +53,7 @@ def simon_two_descent(E, verbose=0, lim1=None, lim3=None, limtriv=None,
 
     TESTS::
 
-        sage: # needs sage.rings.number_field
+        sage: # needs database_cremona_mini_ellcurve
         sage: E = EllipticCurve('37a1').change_ring(QuadraticField(-11,'x'))
         sage: E.simon_two_descent()
         (1, 1, [(0 : 0 : 1)])
@@ -65,7 +65,7 @@ def simon_two_descent(E, verbose=0, lim1=None, lim3=None, limtriv=None,
         sage: x = QQ['x'].gen()
         sage: K.<b> = F.extension(x^2-1/2*a+1/2)
         sage: E = EllipticCurve(K,[1, 0, 5/2*a + 27/2, 0, 0])   # long time (about 3 s)
-        sage: E.simon_two_descent(lim1=2, limtriv=3)
+        sage: E.simon_two_descent(lim1=2, limtriv=3)            # long time
         (1, 1, ...)
 
     Check that :issue:`16022` is fixed::

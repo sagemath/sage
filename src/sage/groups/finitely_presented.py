@@ -704,7 +704,7 @@ class RewritingSystem:
                 dic[af] = bf
         return dic
 
-    def is_confluent(self):
+    def is_confluent(self) -> bool:
         """
         Return ``True`` if the system is confluent and ``False`` otherwise.
 

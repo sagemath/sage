@@ -1,4 +1,3 @@
-# sage.doctest: needs sage.graphs sage.groups
 r"""
 Knots
 
