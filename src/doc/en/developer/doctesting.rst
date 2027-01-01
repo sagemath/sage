@@ -1265,9 +1265,12 @@ is reported and testing proceeds with the next file.
 Using a different timeout
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-On a slow machine the default timeout of 5 minutes may not be enough
-for the slowest files.  Use the ``--timeout`` flag (``-T`` for short)
-to set it to something else
+By default, testing a single file times out after 10 minutes, or after
+30 minutes if the ``--long`` flag is used.  On a slow machine this may
+not be enough for the slowest files.  Use the ``--timeout`` flag (``-T``
+for short) to set a different limit in seconds, where ``0`` means no
+timeout.  For example, to stop testing any file that takes longer than
+one second
 
 .. code-block:: console
 
