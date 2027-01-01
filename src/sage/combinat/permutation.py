@@ -10147,9 +10147,15 @@ class StandardPermutations_avoiding_213(StandardPermutations_avoiding_generic):
 
             sage: Permutations(3, avoiding=[2, 1, 3]).list()
             [[1, 2, 3], [1, 3, 2], [3, 1, 2], [2, 3, 1], [3, 2, 1]]
+
+        TESTS::
+
+            sage: P = Permutations(4, avoiding=[2, 1, 3])
+            sage: all(p.parent() is P for p in P)
+            True
         """
         for p in StandardPermutations_avoiding_132(self.n):
-            yield p.complement().reverse()
+            yield self.element_class(self, p.complement().reverse(), check=False)
 
 
 class PatternAvoider(GenericBacktracker):
