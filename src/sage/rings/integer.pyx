@@ -212,9 +212,6 @@ cdef extern from *:
 cdef extern from "Python.h":
     void Py_SET_REFCNT(PyObject*, Py_ssize_t) nogil
 
-cdef object numpy_long_interface = {'typestr': '=i4' if sizeof(long) == 4 else '=i8'}
-cdef object numpy_int64_interface = {'typestr': '=i8'}
-cdef object numpy_object_interface = {'typestr': '|O'}
 
 cdef set_from_Integer(Integer self, Integer other):
     mpz_set(self.value, other.value)
@@ -6404,10 +6401,22 @@ cdef class Integer(sage.structure.element.EuclideanDomainElement):
         from sage.libs.gap.libgap import libgap
         return make_GapElement_Integer_from_sage_integer(libgap, self)
 
-    @property
-    def __array_interface__(self):
+    def __array__(self, dtype=None, copy=None):
         """
-        Used for NumPy conversion.
+        Return a NumPy array containing ``self``.
+
+        This is used by NumPy conversions, including conversions with
+        an explicit dtype, such as ``numpy.longdouble(x)``.
+        Converting through the Python integer avoids the overflow to
+        infinity that conversion through a C double would cause for
+        large integers whose value is representable in the requested
+        dtype; see :issue:`39849`.
+
+        There is deliberately no ``__array_interface__``: NumPy
+        prefers it over ``__array__``, and a typestr-only interface
+        cannot describe a large integer, so NumPy would fall back to
+        converting through ``float`` (or ``object``) and overflow to
+        infinity instead of using the requested dtype.
 
         EXAMPLES::
 
@@ -6419,21 +6428,43 @@ cdef class Integer(sage.structure.element.EuclideanDomainElement):
             sage: d64 = numpy.dtype(numpy.int64)
             sage: numpy.array([1, 2, 3]).dtype in [d32, d64]
             True
-
-            sage: # needs numpy (this has to be repeated until #36099 is fixed)
-            sage: import numpy
             sage: numpy.array(2**40).dtype
             dtype('int64')
             sage: numpy.array(2**400).dtype
             dtype('O')
             sage: numpy.array([1,2,3,0.1]).dtype
             dtype('float64')
+            sage: ld = numpy.longdouble
+            sage: bool(ld(2**2000) == ld(2)**int(2000)) if numpy.finfo(ld).maxexp > 2000 else True
+            True
         """
-        if mpz_fits_slong_p(self.value):
-            return numpy_long_interface
-        if sizeof(long) == 4 and mpz_sizeinbase(self.value, 2) <= 63:
-            return numpy_int64_interface
-        return numpy_object_interface
+        if copy is False:
+            raise ValueError("Unable to avoid a copy when converting "
+                             "an Integer to a NumPy array")
+        import numpy
+        if dtype is None:
+            if mpz_fits_slong_p(self.value):
+                return numpy.array(self.__int__(), dtype=numpy.int_)
+            if sizeof(long) == 4 and mpz_sizeinbase(self.value, 2) <= 63:
+                return numpy.array(self.__int__(), dtype=numpy.int64)
+            dtype = object
+        dt = numpy.dtype(dtype)
+        if dt.kind == 'O':
+            result = numpy.empty((), dtype=object)
+            result[()] = self
+            return result
+        if dt.kind in 'iu':
+            # Wrap modulo 2**bits, as conversion to a NumPy integer
+            # scalar did through __array_interface__ (for example,
+            # numpy.ubyte(-7) is 249).  Passing the Python integer
+            # directly would raise OverflowError for out-of-bounds
+            # values with NumPy >= 2.
+            bits = 8 * dt.itemsize
+            value = self.__int__() % (1 << bits)
+            if dt.kind == 'i' and value >= (1 << (bits - 1)):
+                value -= 1 << bits
+            return numpy.array(value, dtype=dt)
+        return numpy.array(self.__int__(), dtype=dt)
 
     def _magma_init_(self, magma):
         """
