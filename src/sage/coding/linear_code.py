@@ -814,7 +814,7 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
 
             sage: C = codes.GolayCode(GF(2))
             sage: C.characteristic_polynomial()
-            -4/3*x^3 + 64*x^2 - 2816/3*x + 4096
+            1/9*x^4 - 20/3*x^3 + 1280/9*x^2 - 1280*x + 4096
         """
         R = PolynomialRing(QQ, "x")
         x = R.gen()
@@ -1943,11 +1943,17 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
             [1, 0, 0, 7, 7, 0, 0, 1]
             sage: C.support()
             [0, 3, 4, 7]
+
+        TESTS::
+
+            sage: C = codes.GolayCode(GF(2))
+            sage: assert C.weight_distribution()[12] == 2576
+            sage: C.support()  # 12 used to not appear, as 2576 is 0 in GF(2)
+            [0, 8, 12, 16, 24]
+            sage: codes.GolayCode(GF(3)).support()
+            [0, 6, 9, 12]
         """
-        n = self.length()
-        F = self.base_ring()
-        V = VectorSpace(F, n+1)
-        return V(self.weight_distribution()).support()
+        return [j for j, A_j in enumerate(self.weight_distribution()) if A_j]
 
     def weight_enumerator(self, names=None, bivariate=True):
         r"""
