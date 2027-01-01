@@ -76,6 +76,7 @@ py.install_sources(
   'lazy_species.py',
   'localization.py',
   'monomials.py',
+  'morita_context.py',
   'morphism.pxd',
   'morphism.pyi',
   'morphism.pyx',

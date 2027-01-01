@@ -65,6 +65,14 @@ Ring Extensions
    sage/rings/ring_extension_element
    sage/rings/ring_extension_morphism
 
+Morita Context Rings
+--------------------
+
+.. toctree::
+   :maxdepth: 1
+
+   sage/rings/morita_context
+
 
 Generic Data Structures and Algorithms for Rings
 ------------------------------------------------
