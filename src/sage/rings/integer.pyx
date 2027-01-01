@@ -6453,6 +6453,17 @@ cdef class Integer(sage.structure.element.EuclideanDomainElement):
             result = numpy.empty((), dtype=object)
             result[()] = self
             return result
+        if dt.kind in 'iu':
+            # Wrap modulo 2**bits, as conversion to a NumPy integer
+            # scalar did through __array_interface__ (for example,
+            # numpy.ubyte(-7) is 249).  Passing the Python integer
+            # directly would raise OverflowError for out-of-bounds
+            # values with NumPy >= 2.
+            bits = 8 * dt.itemsize
+            value = self.__int__() % (1 << bits)
+            if dt.kind == 'i' and value >= (1 << (bits - 1)):
+                value -= 1 << bits
+            return numpy.array(value, dtype=dt)
         return numpy.array(self.__int__(), dtype=dt)
 
     def _magma_init_(self, magma):

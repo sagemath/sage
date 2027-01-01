@@ -1108,7 +1108,14 @@ cdef class Rational(sage.structure.element.FieldElement):
                      * numpy.longdouble(2) ** (shift_num - shift_den))
             return numpy.array(value, dtype=dt)
         if dt.kind in 'iu':
-            return numpy.array(self.__int__(), dtype=dt)
+            # Wrap modulo 2**bits, as for Integer.__array__; passing
+            # the Python integer directly would raise OverflowError
+            # for out-of-bounds values with NumPy >= 2.
+            bits = 8 * dt.itemsize
+            value = self.__int__() % (1 << bits)
+            if dt.kind == 'i' and value >= (1 << (bits - 1)):
+                value -= 1 << bits
+            return numpy.array(value, dtype=dt)
         return numpy.array(self.__float__(), dtype=dt)
 
     def _mathml_(self):
