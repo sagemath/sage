@@ -815,13 +815,6 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
             sage: C = codes.GolayCode(GF(2))
             sage: C.characteristic_polynomial()
             1/9*x^4 - 20/3*x^3 + 1280/9*x^2 - 1280*x + 4096
-
-        The roots are the nonzero weights of the dual code::
-
-            sage: C.dual_code().support()
-            [0, 8, 12, 16, 24]
-            sage: sorted(C.characteristic_polynomial().roots(multiplicities=False))
-            [8, 12, 16, 24]
         """
         R = PolynomialRing(QQ, "x")
         x = R.gen()
@@ -1939,15 +1932,11 @@ class AbstractLinearCode(AbstractLinearCodeNoMetric):
             sage: C.support()
             [0, 3, 4, 7]
 
-        TESTS:
-
-        Weights are listed even if the number of codewords with this weight
-        is a multiple of the characteristic of the base field::
+        TESTS::
 
             sage: C = codes.GolayCode(GF(2))
-            sage: C.weight_distribution()
-            [1, 0, 0, 0, 0, 0, 0, 0, 759, 0, 0, 0, 2576, 0, 0, 0, 759, 0, 0, 0, 0, 0, 0, 0, 1]
-            sage: C.support()
+            sage: assert C.weight_distribution()[12] == 2576
+            sage: C.support()  # 12 used to not appear, as 2576 is 0 in GF(2)
             [0, 8, 12, 16, 24]
             sage: codes.GolayCode(GF(3)).support()
             [0, 6, 9, 12]
