@@ -299,27 +299,33 @@ You can check the presence of some of these packages using the command
 
      plot3d(lambda u,v:(u^2+v^2)/4-2,(-2,2),(-2,2)).show(viewer="jmol")
 
-Using Jupyter notebook through Visual Studio Code (VS Code) in WSL
-""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+Using Jupyter notebook through Visual Studio Code (VS Code)
+"""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
 
-If you have installed Sage on Windows using Windows Subsystem for
-Linux (WSL), it is convenient to use Visual Studio Code (VS Code)
-to interact with Sage.
+Visual Studio Code (VS Code) is a convenient way to interact with Sage
+on Linux, macOS, and Windows.  On Windows, these steps assume that you
+have installed Sage using Windows Subsystem for Linux (WSL).
+
+VS Code needs to find the SageMath Jupyter kernel.  If it is not offered
+in the last step below, see :ref:`sec-launching-system-jupyter`.
 
 Here are steps to use SageMath in a Jupyter notebook in VS Code:
 
-* Install and run `VS Code <https://code.visualstudio.com/download>`_
-  in Windows.
+* Install and run `VS Code <https://code.visualstudio.com/download>`_.
+  If you use WSL, install it in Windows, not in WSL.
 
 * Click the "Extension" icon on the left (or press :kbd:`Ctrl` +
   :kbd:`Shift` + :kbd:`X`) to open a list of extensions. Install the
-  "WSL" and "Jupyter" extensions.
+  "Jupyter" extension and, if you use WSL, also the "WSL" extension.
+
+* If you use WSL, open the command palette (:kbd:`Ctrl` + :kbd:`Shift` +
+  :kbd:`P`), enter "Remote-WSL: New Window", and hit :kbd:`Enter`.
 
 * In the command palette (:kbd:`Ctrl` + :kbd:`Shift` + :kbd:`P`),
-  enter "Remote-WSL: New Window", and hit :kbd:`Enter`.
-
-* In the command palette, enter "Create: New Jupyter Notebook", and
-  hit :kbd:`Enter`.
+  enter "Create: New Jupyter Notebook", and hit :kbd:`Enter`.
 
 * Click "Select Kernel" on the right (or press :kbd:`Ctrl` +
   :kbd:`Alt` + :kbd:`Enter`), select SageMath, and hit :kbd:`Enter`.
+
+On macOS, use :kbd:`Cmd` instead of :kbd:`Ctrl` to open the list of
+extensions and the command palette.
