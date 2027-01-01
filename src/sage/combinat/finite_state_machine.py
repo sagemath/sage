@@ -6375,6 +6375,42 @@ class FiniteStateMachine(SageObject):
             sage: F = FiniteStateMachine()
             sage: F._add_fsm_transition_(FSMTransition('A', 'B'))
             Transition from 'A' to 'B': -|-
+
+        Check that the endpoints of the transition are replaced by the
+        states of the finite state machine, even if the transition was
+        constructed from distinct but equal :class:`FSMState` instances
+        (:issue:`37745`)::
+
+            sage: from sage.combinat.finite_state_machine import FSMState, Automaton
+            sage: s0 = FSMState(0, is_initial=True)
+            sage: s1 = FSMState(1)
+            sage: s1_duplicate = FSMState(1)
+            sage: s2 = FSMState(2, is_final=True)
+            sage: A = Automaton([FSMTransition(s0, s1, 'a'),
+            ....:                FSMTransition(s1, s2, 'a'),
+            ....:                FSMTransition(s2, s1_duplicate, 'a')])
+            sage: A.transitions()[2].to_state is A.state(1)
+            True
+            sage: A.process(['a', 'a', 'a'])
+            (False, 1)
+            sage: A.process(['a', 'a'])
+            (True, 2)
+
+        Check that adding a transition that already belongs to another
+        finite state machine does not modify that transition, so the
+        other machine keeps its language::
+
+            sage: A = Automaton(initial_states=[0], final_states=[1])
+            sage: t = A.add_transition(0, 1, 'a')
+            sage: B = Automaton(initial_states=[0])
+            sage: _ = B.add_state(1)
+            sage: A.process(['a'])
+            (True, 1)
+            sage: _ = B.add_transition(t)
+            sage: A.process(['a'])
+            (True, 1)
+            sage: t.to_state is A.state(1)
+            True
         """
         try:
             existing_transition = self.transition(t)
@@ -6382,8 +6418,21 @@ class FiniteStateMachine(SageObject):
             pass
         else:
             return self.on_duplicate_transition(existing_transition, t)
+        # State labels are unique within a finite state machine, so a
+        # transition may have been constructed from FSMState instances
+        # that are equal to, but not identical with, the states of this
+        # machine.  Replace the endpoints by the states of this machine;
+        # otherwise following the transition would lead to a state
+        # object that does not belong to the machine (in particular, it
+        # has no list of outgoing transitions).  Do not rebind the
+        # endpoints in place: the transition may already belong to
+        # another finite state machine, whose language would change.
         from_state = self.add_state(t.from_state)
-        self.add_state(t.to_state)
+        to_state = self.add_state(t.to_state)
+        if from_state is not t.from_state or to_state is not t.to_state:
+            t = copy(t)
+            t.from_state = from_state
+            t.to_state = to_state
         from_state.transitions.append(t)
         return t
 
