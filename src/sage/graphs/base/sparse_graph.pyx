@@ -1491,9 +1491,9 @@ cdef class SparseGraphBackend(CGraphBackend):
         Check that the buffer grows when a vertex of larger degree is visited
         later (:issue:`43538`)::
 
-            sage: G = Graph([(i, 5) for i in range(5)])
-            sage: len(G.edges_incident([0, 5]))
-            5
+            sage: G = Graph([(i, 50) for i in range(50)])
+            sage: len(G.edges_incident([0, 50]))
+            50
 
         Adding vertices while iterating is safe::
 
@@ -1590,6 +1590,8 @@ cdef class SparseGraphBackend(CGraphBackend):
             # the degree of ``v_int`` now.
             degree = degrees[0][v_int]
             if degree > maxdegree:
+                # Allocate extra space to reduce the number of reallocations
+                degree += 16
                 neighbors = <SparseGraphBTNode **>mem.reallocarray(neighbors, degree, sizeof(SparseGraphBTNode *))
                 maxdegree = degree
 
