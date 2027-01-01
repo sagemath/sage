@@ -183,10 +183,8 @@ cdef class GraphicMatroid(Matroid):
 
             sage: G = Graph([(0, 1), (0, 2), (1, 2), (3, 3), (4, 4)], loops=True)
             sage: M = GraphicMatroid(G)
-            sage: M.graph().is_connected()
-            True
-            sage: M.corank()
-            3
+            sage: assert M.graph().is_connected()
+            sage: assert M.corank() == 3
             sage: sorted(sorted(C) for C in M.cocircuits())
             [[0, 1], [0, 2], [1, 2]]
             sage: M.tutte_polynomial()
@@ -213,8 +211,9 @@ cdef class GraphicMatroid(Matroid):
         self._vertex_map = {v: v for v in G.vertex_iterator()}
         comps = G.connected_components(sort=False)
         for comp, next_comp in zip(comps, comps[1:]):
-            # If comp is a single vertex, that vertex has already been mapped
-            # to a vertex of the component before it.
+            # Glue consecutive components at a single vertex.
+            # Use comp's current image, since its last vertex may already have
+            # been mapped (for singleton components).
             self._vertex_map[next_comp[0]] = self._vertex_map[comp[-1]]
 
         # Construct a graph and assign edge labels corresponding to the groundset

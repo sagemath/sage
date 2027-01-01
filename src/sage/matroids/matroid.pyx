@@ -2839,12 +2839,11 @@ cdef class Matroid(SageObject):
 
         The empty set is the only independent set of a matroid of rank 0::
 
-            sage: M = Matroid(graphs.DiamondGraph())                                    # needs sage.graphs
-            sage: N = M.contract(M.basis())                                             # needs sage.graphs
-            sage: N.loops() == N.groundset()                                            # needs sage.graphs
-            True
-            sage: list(N.independent_sets())                                            # needs sage.graphs
-            [frozenset()]
+            sage: # needs sage.graphs
+            sage: M = Matroid(graphs.DiamondGraph())
+            sage: N = M.contract(M.basis())
+            sage: assert N.loops() == N.groundset()
+            sage: assert list(N.independent_sets()) == [frozenset()]
 
         .. SEEALSO::
 
@@ -2868,9 +2867,7 @@ cdef class Matroid(SageObject):
         """
         cdef int r
         cdef int full_rank = self.full_rank()
-        if full_rank == 0:
-            return SetSystem(self.groundset(), [frozenset()])
-        cdef list T = [set() for r in range(full_rank)]
+        cdef list T = [set() for r in range(full_rank+1)]
         cdef list I = [frozenset()] * (full_rank+1)
         r = 0
         res = [frozenset()]
@@ -2918,8 +2915,7 @@ cdef class Matroid(SageObject):
         TESTS::
 
             sage: M = Matroid(circuits=[[0], [1]])
-            sage: list(M.independent_sets_iterator())
-            [frozenset()]
+            sage: assert list(M.independent_sets_iterator()) == [frozenset()]
 
         .. SEEALSO::
 
@@ -2927,14 +2923,12 @@ cdef class Matroid(SageObject):
         """
         cdef int r
         cdef int full_rank = self.full_rank()
-        cdef list T = [set() for r in range(full_rank)]
+        cdef list T = [set() for r in range(full_rank+1)]
         cdef list I = [frozenset()] * (full_rank+1)
         cdef frozenset X
         if k is None:
             r = 0
             yield frozenset()
-            if full_rank == 0:
-                return
             T[0] = set(self.groundset()) - self.closure([])
             while r >= 0:
                 if r + 1 == full_rank:
