@@ -15204,6 +15204,10 @@ cdef class Matrix(Matrix1):
         method can be found in the user-facing :meth:`block_ldlt`
         method.
         """
+        if not self.is_square():
+            # The callers check this, but avoid a segfault if one doesn't.
+            return (None, None, None)
+
         cdef str cache_string = "_block_ldlt"
         if classical:
             cache_string += "_classical"
@@ -15825,8 +15829,19 @@ cdef class Matrix(Matrix1):
             True
             sage: matrix(QQ, 0, 0).block_ldlt()
             ([], [], [])
+
+        The matrix must be square::
+
+            sage: matrix(QQ, 2, 0).block_ldlt()
+            Traceback (most recent call last):
+            ...
+            ValueError: matrix must be square, not 2 x 0
         """
         cdef Matrix P, L, D   # output matrices
+
+        if not self.is_square():
+            msg = "matrix must be square, not {0} x {1}"
+            raise ValueError(msg.format(self.nrows(), self.ncols()))
 
         p, L, d = self._block_ldlt(classical)
         MS = L.matrix_space()
