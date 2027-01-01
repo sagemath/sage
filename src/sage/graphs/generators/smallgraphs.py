@@ -5675,7 +5675,7 @@ def VanDiestGraph(immutable=False):
     TESTS::
 
         sage: c = graphs.ClebschGraph()
-        sage: c.delete_vertices(next(c.edge_iterator(labels=False)))
+        sage: c.delete_vertices(c.random_edge(labels=False))
         sage: g.is_isomorphic(c)
         True
         sage: g.is_isomorphic(Graph('M?CaC?rTRQQpicrG?', format='graph6'))
@@ -5687,9 +5687,8 @@ def VanDiestGraph(immutable=False):
         True
     """
     g = ClebschGraph()
-    g.delete_vertices([0, 1])
+    g.delete_vertices([14, 15])
     g.name("Van Diest graph")
-    g.relabel()
     return g.copy(immutable=True) if immutable else g
 
 
