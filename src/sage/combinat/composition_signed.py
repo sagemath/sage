@@ -161,11 +161,19 @@ class SignedCompositions(Compositions_n):
             sage: SignedCompositions(0).random_element()
             []
 
-        TESTS::
+        TESTS:
 
-            sage: SC = SignedCompositions(2)
-            sage: found = {tuple(SC.random_element()) for _ in range(500)}
-            sage: sorted(found) == sorted(map(tuple, SC))
+        Each sequence of choices gives a different signed composition, so
+        all of them are equally likely::
+
+            sage: from itertools import product
+            sage: from unittest.mock import patch
+            sage: SC = SignedCompositions(3)
+            sage: def draw(seq):
+            ....:     with patch('sage.misc.prandom.choice', side_effect=seq):
+            ....:         return tuple(SC.random_element())
+            sage: seqs = product((1, -1), (0, 1, -1), (0, 1, -1))
+            sage: sorted(map(draw, seqs)) == sorted(map(tuple, SC))
             True
             sage: all(SignedCompositions(10).random_element() in SignedCompositions(10)
             ....:     for _ in range(20))
