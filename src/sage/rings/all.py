@@ -31,6 +31,9 @@ ideal = Ideal
 # Quotient
 from sage.rings.quotient_ring import QuotientRing
 
+# Morita context rings
+lazy_import("sage.rings.morita_context", ["MoritaContextRing", "TriangularRing"])
+
 # Infinities
 from sage.rings.infinity import infinity, Infinity, InfinityRing, unsigned_infinity, UnsignedInfinityRing
 
