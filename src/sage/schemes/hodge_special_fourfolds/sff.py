@@ -9,14 +9,14 @@ For more computational details, see the paper at [Stagliano2024]_ and references
 
 .. NOTE::
 
-    For some of the functions provided, you must have ``Macaulay2`` with the package ``SpecialFanoFourfolds`` (version 2.8.2 or later)
+    For some of the functions provided, you must have ``Macaulay2`` with the package ``SpecialFanoFourfolds`` (version 2.8.3 or later)
     installed on your computer; see https://macaulay2.com/doc/Macaulay2/share/doc/Macaulay2/SpecialFanoFourfolds/html/index.html.
 
 AUTHORS:
 
 - Giovanni Staglianò (2023-06-15): initial version
 
-- Giovanni Staglianò (2026-11): updated for ``SpecialFanoFourfolds`` 2.8.1; support for doubly special cubic fourfolds
+- Giovanni Staglianò (2027-01): updated for ``SpecialFanoFourfolds`` 2.8.3
 
 """
 
@@ -3180,7 +3180,7 @@ class Hodge_special_fourfold(Embedded_projective_variety):
             in: complete intersection of type (2, 2) in PP^7
 
             sage: # optional - macaulay2
-            sage: X = fourfold("GM 4-fold of discriminant 26('')",GF(65521)); X
+            sage: X = fourfold("GM-31",GF(65521)); X
             Gushel-Mukai fourfold of discriminant 26('') containing a surface in PP^8 of degree 9 and sectional genus 2 cut out by 19 hypersurfaces of degree 2, class of the surface in GG(1,4): (5, 4)
             sage: f = X.congruence(macaulay2_detectCongruence=True, num_checks=1, verbose=True); f
             -- running Macaulay2 function detectCongruence()... --
@@ -4228,8 +4228,7 @@ def fourfold(S=None, X=None, V=None, check=True, example=None):
         Special Gushel-Mukai fourfold of discriminant 10('')
         containing a plane
         whose class in G(1,4) is s_(3,1)
-        Type: ordinary
-        (case 6 of Table 1 in arXiv:2002.07026)
+        Type: ordinary   {ID: 4}
         sage: fourfold(G)
         Gushel-Mukai fourfold of discriminant 10('') containing a plane in PP^8, class of the surface in GG(1,4): (1, 0)
         sage: macaulay2(_) is G
@@ -4631,7 +4630,7 @@ def _update_macaulay2_packages(directory=None, base_url=None, packages=None):
         raise TypeError("expected a list of package names")
     # keep in sync with updatePackage in SpecialFanoFourfolds/utils.m2
     aux_files = {
-        "SpecialFanoFourfolds": ["AssociatedSurfaces", "CubicFourfolds", "DSCF", "FanoMaps", "HodgeSpecialFourfolds", "IntersectionOfThreeQuadrics", "tests", "Congruences", "docs", "examples", "GushelMukai", "mirrorFourfolds", "contractionMaps", "LatticePolarizations", "LatticePolarizedK3", "utils", "LatexTables", "VerraFourfolds", "Bidegree22Fourfolds"],
+        "SpecialFanoFourfolds": ["AssociatedSurfaces", "CubicFourfolds", "DSCF", "FanoMaps", "HodgeSpecialFourfolds", "IntersectionOfThreeQuadrics", "tests", "Congruences", "docs", "examples", "GushelMukai", "mirrorFourfolds", "contractionMaps", "LatticePolarizations", "LatticePolarizedK3", "utils", "LatexTables", "VerraFourfolds", "Bidegree22Fourfolds", "LagrangianData"],
         "Cremona": ["examples", "documentation", "tests"],
         "CoincidentRootLoci": ["equationsCRL", "equationsDualCRL", "documentation", "tests"]
     }
@@ -4668,8 +4667,8 @@ def _set_macaulay2_():
         return
     macaulay2('needsPackage "SpecialFanoFourfolds"')
     sff_version = macaulay2('SpecialFanoFourfolds.Options.Version').sage()
-    if tuple(int(a) for a in re.findall(r'\d+', sff_version)) < (2, 8, 2):
-        raise RuntimeError("the Macaulay2 package SpecialFanoFourfolds version 2.8.2 or later is required (found version " + sff_version + "); update it with _update_macaulay2_packages()")
+    if tuple(int(a) for a in re.findall(r'\d+', sff_version)) < (2, 8, 3):
+        raise RuntimeError("the Macaulay2 package SpecialFanoFourfolds version 2.8.3 or later is required (found version " + sff_version + "); update it with _update_macaulay2_packages()")
     macaulay2.options.after_print = True
     macaulay2('importFrom_MultiprojectiveVarieties {"coordinates"}')
     macaulay2('importFrom_SpecialFanoFourfolds {"eulerCharacteristic", "numberNodes", "fanoMap", "recognize", "imageOfAssociatedMap", "latticeIntersectionMatrix3x3", "latticeMatrix"}')
@@ -4764,7 +4763,7 @@ if __name__ == "__main__":
     if _has_macaulay2():
         _set_macaulay2_()
     print("""┌─────────────────────────────────────┐
- sff.py version 1.1, date: 2026-11-25""" +
+ sff.py version 1.2, date: 2027-01-01""" +
 ("\n with SpecialFanoFourfolds.m2 v. " + macaulay2('SpecialFanoFourfolds.Options.Version').sage() if _has_macaulay2() else "\n Macaulay2 not present") +
 """
 └─────────────────────────────────────┘""")
