@@ -13,7 +13,7 @@ Sage example in ./lp.tex, line 14::
 
 Sage example in ./lp.tex, line 124::
 
-  sage: p = MixedIntegerLinearProgram()
+  sage: p = MixedIntegerLinearProgram(solver='HiGHS')
 
 Sage example in ./lp.tex, line 137::
 
@@ -60,7 +60,7 @@ Sage example in ./lp.tex, line 248::
 
 Sage example in ./lp.tex, line 287::
 
-  sage: p = MixedIntegerLinearProgram()
+  sage: p = MixedIntegerLinearProgram(solver='HiGHS')
   sage: p.set_objective( p[3] + p[2] )
   sage: p.add_constraint( p[3] <= 5 )
 
@@ -86,7 +86,7 @@ Sage example in ./lp.tex, line 306::
 
 Sage example in ./lp.tex, line 319::
 
-  sage: p = MixedIntegerLinearProgram()
+  sage: p = MixedIntegerLinearProgram(solver='HiGHS')
   sage: p.set_objective( p[3] )
   sage: p.add_constraint( p[3] <= 4.75 ); p.add_constraint( p[3] >= 4.25 )
   sage: p.solve() # abs tol 1e-10
@@ -116,7 +116,7 @@ Sage example in ./lp.tex, line 429::
 
 Sage example in ./lp.tex, line 451::
 
-  sage: p = MixedIntegerLinearProgram()
+  sage: p = MixedIntegerLinearProgram(solver='HiGHS')
   sage: taken = p.new_variable( binary = True )
   sage: p.add_constraint(
   ....:   p.sum( weight[o] * taken[o] for o in L ) <= C )
@@ -139,7 +139,7 @@ Sage example in ./lp.tex, line 482::
 Sage example in ./lp.tex, line 551::
 
   sage: g = graphs.PetersenGraph()
-  sage: p = MixedIntegerLinearProgram()
+  sage: p = MixedIntegerLinearProgram(solver='HiGHS')
   sage: matching = p.new_variable(binary = True)
 
 Sage example in ./lp.tex, line 561::
@@ -170,7 +170,7 @@ Sage example in ./lp.tex, line 665::
 
 Sage example in ./lp.tex, line 669::
 
-  sage: p = MixedIntegerLinearProgram()
+  sage: p = MixedIntegerLinearProgram(solver='HiGHS')
   sage: f = p.new_variable()
   sage: s, t = 0, 2
 
@@ -198,7 +198,7 @@ Sage example in ./lp.tex, line 687::
 Sage example in ./lp.tex, line 847::
 
   sage: g = graphs.Grid2dGraph(4, 6)
-  sage: p = MixedIntegerLinearProgram()
+  sage: p = MixedIntegerLinearProgram(solver='HiGHS')
   sage: b = p.new_variable(binary = True)
 
 Sage example in ./lp.tex, line 861::
