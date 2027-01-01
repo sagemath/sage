@@ -60,7 +60,7 @@ Sage example in ./lp.tex, line 248::
 
 Sage example in ./lp.tex, line 287::
 
-  sage: p = MixedIntegerLinearProgram()
+  sage: p = MixedIntegerLinearProgram(solver='HiGHS')
   sage: p.set_objective( p[3] + p[2] )
   sage: p.add_constraint( p[3] <= 5 )
 
@@ -86,7 +86,7 @@ Sage example in ./lp.tex, line 306::
 
 Sage example in ./lp.tex, line 319::
 
-  sage: p = MixedIntegerLinearProgram()
+  sage: p = MixedIntegerLinearProgram(solver='HiGHS')
   sage: p.set_objective( p[3] )
   sage: p.add_constraint( p[3] <= 4.75 ); p.add_constraint( p[3] >= 4.25 )
   sage: p.solve() # abs tol 1e-10
