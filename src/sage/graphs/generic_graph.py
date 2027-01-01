@@ -9687,6 +9687,12 @@ class GenericGraph(GenericGraph_pyx):
             sage: g.hamiltonian_path() is None                                          # needs sage.numerical.mip
             True
 
+        Parallel edges without labels::
+
+            sage: G = Graph([(0, 1), (1, 2), (1, 2)], multiedges=True)
+            sage: G.hamiltonian_path().edges(sort=True, labels=False)                   # needs sage.numerical.mip
+            [(0, 1), (1, 2)]
+
         Asking for a minimum (resp., maximum) weight Hamiltonian path::
 
             sage: G = Graph([(0, 1, 1), (0, 2, 2), (0, 3, 1), (1, 2, 1), (1, 3, 2), (2, 3, 1)])
@@ -9762,7 +9768,7 @@ class GenericGraph(GenericGraph_pyx):
         if self.has_loops() or self.has_multiple_edges():
             keep_label = 'max' if (by_weight and maximize) else 'min'
             g = self.to_simple(to_undirected=False, keep_label=keep_label, immutable=False,
-                               key=weight_function if by_weight else None)
+                               key=weight_function)
         else:
             g = self.copy(immutable=False)
 
@@ -10119,6 +10125,15 @@ class GenericGraph(GenericGraph_pyx):
             sage: G.is_hamiltonian()
             True
 
+        Parallel edges without labels::
+
+            sage: G = Graph([(0, 1), (0, 2), (1, 2), (1, 2)], multiedges=True)
+            sage: G.is_hamiltonian()                                                    # needs sage.numerical.mip
+            True
+            sage: D = DiGraph([(0, 1), (1, 2), (1, 2), (2, 0)], multiedges=True)
+            sage: D.traveling_salesman_problem().edges(sort=True)                       # needs sage.numerical.mip
+            [(0, 1, None), (1, 2, None), (2, 0, None)]
+
         Check that weight 0 edges are handled correctly (see :issue:`16214`)::
 
             sage: G = Graph([(0, 1, 1), (0, 2, 0), (0, 3, 1), (1, 2, 1), (1, 3, 0), (2, 3, 1)])
@@ -10231,7 +10246,7 @@ class GenericGraph(GenericGraph_pyx):
         if self.has_loops() or self.has_multiple_edges():
             keep_label = 'max' if (by_weight and maximize) else 'min'
             g = self.to_simple(to_undirected=False, keep_label=keep_label, immutable=False,
-                               key=weight_function if by_weight else None)
+                               key=weight_function)
         else:
             g = self
 
