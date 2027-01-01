@@ -1024,9 +1024,13 @@ cdef void* _op_schubert_general(object d, OP res) noexcept:
     else:
         _op_schubert_sp(d, res)
 
+cdef inline void _op_schubert_index(object p, OP a) noexcept:
+    # SYMMETRICA requires a nonempty permutation for the unit (issue 23443).
+    _op_permutation(p or [1], a)
+
 cdef void* _op_schubert_perm(object a, OP res) noexcept:
     cdef OP caperm = callocobject()
-    _op_permutation(a, caperm)
+    _op_schubert_index(a, caperm)
     m_perm_sch(caperm, res)
     freeall(caperm)
 
@@ -1052,7 +1056,7 @@ cdef void* _op_schubert_dict(object d, OP res) noexcept:
         raise ValueError("the dictionary must be nonempty")
 
     b_skn_sch(callocobject(), callocobject(), NULL, res)
-    _op_permutation(keys[0], s_sch_s(res))
+    _op_schubert_index(keys[0], s_sch_s(res))
     _op(d[keys[0]], s_sch_k(res))
 
 
@@ -1060,12 +1064,13 @@ cdef void* _op_schubert_dict(object d, OP res) noexcept:
         next = callocobject()
 
         b_skn_sch(callocobject(), callocobject(), NULL, next)
-        _op_permutation(keys[i], s_sch_s(next))
+        _op_schubert_index(keys[i], s_sch_s(next))
         _op(d[keys[i]], s_sch_k(next))
 
         insert(next, res, NULL, NULL)
 
 cdef object _py_schubert(OP a):
+    from sage.combinat.schubert_polynomial import _schubert_index
     late_import()
     cdef OP pointer = a
     cdef dict z_elt = {}
@@ -1075,7 +1080,7 @@ cdef object _py_schubert(OP a):
         return SchubertPolynomialRing(ZZ).zero()
 
     while pointer != NULL:
-        z_elt[_py(s_s_s(pointer)).remove_extra_fixed_points() ] = _py(s_sch_k(pointer))
+        z_elt[_schubert_index(_py(s_s_s(pointer)))] = _py(s_sch_k(pointer))
         pointer = s_sch_n(pointer)
 
     if not z_elt:
