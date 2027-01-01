@@ -6592,7 +6592,7 @@ class SemistandardTableaux_size(SemistandardTableaux):
 
         The number of `k\times k` symmetric matrices of nonnegative integers
         having sum of elements on the diagonal `i` and sum of elements above
-        the diagonal `j` is `\binom{k + i - 1}{k - 1}\binom{\binom{k}{2} + j - 1}{\binom{k}{2} - 1}`.
+        the diagonal `j` is `\binom{k + i - 1}{i}\binom{\binom{k}{2} + j - 1}{j}`.
         We first choose the sum of the elements on the diagonal randomly weighted by the
         number of matrices having that trace.  We then create random integer vectors
         of length `k` having that sum and use them to generate a `k\times k` diagonal matrix.
@@ -6608,13 +6608,25 @@ class SemistandardTableaux_size(SemistandardTableaux):
             [[1, 1, 2], [3, 5, 5]]
             sage: SemistandardTableaux(6, max_entry=7).random_element()  # random       # needs sage.modules
             [[2, 4, 4, 6, 6, 6]]
+
+        TESTS:
+
+        With maximum entry 0 or 1 there is only one tableau::
+
+            sage: # needs sage.modules
+            sage: SemistandardTableaux(0).random_element()
+            []
+            sage: SemistandardTableaux(1).random_element()
+            [[1]]
+            sage: SemistandardTableaux(3, max_entry=1).random_element()
+            [[1, 1, 1]]
         """
         from sage.combinat.rsk import RSK
         from sage.matrix.constructor import diagonal_matrix
         from sage.rings.integer_ring import ZZ
         kchoose2m1 = self.max_entry * (self.max_entry - 1) // 2 - 1
         km1 = self.max_entry - 1
-        weights = [binomial(self.size - i + km1, km1) * binomial((i//2) + kchoose2m1, kchoose2m1)
+        weights = [binomial(self.size - i + km1, self.size - i) * binomial((i//2) + kchoose2m1, i//2)
                    for i in range(0, self.size + 1, 2)]
         randpos = ZZ.random_element(sum(weights))
         tot = weights[0]
@@ -6648,7 +6660,7 @@ class SemistandardTableaux_size(SemistandardTableaux):
             9
             sage: SemistandardTableaux(4, max_entry=10).cardinality()
             4225
-            sage: ns = list(range(1, 6))
+            sage: ns = list(range(6))
             sage: ssts = [SemistandardTableaux(n) for n in ns]
             sage: all(sst.cardinality() == len(sst.list()) for sst in ssts)
             True
@@ -6666,7 +6678,7 @@ class SemistandardTableaux_size(SemistandardTableaux):
         m = self.max_entry
         n = self.size
         return sum(binomial(binomial(m, 2) + k - 1, k)
-                   * binomial(m + n - 2*k - 1, m - 1)
+                   * binomial(m + n - 2*k - 1, n - 2*k)
                    for k in range(n // 2 + 1))
 
     def __iter__(self):
