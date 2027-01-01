@@ -188,6 +188,8 @@ def divdiff_perm_schubert_symmetrica(perm, a):
        X[2, 1]
        sage: symmetrica.divdiff_perm_schubert([3,1,2], [3,2,1])
        X[1, 3, 2]
+       sage: symmetrica.divdiff_perm_schubert([], [2,1])
+       X[2, 1]
        sage: symmetrica.divdiff_perm_schubert([3,2,4,1], [3,2,1])
        Traceback (most recent call last):
        ...
@@ -213,8 +215,8 @@ def divdiff_perm_schubert_symmetrica(perm, a):
     else:
         perm = Permutation(perm)
         rw = perm.reduced_word()
-        max_perm = max(rw)
-        _op_permutation(perm, cperm)
+        max_perm = max(rw, default=0)
+        _op_schubert_index(perm, cperm)
 
     if max_perm > max_a:
         freeall(ca)

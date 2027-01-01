@@ -46,7 +46,7 @@ operator `\partial_2` to the Schubert polynomial `\mathfrak{S}_{w_0}`::
 We can also check the properties listed in :wikipedia:`Schubert_polynomial`::
 
     sage: X([1,2,3,4,5])  # the identity in one-line notation
-    X[1]
+    X[]
     sage: X([1,3,2,4,5]).expand()  # the transposition swapping 2 and 3
     x0 + x1
     sage: X([2,4,5,3,1]).expand()
@@ -91,13 +91,30 @@ lazy_import('sage.combinat.key_polynomial', 'OperatorPolynomial')
 lazy_import('sage.libs.symmetrica', 'all', as_='symmetrica')
 
 
+def _schubert_index(p):
+    """
+    Return the permutation ``p`` with all trailing fixed points removed.
+
+    Unlike :meth:`~sage.combinat.permutation.Permutation.remove_extra_fixed_points`,
+    this represents the identity by the empty permutation.
+
+    TESTS::
+
+        sage: from sage.combinat.schubert_polynomial import _schubert_index
+        sage: [_schubert_index(p) for p in ([], [1], [1, 2], [2, 1, 3])]
+        [[], [], [], [2, 1]]
+    """
+    p = Permutation(p).remove_extra_fixed_points()
+    return Permutation([]) if len(p) == 1 else p
+
+
 def SchubertPolynomialRing(R):
     """
     Return the Schubert polynomial ring over ``R`` on the X basis.
 
     The Schubert basis is indexed by finitely supported permutations of
-    the positive integers. We omit trailing fixed points and represent
-    the identity by ``[1]``.
+    the positive integers. We omit all trailing fixed points, so the
+    empty permutation represents the identity.
 
     EXAMPLES::
 
@@ -105,7 +122,7 @@ def SchubertPolynomialRing(R):
         Schubert polynomial ring with X basis over Integer Ring
         sage: TestSuite(X).run()
         sage: X(1)
-        X[1]
+        X[]
         sage: X([1,2,3])*X([2,1,3])
         X[2, 1]
         sage: X([2,1,3])*X([2,1,3])
@@ -121,13 +138,21 @@ def SchubertPolynomialRing(R):
         sage: B = X.basis()
         sage: it = iter(B)
         sage: [next(it) for _ in range(6)]
-        [X[1], X[2, 1], X[1, 3, 2], X[2, 3, 1], X[3, 1, 2], X[3, 2, 1]]
+        [X[], X[2, 1], X[1, 3, 2], X[2, 3, 1], X[3, 1, 2], X[3, 2, 1]]
+        sage: [Permutation(p) in B.keys() for p in ([], [1], [1, 2])]
+        [True, False, False]
         sage: Permutation([2, 1, 3]) in B.keys()
         False
         sage: B[Permutation([2, 1, 3])] == X([2, 1])
         True
         sage: B[Permutation([])] == B[Permutation([1, 2])] == X.one()
         True
+        sage: X([]) == X([1]) == X([1, 2]) == X.one()
+        True
+        sage: X([]) * X([1])
+        X[]
+        sage: X(X.one().expand())
+        X[]
     """
     return SchubertPolynomialRing_xbasis(R)
 
@@ -150,7 +175,7 @@ class SchubertPolynomial_class(CombinatorialFreeModule.Element):
 
             sage: X = SchubertPolynomialRing(ZZ)
             sage: f = X([1]); f
-            X[1]
+            X[]
             sage: type(f.expand())
             <class 'sage.rings.polynomial.multi_polynomial_libsingular.MPolynomial_libsingular'>
             sage: f.expand()
@@ -228,7 +253,9 @@ class SchubertPolynomial_class(CombinatorialFreeModule.Element):
             sage: a.divided_difference(1)
             X[2, 3, 1]
             sage: a.divided_difference([3,2,1])
-            X[1]
+            X[]
+            sage: a.divided_difference([3,2,1], algorithm='symmetrica')
+            X[]
             sage: a.divided_difference(5)
             0
 
@@ -260,7 +287,7 @@ class SchubertPolynomial_class(CombinatorialFreeModule.Element):
             sage: b.divided_difference(1).divided_difference(2).divided_difference(3)
             X[1, 3, 2]
             sage: b.divided_difference(1).divided_difference(2).divided_difference(3).divided_difference(2)
-            X[1]
+            X[]
             sage: b.divided_difference(1).divided_difference(2).divided_difference(3).divided_difference(3)
             0
             sage: b.divided_difference(1).divided_difference(2).divided_difference(1)
@@ -306,8 +333,7 @@ class SchubertPolynomial_class(CombinatorialFreeModule.Element):
                     if pi[i - 1] < pi[i]:
                         continue
                     pi[i - 1], pi[i] = pi[i], pi[i - 1]
-                    pi = Perms(pi).remove_extra_fixed_points()
-                    res_dict[pi] = coeff
+                    res_dict[_schubert_index(pi)] = coeff
                 return self.parent()._from_dict(res_dict)
             # if algorithm == "symmetrica":
             return symmetrica.divdiff_schubert(i, self)
@@ -330,8 +356,7 @@ class SchubertPolynomial_class(CombinatorialFreeModule.Element):
                         pi[j - 1], pi[j] = pi[j], pi[j - 1]
                     if next_pi:
                         continue
-                    pi = Perms(pi).remove_extra_fixed_points()
-                    res_dict[pi] = coeff
+                    res_dict[_schubert_index(pi)] = coeff
                 return self.parent()._from_dict(res_dict)
             # if algorithm == "symmetrica":
             return symmetrica.divdiff_perm_schubert(i, self)
@@ -384,6 +409,8 @@ class SchubertPolynomial_class(CombinatorialFreeModule.Element):
             X[3, 2, 5, 1, 4] - X[3, 4, 2, 1] - X[4, 2, 3, 1]
             sage: a.multiply_variable(3)
             X[3, 2, 4, 5, 1]
+            sage: (X([2,1]) + X.one()).multiply_variable(0)
+            X[2, 1] + X[3, 1, 2]
         """
         if isinstance(i, Integer):
             return symmetrica.mult_schubert_variable(self, i)
@@ -413,7 +440,7 @@ class SchubertPolynomialRing_xbasis(CombinatorialFreeModule):
     @staticmethod
     def _is_basis_index(p):
         """
-        Return whether the permutation ``p`` has no extra fixed points at the end.
+        Return whether the permutation ``p`` has no trailing fixed points.
 
         TESTS::
 
@@ -421,7 +448,7 @@ class SchubertPolynomialRing_xbasis(CombinatorialFreeModule):
             sage: [p for p in Permutations(3) if X._is_basis_index(p)]
             [[1, 3, 2], [2, 3, 1], [3, 1, 2], [3, 2, 1]]
         """
-        return len(p) == 1 or (len(p) > 1 and p[-1] != len(p))
+        return not p or p[-1] != len(p)
 
     def _monomial(self, index):
         """
@@ -436,8 +463,7 @@ class SchubertPolynomialRing_xbasis(CombinatorialFreeModule):
         # Check the input to avoid symmetrica crashing Sage, see :issue:`12924`.
         if index not in Permutations():
             raise ValueError(f"the input {index} is not a valid permutation")
-        perm = Permutation(index).remove_extra_fixed_points()
-        return self._from_dict({perm: self.base_ring().one()})
+        return self._from_dict({_schubert_index(index): self.base_ring().one()})
 
     @cached_method
     def one_basis(self):
@@ -447,10 +473,12 @@ class SchubertPolynomialRing_xbasis(CombinatorialFreeModule):
         EXAMPLES::
 
             sage: X = SchubertPolynomialRing(QQ)
+            sage: X.one_basis()
+            []
             sage: X.one()  # indirect doctest
-            X[1]
+            X[]
         """
-        return self._indices([1])
+        return self._indices([])
 
     def _element_constructor_(self, x):
         """
@@ -493,7 +521,7 @@ class SchubertPolynomialRing_xbasis(CombinatorialFreeModule):
         permutation (:issue:`23443`)::
 
             sage: X([])
-            X[1]
+            X[]
 
         Check the round trip from key polynomials::
 
@@ -535,7 +563,7 @@ class SchubertPolynomialRing_xbasis(CombinatorialFreeModule):
 
             sage: X = SchubertPolynomialRing(QQ)
             sage: X.some_elements()
-            [X[1], X[1] + 2*X[2, 1], -X[3, 2, 1] + X[4, 2, 1, 3]]
+            [X[], X[] + 2*X[2, 1], -X[3, 2, 1] + X[4, 2, 1, 3]]
         """
         return [self.one(), self([1]) + 2 * self([2, 1]),
                 self([4, 2, 1, 3]) - self([3, 2, 1])]
