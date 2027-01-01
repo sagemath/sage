@@ -1590,10 +1590,9 @@ cdef class SparseGraphBackend(CGraphBackend):
             # the degree of ``v_int`` now.
             degree = degrees[0][v_int]
             if degree > maxdegree:
-                # Allocate extra space to reduce the number of reallocations
-                degree += 16
-                neighbors = <SparseGraphBTNode **>mem.reallocarray(neighbors, degree, sizeof(SparseGraphBTNode *))
-                maxdegree = degree
+                # Allocate slightly more than needed to reduce the number of reallocations
+                maxdegree = degree + 16
+                neighbors = <SparseGraphBTNode **>mem.reallocarray(neighbors, maxdegree, sizeof(SparseGraphBTNode *))
 
             r = self._cg._neighbors_BTNode_unsafe(v_int, out, neighbors, maxdegree)
             for i in range(r):
