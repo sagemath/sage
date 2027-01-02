@@ -6535,6 +6535,10 @@ class SemistandardTableaux_size(SemistandardTableaux):
             sage: type(SST)
             <class 'sage.combinat.tableau.SemistandardTableaux_size_with_category'>
             sage: TestSuite(SST).run()                                                  # needs sage.modules
+
+            sage: TestSuite(SemistandardTableaux(0)).run()                              # needs sage.modules
+            sage: TestSuite(SemistandardTableaux(1)).run()                              # needs sage.modules
+            sage: TestSuite(SemistandardTableaux(3, max_entry=1)).run()                 # needs sage.modules
         """
 
         if max_entry is None:
