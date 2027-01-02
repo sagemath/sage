@@ -5982,14 +5982,14 @@ class Permutations(UniqueRepresentation, Parent):
         sage: p = Permutations(recoils_finer=[2,1]); p
         Standard permutations whose recoils composition is finer than [2, 1]
         sage: p.list()                                                                  # needs sage.graphs sage.modules
-        [[3, 1, 2], [1, 2, 3], [1, 3, 2]]
+        [[3, 1, 2], [3, 2, 1], [1, 3, 2]]
 
     ::
 
         sage: p = Permutations(recoils_fatter=[2,1]); p
         Standard permutations whose recoils composition is fatter than [2, 1]
         sage: p.list()                                                                  # needs sage.graphs sage.modules
-        [[3, 1, 2], [3, 2, 1], [1, 3, 2]]
+        [[3, 1, 2], [1, 2, 3], [1, 3, 2]]
 
     ::
 
@@ -8599,6 +8599,22 @@ class StandardPermutations_descents(StandardPermutations_n_abstract):
         """
         return f"Standard permutations of {self.n} with descents {list(self._d)}"
 
+    def __contains__(self, x):
+        """
+        TESTS::
+
+            sage: P = Permutations(descents=([1], 4))
+            sage: [2, 4, 1, 3] in P
+            True
+            sage: [2, 1, 4, 3] in P
+            False
+            sage: [2, 4, 1] in P
+            False
+        """
+        if not super().__contains__(x):
+            return False
+        return Permutations()(x).descents(from_zero=True) == list(self._d)
+
     def cardinality(self):
         """
         Return the cardinality of ``self``.
@@ -8823,6 +8839,22 @@ class StandardPermutations_recoilsfiner(Permutations):
         """
         return "Standard permutations whose recoils composition is finer than %s" % self.recoils
 
+    def __contains__(self, x):
+        """
+        TESTS::
+
+            sage: P = Permutations(recoils_finer=[2, 1])
+            sage: [3, 2, 1] in P
+            True
+            sage: [1, 2, 3] in P
+            False
+            sage: [2, 1] in P
+            False
+        """
+        if x not in Permutations(self.recoils.size()):
+            return False
+        return Permutations()(x).recoils_composition().is_finer(self.recoils)
+
     def __iter__(self):
         """
         Iterate over of all of the permutations whose recoils composition
@@ -8831,12 +8863,18 @@ class StandardPermutations_recoilsfiner(Permutations):
         EXAMPLES::
 
             sage: Permutations(recoils_finer=[2,2]).list()                              # needs sage.graphs sage.modules
-            [[3, 1, 4, 2],
+            [[4, 3, 2, 1],
+             [3, 2, 1, 4],
+             [3, 2, 4, 1],
+             [3, 4, 2, 1],
              [3, 4, 1, 2],
+             [3, 1, 4, 2],
              [1, 3, 4, 2],
              [1, 3, 2, 4],
-             [1, 2, 3, 4],
-             [3, 1, 2, 4]]
+             [3, 1, 2, 4],
+             [1, 4, 3, 2],
+             [4, 1, 3, 2],
+             [4, 3, 1, 2]]
         """
         recoils = self.recoils
         dag = DiGraph()
@@ -8846,12 +8884,10 @@ class StandardPermutations_recoilsfiner(Permutations):
             dag.add_vertex(i)
 
         # Add the edges to guarantee a finer recoil composition
-        pos = 1
-        for part in recoils:
-            for i in range(part-1):
-                dag.add_edge(pos, pos+1)
-                pos += 1
-            pos += 1
+        pos = 0
+        for i in range(len(recoils)-1):
+            pos += recoils[i]
+            dag.add_edge(pos+1, pos)
 
         for le in dag.topological_sort_generator():
             yield self.element_class(self, le, check=False)
@@ -8891,6 +8927,22 @@ class StandardPermutations_recoilsfatter(Permutations):
         """
         return "Standard permutations whose recoils composition is fatter than %s" % self.recoils
 
+    def __contains__(self, x):
+        """
+        TESTS::
+
+            sage: P = Permutations(recoils_fatter=[2, 1])
+            sage: [1, 2, 3] in P
+            True
+            sage: [3, 2, 1] in P
+            False
+            sage: [2, 1] in P
+            False
+        """
+        if x not in Permutations(self.recoils.size()):
+            return False
+        return self.recoils.is_finer(Permutations()(x).recoils_composition())
+
     def __iter__(self):
         """
         Iterate over of all of the permutations whose recoils composition
@@ -8899,18 +8951,12 @@ class StandardPermutations_recoilsfatter(Permutations):
         EXAMPLES::
 
             sage: Permutations(recoils_fatter=[2,2]).list()                             # needs sage.graphs sage.modules
-            [[4, 3, 2, 1],
-             [3, 2, 1, 4],
-             [3, 2, 4, 1],
-             [3, 4, 2, 1],
+            [[3, 1, 4, 2],
              [3, 4, 1, 2],
-             [3, 1, 4, 2],
              [1, 3, 4, 2],
              [1, 3, 2, 4],
-             [3, 1, 2, 4],
-             [1, 4, 3, 2],
-             [4, 1, 3, 2],
-             [4, 3, 1, 2]]
+             [1, 2, 3, 4],
+             [3, 1, 2, 4]]
         """
         recoils = self.recoils
         dag = DiGraph()
@@ -8920,10 +8966,12 @@ class StandardPermutations_recoilsfatter(Permutations):
             dag.add_vertex(i)
 
         # Add the edges to guarantee a fatter recoil composition
-        pos = 0
-        for i in range(len(recoils)-1):
-            pos += recoils[i]
-            dag.add_edge(pos+1, pos)
+        pos = 1
+        for part in recoils:
+            for i in range(part-1):
+                dag.add_edge(pos, pos+1)
+                pos += 1
+            pos += 1
 
         for le in dag.topological_sort_generator():
             yield self.element_class(self, le, check=False)
@@ -8966,6 +9014,22 @@ class StandardPermutations_recoils(Permutations):
         """
         return "Standard permutations whose recoils composition is %s" % self.recoils
 
+    def __contains__(self, x):
+        """
+        TESTS::
+
+            sage: P = Permutations(recoils=[2, 1])
+            sage: [1, 3, 2] in P
+            True
+            sage: [1, 2, 3] in P
+            False
+            sage: [2, 1] in P
+            False
+        """
+        if x not in Permutations(self.recoils.size()):
+            return False
+        return Permutations()(x).recoils_composition() == self.recoils
+
     def __iter__(self):
         """
         Iterate over of all of the permutations whose recoils composition
@@ -8983,7 +9047,7 @@ class StandardPermutations_recoils(Permutations):
         for i in range(1, sum(recoils)+1):
             dag.add_vertex(i)
 
-        # Add the edges which guarantee a finer recoil comp.
+        # Add the edges which guarantee a fatter recoil comp.
         pos = 1
         for part in recoils:
             for i in range(part-1):
@@ -8991,7 +9055,7 @@ class StandardPermutations_recoils(Permutations):
                 pos += 1
             pos += 1
 
-        # Add the edges which guarantee a fatter recoil comp.
+        # Add the edges which guarantee a finer recoil comp.
         pos = 0
         for i in range(len(recoils)-1):
             pos += recoils[i]
@@ -9118,6 +9182,22 @@ class StandardPermutations_bruhat_smaller(Permutations):
         """
         return "Standard permutations that are less than or equal to %s in the Bruhat order" % self.p
 
+    def __contains__(self, x):
+        """
+        TESTS::
+
+            sage: P = Permutations(bruhat_smaller=[3, 1, 2])
+            sage: [2, 1, 3] in P
+            True
+            sage: [2, 3, 1] in P
+            False
+            sage: [2, 1] in P
+            False
+        """
+        if x not in Permutations(len(self.p)):
+            return False
+        return Permutations()(x).bruhat_lequal(self.p)
+
     def __iter__(self):
         r"""
         Iterate through a list of permutations smaller than or equal to ``p``
@@ -9175,6 +9255,22 @@ class StandardPermutations_bruhat_greater(Permutations):
             Standard permutations that are greater than or equal to [3, 2, 1] in the Bruhat order
         """
         return "Standard permutations that are greater than or equal to %s in the Bruhat order" % self.p
+
+    def __contains__(self, x):
+        """
+        TESTS::
+
+            sage: P = Permutations(bruhat_greater=[2, 1, 3])
+            sage: [2, 3, 1] in P
+            True
+            sage: [1, 3, 2] in P
+            False
+            sage: [2, 1] in P
+            False
+        """
+        if x not in Permutations(len(self.p)):
+            return False
+        return self.p.bruhat_lequal(x)
 
     def __iter__(self):
         r"""
