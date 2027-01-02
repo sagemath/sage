@@ -23,6 +23,8 @@ AUTHORS:
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
+from collections import Counter
+
 from sage.structure.parent import Parent
 from sage.structure.unique_representation import UniqueRepresentation
 from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
@@ -195,11 +197,33 @@ class Derangements(UniqueRepresentation, Parent):
             [3, 1, 4, 2]
             sage: elt.parent() is D
             True
+
+        TESTS::
+
+            sage: D([1, 2, 3, 4])
+            Traceback (most recent call last):
+            ...
+            ValueError: [1, 2, 3, 4] is not a derangement of [1, 2, 3, 4]
+            sage: D([2, 1])
+            Traceback (most recent call last):
+            ...
+            ValueError: [2, 1] is not a derangement of [1, 2, 3, 4]
+            sage: [4, 3, 2, 1] in D, [1, 4, 3, 2] in D, [4, 3, 2, 1, 5] in D
+            (True, False, False)
+            sage: [1] in Derangements(1)
+            False
+            sage: [2, 1, 1] in Derangements([1, 1, 2])
+            False
+            sage: [2, 2, 1, 1] in Derangements([1, 1, 2, 2])
+            True
         """
         if isinstance(der, Derangement):
             if der.parent() is self:
                 return der
             raise ValueError("cannot convert %s to an element of %s" % (der, self))
+        der = list(der)
+        if Counter(der) != Counter(self._set) or self._fixed_point(der):
+            raise ValueError("%s is not a derangement of %s" % (der, list(self._set)))
         return self.element_class(self, der)
 
     Element = Derangement
