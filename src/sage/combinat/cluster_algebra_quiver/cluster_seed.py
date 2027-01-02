@@ -1035,7 +1035,7 @@ class ClusterSeed(SageObject):
             name += ' with %s frozen variables' % self._m
         return name
 
-    @rename_keyword(deprecation=12345, save_pos='set_pos')
+    @rename_keyword(deprecation=43566, save_pos='set_pos')
     def plot(self, circular=False, mark=None, set_pos=False, force_c=False, with_greens=False, add_labels=False):
         r"""
         Return the plot of the quiver of ``self``.
@@ -1068,13 +1068,13 @@ class ClusterSeed(SageObject):
         TESTS:
 
         The ``save_pos`` keyword is deprecated in favour of ``set_pos``
-        (:issue:`12345`)::
+        (:issue:`43566`)::
 
             sage: S = ClusterSeed(['A',5])
             sage: P = S.plot(save_pos=True)
             doctest:warning...
             DeprecationWarning: use the option 'set_pos' instead of 'save_pos'
-            See https://github.com/sagemath/sage/issues/12345 for details.
+            See https://github.com/sagemath/sage/issues/43566 for details.
         """
         greens = []
         if with_greens:
@@ -1091,7 +1091,7 @@ class ClusterSeed(SageObject):
         return quiver.plot(circular=circular, mark=mark, set_pos=set_pos,
                            greens=greens)
 
-    @rename_keyword(deprecation=12345, save_pos='set_pos')
+    @rename_keyword(deprecation=43566, save_pos='set_pos')
     def show(self, fig_size=1, circular=False, mark=None, set_pos=False, force_c=False, with_greens=False, add_labels=False):
         r"""
         Shows the plot of the quiver of ``self``.
@@ -1155,7 +1155,7 @@ class ClusterSeed(SageObject):
         """
         return cluster_interact(self, fig_size, circular, kind='seed')
 
-    @rename_keyword(deprecation=12345, save_pos='set_pos')
+    @rename_keyword(deprecation=43566, save_pos='set_pos')
     def save_image(self, filename, circular=False, mark=None, set_pos=False):
         r"""
         Save the plot of the underlying digraph of the quiver of ``self``.

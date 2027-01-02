@@ -549,7 +549,7 @@ class ClusterQuiver(SageObject):
             name += ' with %s frozen vertices' % self._m
         return name
 
-    @rename_keyword(deprecation=12345, save_pos='set_pos')
+    @rename_keyword(deprecation=43566, save_pos='set_pos')
     def plot(self, circular=True, center=(0, 0), directed=True, mark=None,
              set_pos=False, greens=[]):
         """
@@ -583,13 +583,13 @@ class ClusterQuiver(SageObject):
         TESTS:
 
         The ``save_pos`` keyword is deprecated in favour of ``set_pos``
-        (:issue:`12345`)::
+        (:issue:`43566`)::
 
             sage: Q = ClusterQuiver(['A',5])
             sage: P = Q.plot(save_pos=True)
             doctest:warning...
             DeprecationWarning: use the option 'set_pos' instead of 'save_pos'
-            See https://github.com/sagemath/sage/issues/12345 for details.
+            See https://github.com/sagemath/sage/issues/43566 for details.
         """
         from sage.plot.colors import rainbow
         from sage.graphs.graph_generators import GraphGenerators
@@ -690,7 +690,7 @@ class ClusterQuiver(SageObject):
 
         return dg.plot(**options)
 
-    @rename_keyword(deprecation=12345, save_pos='set_pos')
+    @rename_keyword(deprecation=43566, save_pos='set_pos')
     def show(self, fig_size=1, circular=False, directed=True, mark=None, set_pos=False, greens=[]):
         """
         Show the plot of the underlying digraph of ``self``.

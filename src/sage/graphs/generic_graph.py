@@ -22123,7 +22123,7 @@ class GenericGraph(GenericGraph_pyx):
         opts = self.latex_options()
         opts.set_options(**kwds)
 
-    @rename_keyword(deprecation=12345, save_pos='set_pos')
+    @rename_keyword(deprecation=43566, save_pos='set_pos')
     def layout(self, layout=None, pos=None, dim=2, set_pos=False, **options):
         r"""
         Return a layout for the vertices of this graph.
@@ -22244,13 +22244,13 @@ class GenericGraph(GenericGraph_pyx):
             ....:         assert G._pos is not None
 
         The ``save_pos`` keyword is deprecated in favour of ``set_pos``
-        (:issue:`12345`)::
+        (:issue:`43566`)::
 
             sage: g = digraphs.ButterflyGraph(1)
             sage: g.layout(layout='acyclic_dummy', save_pos=True)
             doctest:warning...
             DeprecationWarning: use the option 'set_pos' instead of 'save_pos'
-            See https://github.com/sagemath/sage/issues/12345 for details.
+            See https://github.com/sagemath/sage/issues/43566 for details.
             {('0', 0): [0.3..., 0],
              ('0', 1): [0.3..., 1],
              ('1', 0): [0.6..., 0],
