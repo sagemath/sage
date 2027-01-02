@@ -157,7 +157,7 @@ def build_interp(interp_spec, dir):
         write_if_changed(path, method())
 
 
-def rebuild(dirname, force=False, interpreters=None, distribution=None):
+def rebuild(dirname, force=False, interpreters=None):
     r"""
     Check whether the interpreter and wrapper sources have been written
     since the last time this module was changed.  If not, write them.
@@ -172,13 +172,7 @@ def rebuild(dirname, force=False, interpreters=None, distribution=None):
     - ``interpreters`` -- an iterable of strings, or ``None`` (the default,
       which means all interpreters); which interpreters to generate
 
-    - ``distribution`` -- a string (the distribution name such as
-      ``"sagemath-categories"``)  or ``None`` (the default, which means
-      the monolithic Sage library)
-
-    EXAMPLES:
-
-    Monolithic build::
+    EXAMPLES::
 
         sage: from internal import *
         sage: testdir = tmp_dir()
@@ -208,11 +202,6 @@ def rebuild(dirname, force=False, interpreters=None, distribution=None):
         for interpreter in interpreters
     ]
 
-    if distribution is None:
-        all_py = 'all.py'
-    else:
-        all_py = f'all__{distribution.replace("-", "_")}.py'
-
     try:
         os.makedirs(dirname)
     except OSError:
@@ -227,7 +216,7 @@ def rebuild(dirname, force=False, interpreters=None, distribution=None):
     try:
         if force:
             raise NeedToRebuild("-> Force rebuilding interpreters")
-        gen_file = os.path.join(dirname, all_py)
+        gen_file = os.path.join(dirname, 'all.py')
         if not os.path.isfile(gen_file):
             raise NeedToRebuild("-> First build of interpreters")
 
@@ -249,7 +238,7 @@ def rebuild(dirname, force=False, interpreters=None, distribution=None):
     for interp in _INTERPRETERS:
         build_interp(interp(), dirname)
 
-    with open(os.path.join(dirname, all_py), 'w') as f:
+    with open(os.path.join(dirname, 'all.py'), 'w') as f:
         f.write("# " + AUTOGEN_WARN)
 
     with open(os.path.join(dirname, '__init__.py'), 'w') as f:

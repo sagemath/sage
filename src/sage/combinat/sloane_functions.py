@@ -1131,7 +1131,7 @@ class A049310(SloaneSequence):
         m -= 1
         k = n - m*(m+1)//2
         if (m+k) % 2:
-            return ZZ(0)
+            return ZZ.zero()
         sign = (-1)**((m+k)//2 + k)
         return sign * arith.binomial((m+k)//2, k)
 
@@ -1246,7 +1246,7 @@ class A000007(SloaneSequence):
             sage: [sloane.A000007._eval(n) for n in range(10)]
             [1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         """
-        return ZZ(0**n)
+        return ZZ.one() if n == 0 else ZZ.zero()
 
 
 class A005843(SloaneSequence):
@@ -3367,7 +3367,7 @@ class A001055(SloaneSequence):
             if m < n:
                 return ZZ.zero()
             return ZZ.one()
-        s = ZZ(0)
+        s = ZZ.zero()
         for d in arith.divisors(n):
             if d > 1 and d <= m and d < n:
                 s += self.nwf(n // d, d)
