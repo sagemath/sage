@@ -234,11 +234,36 @@ class Polynomial_padic(Polynomial):
             sage: P.<x> = R[]
             sage: ((1 + 2)*x + (1 + 2)*x^2).factor()
             (1 + 2) * (x + 1) * x
+
+        Check that :issue:`42848` is fixed: if a coefficient beyond the
+        degree is indistinguishable from zero, the degree is not
+        determined and ``factor`` raises a :class:`PrecisionError`
+        instead of passing a polynomial with a zero leading coefficient
+        to PARI's ``factorpadic`` (which segfaults on such input).
+        The default ``roots`` algorithm then falls back to Sage's own
+        root finding::
+
+            sage: K = Qp(11, 13); R.<z> = K[]
+            sage: f = R([K(0, 5), K(15), K(0), K(0, 5)]); f
+            O(11^5)*z^3 + (4 + 11 + O(11^13))*z + O(11^5)
+            sage: f.factor()
+            Traceback (most recent call last):
+            ...
+            PrecisionError: the leading coefficient is indistinguishable from 0
+            sage: f.roots()
+            [(O(11^5), 1)]
         """
         if self == 0:
             raise ArithmeticError("factorization of {!r} is not defined".format(self))
         elif self.is_constant():
             return Factorization((), self.constant_coefficient())
+
+        # If a coefficient beyond the degree is indistinguishable from
+        # zero, the degree is not determined at the working precision.
+        # PARI's factorpadic must not be called in this case: it would
+        # receive a polynomial whose leading coefficient is zero and
+        # segfaults on such input (see :issue:`42848`).
+        self.degree(secure=True)
 
         # Scale self such that 0 is the lowest valuation
         # amongst the coefficients
