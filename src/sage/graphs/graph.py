@@ -9833,6 +9833,84 @@ class Graph(GenericGraph):
 
         return True
 
+    def invariant_report(self, *, check_planar=True, as_dict=False):
+        r"""
+        Return a beginner-friendly summary of common graph invariants.
+
+        INPUT:
+
+        - ``check_planar`` -- boolean (default: ``True``); whether to check
+          planarity of the graph
+        - ``as_dict`` -- boolean (default: ``False``); if ``True``, return a
+          dictionary of the computed invariants instead of a formatted string
+
+        OUTPUT:
+
+        A formatted multi-line string summarizing the invariants, or a
+        ``dict`` if ``as_dict=True``.
+
+        EXAMPLES::
+
+            sage: G = graphs.PetersenGraph()
+            sage: print(G.invariant_report())
+            Vertices: 10
+            Edges: 15
+            Connected: True
+            Bipartite: False
+            Regular: 3
+            Planar: False
+
+            sage: G.invariant_report(as_dict=True)
+            {'vertices': 10, 'edges': 15, 'connected': True, 'bipartite': False, 'regular': True, 'regular_degree': 3, 'planar': False}
+
+            sage: print(G.invariant_report(check_planar=False))
+            Vertices: 10
+            Edges: 15
+            Connected: True
+            Bipartite: False
+            Regular: 3
+
+        TESTS:
+
+        Empty graph::
+
+            sage: print(Graph().invariant_report())
+            Vertices: 0
+            Edges: 0
+            Connected: True
+            Bipartite: True
+            Regular: 0
+            Planar: True
+        """
+        is_reg = self.is_regular()
+        regular_degree = None
+        if is_reg:
+            deg = self.degree()
+            regular_degree = deg[0] if deg else 0
+
+        report = {
+            "vertices": self.order(),
+            "edges": self.size(),
+            "connected": self.is_connected(),
+            "bipartite": self.is_bipartite(),
+            "regular": is_reg,
+            "regular_degree": regular_degree,
+            "planar": self.is_planar() if check_planar else None,
+        }
+        if as_dict:
+            return report
+
+        lines = [
+            f"Vertices: {report['vertices']}",
+            f"Edges: {report['edges']}",
+            f"Connected: {report['connected']}",
+            f"Bipartite: {report['bipartite']}",
+            f"Regular: {regular_degree if is_reg else False}",
+        ]
+        if check_planar:
+            lines.append(f"Planar: {report['planar']}")
+        return "\n".join(lines)
+
     # Aliases to functions defined in other modules
     from sage.graphs.weakly_chordal import is_long_hole_free, is_long_antihole_free, is_weakly_chordal
     from sage.graphs.asteroidal_triples import is_asteroidal_triple_free
