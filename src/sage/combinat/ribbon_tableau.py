@@ -31,6 +31,7 @@ from sage.combinat.skew_tableau import (
 from sage.combinat.tableau import Tableaux
 from sage.rings.integer import Integer
 from sage.rings.integer_ring import ZZ
+from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.structure.element import parent
 from sage.structure.parent import Parent
 from sage.structure.unique_representation import UniqueRepresentation
@@ -650,7 +651,7 @@ def spin_polynomial_square(part, weight, length, cache=None):
         sage: spin_polynomial_square([[6]*6, [3,3]], [4,4,2], 3)
         3*t^18 + 5*t^16 + 9*t^14 + 6*t^12 + 3*t^10
     """
-    R = ZZ['t']
+    R = PolynomialRing(ZZ, 't')
 
     if part in _Partitions:
         part = SkewPartition([part, _Partitions([])])
@@ -725,7 +726,7 @@ def cospin_polynomial(part, weight, length, cache=None):
         sage: cospin_polynomial([[6]*6, [3,3]], [4,4,2], 3)
         3*t^4 + 6*t^3 + 9*t^2 + 5*t + 3
     """
-    R = ZZ['t']
+    R = PolynomialRing(ZZ, 't')
 
     # The power in the spin polynomial are all half integers
     # or all integers.  Manipulation of expressions need to
@@ -736,20 +737,19 @@ def cospin_polynomial(part, weight, length, cache=None):
 
     coeffs = [c for c in sp.list() if c]
     d = len(coeffs) - 1
-    t = R.gen()
-    return R(sum(c * t**(d - i) for i, c in enumerate(coeffs)))
+    return R({d - i: c for i, c in enumerate(coeffs)})
 
 
-#   //////////////////////////////////////////////////////////////////////////////////////////
+#   ///////////////////////////////////////////////////////////////////////
 #   // Generic function for driving into the graph of partitions coding all ribbons
 #   // tableaux of a given shape and weight
-#   //////////////////////////////////////////////////////////////////////////////////////////
+#   ///////////////////////////////////////////////////////////////////////
 #   // This function constructs the graph of the set of k-ribbon tableaux
 #   // of a given skew shape and a given weight.
 #   // The first argument is always a skew partition.
 #   // In the case where the inner partition is empty, there is no branch without solutions.
 #   // In the other cases, there is in average a lot of branches without solutions.
-#   /////////////////////////////////////////////////////////////////////////////////////////
+#   ///////////////////////////////////////////////////////////////////////
 
 
 def _ribbon_strip_moves(partp, w, length):

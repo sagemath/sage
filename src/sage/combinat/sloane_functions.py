@@ -134,6 +134,7 @@ from sage.misc.lazy_import import lazy_import
 from sage.misc.misc_c import prod
 from sage.rings.integer import Integer as Integer_class
 from sage.rings.integer_ring import ZZ
+from sage.rings.polynomial.polynomial_ring import polygen
 from sage.rings.rational_field import QQ
 from sage.structure.sage_object import SageObject
 
@@ -653,7 +654,7 @@ class A000009(SloaneSequence):
             sage: [next(it) for i in range(14)]
             [1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18]
         """
-        _, x = QQ['x'].objgen()
+        x = polygen(QQ, 'x')
         k = 0
         yield ZZ.one()
         p = 1

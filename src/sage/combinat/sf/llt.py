@@ -25,6 +25,7 @@ from sage.combinat import ribbon_tableau
 from sage.combinat.partition import Partition, Partitions, _Partitions
 from sage.combinat.sf import sfa
 from sage.rings.integer_ring import ZZ
+from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.rings.rational_field import QQ
 from sage.structure.unique_representation import UniqueRepresentation
 
@@ -36,7 +37,7 @@ m_to_hsp_cache = {}
 hcosp_to_m_cache = {}
 m_to_hcosp_cache = {}
 
-QQt = QQ['t'].fraction_field()
+QQt = PolynomialRing(QQ, 't').fraction_field()
 # This is to become the "abstract algebra" for llt polynomials
 
 

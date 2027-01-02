@@ -11,8 +11,8 @@ Pieri factors
 #                  https://www.gnu.org/licenses/
 # *****************************************************************************
 
-from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
 import sage.combinat.ranker
+from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
 from sage.combinat.root_system.root_system import RootSystem
 from sage.combinat.root_system.weyl_group import WeylGroup
 from sage.misc.cachefunc import cached_method
@@ -22,6 +22,7 @@ from sage.misc.lazy_import import lazy_import
 from sage.misc.misc_c import prod
 from sage.rings.infinity import infinity
 from sage.rings.integer import Integer
+from sage.rings.polynomial.polynomial_ring import polygen
 from sage.rings.rational_field import QQ
 from sage.sets.recursively_enumerated_set import RecursivelyEnumeratedSet
 from sage.structure.parent import Parent
@@ -224,8 +225,7 @@ class PieriFactors(UniqueRepresentation, Parent):
             sage: weight(0).parent() == QQ['z']  # todo: not implemented
             True
         """
-        R = QQ['z']
-        z = R.gen()
+        z = polygen(QQ, 'z')
         return lambda i: z**i
 
     def _test_maximal_elements(self, **options):

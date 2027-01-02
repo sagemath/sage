@@ -53,13 +53,18 @@ three internal nodes.
 #
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
-from .generating_series import OrdinaryGeneratingSeriesRing, ExponentialGeneratingSeriesRing, CycleIndexSeriesRing
+from functools import reduce
+
+from .generating_series import (
+    CycleIndexSeriesRing, ExponentialGeneratingSeriesRing,
+    OrdinaryGeneratingSeriesRing
+)
+from sage.combinat.species.misc import accept_size
+from sage.combinat.species.structure import IsotypesWrapper, StructuresWrapper
+from sage.misc.cachefunc import cached_method
+from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.rings.rational_field import QQ
 from sage.structure.sage_object import SageObject
-from sage.misc.cachefunc import cached_method
-from sage.combinat.species.misc import accept_size
-from sage.combinat.species.structure import StructuresWrapper, IsotypesWrapper
-from functools import reduce
 
 
 class GenericCombinatorialSpecies(SageObject):
@@ -797,11 +802,11 @@ class GenericCombinatorialSpecies(SageObject):
         """
         d = self.digraph()
 
-        Qz = QQ['z'].fraction_field()
+        Qz = PolynomialRing(QQ, 'z').fraction_field()
 
         # Generate the variable names and the corresponding polynomial rings
         var_names = ["node%s" % i for i in range(d.n_vertices())]
-        R = Qz[", ".join(var_names)]
+        R = PolynomialRing(Qz, var_names)
         R_gens_dict = R.gens_dict()
 
         # A dictionary mapping the nodes to variables

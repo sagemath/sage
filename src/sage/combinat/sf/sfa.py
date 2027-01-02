@@ -236,6 +236,7 @@ from sage.rings.integer import Integer
 from sage.rings.integer_ring import ZZ
 from sage.rings.polynomial.multi_polynomial import MPolynomial
 from sage.rings.polynomial.polynomial_element import Polynomial
+from sage.rings.polynomial.polynomial_ring import polygen
 from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.rings.rational_field import QQ
 from sage.structure.element import coerce_binop
@@ -2266,7 +2267,7 @@ class SymmetricFunctionAlgebra_generic(CombinatorialFreeModule):
             known_cache = other_to_self_cache  # the unknown direction
             known_function = to_self_function
 
-        # Do nothing if we've already computed the inverse
+        # Do nothing if we have already computed the inverse
         # for degree n.
         if n in known_cache and n in unknown_cache:
             return
@@ -2275,7 +2276,7 @@ class SymmetricFunctionAlgebra_generic(CombinatorialFreeModule):
         # over ZZ.  Since that is all we need to compute
         # the transition matrices between S and P, we
         # should use that.
-        # Zt = ZZ['t']
+        # Zt = PolynomialRing(ZZ, 't')
         # t = Zt.gen()
         one = base_ring.one()
         zero = base_ring.zero()
@@ -3928,12 +3929,12 @@ class SymmetricFunctionAlgebra_generic_Element(CombinatorialFreeModule.Element):
             if hasattr(parent, "t"):
                 t = parent.t
             else:
-                t = BR(QQ['t'].gen())
+                t = BR(polygen(QQ, 't'))
         if q is None:
             if hasattr(parent, "q"):
                 q = parent.q
             else:
-                q = BR(QQ['q'].gen())
+                q = BR(polygen(QQ, 'q'))
         one = BR.one()
         if not t:
             res = p._from_dict({m: BR(prod(one - q**k for k in m) * c)
@@ -4002,12 +4003,12 @@ class SymmetricFunctionAlgebra_generic_Element(CombinatorialFreeModule.Element):
             if hasattr(parent, "t"):
                 t = parent.t
             else:
-                t = BR(QQ['t'].gen())
+                t = BR(polygen(QQ, 't'))
         if q is None:
             if hasattr(parent, "q"):
                 q = parent.q
             else:
-                q = BR(QQ['q'].gen())
+                q = BR(polygen(QQ, 'q'))
         one = BR.one()
         if not t:
             res = p._from_dict({m: c * (-one)**(sum(m) - len(m))
@@ -4961,12 +4962,12 @@ class SymmetricFunctionAlgebra_generic_Element(CombinatorialFreeModule.Element):
             if hasattr(parent, "q"):
                 q = parent.q
             else:
-                q = BR(QQ['q'].gen())
+                q = BR(polygen(QQ, 'q'))
         if t is None:
             if hasattr(parent, "t"):
                 t = parent.t
             else:
-                t = BR(QQ['t'].gen())
+                t = BR(polygen(QQ, 't'))
         Ht = parent.realization_of().macdonald(q=q, t=t).Ht()
         return parent(Ht(self).nabla(power=power))
 
@@ -5103,14 +5104,14 @@ class SymmetricFunctionAlgebra_generic_Element(CombinatorialFreeModule.Element):
             if hasattr(parent, "t"):
                 t = self.parent().t
             elif q is None:
-                t = QQ['q', 't'].gens()[1]
+                t = PolynomialRing(QQ, ['q', 't']).gen(1)
             else:
-                t = QQ['t'].gen()
+                t = PolynomialRing(QQ, 't').gen()
         if q is None:
             if hasattr(parent, "q"):
                 q = parent.q
             else:
-                q = QQ['q', 't'].gens()[0]
+                q = PolynomialRing(QQ, ['q', 't']).gen(0)
         f = lambda part1, part2: part1.centralizer_size(t=t, q=q)
         return p._apply_multi_module_morphism(p(self), p(x), f, orthogonal=True)
 
@@ -5181,7 +5182,7 @@ class SymmetricFunctionAlgebra_generic_Element(CombinatorialFreeModule.Element):
             if hasattr(parent, "t"):
                 t = self.parent().t
             else:
-                t = QQ['t'].gen()
+                t = PolynomialRing(QQ, 't').gen()
         zee = lambda part: part.centralizer_size()*t**part.length()
         return self.scalar(x, zee)
 

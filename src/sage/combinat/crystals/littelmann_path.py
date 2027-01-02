@@ -175,11 +175,12 @@ class CrystalOfLSPaths(UniqueRepresentation, Parent):
                 starting_weight = P.sum(starting_weight[j-offset]*Lambda[j] for j in R.index_set())
         if starting_weight_parent is None:
             starting_weight_parent = starting_weight.parent()
-        else:
-            # Both the weight and the parent of the weight are passed as arguments of init to be able
-            # to distinguish between crystals with the extended and non-extended weight lattice!
-            if starting_weight.parent() != starting_weight_parent:
-                raise ValueError("the passed parent is not equal to parent of the inputted weight")
+        elif starting_weight.parent() != starting_weight_parent:
+            # Both the weight and the parent of the weight are passed as
+            # arguments of init to be able to distinguish between crystals with
+            # the extended and non-extended weight lattice!
+            raise ValueError("the passed parent is not equal to parent of " +
+                             "the inputted weight")
 
         return super().__classcall__(cls, starting_weight, starting_weight_parent=starting_weight_parent)
 
@@ -368,7 +369,9 @@ class CrystalOfLSPaths(UniqueRepresentation, Parent):
                 sage: b.reflect_step(0,2)
                 (2*Lambda[1] - Lambda[2],)
             """
-            return self.parent()(self.value[:which_step]+tuple([self.value[which_step].simple_reflection(i)])+self.value[which_step+1:])
+            return self.parent()(self.value[:which_step] +
+                                 (self.value[which_step].simple_reflection(i),) +
+                                 self.value[which_step+1:])
 
         def _string_data(self, i):
             r"""
@@ -815,8 +818,9 @@ class CrystalOfProjectedLevelZeroLSPaths(CrystalOfLSPaths):
             True
         """
         if q is None:
+            from sage.rings.polynomial.polynomial_ring import polygen
             from sage.rings.rational_field import QQ
-            q = QQ['q'].gens()[0]
+            q = polygen(QQ, 'q')
         #P0 = self.weight_lattice_realization().classical()
         P0 = RootSystem(self.cartan_type().classical()).weight_lattice()
         R = P0.base_ring()

@@ -17,10 +17,11 @@ Hall polynomials
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
-from sage.misc.misc_c import prod
-from sage.rings.integer_ring import ZZ
 from sage.combinat.partition import Partition
 from sage.combinat.q_analogues import q_binomial
+from sage.misc.misc_c import prod
+from sage.rings.integer_ring import ZZ
+from sage.rings.polynomial.polynomial_ring import polygen
 
 
 def hall_polynomial(nu, mu, la, q=None):
@@ -152,7 +153,7 @@ def hall_polynomial(nu, mu, la, q=None):
         0
     """
     if q is None:
-        q = ZZ['q'].gen()
+        q = polygen(ZZ, 'q')
     R = q.parent()
 
     # Make sure they are partitions

@@ -29,6 +29,7 @@ from sage.libs.symmetrica.symmetrica import (
     hall_littlewood_symmetrica as hall_littlewood,
 )
 from sage.matrix.constructor import matrix
+from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.rings.rational_field import QQ
 from sage.structure.unique_representation import UniqueRepresentation
 
@@ -39,9 +40,9 @@ s_to_p_cache = {}
 qp_to_s_cache = {}
 s_to_qp_cache = {}
 
-QQt = QQ['t'].fraction_field()
+QQt = PolynomialRing(QQ, 't').fraction_field()
 
-# TODO: optimize! which is the fastest way of computing HL's and kostka-polynomials?
+# TODO: optimize! which is the fastest way of computing HL's and Kostka-polynomials?
 # Qp basis is computed using symmetrica, while P basis is computed using rigged
 # configurations
 

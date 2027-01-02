@@ -24,14 +24,15 @@ from sage.categories.homset import End, Hom
 from sage.categories.modules_with_basis import ModulesWithBasis
 from sage.categories.morphism import SetMorphism
 from sage.misc.misc_c import prod
-from sage.rings.fraction_field import FractionField, FractionField_generic
+from sage.rings.fraction_field import FractionField_generic
 from sage.rings.integer import Integer
+from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.rings.rational_field import QQ
 from sage.structure.unique_representation import UniqueRepresentation
 
 from . import sfa
 
-QQt = FractionField(QQ['t'])
+QQt = PolynomialRing(QQ, 't').fraction_field()
 
 p_to_m_cache = {}
 m_to_p_cache = {}

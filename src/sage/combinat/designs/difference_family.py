@@ -2061,10 +2061,10 @@ def skew_supplementary_difference_set_over_polynomial_ring(n, existence=False, c
     mod, poly, exp, order, ind1, ind2, ind3, ind4 = data[n]
 
     from sage.rings.finite_rings.integer_mod_ring import Zmod
+    from sage.rings.polynomial.polynomial_ring import polygen
 
     Z3 = Zmod(mod)
-    R = ZZ['x']
-    x = R.gen()
+    x = polygen(ZZ, 'x')
     F = Z3.extension(poly(x))
 
     H = [F.gen() ** (exp * i) for i in range(order)]

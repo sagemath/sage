@@ -14,12 +14,13 @@ r"""
 from sage.combinat.dyck_word import DyckWords
 from sage.combinat.partition import _Partitions
 from sage.misc.cachefunc import cached_function
+from sage.misc.lazy_import import lazy_import
 from sage.misc.misc_c import prod
 from sage.rings.integer_ring import ZZ
 from sage.rings.polynomial.laurent_polynomial_ring import LaurentPolynomialRing
 from sage.rings.polynomial.polynomial_ring import polygen
 from sage.structure.element import parent
-from sage.misc.lazy_import import lazy_import
+
 lazy_import('sage.symbolic.ring', 'SymbolicRing')
 
 
@@ -1040,15 +1041,15 @@ def number_of_irreducible_polynomials(n, q=None, m=1):
 
     if q is None:
         from sage.rings.rational_field import QQ
-        q = QQ['q'].gen()  # we produce an integer-valued polynomial in q, but it does not necessarily have integer coefficients
+        q = polygen(QQ, 'q')  # we produce an integer-valued polynomial in q, but it does not necessarily have integer coefficients
 
     if m == 1:
         from sage.arith.misc import moebius
         r = sum((moebius(n//d) * q**d for d in n.divisors()), parent(q).zero())
         return r // n
 
-    from sage.functions.other import binomial
     from sage.combinat.partition import Partitions
+    from sage.functions.other import binomial
 
     def monic_reducible(irreducible, d):
         """

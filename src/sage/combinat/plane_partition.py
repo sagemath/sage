@@ -27,21 +27,22 @@ AUTHORS:
 from __future__ import annotations
 from typing import NewType, TYPE_CHECKING
 
-from sage.structure.richcmp import richcmp, richcmp_method
+from sage.arith.misc import Sigma, binomial, factorial
 from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
 from sage.combinat.tableau import Tableau
 from sage.misc.inherit_comparison import InheritComparisonClasscallMetaclass
 from sage.misc.lazy_import import lazy_import
 from sage.misc.misc_c import prod
 from sage.rings.integer import Integer
-from sage.structure.list_clone import ClonableArray
-from sage.structure.parent import Parent
-from sage.structure.unique_representation import UniqueRepresentation
 from sage.rings.integer_ring import ZZ
-from sage.arith.misc import Sigma, binomial, factorial
+from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.sets.disjoint_union_enumerated_sets import DisjointUnionEnumeratedSets
 from sage.sets.family import Family
 from sage.sets.non_negative_integers import NonNegativeIntegers
+from sage.structure.list_clone import ClonableArray
+from sage.structure.parent import Parent
+from sage.structure.richcmp import richcmp, richcmp_method
+from sage.structure.unique_representation import UniqueRepresentation
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -1756,7 +1757,7 @@ class PlanePartitions_box(PlanePartitions):
         from sage.rings.polynomial.cyclotomic import cyclotomic_value
 
         if q is None:
-            R = ZZ['q']
+            R = PolynomialRing(ZZ, 'q')
             q = R.gen()
         else:
             R = q.parent()

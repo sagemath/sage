@@ -29,20 +29,21 @@ Representations of the symmetric group
 #                  https://www.gnu.org/licenses/
 # ****************************************************************************
 
-from sage.misc.lazy_import import lazy_import
-from sage.misc.functional import sqrt
 from sage.combinat.partition import Partition, Partitions
 from sage.combinat.permutation import Permutation, Permutations, from_cycles
 from sage.combinat.tableau import StandardTableaux, Tableau
 from sage.matrix.constructor import matrix
 from sage.misc.cachefunc import cached_method
+from sage.misc.functional import sqrt
 from sage.misc.lazy_attribute import lazy_attribute
+from sage.misc.lazy_import import lazy_import
 from sage.rings.integer_ring import ZZ
+from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.rings.rational_field import QQ
-from sage.structure.parent import Parent
-from sage.structure.element import Element
-from sage.structure.unique_representation import UniqueRepresentation
 from sage.sets.finite_enumerated_set import FiniteEnumeratedSets
+from sage.structure.element import Element
+from sage.structure.parent import Parent
+from sage.structure.unique_representation import UniqueRepresentation
 
 lazy_import("sage.combinat.yang_baxter_graph", "YangBaxterGraph_partition")
 lazy_import("sage.groups.perm_gps.constructor", "PermutationGroupElement", as_='PermutationConstructor')
@@ -1144,7 +1145,6 @@ class UnitaryRepresentation(SymmetricGroupRepresentation_generic_class):
             [       1        4]
             [       0 2*z2 + 2]
         """
-        from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
         G = Permutations(self._n)
         F = self._ring
         rho = self._specht.representation_matrix
@@ -1365,7 +1365,6 @@ class GarsiaProcesiModule(UniqueRepresentation, QuotientRing_generic, SymmetricG
 
         # Construct the Tanisaki ideal
         from sage.combinat.sf.sf import SymmetricFunctions
-        from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
         from itertools import combinations
         n = SGA.n
 
@@ -1536,7 +1535,7 @@ class GarsiaProcesiModule(UniqueRepresentation, QuotientRing_generic, SymmetricG
             ....:     assert f.map_coefficients(lambda c: R(c(~q)*q^d)) == s(Qp[la])
         """
         from sage.combinat.sf.sf import SymmetricFunctions
-        R = QQ['q']
+        R = PolynomialRing(QQ, 'q')
         q = R.gen()
         Sym = SymmetricFunctions(R)
         p = Sym.p()
@@ -1567,7 +1566,7 @@ class GarsiaProcesiModule(UniqueRepresentation, QuotientRing_generic, SymmetricG
             ....:             for d, D in GP.graded_decomposition().items())
             True
         """
-        q = QQ['q'].gen()
+        q = PolynomialRing(QQ, 'q').gen()
         G = self._semigroup
         B = self.basis()
         from sage.modules.free_module_element import vector
@@ -1662,8 +1661,10 @@ class GarsiaProcesiModule(UniqueRepresentation, QuotientRing_generic, SymmetricG
             [       0        0        0        0        0        1]
         """
         if q is None:
-            q = self.base_ring()['q'].gen()
-        R = q.parent()
+            R = PolynomialRing(self.base_ring(), 'q')
+            q = R.gen()
+        else:
+            R = q.parent()
         return matrix(R, [q**b.degree() * (elt * b).to_vector().change_ring(R)
                           for b in self.basis()])
 
@@ -1678,7 +1679,7 @@ class GarsiaProcesiModule(UniqueRepresentation, QuotientRing_generic, SymmetricG
             sage: GP311.graded_brauer_character()
             (6*q^3 + 9*q^2 + 4*q + 1, q + 1, q^3 - q^2 - q + 1)
         """
-        q = QQ['q'].gen()
+        q = PolynomialRing(QQ, 'q').gen()
         return sum(q**d * SM.brauer_character() for d, SM in self._graded_decomposition.items())
 
     class Element(QuotientRing_generic.Element):
