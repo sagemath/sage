@@ -759,8 +759,9 @@ def is_transitive(g, certificate=False):
     r"""
     Check whether the digraph is transitive.
 
-    A digraph is transitive if for any pair of vertices `u,v\in G` linked by a
-    `uv`-path the edge `uv` belongs to `G`.
+    A digraph is transitive if for any pair of distinct vertices `u,v\in G`
+    linked by a `uv`-path the edge `uv` belongs to `G`. Loops and multiple edges
+    are ignored.
 
     INPUT:
 
@@ -794,6 +795,37 @@ def is_transitive(g, certificate=False):
         True
         sage: digraphs.RandomDirectedGNP(20,.2).transitive_closure().is_transitive()    # needs networkx
         True
+
+    TESTS:
+
+    Loops and multiple edges are ignored::
+
+        sage: D = DiGraph([(0, 1), (1, 2)], loops=True)
+        sage: D.transitive_closure().is_transitive()
+        True
+        sage: D.add_edge(0, 0)
+        sage: D.is_transitive()
+        False
+        sage: D.is_transitive(certificate=True)
+        (0, 2)
+        sage: D = DiGraph([(0, 1), (0, 1), (1, 2)], multiedges=True)
+        sage: D.is_transitive(certificate=True)
+        (0, 2)
+        sage: D.add_edge(0, 2)
+        sage: D.is_transitive(certificate=True)
+        True
+
+    The answer is the same as for the underlying simple digraph::
+
+        sage: for D in digraphs(3):
+        ....:     answer = D.is_transitive(certificate=True)
+        ....:     D.allow_loops(True)
+        ....:     D.allow_multiple_edges(True)
+        ....:     for u in D:
+        ....:         D.add_edge(u, u)
+        ....:         assert D.is_transitive(certificate=True) == answer
+        ....:     D.add_edges(D.edges(sort=False))
+        ....:     assert D.is_transitive(certificate=True) == answer
     """
     cdef int n = g.order()
     if n <= 2:
@@ -828,14 +860,13 @@ def is_transitive(g, certificate=False):
         _ = simple_BFS(sd, u, distances, NULL, waiting_list, seen)
 
         # 2. Check whether the BFS reaches vertices that are not in the closed
-        # neighborhood of u.
-        if bitset_len(seen) != out_degree(sd, u) + 1:
-            if certificate:
-                bitset_discard(seen, u)
-                for i in range(out_degree(sd, u)):
-                    bitset_discard(seen, sd.neighbors[u][i])
-                v = bitset_first(seen)
-
+        # neighborhood of u. The out degree cannot tell, since it also counts
+        # loops and multiple edges.
+        bitset_discard(seen, u)
+        for i in range(out_degree(sd, u)):
+            bitset_discard(seen, sd.neighbors[u][i])
+        if not bitset_isempty(seen):
+            v = bitset_first(seen)
             bitset_free(seen)
             if not isinstance(g, StaticSparseBackend):
                 free_short_digraph(sd)

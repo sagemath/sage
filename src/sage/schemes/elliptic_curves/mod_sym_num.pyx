@@ -1,3 +1,4 @@
+# sage.doctest: needs database_cremona_mini_ellcurve
 # cdivision=False
 # cython: cdivision_warnings=False
 # cython: profile=False

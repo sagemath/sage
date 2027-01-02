@@ -28,6 +28,7 @@ from sage.categories.principal_ideal_domains import PrincipalIdealDomains
 from sage.categories.rings import Rings
 from sage.matrix.constructor import matrix
 from sage.matrix.matrix_space import MatrixSpace
+from sage.misc.cachefunc import CachedFunction
 from sage.misc.functional import denominator, is_even
 from sage.misc.lazy_import import lazy_import
 from sage.modules.free_module_element import vector
@@ -542,7 +543,30 @@ class QuadraticForm(SageObject):
             Traceback (most recent call last):
             ....
             TypeError: wrong input for QuadraticForm
+
+        External initializations are also recorded for forms defined by a
+        matrix::
+
+            sage: Q = QuadraticForm(matrix(ZZ, [[2, 0], [0, 2]]))
+            sage: Q.list_external_initializations()
+            []
+            sage: Q.set_number_of_automorphisms(8)
+            sage: Q.list_external_initializations()
+            ['number_of_automorphisms']
+
+        Calling ``__init__`` again does not keep old values
+        (:issue:`5417`)::
+
+            sage: Q = QuadraticForm(ZZ, 3, [1, 0, 0, 1, 0, 1])
+            sage: Q.det()
+            8
+            sage: Q.__init__(ZZ, 2, [1, 0, -1])
+            sage: Q.det()
+            -4
         """
+        # Start without cached values, also when called again on ``self``
+        self._clear_cache()
+
         # Deal with:  QuadraticForm(ring, matrix)
         matrix_init_flag = False
         if R in Rings():
@@ -635,7 +659,6 @@ class QuadraticForm(SageObject):
         # -----------------------------------------------------------
 
         # Process possible forced initialization of various fields
-        self._external_initialization_list = []
         if unsafe_initialization:
 
             # Set the number of automorphisms
@@ -803,6 +826,60 @@ class QuadraticForm(SageObject):
             [ 1 2 3 ]
             [ * 4 17 ]
             [ * * 6 ]
+
+        TESTS:
+
+        Cached values are recomputed after a coefficient has changed
+        (:issue:`5417`)::
+
+            sage: Q = QuadraticForm(ZZ, 3, [1, 0, 0, 1, 0, 1])
+            sage: Q.det(), Q.level(), Q.is_positive_definite()
+            (8, 4, True)
+            sage: Q[0, 0] = -5
+            sage: Q.det(), Q.level(), Q.is_positive_definite()
+            (-40, 20, False)
+
+            sage: # needs sage.libs.pari
+            sage: Q = QuadraticForm(ZZ, 2, [1, 0, 1])
+            sage: Q.number_of_automorphisms(), Q.theta_series(5)
+            (8, 1 + 4*q + 4*q^2 + 4*q^4 + O(q^5))
+            sage: Q.basis_of_short_vectors(show_lengths=True)[1]
+            (1, 1)
+            sage: Q[1, 1] = 3
+            sage: Q.number_of_automorphisms(), Q.theta_series(5)
+            (4, 1 + 2*q + 2*q^3 + 6*q^4 + O(q^5))
+            sage: Q.basis_of_short_vectors(show_lengths=True)[1]
+            (1, 3)
+
+        This also holds for references to cached methods::
+
+            sage: # needs sage.libs.pari
+            sage: from copy import deepcopy
+            sage: Q = DiagonalQuadraticForm(ZZ, [1, 3, 5])
+            sage: Q.basis_of_short_vectors(show_lengths=True)[1]
+            (1, 3, 5)
+            sage: for form in [Q, deepcopy(Q)]:
+            ....:     f = form.basis_of_short_vectors
+            ....:     for c in [1, 2, 4]:
+            ....:         form[0, 0] = c
+            ....:         print(f(show_lengths=True)[1])
+            (1, 3, 5)
+            (2, 3, 5)
+            (3, 4, 5)
+            (1, 3, 5)
+            (2, 3, 5)
+            (3, 4, 5)
+
+        Nothing is forgotten if the coefficient cannot be set::
+
+            sage: Q = QuadraticForm(ZZ, 2, [1, 0, 5], unsafe_initialization=True,
+            ....:                   determinant=0)
+            sage: Q[0, 0] = 1/2
+            Traceback (most recent call last):
+            ...
+            RuntimeError: this coefficient cannot be coerced to an element of the base ring for the quadratic form
+            sage: Q.det(), Q.list_external_initializations()
+            (0, ['determinant'])
         """
         # Unpack the list of indices
         i, j = ij
@@ -820,6 +897,56 @@ class QuadraticForm(SageObject):
             self.__coeffs[i * self.__n - i * (i - 1) // 2 + j - i] = self.__base_ring(coeff)
         except Exception:
             raise RuntimeError("this coefficient cannot be coerced to an element of the base ring for the quadratic form")
+
+        self._clear_cache()
+
+    def _clear_cache(self) -> None:
+        r"""
+        Forget all values that were computed from the coefficients.
+
+        This has to be called whenever a coefficient changes. Values that
+        were set externally, see :meth:`list_external_initializations`,
+        are forgotten as well.
+
+        EXAMPLES::
+
+            sage: Q = QuadraticForm(ZZ, 2, [1, 0, 5], unsafe_initialization=True,
+            ....:                   determinant=0)
+            sage: Q.det(), Q.list_external_initializations()
+            (0, ['determinant'])
+            sage: Q._clear_cache()
+            sage: Q.det(), Q.list_external_initializations()
+            (20, [])
+
+        TESTS:
+
+        Other attributes and a custom name are kept::
+
+            sage: Q = QuadraticForm(ZZ, 2, [1, 0, 1])
+            sage: Q.rename('my form')
+            sage: Q.note = 'my note'
+            sage: before = set(Q.__dict__)
+            sage: Q.det(), Q.level()
+            (4, 4)
+            sage: set(Q.__dict__) == before
+            False
+            sage: Q._clear_cache()
+            sage: set(Q.__dict__) == before
+            True
+            sage: Q, Q.note
+            (my form, 'my note')
+        """
+        data = ('_QuadraticForm__n', '_QuadraticForm__base_ring', '_QuadraticForm__coeffs')
+        for name, value in list(self.__dict__.items()):
+            if isinstance(value, CachedFunction):
+                # Do not delete the cached method, since there can be other
+                # references to it
+                value.clear_cache()
+            elif name.startswith(('_QuadraticForm__', '__')) and name not in data:
+                # The methods defined outside of this class use names
+                # without the class prefix
+                del self.__dict__[name]
+        self._external_initialization_list = []
 
     def __hash__(self) -> int:
         r"""
@@ -1462,8 +1589,16 @@ class QuadraticForm(SageObject):
             sage: Q = QuadraticForm(ZZ, 2, [1,2,3])
             sage: Q.coefficients()
             [1, 2, 3]
+
+        TESTS:
+
+        Changing the returned list does not change the quadratic form::
+
+            sage: Q.coefficients()[0] = 5
+            sage: Q.coefficients()
+            [1, 2, 3]
         """
-        return self.__coeffs
+        return self.__coeffs.copy()
 
     def det(self):
         r"""

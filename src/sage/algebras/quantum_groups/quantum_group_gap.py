@@ -38,6 +38,7 @@ from sage.libs.gap.libgap import libgap
 from sage.misc.cachefunc import cached_method
 from sage.misc.lazy_attribute import lazy_attribute
 from sage.misc.lazy_import import lazy_import
+from sage.rings.polynomial.polynomial_ring_constructor import PolynomialRing
 from sage.rings.rational_field import QQ
 from sage.sets.family import Family
 from sage.sets.non_negative_integers import NonNegativeIntegers
@@ -382,7 +383,7 @@ class QuantumGroup(UniqueRepresentation, Parent):
             self._libgap = R.QuantizedUEA()
             self._libgap_q = libgap.eval('_q')
             self._libgap_base = libgap.eval('QuantumField')
-            base_field = QQ['q'].fraction_field()
+            base_field = PolynomialRing(QQ, 'q').fraction_field()
             q = base_field.gen()
         else:
             base_field = q.parent()
@@ -1576,6 +1577,8 @@ class QuantumGroupModule(Parent, UniqueRepresentation):
             sage: V = Q.highest_weight_module([1,0])
             sage: T = tensor([V,V])
             sage: S = T.highest_weight_decomposition()[0]
+            sage: from sage.graphs.graph_latex import check_tkz_graph
+            sage: check_tkz_graph()  # random - depends on TeX installation
             sage: latex(S)
             \begin{tikzpicture}...
             ...

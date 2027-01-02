@@ -33,6 +33,7 @@ from itertools import repeat
 from sage.arith.misc import factorial
 from sage.categories.finite_enumerated_sets import FiniteEnumeratedSets
 from sage.categories.infinite_enumerated_sets import InfiniteEnumeratedSets
+from sage.categories.sets_cat import EmptySetError
 from sage.combinat.combinat import bell_number
 from sage.combinat.combinat import stirling_number2 as stirling2
 from sage.combinat.combinatorial_map import combinatorial_map
@@ -45,7 +46,7 @@ from sage.combinat.set_partition_iterator import (
 from sage.misc.inherit_comparison import InheritComparisonClasscallMetaclass
 from sage.misc.latex import latex
 from sage.misc.lazy_import import lazy_import
-from sage.misc.prandom import randint, random, sample
+from sage.misc.prandom import randint, randrange, sample
 from sage.rings.infinity import infinity
 from sage.rings.integer import Integer
 from sage.sets.disjoint_set import DisjointSet
@@ -2722,6 +2723,7 @@ class SetPartitions_set(SetPartitions):
             [{}]
             sage: SetPartitions([]).list()
             [{}]
+            sage: TestSuite(SetPartitions(0)).run()
         """
         self._set = s
         SetPartitions.__init__(self, category=FiniteEnumeratedSets())
@@ -2780,9 +2782,21 @@ class SetPartitions_set(SetPartitions):
             sage: s.parent() is S                                                       # needs sage.symbolic
             True
             sage: assert s in S, s                                                      # needs sage.symbolic
+
+        TESTS:
+
+        The empty set has exactly one set partition (this used to crash
+        Sage with a segmentation fault)::
+
+            sage: SetPartitions(0).random_element()
+            {}
+            sage: SetPartitions([]).random_element()
+            {}
         """
         base_set = list(self.base_set())
         N = len(base_set)
+        if not N:
+            return self.element_class(self, [], check=False)
         from sage.symbolic.constants import e
         c = float(e) * bell_number(N)
         # it would be much better to generate M in the way Knuth
@@ -2901,6 +2915,7 @@ class SetPartitions_setparts(SetPartitions_set):
 
             sage: S = SetPartitions(4, [2,2])
             sage: TestSuite(S).run()                                                    # needs sage.graphs sage.libs.flint
+            sage: TestSuite(SetPartitions(0, [])).run()                                 # needs sage.graphs sage.libs.flint
         """
         SetPartitions_set.__init__(self, s)
         self._parts = parts
@@ -3138,6 +3153,8 @@ class SetPartitions_setn(SetPartitions_set):
 
             sage: S = SetPartitions(5, 3)
             sage: TestSuite(S).run()
+            sage: TestSuite(SetPartitions(0, 0)).run()
+            sage: TestSuite(SetPartitions(4, 6)).run()
         """
         self._k = k
         SetPartitions_set.__init__(self, s)
@@ -3238,15 +3255,55 @@ class SetPartitions_setn(SetPartitions_set):
             sage: s.parent() is S
             True
             sage: assert s in S, s
+
+        TESTS:
+
+        The empty set has one set partition, with no blocks::
+
+            sage: SetPartitions(0, 0).random_element()
+            {}
+
+        An error is raised when there is no set partition with `k`
+        blocks, instead of returning one with fewer blocks::
+
+            sage: SetPartitions(4, 6).random_element()
+            Traceback (most recent call last):
+            ...
+            EmptySetError
+            sage: SetPartitions(2, 0).random_element()
+            Traceback (most recent call last):
+            ...
+            EmptySetError
+            sage: SetPartitions(0, 1).random_element()
+            Traceback (most recent call last):
+            ...
+            EmptySetError
+
+        The result is always in ``self``::
+
+            sage: all(SetPartitions(n, k).random_element() in SetPartitions(n, k)
+            ....:     for n in range(6) for k in range(n + 1) if k or not n)
+            True
+
+        The probabilities are right if the number of set partitions is too
+        large for a float. About three out of four of these elements are a
+        block of their own::
+
+            sage: S = SetPartitions(800, 700)
+            sage: any(len(b) == 1 for b in S.random_element() if max(b) > 780)
+            True
         """
         def re(N, k):
-            if N == 0:
-                return [[]]
-            if N == 1:
-                return [[0]]
-            if stirling2(N - 1, k - 1) > random() * stirling2(N, k):
+            # stirling2(N, k) is positive here, that is,
+            # N == k == 0 or N >= k > 0
+            if not N:
+                return []
+            if randrange(stirling2(N, k)) < stirling2(N - 1, k - 1):
+                # stirling2(N - 1, k - 1) is positive here
                 return [[N - 1]] + re(N - 1, k - 1)
 
+            # stirling2(N, k) > 1 or stirling2(N - 1, k - 1) == 0 here,
+            # so stirling2(N - 1, k) is positive
             p = re(N - 1, k)
             p[randint(0, len(p) - 1)].append(N - 1)
             return p
@@ -3254,6 +3311,8 @@ class SetPartitions_setn(SetPartitions_set):
         base_set = list(self.base_set())
         N = len(base_set)
         k = self._k
+        if not stirling2(N, k):
+            raise EmptySetError
         p = re(N, k)
         return self.element_class(self, [[base_set[e] for e in b] for b in p], check=False)
 

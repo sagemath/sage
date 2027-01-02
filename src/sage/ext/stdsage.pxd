@@ -29,7 +29,6 @@ cdef inline PY_NEW(type t):
     derived one, which reaches the base ``tp_new`` through the inheritance
     chain::
 
-        sage: # needs sage.misc.cython
         sage: cython(
         ....: '''
         ....: from sage.ext.stdsage cimport PY_NEW
