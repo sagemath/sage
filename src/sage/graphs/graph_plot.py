@@ -190,7 +190,7 @@ layout_options = {
         'A dictionary specifying the positions of the external face of the '
         'graph, used for Tutte embedding layout. If none specified, the '
         'external face is a regular polygon.',
-    'save_pos':
+    'set_pos':
         'Whether or not to save the computed position for the graph.',
     'dim':
         'The dimension of the layout -- 2 or 3.',
@@ -390,7 +390,7 @@ class GraphPlot(SageObject):
         This function is called implicitly by the code below::
 
             sage: g = Graph({0: [1, 2], 2: [3], 4: [0, 1]})
-            sage: g.graphplot(save_pos=True, layout='circular')  # indirect doctest
+            sage: g.graphplot(set_pos=True, layout='circular')  # indirect doctest
             GraphPlot object for Graph on 5 vertices
 
         The following illustrates the format of a position dictionary, but due
@@ -413,7 +413,7 @@ class GraphPlot(SageObject):
         .. PLOT::
 
             g = Graph({0: [1, 2], 2: [3], 4: [0, 1]})
-            g.graphplot(save_pos=True, layout='circular')  # indirect doctest
+            g.graphplot(set_pos=True, layout='circular')  # indirect doctest
             T = list(graphs.trees(7))
             t = T[3]
             P = t.plot(heights={0: [0], 1: [4, 5, 1], 2: [2], 3: [3, 6]})
@@ -431,7 +431,7 @@ class GraphPlot(SageObject):
             sage: set(map(type, flatten(gp._pos.values())))
             {<... 'float'>}
             sage: g = graphs.BullGraph()
-            sage: gp = g.graphplot(save_pos=True)
+            sage: gp = g.graphplot(set_pos=True)
             sage: set(map(type, flatten(gp._pos.values())))
             {<... 'float'>}
 
@@ -753,7 +753,7 @@ class GraphPlot(SageObject):
             ....:     E = G.edges(sort=True)
             ....:     for e0, e1, elab in E:
             ....:         G.set_edge_label(e0, e1, '%d %d' % (e0, e1))
-            ....:     gp = G.graphplot(save_pos=True, edge_labels=True)
+            ....:     gp = G.graphplot(set_pos=True, edge_labels=True)
             ....:     vx = gp._plot_components['vertices'][0].xdata
             ....:     vy = gp._plot_components['vertices'][0].ydata
             ....:     for elab in gp._plot_components['edge_labels']:

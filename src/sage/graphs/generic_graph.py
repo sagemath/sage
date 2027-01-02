@@ -4284,7 +4284,7 @@ class GenericGraph(GenericGraph_pyx):
             sage: G.get_pos()
             sage: G.get_pos() is None
             True
-            sage: P = G.plot(save_pos=True)                                             # needs sage.plot
+            sage: P = G.plot(set_pos=True)                                              # needs sage.plot
             sage: G.get_pos()                                                           # needs sage.plot
             {}
 
@@ -6367,7 +6367,7 @@ class GenericGraph(GenericGraph_pyx):
         EXAMPLES::
 
             sage: g = graphs.PathGraph(10)
-            sage: g.layout(layout='planar', save_pos=True, test=True)
+            sage: g.layout(layout='planar', set_pos=True, test=True)
             {0: [0, 8],
              1: [8, 1],
              2: [1, 0],
@@ -6379,16 +6379,16 @@ class GenericGraph(GenericGraph_pyx):
              8: [1, 6],
              9: [2, 5]}
             sage: g = graphs.BalancedTree(3, 4)                                         # needs networkx
-            sage: pos = g.layout(layout='planar', save_pos=True, test=True)             # needs networkx
+            sage: pos = g.layout(layout='planar', set_pos=True, test=True)              # needs networkx
             sage: pos[0]                                                                # needs networkx
             [0, 119]
             sage: pos[120]                                                              # needs networkx
             [21, 37]
             sage: g = graphs.CycleGraph(7)
-            sage: g.layout(layout='planar', save_pos=True, test=True)
+            sage: g.layout(layout='planar', set_pos=True, test=True)
             {0: [0, 5], 1: [5, 1], 2: [1, 0], 3: [4, 1], 4: [1, 1], 5: [2, 2], 6: [1, 2]}
             sage: g = graphs.CompleteGraph(5)
-            sage: g.layout(layout='planar', save_pos=True, test=True, set_embedding=True)
+            sage: g.layout(layout='planar', set_pos=True, test=True, set_embedding=True)
             Traceback (most recent call last):
             ...
             ValueError: Complete graph is not a planar graph
@@ -6434,11 +6434,11 @@ class GenericGraph(GenericGraph_pyx):
 
             sage: G = Graph([[0, 1, 2, 3], [[0, 1], [0, 2], [0, 3]]])
             sage: G.set_embedding({0: [1, 2, 3], 1: [0], 2: [0], 3: [0]})
-            sage: pos1 = G.layout('planar', save_pos=True)
+            sage: pos1 = G.layout('planar', set_pos=True)
             sage: G._check_embedding_validity()
             True
             sage: G.set_embedding({0: [3, 2, 1], 1: [0], 2: [0], 3: [0]})
-            sage: pos2 = G.layout('planar', save_pos=True)
+            sage: pos2 = G.layout('planar', set_pos=True)
             sage: pos1 == pos2
             False
 
@@ -6610,7 +6610,7 @@ class GenericGraph(GenericGraph_pyx):
         EXAMPLES::
 
             sage: D = graphs.DodecahedralGraph()
-            sage: pos = D.layout(layout='planar', save_pos=True)
+            sage: pos = D.layout(layout='planar', set_pos=True)
             sage: D.is_drawn_free_of_edge_crossings()
             True
         """
@@ -22123,8 +22123,9 @@ class GenericGraph(GenericGraph_pyx):
         opts = self.latex_options()
         opts.set_options(**kwds)
 
-    def layout(self, layout=None, pos=None, dim=2, save_pos=False, **options):
-        """
+    @rename_keyword(deprecation=43566, save_pos='set_pos')
+    def layout(self, layout=None, pos=None, dim=2, set_pos=False, **options):
+        r"""
         Return a layout for the vertices of this graph.
 
         INPUT:
@@ -22140,7 +22141,7 @@ class GenericGraph(GenericGraph_pyx):
         - ``dim`` -- integer (default: `2`); the number of dimensions of the
           layout, `2` or `3`
 
-        - ``save_pos`` -- boolean (default: ``False``); whether to save the
+        - ``set_pos`` -- boolean (default: ``False``); whether to save the
           positions
 
         - ``**options`` -- layout options (see below)
@@ -22154,7 +22155,7 @@ class GenericGraph(GenericGraph_pyx):
 
         Otherwise use the default layout (usually the spring layout).
 
-        If ``save_pos = True``, the layout is saved for later use.
+        If ``set_pos = True``, the layout is saved for later use.
 
         EXAMPLES::
 
@@ -22165,7 +22166,7 @@ class GenericGraph(GenericGraph_pyx):
              ('1', 0): [0.89..., -0.42...],
              ('1', 1): [2.26..., -0.87...]}
 
-            sage: g.layout(layout='acyclic_dummy', save_pos=True)
+            sage: g.layout(layout='acyclic_dummy', set_pos=True)
             {('0', 0): [0.3..., 0],
              ('0', 1): [0.3..., 1],
              ('1', 0): [0.6..., 0],
@@ -22207,7 +22208,7 @@ class GenericGraph(GenericGraph_pyx):
             option iterations : The number of times to execute the spring layout algorithm.
             option layout : A layout algorithm -- one of: ...
             option prog : Which graphviz layout program to use -- one of "circo", "dot", "fdp", "neato", or "twopi".
-            option save_pos : Whether or not to save the computed position for the graph.
+            option set_pos : Whether or not to save the computed position for the graph.
             option spring : Use spring layout to finalize the current 'ranked' layout.
             option tree_orientation : The direction of tree branches -- 'up', 'down', 'left' or 'right'.
             option tree_root : A vertex designation for drawing trees. A vertex of the tree to be used as the root for the ``layout='tree'`` option. If no root is specified, then one is chosen close to the center of the tree. Ignored unless ``layout='tree'``.
@@ -22239,8 +22240,21 @@ class GenericGraph(GenericGraph_pyx):
 
             sage: for style in ('spring', 'planar', 'circular', 'forest'):
             ....:     for G in [Graph([(1, 2)]), Graph([(1, 2), (2, 3), (3, 4)])]:
-            ....:         pos = G.layout(style, save_pos=True)
+            ....:         pos = G.layout(style, set_pos=True)
             ....:         assert G._pos is not None
+
+        The ``save_pos`` keyword is deprecated in favour of ``set_pos``
+        (:issue:`43566`)::
+
+            sage: g = digraphs.ButterflyGraph(1)
+            sage: g.layout(layout='acyclic_dummy', save_pos=True)
+            doctest:warning...
+            DeprecationWarning: use the option 'set_pos' instead of 'save_pos'
+            See https://github.com/sagemath/sage/issues/43566 for details.
+            {('0', 0): [0.3..., 0],
+             ('0', 1): [0.3..., 1],
+             ('1', 0): [0.6..., 0],
+             ('1', 1): [0.6..., 1]}
 
         .. SEEALSO::
 
@@ -22261,7 +22275,7 @@ class GenericGraph(GenericGraph_pyx):
         if len(pos) < self.order():
             pos = self.layout_extend_randomly(pos, dim=dim)
 
-        if save_pos:
+        if set_pos:
             self.set_pos(pos, dim=dim)
         return pos
 
@@ -23496,7 +23510,7 @@ class GenericGraph(GenericGraph_pyx):
              7: (-0.29..., -0.40...),
              8: (0.29..., -0.40...),
              9: (0.47..., 0.15...)}
-            sage: P = G.plot(save_pos=True, layout='spring')                            # needs sage.plot
+            sage: P = G.plot(set_pos=True, layout='spring')                             # needs sage.plot
 
         The following illustrates the format of a position dictionary::
 

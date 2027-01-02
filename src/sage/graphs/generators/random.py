@@ -2242,7 +2242,7 @@ def RandomTriangulation(n, set_position=False, k=3, seed=None, immutable=False):
     assert graph.n_edges() == 3*n - 3 - k
     assert graph.n_vertices() == n
     if set_position:
-        graph.layout(layout='planar', save_pos=True)
+        graph.layout(layout='planar', set_pos=True)
     return graph.copy(immutable=True) if immutable else graph
 
 
