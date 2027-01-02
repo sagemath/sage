@@ -208,6 +208,15 @@ cdef class SplitTree:
             sage: H.is_isomorphic(G)
             True
 
+        Check the marker ranges on a path with many internal nodes::
+
+            sage: G = graphs.PathGraph(64)
+            sage: ST = split_tree(G)
+            sage: len(ST.nodes()), all(len(ST.markers(u)) == 3 for u in ST.nodes())
+            (62, True)
+            sage: ST.accessibility_graph() == G
+            True
+
         The construction is correct with and without internal validation tests::
 
             sage: from sage.graphs.graph_decompositions.split_decomposition import GP2012
@@ -258,9 +267,10 @@ cdef class SplitTree:
         cdef vector[int] mn = exported['node_marker_neighbour']
         cdef vector[int] es = exported['node_edge_start']
         cdef vector[int] ep = exported['node_edge_pairs']
-        cdef int j, c
+        cdef int i, j
         for j, kind in enumerate(exported['node_kind']):
-            markers = [name(c) for c in mn[ms[j]:ms[j + 1]]]
+            # Slicing mn would convert the entire vector to a Python list for each node.
+            markers = [name(mn[i]) for i in range(ms[j], ms[j + 1])]
             prime_edges = [(name(ep[2 * e]), name(ep[2 * e + 1]))
                            for e in range(es[j], es[j + 1])]
             centre = name(exported['node_star_centre'][j]) if kind == 2 else None
