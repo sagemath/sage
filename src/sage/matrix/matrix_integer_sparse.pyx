@@ -898,8 +898,8 @@ cdef class Matrix_integer_sparse(Matrix_sparse):
         - ``var`` -- (default: ``'x'``) the name of the variable
           of the polynomial
 
-        - ``algorithm`` -- (default: ``'flint'`` up to 1000 rows, ``'linbox'``
-          above) one of ``'flint'``, ``'linbox'``, or an algorithm accepted by
+        - ``algorithm`` -- (default: ``'flint'``) one of ``'flint'``,
+          ``'linbox'``, or an algorithm accepted by
           :meth:`sage.matrix.matrix_sparse.Matrix_sparse.charpoly`
 
         EXAMPLES::
@@ -936,8 +936,7 @@ cdef class Matrix_integer_sparse(Matrix_sparse):
         cdef Polynomial_integer_dense_flint g
 
         if algorithm is None:
-            # above 1000 rows, linbox does not make a dense copy and is faster
-            algorithm = 'flint' if self._nrows <= 1000 else 'linbox'
+            algorithm = 'flint'
 
         g = self.fetch('charpoly')
         if g is not None:
