@@ -4054,6 +4054,14 @@ class ParallelogramPolyominoes_size(
 
             sage: ParallelogramPolyominoes(4)
             Parallelogram polyominoes of size 4
+
+        TESTS:
+
+        The factory does not implement ``add_constraints``, so
+        ``_test_subset`` is skipped::
+
+            sage: TestSuite(ParallelogramPolyominoes(0)).run(skip='_test_subset')
+            sage: TestSuite(ParallelogramPolyominoes(4)).run(skip='_test_subset')
         """
         self._size = size
         ParentWithSetFactory.__init__(
@@ -4071,18 +4079,6 @@ class ParallelogramPolyominoes_size(
             Parallelogram polyominoes of size 4
         """
         return "Parallelogram polyominoes of size %s" % (self._size)
-
-    def _an_element_(self):
-        r"""
-        Return an element of a parallelogram polyomino of a given size.
-
-        EXAMPLES::
-
-            sage: PPS = ParallelogramPolyominoes(4)
-            sage: PPS.an_element() in PPS
-            True
-        """
-        return next(self.__iter__())
 
     def check_element(self, el, check):
         r"""
@@ -4125,7 +4121,16 @@ class ParallelogramPolyominoes_size(
             ....:     for i in range(1,7)
             ....: )
             True
+
+        TESTS::
+
+            sage: ParallelogramPolyominoes(0).cardinality()
+            0
+            sage: ParallelogramPolyominoes(-1).cardinality()
+            0
         """
+        if self.size() < 1:
+            return Integer(0)
         return catalan_number(self.size() - 1)
 
     def __iter__(self):
@@ -4141,7 +4146,16 @@ class ParallelogramPolyominoes_size(
             ....:     for pp in ParallelogramPolyominoes(4)
             ....: )
             True
+
+        TESTS::
+
+            sage: list(ParallelogramPolyominoes(0))
+            []
+            sage: list(ParallelogramPolyominoes(-1))
+            []
         """
+        if self.size() < 1:
+            return
         from sage.combinat.dyck_word import DyckWords
         for dyck in DyckWords(self.size() - 1):
             yield ParallelogramPolyomino.from_dyck_word(dyck)
