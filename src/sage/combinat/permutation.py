@@ -4841,8 +4841,20 @@ class Permutation(CombinatorialElement):
             [2, 1, 4, 3]
             sage: Permutation([1,2,3,4,5]).reverse()
             [5, 4, 3, 2, 1]
+
+        TESTS:
+
+        The reverse of a permutation in a set of permutations avoiding
+        some patterns need not be in that set::
+
+            sage: # needs sage.combinat
+            sage: P = Permutations(3, avoiding=[1, 3, 2])
+            sage: p = P([2, 3, 1]).reverse(); p
+            [1, 3, 2]
+            sage: p.parent()
+            Standard permutations
         """
-        return self.__class__(self.parent(), list(reversed(self)))
+        return Permutations()(list(reversed(self)))
 
     @combinatorial_map(order=2, name='complement')
     def complement(self):
@@ -4858,9 +4870,21 @@ class Permutation(CombinatorialElement):
             [3, 2, 1]
             sage: Permutation([1, 3, 2]).complement()
             [3, 1, 2]
+
+        TESTS:
+
+        The complement of a permutation in a set of permutations avoiding
+        some patterns need not be in that set::
+
+            sage: # needs sage.combinat
+            sage: P = Permutations(3, avoiding=[1, 3, 2])
+            sage: p = P([3, 1, 2]).complement(); p
+            [1, 3, 2]
+            sage: p.parent()
+            Standard permutations
         """
         n = len(self)
-        return self.__class__(self.parent(), [n - x + 1 for x in self])
+        return Permutations()([n - x + 1 for x in self])
 
     @combinatorial_map(name='permutation poset')
     def permutation_poset(self):
@@ -8038,6 +8062,37 @@ class StandardPermutations_n(StandardPermutations_n_abstract):
 
         __invert__ = inverse
 
+        @combinatorial_map(order=2, name='reverse')
+        def reverse(self):
+            r"""
+            Return the permutation obtained by reversing the list.
+
+            EXAMPLES::
+
+                sage: P = Permutations(4)
+                sage: P([3,4,1,2]).reverse()
+                [2, 1, 4, 3]
+                sage: P([3,4,1,2]).reverse().parent() is P
+                True
+            """
+            return self.__class__(self.parent(), list(reversed(self)))
+
+        @combinatorial_map(order=2, name='complement')
+        def complement(self):
+            r"""
+            Return the complement of ``self``.
+
+            EXAMPLES::
+
+                sage: P = Permutations(3)
+                sage: P([1,3,2]).complement()
+                [3, 1, 2]
+                sage: P([1,3,2]).complement().parent() is P
+                True
+            """
+            n = len(self)
+            return self.__class__(self.parent(), [n - x + 1 for x in self])
+
         def apply_simple_reflection_left(self, i):
             r"""
             Return ``self`` multiplied by the simple reflection ``s[i]``
@@ -9744,6 +9799,31 @@ class StandardPermutations_avoiding_generic(StandardPermutations_n_abstract):
             ([2, 1, 3], [1, 2, 3])
         """
         return self._a
+
+    @rename_keyword(deprecation=35233, check_input='check')
+    def _element_constructor_(self, x, check=True):
+        """
+        Construct an element of ``self`` from ``x``.
+
+        TESTS::
+
+            sage: # needs sage.combinat
+            sage: P = Permutations(4, avoiding=[1, 3, 2])
+            sage: P([2, 1])
+            [2, 1, 3, 4]
+            sage: P([1, 3, 2])
+            Traceback (most recent call last):
+            ...
+            ValueError: [1, 3, 2, 4] contains the pattern [1, 3, 2]
+            sage: P([1, 3, 2], check=False)
+            [1, 3, 2, 4]
+        """
+        x = super()._element_constructor_(x, check=check)
+        if check:
+            for p in self._a:
+                if not x.avoids(p):
+                    raise ValueError(f"{x} contains the pattern {p}")
+        return x
 
     def __contains__(self, x):
         """
