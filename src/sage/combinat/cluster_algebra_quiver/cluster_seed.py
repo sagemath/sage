@@ -53,6 +53,7 @@ from sage.sets.set import Set
 from sage.combinat.cluster_algebra_quiver.quiver_mutation_type import QuiverMutationType_Irreducible, QuiverMutationType_Reducible
 from sage.combinat.cluster_algebra_quiver.mutation_type import is_mutation_finite
 from random import randint
+from sage.misc.decorators import rename_keyword
 from sage.misc.lazy_import import lazy_import
 from sage.misc.misc_c import prod
 from sage.matrix.special import identity_matrix
@@ -1034,7 +1035,8 @@ class ClusterSeed(SageObject):
             name += ' with %s frozen variables' % self._m
         return name
 
-    def plot(self, circular=False, mark=None, save_pos=False, force_c=False, with_greens=False, add_labels=False):
+    @rename_keyword(deprecation=12345, save_pos='set_pos')
+    def plot(self, circular=False, mark=None, set_pos=False, force_c=False, with_greens=False, add_labels=False):
         r"""
         Return the plot of the quiver of ``self``.
 
@@ -1044,7 +1046,7 @@ class ClusterSeed(SageObject):
           circular plot is chosen, otherwise >>spring<< is used
         - ``mark`` -- (default: ``None``) if set to i, the vertex i is
           highlighted
-        - ``save_pos`` -- boolean (default: ``False``); if ``True``, the
+        - ``set_pos`` -- boolean (default: ``False``); if ``True``, the
           positions of the vertices are saved
         - ``force_c`` -- boolean (default: ``False``); if ``True``, will show
           the frozen vertices even if they were never initialized
@@ -1062,6 +1064,17 @@ class ClusterSeed(SageObject):
             Graphics object consisting of 15 graphics primitives
             sage: S.plot(circular=True, mark=1)                                         # needs sage.plot sage.symbolic
             Graphics object consisting of 15 graphics primitives
+
+        TESTS:
+
+        The ``save_pos`` keyword is deprecated in favour of ``set_pos``
+        (:issue:`12345`)::
+
+            sage: S = ClusterSeed(['A',5])
+            sage: P = S.plot(save_pos=True)
+            doctest:warning...
+            DeprecationWarning: use the option 'set_pos' instead of 'save_pos'
+            See https://github.com/sagemath/sage/issues/12345 for details.
         """
         greens = []
         if with_greens:
@@ -1075,10 +1088,11 @@ class ClusterSeed(SageObject):
         else:
             quiver = self.quiver()
 
-        return quiver.plot(circular=circular, mark=mark, save_pos=save_pos,
+        return quiver.plot(circular=circular, mark=mark, set_pos=set_pos,
                            greens=greens)
 
-    def show(self, fig_size=1, circular=False, mark=None, save_pos=False, force_c=False, with_greens=False, add_labels=False):
+    @rename_keyword(deprecation=12345, save_pos='set_pos')
+    def show(self, fig_size=1, circular=False, mark=None, set_pos=False, force_c=False, with_greens=False, add_labels=False):
         r"""
         Shows the plot of the quiver of ``self``.
 
@@ -1090,7 +1104,7 @@ class ClusterSeed(SageObject):
           circular plot is chosen, otherwise >>spring<< is used
         - ``mark`` -- (default: ``None``) if set to i, the vertex i is
           highlighted
-        - ``save_pos`` -- boolean (default: ``False``); if ``True``, the
+        - ``set_pos`` -- boolean (default: ``False``); if ``True``, the
           positions of the vertices are saved
         - ``force_c`` -- boolean (default: ``False``); if ``True``, will show
           the frozen vertices even if they were never initialized
@@ -1117,7 +1131,7 @@ class ClusterSeed(SageObject):
             quiver = self.quiver()
 
         quiver.show(fig_size=fig_size, circular=circular, mark=mark,
-                    save_pos=save_pos, greens=greens)
+                    set_pos=set_pos, greens=greens)
 
     def interact(self, fig_size=1, circular=True):
         r"""
@@ -1141,7 +1155,8 @@ class ClusterSeed(SageObject):
         """
         return cluster_interact(self, fig_size, circular, kind='seed')
 
-    def save_image(self, filename, circular=False, mark=None, save_pos=False):
+    @rename_keyword(deprecation=12345, save_pos='set_pos')
+    def save_image(self, filename, circular=False, mark=None, set_pos=False):
         r"""
         Save the plot of the underlying digraph of the quiver of ``self``.
 
@@ -1152,7 +1167,7 @@ class ClusterSeed(SageObject):
           circular plot is chosen, otherwise >>spring<< is used
         - ``mark`` -- (default: ``None``) if set to i, the vertex i is
           highlighted
-        - ``save_pos`` -- boolean (default: ``False``); if ``True``, the
+        - ``set_pos`` -- boolean (default: ``False``); if ``True``, the
           positions of the vertices are saved
 
         EXAMPLES::
@@ -1162,7 +1177,7 @@ class ClusterSeed(SageObject):
             sage: with tempfile.NamedTemporaryFile(suffix='.png') as f:                 # needs sage.plot sage.symbolic
             ....:     S.save_image(f.name)
         """
-        graph_plot = self.plot(circular=circular, mark=mark, save_pos=save_pos)
+        graph_plot = self.plot(circular=circular, mark=mark, set_pos=set_pos)
         graph_plot.save(filename=filename)
 
     def b_matrix(self):

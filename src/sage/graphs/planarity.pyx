@@ -204,7 +204,7 @@ def is_planar(g, kuratowski=False, set_pos=False, set_embedding=False, immutable
         if set_embedding:
             g._embedding = emb_dict
         if set_pos:
-            g.layout(layout='planar', save_pos=True, on_embedding=emb_dict)
+            g.layout(layout='planar', set_pos=True, on_embedding=emb_dict)
 
     gp_Free(&theGraph)
     if kuratowski:

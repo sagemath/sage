@@ -2228,7 +2228,7 @@ class IncidenceStructure(SageObject):
             for x in s:
                 g.add_edge((0, s), (1, x))
 
-        _ = g.plot(iterations=50000, save_pos=True)
+        _ = g.plot(iterations=50000, set_pos=True)
 
         # The values are rounded as TikZ does not like accuracy.
         return {k[1]: (round(x, 3), round(y, 3))

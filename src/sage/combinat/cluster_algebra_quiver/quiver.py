@@ -51,6 +51,7 @@ from sage.combinat.cluster_algebra_quiver.interact import cluster_interact
 from sage.graphs.digraph import DiGraph
 from sage.graphs.graph import Graph
 from sage.graphs.views import EdgesView
+from sage.misc.decorators import rename_keyword
 from sage.misc.lazy_import import lazy_import
 from sage.misc.misc_c import prod
 from sage.rings.infinity import infinity
@@ -548,8 +549,9 @@ class ClusterQuiver(SageObject):
             name += ' with %s frozen vertices' % self._m
         return name
 
+    @rename_keyword(deprecation=12345, save_pos='set_pos')
     def plot(self, circular=True, center=(0, 0), directed=True, mark=None,
-             save_pos=False, greens=[]):
+             set_pos=False, greens=[]):
         """
         Return the plot of the underlying digraph of ``self``.
 
@@ -563,7 +565,7 @@ class ClusterQuiver(SageObject):
           directed version is shown, otherwise the undirected
         - ``mark`` -- (default: ``None``) if set to i, the vertex i is
           highlighted
-        - ``save_pos`` -- boolean (default: ``False``); if ``True``, the
+        - ``set_pos`` -- boolean (default: ``False``); if ``True``, the
           positions of the vertices are saved
         - ``greens`` -- (default: ``[]``) if set to a list, will display the green
           vertices as green
@@ -577,6 +579,17 @@ class ClusterQuiver(SageObject):
             Graphics object consisting of 15 graphics primitives
             sage: Q.plot(circular=True, mark=1)
             Graphics object consisting of 15 graphics primitives
+
+        TESTS:
+
+        The ``save_pos`` keyword is deprecated in favour of ``set_pos``
+        (:issue:`12345`)::
+
+            sage: Q = ClusterQuiver(['A',5])
+            sage: P = Q.plot(save_pos=True)
+            doctest:warning...
+            DeprecationWarning: use the option 'set_pos' instead of 'save_pos'
+            See https://github.com/sagemath/sage/issues/12345 for details.
         """
         from sage.plot.colors import rainbow
         from sage.graphs.graph_generators import GraphGenerators
@@ -677,7 +690,8 @@ class ClusterQuiver(SageObject):
 
         return dg.plot(**options)
 
-    def show(self, fig_size=1, circular=False, directed=True, mark=None, save_pos=False, greens=[]):
+    @rename_keyword(deprecation=12345, save_pos='set_pos')
+    def show(self, fig_size=1, circular=False, directed=True, mark=None, set_pos=False, greens=[]):
         """
         Show the plot of the underlying digraph of ``self``.
 
@@ -691,7 +705,7 @@ class ClusterQuiver(SageObject):
           version is shown, otherwise the undirected
         - ``mark`` -- boolean (default: ``None``); if set to i, the vertex i is
           highlighted
-        - ``save_pos`` -- boolean (default: ``False``); if ``True``, the
+        - ``set_pos`` -- boolean (default: ``False``); if ``True``, the
           positions of the vertices are saved
         - ``greens`` -- (default: ``[]``) if set to a list, will display the
           green vertices as green
@@ -703,7 +717,7 @@ class ClusterQuiver(SageObject):
         """
         n, m = self._n, self._m
         plot = self.plot(circular=circular, directed=directed,
-                         mark=mark, save_pos=save_pos, greens=greens)
+                         mark=mark, set_pos=set_pos, greens=greens)
         if circular:
             plot.show(figsize=[fig_size*3*(n+m)/4+1, fig_size*3*(n+m)/4+1])
         else:
@@ -818,7 +832,7 @@ class ClusterQuiver(SageObject):
             M3 = matrix(self.m(), self.m())
             M = block_matrix([[M1, -M2.transpose()], [M2, M3]])
         dg = self.digraph()
-        dg.plot(save_pos=True)
+        dg.plot(set_pos=True)
         PP = dg.get_pos()
         m = M.ncols()
 
