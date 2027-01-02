@@ -1387,7 +1387,7 @@ cdef class Matrix_integer_dense(Matrix_dense):
 
         - ``var`` -- a variable name
 
-        - ``algorithm`` -- (default: ``'linbox'``) either ``'generic'``,
+        - ``algorithm`` -- (default: ``'flint'``) either ``'generic'``,
           ``'flint'`` or ``'linbox'``
 
         EXAMPLES::
@@ -1397,7 +1397,7 @@ cdef class Matrix_integer_dense(Matrix_dense):
             x^6 - 105*x^5 - 630*x^4
             sage: f(A) == 0
             True
-            sage: g = A.charpoly(algorithm='flint')
+            sage: g = A.charpoly(algorithm='linbox')
             sage: f == g
             True
             sage: n=20; A = Mat(ZZ,n)(range(n^2))
@@ -1428,7 +1428,7 @@ cdef class Matrix_integer_dense(Matrix_dense):
             x^2 - 3*x - 2
             sage: A.charpoly('y')
             y^2 - 3*y - 2
-            sage: A._cache['charpoly_linbox']
+            sage: A._cache['charpoly_flint']
             x^2 - 3*x - 2
 
         Test corner cases::
@@ -1455,6 +1455,12 @@ cdef class Matrix_integer_dense(Matrix_dense):
             sage: matrix([0]).charpoly('x', 'generic')
             x
 
+        Check that :issue:`35846` is fixed::
+
+            sage: A = block_diagonal_matrix([jordan_block(0, 20)] * 2)
+            sage: A.charpoly()
+            x^40
+
         Consistency on random inputs::
 
             sage: for _ in range(100):
@@ -1473,7 +1479,7 @@ cdef class Matrix_integer_dense(Matrix_dense):
         cdef Polynomial_integer_dense_flint g
 
         if algorithm is None:
-            algorithm = 'linbox'
+            algorithm = 'flint'
 
         cache_key = 'charpoly_%s' % algorithm
         g = self.fetch(cache_key)
