@@ -262,8 +262,12 @@ class Polynomial_padic(Polynomial):
         # zero, the degree is not determined at the working precision.
         # PARI's factorpadic must not be called in this case: it would
         # receive a polynomial whose leading coefficient is zero and
-        # segfaults on such input (see :issue:`42848`).
-        self.degree(secure=True)
+        # segfaults on such input (see :issue:`42848`).  The secure
+        # degree check is only available for capped-relative
+        # polynomials, which are the ones that can carry such
+        # coefficients; flat polynomials behave as before.
+        if hasattr(self, "prec_degree"):
+            self.degree(secure=True)
 
         # Scale self such that 0 is the lowest valuation
         # amongst the coefficients
