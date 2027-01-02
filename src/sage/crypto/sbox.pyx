@@ -247,9 +247,11 @@ cdef class SBox(SageObject):
             sage: S = SBox(7,6,0,4,2,5,1,3)
             sage: loads(dumps(S)) == S
             True
+            sage: S == 1
+            False
         """
         if not isinstance(rhs, SBox):
-            raise NotImplemented
+            return NotImplemented
 
         cdef SBox other = <SBox> rhs
         return (self._S_list == other._S_list) and (self._big_endian == other._big_endian)
@@ -265,8 +267,13 @@ cdef class SBox(SageObject):
             sage: S = SBox(7,6,0,4,2,5,1,3)
             sage: S != S
             False
+            sage: S != 1
+            True
         """
-        return not self.__eq__(other)
+        result = self.__eq__(other)
+        if result is NotImplemented:
+            return NotImplemented
+        return not result
 
     cpdef list to_bits(self, x, n=None):
         """
