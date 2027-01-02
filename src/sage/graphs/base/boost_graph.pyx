@@ -1153,63 +1153,6 @@ cpdef shortest_paths(g, start, weight_function=None, algorithm=None):
     return (dist, pred)
 
 
-cdef get_predecessors(BoostWeightedGraph g, result, int_to_v, directed, weight_type):
-    r"""
-    Return the predecessor matrix from the distance matrix of the graph.
-
-    INPUT:
-
-    - ``g`` -- the input boost graph
-
-    - ``result`` -- the matrix of shortest distances
-
-    - ``int_to_v`` -- list; it is a mapping from `(0, \ldots, n-1)`
-      to the vertex set of the original sage graph
-
-    - ``directed`` -- boolean; whether the input graph is directed
-
-    - ``weight_type`` -- correct data type for edge weights
-
-    OUTPUT:
-
-    A dictionary of dictionaries ``pred`` such that ``pred[u][v]`` indicates
-    the predecessor  of `v` in the shortest path from `u` to `v`.
-
-    TESTS::
-
-        sage: from sage.graphs.base.boost_graph import johnson_shortest_paths
-        sage: g = Graph([(0, 1, 1), (1, 2, 2), (1, 3, 4), (2, 3, 1)], weighted=True)
-        sage: expected = {0: {0: None, 1: 0, 2: 1, 3: 2},
-        ....:             1: {0: 1, 1: None, 2: 1, 3: 2},
-        ....:             2: {0: 1, 1: 2, 2: None, 3: 2},
-        ....:             3: {0: 1, 1: 2, 2: 3, 3: None}}
-        sage: johnson_shortest_paths(g, distances=False, predecessors=True) == expected
-        True
-    """
-    cdef vector[pair[v_index, pair[v_index, double]]] edges
-    sig_on()
-    edges = g.edge_list()
-    sig_off()
-    cdef int N = g.num_verts()
-    cdef dict pred = {v: {v: None} for v in int_to_v}
-    import sys
-    for p in edges:
-        dst = weight_type(p.second.second)
-        # dst is the weight of the edge (u, v)
-        u = p.first
-        v = p.second.first
-        for k in range(N):
-            if result[k][u] == sys.float_info.max or result[k][v] == sys.float_info.max:
-                continue
-            if weight_type(result[k][u]) + dst == weight_type(result[k][v]):
-                pred[int_to_v[k]][int_to_v[v]] = int_to_v[u]
-            if directed:
-                continue
-            if weight_type(result[k][u]) == weight_type(result[k][v]) + dst:
-                pred[int_to_v[k]][int_to_v[u]] = int_to_v[v]
-    return pred
-
-
 cpdef johnson_shortest_paths(g, weight_function=None, distances=True, predecessors=False):
     r"""
     Use Johnson algorithm to solve the all-pairs-shortest-paths.
@@ -1305,6 +1248,28 @@ cpdef johnson_shortest_paths(g, weight_function=None, distances=True, predecesso
         sage: dist, pred = johnson_shortest_paths(g, predecessors=True)
         sage: dist[0], pred[0]
         ({0: 0.0, 1: 1.0, 2: 1.5}, {0: None, 1: 0, 2: 1})
+
+    The predecessors lead back to the source, even if some edges have weight 0
+    or if there is a cycle of weight 0 (:issue:`43415`)::
+
+        sage: g = Graph([(0, 1, 1), (1, 2, 0)], weighted=True)
+        sage: johnson_shortest_paths(g, distances=False, predecessors=True)
+        {0: {0: None, 1: 0, 2: 1},
+         1: {0: 1, 1: None, 2: 1},
+         2: {0: 1, 1: 2, 2: None}}
+        sage: g = DiGraph([(0, 1, 1), (1, 2, -1), (2, 1, 1)], weighted=True)
+        sage: johnson_shortest_paths(g, distances=False, predecessors=True)
+        {0: {0: None, 1: 0, 2: 1}, 1: {1: None, 2: 1}, 2: {1: 2, 2: None}}
+
+    Rounding errors do not matter when some weights are negative
+    (:issue:`43415`)::
+
+        sage: g = DiGraph([(0, 1, -0.6), (1, 2, -0.8), (0, 2, -0.8)], weighted=True)
+        sage: dist, pred = johnson_shortest_paths(g, predecessors=True)
+        sage: dist[0][2]  # tol 1e-14
+        -1.4
+        sage: pred
+        {0: {0: None, 1: 0, 2: 1}, 1: {1: None, 2: 1}, 2: {2: None}}
     """
     from sage.graphs.generic_graph import GenericGraph
     cdef dict dist = {}
@@ -1328,33 +1293,32 @@ cpdef johnson_shortest_paths(g, weight_function=None, distances=True, predecesso
     cdef BoostVecWeightedDiGraphU g_boost_dir
     cdef BoostVecWeightedGraph g_boost_und
     cdef int N = g.num_verts()
-    cdef vector[vector[double]] result
+    cdef result_all_pairs result
 
     if g.is_directed():
         correct_type = boost_weighted_graph_from_sage_graph(&g_boost_dir, g, v_to_int, weight_function)
         sig_on()
-        result = g_boost_dir.johnson_shortest_paths()
+        result = g_boost_dir.johnson_shortest_paths(predecessors)
         sig_off()
     else:
         correct_type = boost_weighted_graph_from_sage_graph(&g_boost_und, g, v_to_int, weight_function)
         sig_on()
-        result = g_boost_und.johnson_shortest_paths()
+        result = g_boost_und.johnson_shortest_paths(predecessors)
         sig_off()
 
-    if not result.size():
+    if not result.distances.size():
         raise ValueError("the graph contains a negative cycle")
 
     import sys
     if distances:
-        dist = {int_to_v[v]: {int_to_v[w]: correct_type(result[v][w])
-                              for w in range(N) if result[v][w] != sys.float_info.max}
+        dist = {int_to_v[v]: {int_to_v[w]: correct_type(result.distances[v][w])
+                              for w in range(N) if result.distances[v][w] != sys.float_info.max}
                 for v in range(N)}
 
     if predecessors:
-        if g.is_directed():
-            pred = get_predecessors(g_boost_dir, result, int_to_v, True, correct_type)
-        else:
-            pred = get_predecessors(g_boost_und, result, int_to_v, False, correct_type)
+        pred = {int_to_v[v]: {int_to_v[w]: int_to_v[result.predecessors[v][w]] if v != w else None
+                              for w in range(N) if result.distances[v][w] != sys.float_info.max}
+                for v in range(N)}
 
     if distances and predecessors:
         return (dist, pred)
@@ -1374,9 +1338,7 @@ cpdef floyd_warshall_shortest_paths(g, weight_function=None, distances=True, pre
     preferred only if the graph is dense. If the graph is sparse the much
     faster johnson_shortest_paths should be used.
 
-    The time-complexity is `O(n^3 + nm)`, where `n` is the number of nodes and
-    `m` the number of edges. The factor `nm` in the complexity is added only
-    when ``predecessors`` is set to ``True``.
+    The time-complexity is `O(n^3)`, where `n` is the number of nodes.
 
     INPUT:
 
@@ -1460,6 +1422,25 @@ cpdef floyd_warshall_shortest_paths(g, weight_function=None, distances=True, pre
         sage: dist, pred = floyd_warshall_shortest_paths(g, predecessors=True)
         sage: dist[0], pred[0]
         ({0: 0.0, 1: 1.0, 2: 1.5}, {0: None, 1: 0, 2: 1})
+
+    The predecessors lead back to the source, even if some edges have weight 0
+    or if there is a cycle of weight 0 (:issue:`43415`)::
+
+        sage: g = Graph([(0, 1, 1), (1, 2, 0)], weighted=True)
+        sage: floyd_warshall_shortest_paths(g, distances=False, predecessors=True)
+        {0: {0: None, 1: 0, 2: 1},
+         1: {0: 1, 1: None, 2: 1},
+         2: {0: 1, 1: 2, 2: None}}
+        sage: g = DiGraph([(0, 1, 1), (1, 2, -1), (2, 1, 1)], weighted=True)
+        sage: floyd_warshall_shortest_paths(g, distances=False, predecessors=True)
+        {0: {0: None, 1: 0, 2: 1}, 1: {1: None, 2: 1}, 2: {1: 2, 2: None}}
+
+    No predecessor is missing because of rounding errors (:issue:`43415`)::
+
+        sage: g = Graph([(0, 2, 0.4), (0, 3, 0.1), (1, 2, 0.8)], weighted=True)
+        sage: dist, pred = floyd_warshall_shortest_paths(g, predecessors=True)
+        sage: pred[1]
+        {0: 2, 1: None, 2: 1, 3: 0}
     """
     from sage.graphs.generic_graph import GenericGraph
     cdef dict dist = {}
@@ -1483,33 +1464,32 @@ cpdef floyd_warshall_shortest_paths(g, weight_function=None, distances=True, pre
     cdef BoostVecWeightedDiGraphU g_boost_dir
     cdef BoostVecWeightedGraph g_boost_und
     cdef int N = g.num_verts()
-    cdef vector[vector[double]] result
+    cdef result_all_pairs result
 
     if g.is_directed():
         correct_type = boost_weighted_graph_from_sage_graph(&g_boost_dir, g, v_to_int, weight_function)
         sig_on()
-        result = g_boost_dir.floyd_warshall_shortest_paths()
+        result = g_boost_dir.floyd_warshall_shortest_paths(predecessors)
         sig_off()
     else:
         correct_type = boost_weighted_graph_from_sage_graph(&g_boost_und, g, v_to_int, weight_function)
         sig_on()
-        result = g_boost_und.floyd_warshall_shortest_paths()
+        result = g_boost_und.floyd_warshall_shortest_paths(predecessors)
         sig_off()
 
-    if not result.size():
+    if not result.distances.size():
         raise ValueError("the graph contains a negative cycle")
 
     import sys
     if distances:
-        dist = {int_to_v[v]: {int_to_v[w]: correct_type(result[v][w])
-                              for w in range(N) if result[v][w] != sys.float_info.max}
+        dist = {int_to_v[v]: {int_to_v[w]: correct_type(result.distances[v][w])
+                              for w in range(N) if result.distances[v][w] != sys.float_info.max}
                 for v in range(N)}
 
     if predecessors:
-        if g.is_directed():
-            pred = get_predecessors(g_boost_dir, result, int_to_v, True, correct_type)
-        else:
-            pred = get_predecessors(g_boost_und, result, int_to_v, False, correct_type)
+        pred = {int_to_v[v]: {int_to_v[w]: int_to_v[result.predecessors[v][w]] if v != w else None
+                              for w in range(N) if result.distances[v][w] != sys.float_info.max}
+                for v in range(N)}
 
     if distances and predecessors:
         return (dist, pred)
@@ -1585,7 +1565,7 @@ cpdef johnson_closeness_centrality(g, weight_function=None):
     cdef BoostVecWeightedDiGraphU g_boost_dir
     cdef BoostVecWeightedGraph g_boost_und
     cdef int N = g.num_verts()
-    cdef vector[vector[double]] result
+    cdef result_all_pairs result
     cdef vector[double] closeness
     cdef double farness
     cdef int i, j, reach
@@ -1595,15 +1575,15 @@ cpdef johnson_closeness_centrality(g, weight_function=None):
     if g.is_directed():
         boost_weighted_graph_from_sage_graph(&g_boost_dir, g, v_to_int, weight_function)
         sig_on()
-        result = g_boost_dir.johnson_shortest_paths()
+        result = g_boost_dir.johnson_shortest_paths(False)
         sig_off()
     else:
         boost_weighted_graph_from_sage_graph(&g_boost_und, g, v_to_int, weight_function)
         sig_on()
-        result = g_boost_und.johnson_shortest_paths()
+        result = g_boost_und.johnson_shortest_paths(False)
         sig_off()
 
-    if not result.size():
+    if not result.distances.size():
         raise ValueError("the graph contains a negative cycle")
 
     import sys
@@ -1611,8 +1591,8 @@ cpdef johnson_closeness_centrality(g, weight_function=None):
         farness = 0
         reach = 0
         for j in range(N):
-            if result[i][j] != sys.float_info.max:
-                farness += result[i][j]
+            if result.distances[i][j] != sys.float_info.max:
+                farness += result.distances[i][j]
                 reach += 1
         if reach > 1:
             closeness.push_back((<double>reach - 1) * (reach - 1) / ((N - 1) * farness))
@@ -1713,7 +1693,7 @@ cpdef min_cycle_basis(g_sage, weight_function=None, by_weight=False):
                 g_boost_und.add_edge(n + u_int, n + v_int, edge_w)
 
         sig_on()
-        all_pair_shortest_pathlens = g_boost_und.johnson_shortest_paths()
+        all_pair_shortest_pathlens = g_boost_und.johnson_shortest_paths(False).distances
         sig_off()
         cross_paths_lens = {j: all_pair_shortest_pathlens[j][n + j] for j in range(n)}
         u_int = min(cross_paths_lens, key=cross_paths_lens.get)

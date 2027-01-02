@@ -11,17 +11,20 @@
 #include <boost/graph/prim_minimum_spanning_tree.hpp>
 #include <boost/graph/bellman_ford_shortest_paths.hpp>
 #include <boost/graph/dijkstra_shortest_paths.hpp>
-#include <boost/graph/johnson_all_pairs_shortest.hpp>
-#include <boost/graph/floyd_warshall_shortest.hpp>
 #include <boost/graph/biconnected_components.hpp>
 #include <boost/graph/properties.hpp>
+#include <boost/property_map/function_property_map.hpp>
 #include <boost/tuple/tuple.hpp>
 #include <boost/graph/edge_list.hpp>
 
+#include <algorithm>
+#include <limits>
 #include <map>
 #include <iostream>
 #include <iterator>
+#include <numeric>
 #include <utility>
+#include <vector>
 
 typedef unsigned long v_index;
 typedef unsigned long e_index;
@@ -46,6 +49,18 @@ typedef struct {
     std::vector<v_index> predecessors; // For each vertex v, the first vertex in a shortest
                                   // path from the starting vertex to v.
 } result_distances;
+
+// This struct is the output of the all-pairs shortest paths algorithms. Both
+// matrices are empty if the graph contains a negative cycle.
+typedef struct {
+    // distances[u][v] is the distance from u to v, and the maximum value of a
+    // double if v is not reachable from u.
+    std::vector<std::vector<double> > distances;
+    // predecessors[u][v] is the vertex before v in a shortest path from u to v,
+    // and v itself if v = u or if v is not reachable from u. This matrix is
+    // empty if the predecessors are not requested.
+    std::vector<std::vector<v_index> > predecessors;
+} result_all_pairs;
 
 template <class OutEdgeListS, // How neighbors are stored
           class VertexListS,  // How vertices are stored
@@ -111,18 +126,6 @@ public:
 
     void add_edge(v_index u, v_index v, double weight) {
         boost::add_edge(vertices[u], vertices[v], weight, graph);
-    }
-
-    std::vector<std::pair<v_index, std::pair<v_index, double>>> edge_list() {
-        std::vector<std::pair<v_index, std::pair<v_index, double>>> to_return;
-        typename boost::graph_traits<adjacency_list>::edge_iterator ei, ei_end;
-        for (boost::tie(ei, ei_end) = boost::edges(graph); ei != ei_end; ++ei) {
-            v_index source = index[boost::source(*ei, graph)];
-            v_index target = index[boost::target(*ei, graph)];
-            double weight = boost::get(boost::edge_weight, graph, *ei);
-            to_return.push_back({source, {target, weight}});
-        }
-        return to_return;
     }
 
     result_ec edge_connectivity() {
@@ -280,26 +283,117 @@ public:
          }
          return to_return;
      }
-     std::vector<std::vector<double> > floyd_warshall_shortest_paths() {
-         v_index N = num_verts();
 
-         std::vector<std::vector<double> > D(N, std::vector<double>(N));
-         if (floyd_warshall_all_pairs_shortest_paths(graph, D)) {
-             return D;
-         } else {
-             return std::vector<std::vector<double> >();
-         }
-     }
-     std::vector<std::vector<double> > johnson_shortest_paths() {
-         v_index N = num_verts();
+    // Replaces and extends floyd_warshall_all_pairs_shortest_paths of Boost, which
+    // does not compute the predecessors.
+    result_all_pairs floyd_warshall_shortest_paths(bool compute_predecessors) {
+        const v_index N = num_verts();
+        const double inf = (std::numeric_limits<double>::max)();
+        std::vector<std::vector<double> > D(N, std::vector<double>(N, inf));
+        std::vector<std::vector<v_index> > P(N, std::vector<v_index>(N));
 
-         std::vector<std::vector<double> > D(N, std::vector<double>(N));
-         if (johnson_all_pairs_shortest_paths(graph, D)) {
-             return D;
-         } else {
-             return std::vector<std::vector<double> >();
-         }
-     }
+        for (v_index i = 0; i < N; i++) {
+            D[i][i] = 0;
+            std::iota(P[i].begin(), P[i].end(), 0);
+        }
+
+        // Paths with a single edge
+        typename boost::graph_traits<adjacency_list>::edge_iterator ei, ei_end;
+        for (boost::tie(ei, ei_end) = boost::edges(graph); ei != ei_end; ++ei) {
+            v_index u = index[boost::source(*ei, graph)];
+            v_index v = index[boost::target(*ei, graph)];
+            double w = boost::get(boost::edge_weight, graph, *ei);
+            if (w < D[u][v]) {
+                D[u][v] = w;
+                P[u][v] = u;
+            }
+            if (!boost::is_directed(graph) && w < D[v][u]) {
+                D[v][u] = w;
+                P[v][u] = v;
+            }
+        }
+
+        // We change a predecessor only when the distance strictly decreases, so
+        // that the predecessors do not form a cycle when the graph has a cycle
+        // of weight 0 (up to rounding errors).
+        for (v_index k = 0; k < N; k++) {
+            for (v_index i = 0; i < N; i++) {
+                if (D[i][k] == inf)
+                    continue;
+                for (v_index j = 0; j < N; j++) {
+                    if (D[k][j] == inf)
+                        continue;
+                    double d = D[i][k] + D[k][j];
+                    if (d < D[i][j]) {
+                        D[i][j] = d;
+                        P[i][j] = P[k][j];
+                    }
+                }
+            }
+        }
+
+        result_all_pairs to_return;
+        for (v_index i = 0; i < N; i++)
+            if (D[i][i] < 0)
+                return to_return;
+
+        to_return.distances.swap(D);
+        if (compute_predecessors)
+            to_return.predecessors.swap(P);
+        return to_return;
+    }
+
+    // Replaces and extends johnson_all_pairs_shortest_paths of Boost, which does
+    // not compute the predecessors and fails on some negative float weights.
+    result_all_pairs johnson_shortest_paths(bool compute_predecessors) {
+        const v_index N = num_verts();
+        result_all_pairs to_return;
+        typename boost::property_map<adjacency_list, boost::edge_weight_t>::type weight = get(boost::edge_weight, graph);
+
+        // We first compute h[v], the smallest weight of a path ending at v
+        std::vector<double> h(N, 0);
+        if (boost::is_directed(graph)) {
+            if (!boost::bellman_ford_shortest_paths(graph, N, weight, boost::dummy_property_map(),
+                                                    boost::make_iterator_property_map(h.begin(), index),
+                                                    boost::closed_plus<double>(), std::less<double>(),
+                                                    boost::bellman_visitor<>()))
+                return to_return;
+        } else {
+            // An undirected edge of negative weight is a negative cycle
+            typename boost::graph_traits<adjacency_list>::edge_iterator ei, ei_end;
+            for (boost::tie(ei, ei_end) = boost::edges(graph); ei != ei_end; ++ei)
+                if (weight[*ei] < 0)
+                    return to_return;
+        }
+
+        // The weight h[u] + w - h[v] of edge (u, v) is nonnegative, up to
+        // rounding errors, so we can use Dijkstra from every vertex.
+        auto new_weight = boost::make_function_property_map<edge_descriptor>(
+            [this, &h, &weight](const edge_descriptor& e) {
+                double w = (h[index[boost::source(e, graph)]] - h[index[boost::target(e, graph)]]) + weight[e];
+                return (std::max)(w, 0.);
+            });
+
+        const double inf = (std::numeric_limits<double>::max)();
+        std::vector<vertex_descriptor> predecessors(N);
+        to_return.distances.assign(N, std::vector<double>(N, inf));
+        if (compute_predecessors)
+            to_return.predecessors.assign(N, std::vector<v_index>(N));
+
+        for (v_index s = 0; s < N; s++) {
+            std::vector<double>& distances = to_return.distances[s];
+            boost::dijkstra_shortest_paths(graph, vertices[s], boost::weight_map(new_weight)
+                                           .distance_map(boost::make_iterator_property_map(distances.begin(), index))
+                                           .predecessor_map(boost::make_iterator_property_map(predecessors.begin(), index)));
+            for (v_index v = 0; v < N; v++) {
+                if (distances[v] != inf)
+                    distances[v] += h[v] - h[s];
+                if (compute_predecessors)
+                    to_return.predecessors[s][v] = index[predecessors[v]];
+            }
+        }
+        return to_return;
+    }
 };
 
 
